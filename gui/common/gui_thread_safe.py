@@ -1,0 +1,150 @@
+"""GUI thread-safe decorators.
+
+This module provides decorators that ensure GUI operations are executed in
+the main GUI thread, preventing crashes when called from worker threads.
+
+Decorators:
+    gui_thread_safe: Ensures method execution in the GUI thread.
+"""
+
+from __future__ import annotations
+
+import concurrent.futures
+import threading
+from collections.abc import Callable
+from functools import wraps
+from typing import Any, TypeVar, cast
+
+from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtWidgets import QApplication
+
+from core.utils.safe_logging import get_safe_logger
+
+logger = get_safe_logger(__name__)
+T = TypeVar("T")
+
+
+class _GuiCallInvoker(QObject):
+    """Delivers callables to the GUI thread through a queued signal.
+
+    ``pyqtSignal`` emission is thread-safe: a signal emitted from a worker
+    thread is queued automatically when the receiver lives on the GUI
+    thread. This works from threads that have no Qt event loop of their
+    own (AsyncRuntime, QThreadPool workers), unlike ``QTimer.singleShot``.
+    """
+
+    call_ready = pyqtSignal(object)
+
+    def __init__(self) -> None:
+        """Initialize the invoker and connect its delivery slot."""
+        super().__init__()
+        self.call_ready.connect(self._run_call)
+
+    def _run_call(self, payload: Any) -> None:
+        """Execute the callable and settle its future (GUI thread)."""
+        func, future = payload
+        try:
+            future.set_result(func())
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            future.set_exception(e)
+
+
+_invoker: _GuiCallInvoker | None = None
+_invoker_lock = threading.Lock()
+
+
+def _get_invoker() -> _GuiCallInvoker:
+    """Return the shared GUI-thread invoker, creating it on first use.
+
+    The invoker may be created from a worker thread, so it is explicitly
+    moved to the QApplication thread to guarantee queued delivery.
+    """
+    global _invoker
+    with _invoker_lock:
+        if _invoker is None:
+            invoker = _GuiCallInvoker()
+            app = QApplication.instance()
+            if app is not None:
+                invoker.moveToThread(app.thread())
+            _invoker = invoker
+        return _invoker
+
+
+def marshal_to_gui_thread(func: Callable[[], None]) -> None:
+    """Schedule ``func`` on the GUI thread (fire-and-forget).
+
+    Runs ``func`` inline when already on the GUI thread or when no
+    QApplication exists; otherwise queues it through the shared invoker,
+    matching Qt queued-signal delivery. Exceptions raised by ``func`` are
+    logged rather than stored in a future.
+    """
+    try:
+        app = QApplication.instance()
+        if app is None:
+            func()
+            return
+
+        from PyQt6.QtCore import QThread
+
+        if QThread.currentThread() == app.thread():
+            func()
+            return
+    except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
+        logger.error("Error in marshal_to_gui_thread: %s", e)
+        func()
+        return
+
+    future: concurrent.futures.Future[Any] = concurrent.futures.Future()
+    future.add_done_callback(_log_future_exception)
+    _get_invoker().call_ready.emit((func, future))
+
+
+def _log_future_exception(future: concurrent.futures.Future[Any]) -> None:
+    """Log an exception captured by the GUI-thread invoker future."""
+    if future.cancelled():
+        return
+    error = future.exception()
+    if error is not None:
+        logger.error("GUI-thread callback failed: %s", error)
+
+
+def gui_thread_safe(method: Callable[..., T]) -> Callable[..., T]:
+    """Ensure GUI operations execute in the main GUI thread.
+
+    This decorator checks if the current thread is the GUI thread.
+    If not, it queues the method execution to the GUI thread.
+
+    Args:
+        method: The method to make thread-safe
+
+    Returns:
+        Wrapped method that executes safely in GUI thread
+
+    """
+
+    @wraps(method)
+    def wrapper(self: Any, *args: Any, **kwargs: Any) -> T:
+        try:
+            app = QApplication.instance()
+            if not app:
+                # No QApplication instance, execute directly
+                return method(self, *args, **kwargs)
+
+            # Check if already in GUI thread
+            from PyQt6.QtCore import QThread
+
+            in_gui_thread = QThread.currentThread() == app.thread()
+        except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
+            logger.error(f"Error in gui_thread_safe decorator: {e}")
+            # Fallback to direct execution
+            return method(self, *args, **kwargs)
+
+        if in_gui_thread:
+            return method(self, *args, **kwargs)
+
+        # Queue for execution in GUI thread through the shared invoker.
+        future: concurrent.futures.Future[Any] = concurrent.futures.Future()
+        _get_invoker().call_ready.emit((lambda: method(self, *args, **kwargs), future))
+        return cast(T, future.result(timeout=10))
+
+    return wrapper

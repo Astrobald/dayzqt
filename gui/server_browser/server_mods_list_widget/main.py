@@ -1,0 +1,732 @@
+"""Server Mods List Widget - Mod Display and Management Interface.
+
+This module owns the main widget after refactoring:
+- UI initialization
+- theme handling
+- mod fetching coordination
+- slot wiring between sections
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+from collections.abc import Callable
+from typing import Any
+
+from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import pyqtSignal as Signal
+from PyQt6.QtGui import QCloseEvent, QPalette
+from PyQt6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QTableWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from core.i18n import _, ngettext
+from core.interfaces.infrastructure_interfaces import IPreferencesController
+from core.interfaces.mod_interfaces import IModMetadataProvider
+from core.interfaces.mod_management_interface import IModManagementController
+from core.services.mods.cache_events import CacheEvents
+from core.services.mods.mod_lock_service import ModLockService
+from core.services.mods.mod_state_service import (
+    compute_overall_mod_status,
+    filter_mods_by_text,
+    get_mod_timestamp,
+    get_mods_needing,
+    has_version_warnings,
+)
+from core.services.mods.workshop_mod_display_service import WorkshopModDisplayService
+from core.services.steam.steam_integration_service import ISteamIntegrationService
+from core.types.mod_operation_result import InstalledModsTracker, ModOperationResult
+from core.types.mod_status import ModStatus
+from core.utils.async_helpers import safe_create_task
+from core.utils.cancellation import CancellationToken
+from core.utils.safe_logging import get_safe_logger
+from gui.common.mod_info_manager import ModInfoManager
+from gui.common.progress_manager import ProgressManager
+from gui.common.theme_manager import ThemeManager
+from gui.server_browser.server_mods_list_widget.empty_state import EmptyStateMixin
+from gui.server_browser.server_mods_list_widget.events import (
+    InvalidateEvent,
+    RefreshEvent,
+)
+from gui.server_browser.server_mods_list_widget.message_boxes import (
+    MessageBoxesMixin,
+)
+from gui.server_browser.server_mods_list_widget.mod_operations import (
+    ModOperations,
+)
+from gui.server_browser.server_mods_list_widget.mod_table import ModTableBuilder
+from gui.server_browser.server_mods_list_widget.progress_handlers import (
+    ProgressHandlers,
+)
+from gui.server_browser.server_mods_list_widget.row_actions import RowActionsMixin
+from gui.server_browser.server_mods_list_widget.workshop_flow import (
+    WorkshopFlowMixin,
+)
+from gui.theme.colors import ThemePalette, current_palette
+
+logger = get_safe_logger(__name__)
+_WidgetEvent = RefreshEvent | InvalidateEvent
+
+
+class ServerModsListWidget(
+    EmptyStateMixin,
+    MessageBoxesMixin,
+    WorkshopFlowMixin,
+    RowActionsMixin,
+    QWidget,
+):
+    """Widget to display server mods in a compact list view."""
+
+    mod_table: QTableWidget
+    progress_bar: QProgressBar
+    empty_container: QWidget
+    empty_icon: QLabel
+    empty_title: QLabel
+    empty_description: QLabel
+    empty_hint: QLabel
+    repair_button: QPushButton
+    top_stretch_index: int
+    empty_stretch_index: int
+
+    mod_count_updated = Signal(int)
+    mods_status_changed = Signal()
+    _steam_state_checked = Signal(str, bool)
+    _workshop_open_failed = Signal(str)
+
+    _SPINNER_FRAMES: tuple[str, ...] = (
+        "\u280b",
+        "\u2819",
+        "\u2839",
+        "\u2838",
+        "\u283c",
+        "\u2834",
+        "\u2826",
+        "\u2827",
+        "\u2807",
+        "\u280f",
+    )
+    _SPINNER_INTERVAL_MS: int = 80
+
+    def __init__(
+        self,
+        mod_metadata_provider: IModMetadataProvider,
+        steam_integration_service: ISteamIntegrationService,
+        workshop_display_service: WorkshopModDisplayService,
+        preferences_controller: IPreferencesController,
+        mod_management_controller: IModManagementController | None = None,
+        mod_lock_service: ModLockService | None = None,
+        on_open_workshop: Callable[[str], None] | None = None,
+        on_install_update_mod: Callable[[str], None] | None = None,
+        on_delete_mod: Callable[[str], None] | None = None,
+        theme_manager: Any = None,
+        parent: QWidget | None = None,
+        palette: ThemePalette | None = None,
+    ) -> None:
+        """Initialize the ServerModsListWidget.
+
+        Args:
+            mod_metadata_provider: Source of mod metadata.
+            steam_integration_service: Steam integration for workshop actions.
+            workshop_display_service: Workshop mod listing service.
+            preferences_controller: Source of user preferences.
+            mod_management_controller: Optional mod install/remove backend.
+            mod_lock_service: Optional service serializing mod operations.
+            on_open_workshop: Optional callback opening a workshop page.
+            on_install_update_mod: Optional callback installing/updating a mod.
+            on_delete_mod: Optional callback deleting a mod.
+            theme_manager: Theme manager for styling integration.
+            parent: Parent widget.
+            palette: Theme used to colour mod statuses. Defaults to the
+                installed one; refreshed on theme change.
+
+        """
+        super().__init__(parent)
+        self._palette = palette if palette is not None else current_palette()
+        self.mod_metadata_provider = mod_metadata_provider
+        self.steam_integration_service = steam_integration_service
+        self.workshop_display_service = workshop_display_service
+        self.preferences_controller = preferences_controller
+        self.theme_manager = theme_manager or self._resolve_theme_manager()
+        self._mod_controller = mod_management_controller
+        self._mod_lock_service = mod_lock_service
+        self.on_open_workshop = on_open_workshop or self._on_open_server_mod_workshop
+        self.on_install_update_mod = on_install_update_mod
+        self.on_delete_mod = on_delete_mod
+        self._steam_state_checked.connect(self._on_steam_state_checked)
+        self._workshop_open_failed.connect(self._on_workshop_open_failed)
+
+        self.mod_info_manager = ModInfoManager(
+            mod_metadata_provider,
+            workshop_display_service,
+            steam_integration_service,
+            self._palette,
+        )
+
+        self._current_mod_ids: list[str] = []
+        self._current_mods: list[dict[str, Any]] = []
+        self._services_available: bool = True
+        self.installed_mods_tracker: InstalledModsTracker = InstalledModsTracker()
+        self._text_color: str = "gray"
+        self._hint_color: str = "#666"
+
+        self._spinner_timer: QTimer | None = None
+        self._spinner_frame_index: int = 0
+
+        # Actor pattern: a single consumer task drains the event queue and
+        # is the ONLY writer to the underlying QTableWidget. This makes
+        # concurrent writes structurally impossible — see
+        # docs/2026-08-26_ARCHITECTURAL_ANTIPATTERNS_AUDIT.md (AP #2).
+        self._event_queue: asyncio.Queue[_WidgetEvent] = asyncio.Queue()
+        self._actor_task: asyncio.Task[None] | None = None
+        self._actor_started: bool = False
+        self._refresh_in_progress: bool = False
+        self._pending_invalidate: InvalidateEvent | None = None
+        self._current_search_text: str = ""
+        self._all_mods: list[dict[str, Any]] = []
+
+        self.progress_manager = ProgressManager(self)
+        self._progress_handlers = ProgressHandlers(self)
+        self._mod_operations = ModOperations(self)
+        self._table_builder = ModTableBuilder(self)
+
+        self._init_theme_colors()
+        self._setup_ui()
+        self.theme_manager.register_theme_change_callback(self._on_theme_changed)
+        CacheEvents.unused_mods_cleaned.connect(self._on_unused_mods_cleaned)
+
+    def _resolve_theme_manager(self) -> Any:
+        """Resolve the theme manager from preferences or create local instance."""
+        return ThemeManager(self.preferences_controller)
+
+    def _init_theme_colors(self) -> None:
+        """Initialize theme colors from theme manager."""
+        primary_color = self.theme_manager.get_primary_color()
+        if primary_color:
+            self._text_color = primary_color.name()
+            self._hint_color = primary_color.name()
+        else:
+            from PyQt6.QtWidgets import QApplication
+
+            app = QApplication.instance()
+            if app and isinstance(app, QApplication):
+                palette = app.palette()
+                text_color = palette.color(QPalette.ColorRole.Text)
+                self._text_color = text_color.name()
+                hint_color = palette.color(QPalette.ColorRole.PlaceholderText)
+                self._hint_color = hint_color.name()
+
+    def _setup_ui(self) -> None:
+        """Initialize the UI components."""
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(5, 5, 5, 5)
+        layout.setSpacing(5)
+
+        self.setSizePolicy(
+            QWidget().sizePolicy().Policy.Preferred,
+            QWidget().sizePolicy().Policy.Expanding,
+        )
+
+        header_layout = QHBoxLayout()
+        title_label = QLabel(_("Server Mods"))
+        title_label.setStyleSheet(self._header_font_css(bold=True))
+        header_layout.addWidget(title_label)
+        header_layout.addStretch()
+        layout.addLayout(header_layout)
+
+        buttons_layout = QHBoxLayout()
+        buttons_layout.setSpacing(5)
+
+        self.refresh_button = QPushButton("\U0001f504 " + _("Refresh"))
+        self.refresh_button.setToolTip(
+            _(
+                "<div><b>Refresh mod status</b><br>"
+                "Re-checks the <b>displayed</b> mod list: fetches fresh metadata "
+                "from the Steam Workshop (ignoring cache) and detects mods that "
+                "were updated or installed outside DayZQt.<br>"
+                "Does not re-query the server — use <b>Find Mods</b> in the "
+                "selected-server panel for that.</div>"
+            )
+        )
+        self.refresh_button.setEnabled(False)
+        self.refresh_button.clicked.connect(self._on_refresh_mods)
+        buttons_layout.addWidget(self.refresh_button)
+
+        self.repair_button = QPushButton("\U0001f527 " + _("Repair"))
+        self.repair_button.setToolTip(
+            _(
+                "<div><b>Repair server mods</b><br>"
+                "Targets the server mods most recently updated on the Workshop "
+                "(the usual cause of a version mismatch rejection): deletes their "
+                "local files and Steam ACF entries, then re-downloads them to "
+                "force a clean re-validation.<br>"
+                "Also installs any server mods missing locally.</div>"
+            )
+        )
+        self.repair_button.setEnabled(False)
+        self.repair_button.clicked.connect(self._on_repair_recent_mods)
+        buttons_layout.addWidget(self.repair_button)
+
+        self.search_input = QLineEdit()
+        self.search_input.setPlaceholderText(_("Search mods..."))
+        self.search_input.setToolTip(
+            _("<div><b>Search mods</b><br>Filter the mod list by name or ID.</div>")
+        )
+        self.search_input.textChanged.connect(self._on_mod_search_changed)
+        buttons_layout.addWidget(self.search_input)
+        layout.addLayout(buttons_layout)
+
+        self._table_builder.setup_ui(layout)
+
+    def _header_font_css(self, bold: bool = False) -> str:
+        """Return the CSS for the header font."""
+        from gui.common.font_utils import get_header_font_css
+
+        return get_header_font_css(bold=bold)
+
+    def update_mods(self, server: dict[str, Any]) -> None:
+        """Update the mod list with mods from the selected server.
+
+        The previous server's mod list is wiped immediately so it does
+        not stay on screen while the new A2S query is in flight. A
+        "Loading..." placeholder is shown until the refresh completes.
+        """
+        if "details" not in server:
+            # Server selected but mods not yet queried — show loading
+            # placeholder instead of falsely claiming "No mods required".
+            self._show_empty_state(_("Loading mods..."))
+            self._table_builder.clear_table()
+            self._current_mod_ids = []
+            self._current_mods = []
+            self.mod_count_updated.emit(0)
+            return
+
+        mod_ids = server.get("details", {}).get("modIds", [])
+        mod_metadata_available = server.get("details", {}).get(
+            "modMetadataAvailable", True
+        )
+        mods_without_metadata = server.get("details", {}).get(
+            "mods_without_metadata", []
+        )
+
+        if not mod_ids:
+            if mod_ids is None:
+                self._show_empty_state(_("Mods unknown (server unreachable)"))
+            elif not mod_metadata_available:
+                note = (
+                    f" ({len(mods_without_metadata)} "
+                    + ngettext("mod", "mods", len(mods_without_metadata))
+                    + ")"
+                    if mods_without_metadata
+                    else ""
+                )
+                self._show_empty_state(
+                    _(
+                        "Mod metadata unavailable{} (A2S did not provide workshop IDs)"
+                    ).format(note)
+                )
+            else:
+                self._show_empty_state(_("No mods required"))
+            # Drop any stale rows that the previous server left behind.
+            self._table_builder.clear_table()
+            self._current_mod_ids = []
+            self._current_mods = []
+            self.mod_count_updated.emit(0)
+            return
+
+        mod_ids = [str(mod_id) for mod_id in mod_ids]
+        self._current_mod_ids = mod_ids
+        # Wipe the table NOW so the previous server's rows don't linger
+        # until the new metadata fetch finishes. The actor will repopulate
+        # the table once ``request_refresh`` completes.
+        self._table_builder.clear_table()
+        self._show_loading_state(
+            ngettext("Loading {} mod…", "Loading {} mods…", len(mod_ids)).format(
+                len(mod_ids)
+            )
+        )
+        self.mod_count_updated.emit(len(mod_ids))
+        self.request_refresh(mod_ids, force_refresh=False, reason="server_selected")
+
+    def request_refresh(
+        self,
+        mod_ids: list[str],
+        force_refresh: bool = False,
+        reason: str = "",
+    ) -> None:
+        """Public entry point for refreshing the mod table.
+
+        Posts a ``RefreshEvent`` to the actor queue. The actor is the sole
+        writer; calls from any thread/task are safe and naturally serialised.
+        """
+        self._ensure_actor()
+        self._event_queue.put_nowait(
+            RefreshEvent.from_list(mod_ids, force_refresh, reason)
+        )
+
+    def request_invalidate(self, reason: str = "") -> None:
+        """Invalidate the next refresh's cache without forcing an immediate fetch."""
+        self._ensure_actor()
+        self._pending_invalidate = InvalidateEvent(reason=reason)
+
+    def _ensure_actor(self) -> None:
+        """Start the actor task on first use. Idempotent."""
+        if self._actor_started:
+            return
+        coro = self._run_actor()
+        task = safe_create_task(coro)
+        if task is None:
+            # No running loop (or closed loop): keep _actor_started False so
+            # the next request retries instead of queueing events forever.
+            coro.close()
+            logger.error("Failed to start mods actor task (no event loop)")
+            return
+        self._actor_started = True
+        self._actor_task = task
+
+    async def _run_actor(self) -> None:
+        """Drain the event queue and serialise all writes to the table."""
+        try:
+            while True:
+                event = await self._event_queue.get()
+                if isinstance(event, InvalidateEvent):
+                    self._pending_invalidate = event
+                    continue
+                assert isinstance(event, RefreshEvent)
+                # Apply any pending cache invalidation before fetching.
+                if self._pending_invalidate is not None:
+                    self.mod_info_manager.invalidate_installed_mods_cache()
+                    logger.debug(
+                        "Applied pending invalidation (%s) before refresh (%s)",
+                        self._pending_invalidate.reason,
+                        event.reason,
+                    )
+                    self._pending_invalidate = None
+                self._refresh_in_progress = True
+                try:
+                    await self._do_refresh(
+                        list(event.mod_ids),
+                        event.force_refresh,
+                        event.reason,
+                    )
+                finally:
+                    self._refresh_in_progress = False
+        except asyncio.CancelledError:
+            logger.debug("Actor task cancelled; exiting.")
+            raise
+        except (
+            AttributeError,
+            RuntimeError,
+            OSError,
+            ValueError,
+            TypeError,
+        ):
+            logger.exception("Actor task crashed; exiting.")
+            # Re-arm so the next request_refresh starts a fresh actor
+            # instead of leaving queued events undrained forever.
+            self._actor_started = False
+            raise
+
+    async def _do_refresh(
+        self,
+        mod_ids: list[str],
+        force_refresh: bool,
+        reason: str,
+    ) -> None:
+        """Single fetch + populate cycle. Runs serially inside the actor."""
+        try:
+            mod_data = await self.mod_info_manager.create_server_mods_data(
+                mod_ids, force_refresh=force_refresh
+            )
+        except asyncio.CancelledError:
+            logger.debug("Fetch cancelled (reason=%s); skipping populate.", reason)
+            raise
+        except (AttributeError, RuntimeError, OSError, KeyError, ValueError) as e:
+            logger.warning("Failed to fetch mod data (%s): %s", reason, e)
+            self._table_builder.populate_fallback(mod_ids)
+            # Still need to switch from the "Loading..." placeholder
+            # to the (now populated) table view.
+            self._show_table_view()
+            # Fallback rows are reported as ``not_installed``: the mod counter
+            # and the action button must be notified even on failure,
+            # otherwise the panel keeps its previous state (e.g. PLAY) while
+            # the table shows mods that still need to be installed.
+            self.mod_count_updated.emit(len(mod_ids))
+            self.mods_status_changed.emit()
+            return
+
+        # Always attach preview images before populating: the tool-tip
+        # gallery is core feedback, and a non-forced refresh (the usual
+        # path) would otherwise never fetch them.
+        await self._table_builder.fetch_preview_images(mod_data)
+        self._table_builder.populate_with_data(mod_data)
+        self._all_mods = list(mod_data)
+        # ``populate_with_data`` only fills the rows; the empty/loading
+        # container must be hidden here so the new data is actually
+        # visible to the user.
+        self._show_table_view()
+        self.mods_status_changed.emit()
+        logger.debug(
+            "Refresh completed (reason=%s, force=%s, mods=%d)",
+            reason,
+            force_refresh,
+            len(mod_data),
+        )
+
+    def _on_theme_changed(self) -> None:
+        """Handle theme change events."""
+        self._palette = current_palette()
+        self.mod_info_manager._palette = self._palette
+        self._init_theme_colors()
+        self._update_empty_state_colors()
+        # If the table is already populated with full mod metadata, re-render
+        # it with the new theme. Skip if using fallback data (different schema).
+        if self._current_mods and "mod_name" in self._current_mods[0]:
+            self._table_builder.populate_with_data(self._current_mods)
+
+    def _on_mod_search_changed(self, text: str) -> None:
+        """Filter the mod list by name or ID."""
+        self._current_search_text = text.strip().lower()
+        if not self._all_mods:
+            return
+        if not self._current_search_text:
+            self._table_builder.populate_with_data(self._all_mods)
+            return
+        self._table_builder.populate_with_data(
+            filter_mods_by_text(self._all_mods, text)
+        )
+
+    def _on_unused_mods_cleaned(self) -> None:
+        """Handle unused mods cleaned signal by enqueuing a refresh.
+
+        We enqueue an invalidation first so the next refresh bypasses the
+        cache, then the refresh itself. The actor processes them in order.
+
+        The signal is emitted synchronously from the AsyncRuntime background
+        thread (inside ``cleanup_unused_mods``). Queueing work on the
+        ``asyncio.Queue`` or creating the actor task from that thread targets
+        the wrong event loop (the sidecar loop instead of the qasync/Qt
+        main-thread loop), so the Qt widget updates never happen.
+        ``QTimer.singleShot`` posts the work back to the Qt main thread
+        where the actor and qasync loop live.
+        """
+        QTimer.singleShot(0, self._enqueue_unused_mods_refresh)
+
+    def _enqueue_unused_mods_refresh(self) -> None:
+        """Enqueue invalidate + refresh on the Qt main thread."""
+        self.request_invalidate(reason="unused_mods_cleaned")
+        if self._current_mod_ids:
+            self.request_refresh(
+                self._current_mod_ids,
+                force_refresh=True,
+                reason="unused_mods_cleaned",
+            )
+
+    def closeEvent(self, a0: QCloseEvent | None) -> None:
+        """Disconnect from cache events and stop the actor when destroyed."""
+        with contextlib.suppress(TypeError, RuntimeError):
+            CacheEvents.unused_mods_cleaned.disconnect(self._on_unused_mods_cleaned)
+        if self._actor_task is not None and not self._actor_task.done():
+            self._actor_task.cancel()
+        super().closeEvent(a0)
+
+    def clear(self) -> None:
+        """Clear the mod list and re-sync the action button state.
+
+        ``mods_status_changed`` is emitted in addition to
+        ``mod_count_updated`` so the parent panel never keeps a stale action
+        button (e.g. "Update Required Mods") once the selection is dropped.
+        """
+        self._show_empty_state(_("No Server Selected"))
+        self._current_mods = []
+        self._current_mod_ids = []
+        self.mod_table.setRowCount(0)
+        self.mod_count_updated.emit(0)
+        self.mods_status_changed.emit()
+
+    def _mod_timestamp(self, mod: dict[str, Any]) -> int:
+        """Safely extract the Workshop update timestamp from mod data."""
+        return get_mod_timestamp(mod)
+
+    def _get_mod_status(
+        self, _mod_id: str, _mod_info: dict[str, Any]
+    ) -> tuple[str, str, str]:
+        """Return the display triplet used when mod metadata could not be fetched.
+
+        Fallback rows are treated as ``ModStatus.NOT_INSTALLED``: the table
+        sort puts them in the "action needed" group and the install/repair
+        helpers return them, so the displayed label, color and tooltip use
+        the same wording as the metadata-driven path
+        (``ModInfoManager._determine_mod_status_display``) instead of the old
+        "Not checked" placeholder, which contradicted both.
+        """
+        status_text = "\u2717 " + _("Not Installed")
+        status_color = self._palette.TEXT_COLOR_RED
+        status_tooltip = (
+            _("Status: Not Installed") + "\n" + _("This mod is not installed locally")
+        )
+        return status_text, status_color, status_tooltip
+
+    def _get_mod_info(self, mod_id: str) -> dict[str, Any]:
+        """Get mod information from metadata provider."""
+        return {"workshop_id": mod_id, "name": _("Mod {}").format(mod_id)}
+
+    def _refresh_mod_list_after_operation(self) -> None:
+        """Refresh the mod list after an external operation completes.
+
+        Enqueues a refresh via the actor. The actor is the single writer,
+        so concurrent calls to this method (from install/cleanup/etc.
+        handlers) are naturally serialised — no race, no orphan windows.
+        """
+        if not self._current_mod_ids:
+            return
+        self.request_invalidate(reason="operation_completed")
+        self.request_refresh(
+            self._current_mod_ids,
+            force_refresh=True,
+            reason="operation_completed",
+        )
+
+    def _show_no_updates_message(self) -> None:
+        """Show message box for no updates needed."""
+        self._progress_handlers.show_no_updates_message()
+
+    def _on_worker_error(self, error_message: str) -> None:
+        """Handle worker errors."""
+        self.progress_bar.setVisible(False)
+        self._show_message_box(
+            QMessageBox.Icon.Critical,
+            _("Error"),
+            _("An error occurred: {}").format(error_message),
+        )
+
+    async def _fetch_preview_images(self, mod_data: list[dict[str, Any]]) -> None:
+        """Fetch preview images for the given mods."""
+        await self._table_builder.fetch_preview_images(mod_data)
+
+    async def _fetch_single_image_with_session(
+        self, mod: dict[str, Any], session: Any
+    ) -> None:
+        """Fetch a single preview image using the given session."""
+        await self._table_builder._fetch_single_image_with_session(mod, session)
+
+    def _is_valid_preview_url(self, url: str) -> bool:
+        """Return True when the given URL is a valid preview URL."""
+        return ModTableBuilder.is_valid_preview_url(url)
+
+    def _populate_table_with_data(self, mod_data: list[dict[str, Any]]) -> None:
+        """Populate the table with the given mod data."""
+        self._table_builder.populate_with_data(mod_data)
+
+    def _populate_table(self, mod_ids: list[str]) -> None:
+        """Populate the table with fallback data for the given mod IDs."""
+        self._table_builder.populate_fallback(mod_ids)
+
+    def _get_repair_candidates(self) -> list[dict[str, Any]]:
+        """Return the mods eligible for repair."""
+        return self._mod_operations.get_repair_candidates()
+
+    def _get_missing_mods(self) -> list[dict[str, Any]]:
+        """Return the currently missing mods."""
+        return self._mod_operations.get_missing_mods()
+
+    def _on_repair_recent_mods(self) -> None:
+        """Trigger the repair of recently updated mods."""
+        self._mod_operations.handle_repair_recent_mods()
+
+    def _on_refresh_mods(self) -> None:
+        """Trigger a manual refresh of the mod list."""
+        if self._refresh_in_progress:
+            logger.debug("Refresh already in progress; ignoring manual refresh")
+            return
+        if self._current_mod_ids:
+            self.request_refresh(
+                self._current_mod_ids, force_refresh=True, reason="manual_refresh"
+            )
+
+    def setup_repair_progress(
+        self,
+        mod_ids: list[str],
+        cancellation_token: CancellationToken | None = None,
+    ) -> None:
+        """Initialize the repair progress display for the given mods."""
+        self._mod_operations.setup_repair_progress(mod_ids, cancellation_token)
+
+    async def _async_repair_mods(
+        self,
+        mod_ids: list[str],
+        cancellation_token: CancellationToken | None = None,
+    ) -> None:
+        """Repair the given mods asynchronously."""
+        await self._mod_operations.async_repair_mods(mod_ids, cancellation_token)
+
+    def _on_delete_mod(self, mod_id: str) -> None:
+        """Handle the delete request for the given mod."""
+        self._mod_operations.handle_delete_mod(mod_id)
+
+    async def _async_delete_mod(self, mod_id: str) -> None:
+        """Delete the given mod asynchronously."""
+        await self._mod_operations.async_delete_mod(mod_id)
+
+    def _on_install_update_mod(self, mod_id: str) -> None:
+        """Handle the install/update request for the given mod."""
+        self._mod_operations.handle_install_update(mod_id)
+
+    async def _async_install_update_mod(
+        self, mod_id: str, cancellation_token: CancellationToken | None = None
+    ) -> None:
+        """Install or update the given mod asynchronously."""
+        await self._mod_operations.async_install_update(mod_id, cancellation_token)
+
+    async def _async_on_controller_update_finished(
+        self,
+        result: ModOperationResult,
+        requested_mod_ids: list[str] | None = None,
+    ) -> None:
+        """Handle controller update completion asynchronously."""
+        await self._progress_handlers.async_controller_update_finished(
+            result, requested_mod_ids=requested_mod_ids
+        )
+
+    def _show_completion_message(self, success: bool, message: str) -> None:
+        """Display the operation completion message."""
+        self._progress_handlers._show_completion_message(success, message)
+
+    def get_mod_status(self) -> str:
+        """Determine the overall mod status for the current server.
+
+        Delegates computation to the core mod-state service. The worst action
+        among all current mods wins: ``install`` > ``update`` > ``ready``.
+
+        Returns:
+            "install" if any mod requires installation,
+            "update" if any mod requires an update,
+            "install_and_update" if both are needed,
+            "ready" otherwise.
+
+        """
+        return compute_overall_mod_status(self._current_mods)
+
+    def has_version_warnings(self) -> bool:
+        """Return ``True`` if at least one current mod has a version warning."""
+        return has_version_warnings(self._current_mods)
+
+    def get_mods_needing_install(self) -> list[str]:
+        """Return mod IDs that are not installed."""
+        return get_mods_needing(self._current_mods, ModStatus.NOT_INSTALLED.value)
+
+    def get_mods_needing_update(self) -> list[str]:
+        """Return mod IDs that need update."""
+        return get_mods_needing(self._current_mods, ModStatus.NEEDS_UPDATE.value)
+
+    def update_theme(self) -> None:
+        """Update widget styling when theme changes."""
+        self._on_theme_changed()

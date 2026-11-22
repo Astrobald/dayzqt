@@ -1,0 +1,266 @@
+[build-system]
+requires = [
+    "setuptools>=61.0",
+    "wheel",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dayzqt"
+version = "0.1.0b1"
+description = "DayZQt - A modern launcher for DayZ with server browser and mod management"
+license = { text = "GPL-3.0-or-later" }
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+    "Topic :: System :: Systems Administration",
+]
+keywords = [
+    "dayz",
+    "gaming",
+    "launcher",
+    "mod-manager",
+    "server-browser",
+]
+dependencies = [
+    "requests>=2.32.0",
+    "urllib3>=2.2.3",
+    "PyQt6>=6.5.0",
+    "pyqt6-sip>=13.6.0",
+    "qasync>=0.27.0",
+    "vdf>=3.4",
+    "psutil>=5.9.0",
+    "aiohttp>=3.8.0",
+    "aiofiles>=23.0.0",
+    "cryptography>=48.0.0",
+    "keyring>=25.0.0",
+]
+authors = [
+    { name = "DayZ Launcher Team" },
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest-qt",
+    "pytest-asyncio",
+    "pytest-cov",
+    "pytest-mock",
+    "pytest-xdist",
+    "mypy",
+    "pyright",
+    "pylint",
+    "types-requests",
+    "types-psutil",
+    "types-aiofiles",
+    "flake8",
+    "ruff",
+    "setuptools",
+    "wheel",
+    "black",
+    "tomli; python_version < '3.12'",
+    "tomli-w",
+    "snakeviz",
+]
+
+windows = [
+    "winshell>=0.6",
+]
+
+macos = [
+    "pyobjc-framework>=7.0",
+]
+
+geo = [
+    "maxminddb>=2.6.0",
+]
+
+gtk = [
+    "PyGObject",
+]
+
+[project.scripts]
+dayzqt = "main:main"
+
+[project.urls]
+Homepage = "https://github.com/Astrobald/dayzqt"
+Repository = "https://github.com/Astrobald/dayzqt"
+Issues = "https://github.com/Astrobald/dayzqt/issues"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+no_implicit_optional = false
+show_error_codes = true
+namespace_packages = true
+
+[[tool.mypy.overrides]]
+module = [
+    "PyQt6.*",
+    "qasync.*",
+    "vdf.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests",
+]
+pythonpath = ["."]
+python_files = [
+    "test_*.py",
+]
+python_classes = [
+    "Test*",
+]
+python_functions = [
+    "test_*",
+]
+addopts = "-v --tb=short -n auto"
+filterwarnings = [
+    "error",
+    "ignore::UserWarning",
+    "ignore::DeprecationWarning",
+]
+markers = [
+    "qt_test: marks tests that require a running QApplication (skipped on Wayland)",
+]
+
+
+[tool.pylint.messages_control]
+disable = [
+    "no-name-in-module",
+    "attribute-defined-outside-init",
+    "protected-access",
+    "invalid-name",
+    "no-value-for-parameter",
+    "wrong-import-position",
+    "import-outside-toplevel",
+    "line-too-long",
+    "logging-fstring-interpolation",
+    "unused-argument",
+    "unused-variable",
+    "unused-import",
+    "reimported",
+    "redefined-outer-name",
+    "broad-exception-caught",
+    "consider-using-f-string",
+    "unnecessary-lambda",
+    "cell-var-from-loop",
+    "raising-format-tuple",
+    "consider-using-dict-items",
+    "superfluous-parens",
+    "ungrouped-imports",
+    "wrong-import-order",
+    "use-implicit-booleaness-not-comparison-to-string",
+    "use-implicit-booleaness-not-comparison-to-zero",
+    "useless-parent-delegation",
+    "try-except-raise",
+    "unnecessary-ellipsis",
+    "global-statement",
+    "unnecessary-pass",
+    "inconsistent-return-statements",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "unspecified-encoding",
+    "subprocess-run-check",
+    "trailing-newlines",
+    "no-else-return",
+    "no-else-raise",
+    "no-else-continue",
+    "too-many-instance-attributes",
+    "too-many-arguments",
+    "too-many-locals",
+    "too-many-branches",
+    "too-many-statements",
+    "too-many-nested-blocks",
+    "too-many-return-statements",
+    "too-many-public-methods",
+    "too-few-public-methods",
+    "too-many-positional-arguments",
+    "too-many-lines",
+    "consider-using-dict-items",
+    "consider-using-generator",
+    "consider-using-min-builtin",
+    "consider-using-max-builtin",
+    "consider-using-in",
+    "consider-using-with",
+    "too-many-boolean-expressions",
+    "chained-comparison",
+    "not-callable",
+    "cyclic-import",
+    "duplicate-code",
+    "useless-return",
+]
+
+[tool.pylint.master]
+ignored-modules = ["PyQt6.*"]
+
+[tool.flake8]
+max-line-length = 88
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+extend-exclude = [
+    "gui/vendor",
+    "User_*",
+    ".venv",
+    "build",
+    "dist",
+    "dzgui",
+    "conftest.py",
+]
+
+[tool.black]
+target-version = ["py311"]
+
+[tool.ruff.lint]
+# Curated subset that complements (not replaces) pylint + flake8.
+# We keep pylint/flake8 in the pipeline; ruff is added for fast feedback on
+# a wider rule set and modernization hints.
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # isort
+    "UP",  # pyupgrade (modern Python syntax)
+    "B",   # flake8-bugbear (common bugs)
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific rules
+    "D",   # pydocstyle — PEP 257 docstring conventions (core/ + gui/ only)
+]
+ignore = [
+    "E501",  # line length — handled by black + flake8
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"gui/vendor/**" = ["ALL"]  # third-party code, never lint
+# PEP 257 (D rules) are enforced on the application source (core/, gui/).
+# Tests and packaging scripts are not part of the shipped API surface.
+"tests/**" = ["D"]
+"scripts/**" = ["D"]
+
+[tool.setuptools.packages.find]
+include = ["core*", "gui*"]
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.package-data]
+"*" = ["*.png", "*.jpg", "*.svg", "*.qss", "*.json", "*.yaml", "*.yml", "*.xml", "*.md", "LICENSE*", "LICENSE", "*.mmdb", "*.po", "*.mo", "*.pot"]
+"gui" = ["vendor/**/*"]
+"core.i18n" = ["locales/**/*", "dayzqt.pot"]
+

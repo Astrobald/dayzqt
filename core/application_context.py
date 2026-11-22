@@ -1,0 +1,127 @@
+"""Application context providing explicit dependency injection.
+
+A single, explicit composition root. Services are registered as factories
+and resolved lazily, with cycle detection and initialization tracking.
+
+Examples:
+    >>> from core.application_context import ApplicationContext
+    >>> ctx = ApplicationContext()
+    >>> ctx.register("preferences_controller", lambda c: PreferencesController(c.get("config_store")))
+    >>> prefs = ctx.get("preferences_controller")
+
+Notes:
+    - The ApplicationContext is NOT a singleton by default.
+    - Create one instance at application startup in gui/composition_root.py.
+    - Pass the context (or resolved services) to components that need them.
+
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+
+class CyclicDependencyError(Exception):
+    """Raised when a circular dependency is detected during service resolution."""
+
+
+class ApplicationContext:
+    """Explicit dependency injection container.
+
+    Services are registered with factory functions and resolved lazily.
+    Tracks initialization state to detect circular dependencies.
+
+    Attributes:
+        _factories: Mapping of service names to factory functions.
+        _instances: Cache of initialized service instances.
+        _initializing: Set of services currently being initialized
+                       (used for cycle detection).
+
+    """
+
+    def __init__(self) -> None:
+        """Initialize the ApplicationContext."""
+        self._factories: dict[str, Callable[[ApplicationContext], Any]] = {}
+        self._instances: dict[str, Any] = {}
+        self._initializing: set[str] = set()
+
+    def register(self, name: str, factory: Callable[[ApplicationContext], Any]) -> None:
+        """Register a service factory.
+
+        Args:
+            name: Unique service name.
+            factory: Callable that receives this context and returns the service.
+
+        Raises:
+            ValueError: If name is empty or factory is not callable.
+
+        """
+        if not name:
+            raise ValueError("Service name must not be empty.")
+        if not callable(factory):
+            raise ValueError(f"Factory for '{name}' must be callable.")
+        self._factories[name] = factory
+
+    def get(self, name: str) -> Any:
+        """Resolve a service by name.
+
+        Args:
+            name: Registered service name.
+
+        Returns:
+            The service instance.
+
+        Raises:
+            KeyError: If the service is not registered.
+            CyclicDependencyError: If a circular dependency is detected.
+
+        """
+        if name not in self._factories:
+            raise KeyError(
+                f"Service '{name}' is not registered. "
+                f"Registered services: {sorted(self._factories)}"
+            )
+
+        if name in self._instances:
+            return self._instances[name]
+
+        if name in self._initializing:
+            raise CyclicDependencyError(
+                f"Circular dependency detected while resolving '{name}'. "
+                f"Currently initializing: {sorted(self._initializing)}"
+            )
+
+        self._initializing.add(name)
+        try:
+            instance = self._factories[name](self)
+            self._instances[name] = instance
+            return instance
+        finally:
+            self._initializing.discard(name)
+
+    def get_initialized(self, name: str) -> Any | None:
+        """Return the cached instance, or None if never resolved.
+
+        Unlike ``get()``, this never invokes the factory, so it is safe
+        to call during shutdown without instantiating services.
+        """
+        return self._instances.get(name)
+
+    def has_service(self, name: str) -> bool:
+        """Return True if a service with this name is registered."""
+        return name in self._factories
+
+    def get_service_names(self) -> list[str]:
+        """Return all registered service names."""
+        return list(self._factories.keys())
+
+    def clear_cache(self) -> None:
+        """Clear initialized instances (useful in tests)."""
+        self._instances.clear()
+
+    def reset(self) -> None:
+        """Clear all registrations and cached instances."""
+        self._factories.clear()
+        self._instances.clear()
+        self._initializing.clear()

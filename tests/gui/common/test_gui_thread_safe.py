@@ -1,0 +1,238 @@
+"""Tests for the gui_thread_safe decorator."""
+
+from typing import Any
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from gui.common.gui_thread_safe import gui_thread_safe
+
+
+def _emit_immediately(payload: Any) -> None:
+    """Simulate the invoker delivering a payload synchronously."""
+    func, future = payload
+    try:
+        future.set_result(func())
+    except Exception as e:
+        future.set_exception(e)
+
+
+def _mock_invoker() -> MagicMock:
+    """Return a mock invoker whose signal executes payloads at once."""
+    invoker = MagicMock()
+    invoker.call_ready.emit.side_effect = _emit_immediately
+    return invoker
+
+
+class TestGuiThreadSafe:
+    """Tests for the gui_thread_safe decorator."""
+
+    def test_no_qapp_executes_directly(self) -> None:
+        """When QApplication.instance() returns None, method runs directly."""
+
+        @gui_thread_safe
+        def dummy(self: Any) -> str:
+            return "direct"
+
+        with patch(
+            "gui.common.gui_thread_safe.QApplication.instance",
+            return_value=None,
+        ):
+            assert dummy(None) == "direct"
+
+    def test_already_in_gui_thread_executes_directly(self) -> None:
+        """When already in the GUI thread, method runs directly."""
+
+        @gui_thread_safe
+        def dummy(self: Any, x: int) -> int:
+            return x * 2
+
+        mock_app = MagicMock()
+        gui_thread = MagicMock()
+        mock_app.thread.return_value = gui_thread
+
+        with (
+            patch(
+                "gui.common.gui_thread_safe.QApplication.instance",
+                return_value=mock_app,
+            ),
+            patch(
+                "PyQt6.QtCore.QThread.currentThread",
+                return_value=gui_thread,
+            ),
+        ):
+            assert dummy(None, 21) == 42
+
+    def test_queues_to_gui_thread_executes_via_invoker(self) -> None:
+        """When not in GUI thread, method is queued via the invoker signal."""
+
+        @gui_thread_safe
+        def dummy(self: Any, x: int) -> int:
+            return x * 2
+
+        mock_app = MagicMock()
+        gui_thread = MagicMock()
+        mock_app.thread.return_value = gui_thread
+
+        with (
+            patch(
+                "gui.common.gui_thread_safe.QApplication.instance",
+                return_value=mock_app,
+            ),
+            patch(
+                "PyQt6.QtCore.QThread.currentThread",
+                return_value=MagicMock(),
+            ),
+            patch(
+                "gui.common.gui_thread_safe._get_invoker",
+                return_value=_mock_invoker(),
+            ),
+        ):
+            assert dummy(None, 21) == 42
+
+    def test_queues_future_exception_propagates(self) -> None:
+        """Exception in execute_in_gui is set on the future and re-raised."""
+
+        @gui_thread_safe
+        def dummy(self: Any) -> str:
+            raise ValueError("from gui thread")
+
+        mock_app = MagicMock()
+        gui_thread = MagicMock()
+        mock_app.thread.return_value = gui_thread
+
+        with (
+            patch(
+                "gui.common.gui_thread_safe.QApplication.instance",
+                return_value=mock_app,
+            ),
+            patch(
+                "PyQt6.QtCore.QThread.currentThread",
+                return_value=MagicMock(),
+            ),
+            patch(
+                "gui.common.gui_thread_safe._get_invoker",
+                return_value=_mock_invoker(),
+            ),
+            pytest.raises(ValueError, match="from gui thread"),
+        ):
+            dummy(None)
+
+    def test_fallback_on_attribute_error(self) -> None:
+        """AttributeError in the try block triggers fallback to direct execution."""
+
+        @gui_thread_safe
+        def dummy(self: Any) -> str:
+            return "fallback"
+
+        with patch(
+            "gui.common.gui_thread_safe.QApplication.instance",
+            side_effect=AttributeError("no qapp"),
+        ):
+            assert dummy(None) == "fallback"
+
+    def test_fallback_on_runtime_error(self) -> None:
+        """RuntimeError in the try block triggers fallback to direct execution."""
+
+        @gui_thread_safe
+        def dummy(self: Any) -> str:
+            return "fallback"
+
+        with patch(
+            "gui.common.gui_thread_safe.QApplication.instance",
+            side_effect=RuntimeError("runtime issue"),
+        ):
+            assert dummy(None) == "fallback"
+
+    def test_fallback_on_os_error(self) -> None:
+        """OSError in the try block triggers fallback to direct execution."""
+
+        @gui_thread_safe
+        def dummy(self: Any) -> str:
+            return "fallback"
+
+        with patch(
+            "gui.common.gui_thread_safe.QApplication.instance",
+            side_effect=OSError("os issue"),
+        ):
+            assert dummy(None) == "fallback"
+
+    def test_fallback_on_value_error(self) -> None:
+        """ValueError in the try block triggers fallback to direct execution."""
+
+        @gui_thread_safe
+        def dummy(self: Any) -> str:
+            return "fallback"
+
+        with patch(
+            "gui.common.gui_thread_safe.QApplication.instance",
+            side_effect=ValueError("value issue"),
+        ):
+            assert dummy(None) == "fallback"
+
+    def test_fallback_on_type_error(self) -> None:
+        """TypeError in the try block triggers fallback to direct execution."""
+
+        @gui_thread_safe
+        def dummy(self: Any) -> str:
+            return "fallback"
+
+        with patch(
+            "gui.common.gui_thread_safe.QApplication.instance",
+            side_effect=TypeError("type issue"),
+        ):
+            assert dummy(None) == "fallback"
+
+    def test_preserves_function_metadata(self) -> None:
+        """The decorator preserves the wrapped function's name and docstring."""
+
+        @gui_thread_safe
+        def dummy(self: Any) -> str:
+            """My docstring."""
+            return "result"
+
+        assert dummy.__name__ == "dummy"
+        assert dummy.__doc__ == "My docstring."
+
+    def test_passes_args_and_kwargs(self) -> None:
+        """Args and kwargs are forwarded to the wrapped method."""
+
+        @gui_thread_safe
+        def dummy(self: Any, a: int, b: int, *, multiplier: int = 1) -> int:
+            return (a + b) * multiplier
+
+        with patch(
+            "gui.common.gui_thread_safe.QApplication.instance",
+            return_value=None,
+        ):
+            assert dummy(None, 3, 4, multiplier=10) == 70
+
+    def test_future_exception_caught_by_catch_block(self) -> None:
+        """Exceptions other than the listed ones in execute_in_gui propagate."""
+
+        @gui_thread_safe
+        def dummy(self: Any) -> str:
+            raise KeyError("unexpected")
+
+        mock_app = MagicMock()
+        gui_thread = MagicMock()
+        mock_app.thread.return_value = gui_thread
+
+        with (
+            patch(
+                "gui.common.gui_thread_safe.QApplication.instance",
+                return_value=mock_app,
+            ),
+            patch(
+                "PyQt6.QtCore.QThread.currentThread",
+                return_value=MagicMock(),
+            ),
+            patch(
+                "gui.common.gui_thread_safe._get_invoker",
+                return_value=_mock_invoker(),
+            ),
+            pytest.raises(KeyError),
+        ):
+            # KeyError is caught by the invoker's broad boundary and set on
+            # the future, which re-raises it for the caller.
+            dummy(None)

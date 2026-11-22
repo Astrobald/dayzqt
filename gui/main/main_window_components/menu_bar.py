@@ -1,0 +1,439 @@
+"""Menu bar management for the main window.
+
+This module owns the menu bar manager, including File, Settings, Tools,
+Theme, and Help menus with keyboard shortcuts and event handling.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+from PyQt6.QtGui import QAction, QActionGroup
+from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QMainWindow, QMenuBar, QWidget
+
+from core.i18n import _
+from core.utils.safe_logging import get_safe_logger
+from gui.common.theme_manager import get_available_themes
+
+logger = get_safe_logger(__name__)
+
+
+class IMenuBarManager:
+    """Interface for managing the main window menu bar."""
+
+    custom_menu_bar: QWidget | None
+
+    def setup_menu_bar(
+        self, main_window: QMainWindow, hide_native: bool = False
+    ) -> None:
+        """Set up the menu bar on the main window."""
+        raise NotImplementedError
+
+    def connect_settings_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the settings action handler."""
+        raise NotImplementedError
+
+    def connect_verify_files_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the verify files action handler."""
+        raise NotImplementedError
+
+    def connect_kill_dayz_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the kill dayz action handler."""
+        raise NotImplementedError
+
+    def connect_force_update_mods_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the force update mods action handler."""
+        raise NotImplementedError
+
+    def connect_clean_unused_mods_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the clean unused mods action handler."""
+        raise NotImplementedError
+
+    def connect_remove_acf_entry_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the remove acf entry action handler."""
+        raise NotImplementedError
+
+    def connect_toggle_console_tab_handler(
+        self, handler: Callable[[bool], None]
+    ) -> None:
+        """Connect the toggle console tab action handler."""
+        raise NotImplementedError
+
+    def connect_exit_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the exit action handler."""
+        raise NotImplementedError
+
+    def connect_theme_change_handler(self, handler: Callable[[str], None]) -> None:
+        """Connect the theme change action handler."""
+        raise NotImplementedError
+
+    def update_theme_checkmarks(self, current_theme: str) -> None:
+        """Update the theme menu checkmarks to reflect the current theme."""
+        raise NotImplementedError
+
+    def connect_about_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the about action handler."""
+        raise NotImplementedError
+
+    def connect_diagnostic_report_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the diagnostic report action handler."""
+        raise NotImplementedError
+
+    def set_console_tab_checked(self, checked: bool) -> None:
+        """Set the checked state of the console tab menu action."""
+        raise NotImplementedError
+
+
+class MenuBarManager(IMenuBarManager):
+    """Manages the main window menu bar with all application menus."""
+
+    def __init__(self, preferences_controller: Any | None = None) -> None:
+        """Initialize the menu bar manager."""
+        self.settings_handler: Callable[[], None] | None = None
+        self.verify_files_handler: Callable[[], None] | None = None
+        self.kill_dayz_handler: Callable[[], None] | None = None
+        self.force_update_mods_handler: Callable[[], None] | None = None
+        self.clean_unused_mods_handler: Callable[[], None] | None = None
+        self.remove_acf_entry_handler: Callable[[], None] | None = None
+        self.toggle_console_tab_handler: Callable[[bool], None] | None = None
+        self.exit_handler: Callable[[], None] | None = None
+        self.theme_change_handler: Callable[[str], None] | None = None
+        self.about_handler: Callable[[], None] | None = None
+        self.keyboard_shortcuts_handler: Callable[[], None] | None = None
+        self.diagnostic_report_handler: Callable[[], None] | None = None
+        self.theme_action_group: QActionGroup | None = None
+        self.show_console_tab_action: QAction | None = None
+        self.preferences_controller = preferences_controller
+        self.force_startup_refresh_checkbox: QCheckBox | None = None
+        self.custom_menu_bar: QWidget | None = None
+
+    def setup_menu_bar(
+        self, main_window: QMainWindow, hide_native: bool = False
+    ) -> None:
+        """Set up the menu bar with Settings, Tools, and Theme menus."""
+        menubar = main_window.menuBar()
+        if menubar is None:
+            return
+        if hide_native:
+            menubar.hide()
+            custom_menu_container = QWidget()
+            custom_menu_layout = QHBoxLayout(custom_menu_container)
+            custom_menu_layout.setContentsMargins(0, 0, 0, 0)
+            custom_menu_layout.setSpacing(0)
+            custom_menubar = QMenuBar()
+            custom_menu_layout.addWidget(custom_menubar)
+            self.custom_menu_bar = custom_menu_container
+            self._setup_menus_on_bar(custom_menubar)
+            return
+        menubar.show()
+        self._setup_menus_on_bar(menubar)
+
+    def _setup_menus_on_bar(self, menubar: QMenuBar) -> None:
+        """Set up menus on the given menu bar (native or custom)."""
+        file_menu = menubar.addMenu(_("File"))
+        if file_menu is not None:
+            exit_action = file_menu.addAction(_("Exit"))
+            if exit_action is not None:
+                exit_action.setShortcut("Ctrl+Q")
+                exit_action.setStatusTip(_("Exit the application"))
+                exit_action.setToolTip(
+                    _(
+                        "\U0001f6aa EXIT APPLICATION\n"
+                        "• Closes DayZQt\n"
+                        "• Saves current settings\n"
+                        "• Shortcut: Ctrl+Q"
+                    )
+                )
+                if self.exit_handler:
+                    exit_action.triggered.connect(self.exit_handler)
+
+        settings_menu = menubar.addMenu(_("Settings"))
+        if settings_menu is not None:
+            settings_action = settings_menu.addAction(_("Preferences..."))
+            if settings_action is not None and self.settings_handler:
+                settings_action.triggered.connect(self.settings_handler)
+
+        tools_menu = menubar.addMenu(_("Tools"))
+        if tools_menu is not None:
+            verify_action = tools_menu.addAction(_("Verify Game Files..."))
+            if verify_action is not None:
+                verify_action.setStatusTip(
+                    _("Verify DayZ game files integrity using Steam")
+                )
+                verify_action.setToolTip(
+                    _(
+                        "\U0001f50d VERIFY DAYZ GAME FILES INTEGRITY\n"
+                        "• Opens Steam's file verification dialog for DayZ\n"
+                        "• Compares all game files with Steam's database\n"
+                        "• Downloads and repairs any corrupted or missing files\n"
+                        "• Useful if you experience crashes or game errors\n"
+                        "• Equivalent to: Steam → DayZ → Properties → Local Files → Verify integrity\n\n"
+                        "Note: Steam client must be running and DayZ must be installed."
+                    )
+                )
+                if self.verify_files_handler:
+                    verify_action.triggered.connect(self.verify_files_handler)
+
+            stop_action = tools_menu.addAction(_("Stop DayZ Process"))
+            if stop_action is not None:
+                stop_action.setStatusTip(_("Stop all running DayZ processes"))
+                stop_action.setToolTip(
+                    _(
+                        "\U0001f6d1 STOP DAYZ PROCESS\n"
+                        "• Stops all running DayZ processes (DayZ_x64.exe, DayZ_BE.exe)\n"
+                        "• Uses Steam's clean stop method when possible\n"
+                        "• Useful if the game is frozen or stuck in the background\n"
+                        "• Use with caution: Unsaved progress in-game will be lost"
+                    )
+                )
+                if self.kill_dayz_handler:
+                    stop_action.triggered.connect(self.kill_dayz_handler)
+
+            tools_menu.addSeparator()
+
+            force_update_action = tools_menu.addAction(_("Force Update Local Mods"))
+            if force_update_action is not None:
+                force_update_action.setStatusTip(
+                    _("Force an update check for all installed mods")
+                )
+                force_update_action.setToolTip(
+                    _(
+                        "\U0001f504 FORCE UPDATE LOCAL MODS\n"
+                        "Forces all installed mods to check for updates from Steam Workshop.\n"
+                        "This bypasses the normal timestamp caching."
+                    )
+                )
+                if self.force_update_mods_handler:
+                    force_update_action.triggered.connect(
+                        self.force_update_mods_handler
+                    )
+
+            clean_unused_action = tools_menu.addAction(_("Clean Unused Mods"))
+            if clean_unused_action is not None:
+                clean_unused_action.setStatusTip(
+                    _("Remove unused mods (not required by favorite servers)")
+                )
+                clean_unused_action.setToolTip(
+                    _(
+                        "\U0001f9f9 CLEAN UNUSED MODS\n"
+                        "• Scans your installed mods\n"
+                        "• Identifies mods not required by favorite servers\n"
+                        "• Removes unused mods (preserves dependencies)\n"
+                        "• Helps free up disk space"
+                    )
+                )
+                if self.clean_unused_mods_handler:
+                    clean_unused_action.triggered.connect(
+                        self.clean_unused_mods_handler
+                    )
+
+            remove_acf_action = tools_menu.addAction(_("Remove ACF Entry"))
+            if remove_acf_action is not None:
+                remove_acf_action.setStatusTip(
+                    _("Remove a specific mod entry from the ACF file")
+                )
+                remove_acf_action.setToolTip(
+                    _(
+                        "\U0001f5d1\ufe0f REMOVE ACF ENTRY\n"
+                        "• Opens a dialog to enter a mod ID to remove from the ACF file\n"
+                        "• Creates a backup of the ACF file before modification\n"
+                        "• Useful for manually removing problematic mod entries\n"
+                        "• Requires the mod ID (numeric string)"
+                    )
+                )
+                if self.remove_acf_entry_handler:
+                    remove_acf_action.triggered.connect(self.remove_acf_entry_handler)
+
+            tools_menu.addSeparator()
+
+            force_mod_verification_action = tools_menu.addAction(
+                _("Force Mod Verification")
+            )
+            if force_mod_verification_action is not None:
+                force_mod_verification_action.setCheckable(True)
+                force_mod_verification_action.setStatusTip(
+                    _("Force mod verification on launch, bypassing cache")
+                )
+                force_mod_verification_action.setToolTip(
+                    _(
+                        "\U0001f50d FORCE MOD VERIFICATION\n"
+                        "• Bypasses local cache and fetches fresh data from Steam Workshop\n"
+                        "• Ensures maximum accuracy but significantly increases launch time\n"
+                        "• Requires stable internet connection\n"
+                        "• Updates local cache with latest mod information\n\n"
+                        "Use this when:\n"
+                        "• Experiencing mod-related launch failures\n"
+                        "• Suspecting cache corruption\n"
+                        "• After known Steam Workshop updates\n"
+                        "• First launch after system changes"
+                    )
+                )
+                if self.preferences_controller:
+                    force_mod_verification_action.setChecked(
+                        self.preferences_controller.get("force_mod_verification", False)
+                    )
+                    force_mod_verification_action.toggled.connect(
+                        self._on_force_mod_verification_toggled
+                    )
+
+            force_refresh_action = tools_menu.addAction(_("Force Startup Refresh"))
+            if force_refresh_action is not None:
+                force_refresh_action.setCheckable(True)
+                force_refresh_action.setStatusTip(
+                    _("Force refresh on startup, ignoring cache")
+                )
+                force_refresh_action.setToolTip(
+                    _(
+                        "\U0001f504 FORCE STARTUP REFRESH\n"
+                        "• Forces a complete refresh of all data on startup\n"
+                        "• Ignores cached server lists and mod information\n"
+                        "• Useful if you suspect data is stale or corrupted\n"
+                        "• May increase startup time temporarily"
+                    )
+                )
+                if self.preferences_controller:
+                    force_refresh_action.setChecked(
+                        self.preferences_controller.get(
+                            "force_refresh_on_startup", False
+                        )
+                    )
+                    force_refresh_action.toggled.connect(
+                        self._on_force_startup_refresh_toggled
+                    )
+                tools_menu.addSeparator()
+
+            self.show_console_tab_action = tools_menu.addAction(_("Show Console Tab"))
+            if self.show_console_tab_action is not None:
+                self.show_console_tab_action.setCheckable(True)
+                self.show_console_tab_action.setStatusTip(
+                    _("Toggle visibility of the Console tab for application logs")
+                )
+                self.show_console_tab_action.setToolTip(
+                    _(
+                        "\U0001f5a5\ufe0f SHOW CONSOLE TAB\n"
+                        "• Toggles the visibility of the Console tab.\n"
+                        "• When enabled, a Console tab will display application logs.\n"
+                        "• When disabled, logs are only visible in the terminal/command prompt."
+                    )
+                )
+                if self.toggle_console_tab_handler:
+                    toggle_handler = self.toggle_console_tab_handler
+                    self.show_console_tab_action.triggered.connect(toggle_handler)
+
+        self._setup_theme_menu(menubar)
+
+        help_menu = menubar.addMenu(_("Help"))
+        if help_menu is not None:
+            about_action = help_menu.addAction(_("About"))
+            if about_action is not None:
+                about_action.setStatusTip(_("Show information about DayZQt"))
+                if self.about_handler:
+                    about_action.triggered.connect(self.about_handler)
+
+            shortcuts_action = help_menu.addAction(_("Keyboard Shortcuts"))
+            if shortcuts_action is not None:
+                shortcuts_action.setStatusTip(_("Show keyboard shortcuts"))
+                if self.keyboard_shortcuts_handler:
+                    shortcuts_action.triggered.connect(self.keyboard_shortcuts_handler)
+
+            diagnostic_action = help_menu.addAction(_("Save Diagnostic Report"))
+            if diagnostic_action is not None:
+                diagnostic_action.setStatusTip(_("Save a diagnostic report to a file"))
+                if self.diagnostic_report_handler:
+                    diagnostic_action.triggered.connect(self.diagnostic_report_handler)
+
+    def _setup_theme_menu(self, menubar: QMenuBar) -> None:
+        """Set up the theme menu directly in the menu bar."""
+        theme_menu = menubar.addMenu(_("Theme"))
+        if theme_menu is not None:
+            self.theme_action_group = QActionGroup(theme_menu)
+            self.theme_action_group.setExclusive(True)
+            available_themes = get_available_themes()
+            for theme in available_themes:
+                action = theme_menu.addAction(theme)
+                if action is not None:
+                    action.setCheckable(True)
+                    self.theme_action_group.addAction(action)
+                    if self.theme_change_handler is not None:
+                        action.triggered.connect(
+                            lambda checked, t=theme: (
+                                self.theme_change_handler(t)
+                                if self.theme_change_handler
+                                else None
+                            )
+                        )
+            theme_menu.setToolTip(_("Select application theme"))
+
+    def update_theme_checkmarks(self, current_theme: str) -> None:
+        """Update the checkmarks in the theme menu to reflect the current theme."""
+        if self.theme_action_group is not None:
+            for action in self.theme_action_group.actions():
+                action.setChecked(action.text() == current_theme)
+
+    def connect_settings_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the settings action handler."""
+        self.settings_handler = handler
+
+    def connect_verify_files_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the verify files action handler."""
+        self.verify_files_handler = handler
+
+    def connect_kill_dayz_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the kill dayz action handler."""
+        self.kill_dayz_handler = handler
+
+    def connect_force_update_mods_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the force update mods action handler."""
+        self.force_update_mods_handler = handler
+
+    def connect_clean_unused_mods_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the clean unused mods action handler."""
+        self.clean_unused_mods_handler = handler
+
+    def connect_remove_acf_entry_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the remove acf entry action handler."""
+        self.remove_acf_entry_handler = handler
+
+    def connect_toggle_console_tab_handler(
+        self, handler: Callable[[bool], None]
+    ) -> None:
+        """Connect the toggle console tab action handler."""
+        self.toggle_console_tab_handler = handler
+
+    def connect_exit_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the exit action handler."""
+        self.exit_handler = handler
+
+    def connect_theme_change_handler(self, handler: Callable[[str], None]) -> None:
+        """Connect the theme change action handler."""
+        self.theme_change_handler = handler
+
+    def connect_about_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the about action handler."""
+        self.about_handler = handler
+
+    def connect_keyboard_shortcuts_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the keyboard shortcuts action handler."""
+        self.keyboard_shortcuts_handler = handler
+
+    def connect_diagnostic_report_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the diagnostic report action handler."""
+        self.diagnostic_report_handler = handler
+
+    def set_console_tab_checked(self, checked: bool) -> None:
+        """Set the checked state of the console tab menu action."""
+        if self.show_console_tab_action:
+            self.show_console_tab_action.setChecked(checked)
+
+    def _on_force_startup_refresh_toggled(self, checked: bool) -> None:
+        """Persist the force-refresh-on-startup preference."""
+        if self.preferences_controller:
+            self.preferences_controller.set("force_refresh_on_startup", checked)
+            self.preferences_controller.save_config()
+
+    def _on_force_mod_verification_toggled(self, checked: bool) -> None:
+        """Persist the force-mod-verification preference."""
+        if self.preferences_controller:
+            self.preferences_controller.set("force_mod_verification", checked)
+            self.preferences_controller.save_config()

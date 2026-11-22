@@ -1,0 +1,157 @@
+# Packaging Guide for Arch Linux
+
+This document explains how to build Debian (.deb) and Fedora (.rpm) packages from an Arch Linux environment.
+
+---
+
+## Table of Contents
+
+1. [Prerequisites](#prerequisites)
+2. [Debian Package (.deb)](#debian-package-deb)
+3. [RPM Package (.rpm)](#rpm-package-rpm)
+4. [Version Synchronization](#version-synchronization)
+
+---
+
+## Prerequisites
+
+Before building packages, ensure you have the correct version synchronized across all packaging files:
+
+```bash
+# Verify version consistency
+echo "pyproject.toml: $(grep '^version' pyproject.toml)"
+echo "PKGBUILD:       $(grep '^pkgver' PKGBUILD)"
+echo "debian/changelog: $(head -1 debian/changelog)"
+```
+
+---
+
+## Debian Package (.deb)
+
+To build a Debian package under Arch Linux, you need to create an isolated Debian environment using `sbuild` or `pbuilder`.
+
+### Option 1: Using sbuild (Recommended)
+
+```bash
+# 1. Install dependencies
+sudo pacman -S sbuild debootstrap schroot
+
+# 2. Create development chroot
+sudo sbuild-createchroot --include=eatmydata,ccache unstable /tmp/chroot-unstable http://deb.debian.org/debian
+
+# 3. Build the package
+make deb
+```
+
+### Option 2: Using Docker/Podman
+
+```bash
+# 1. Create a Debian container and mount the project
+podman run -it --rm -v $(pwd):/src debian:bookworm bash
+
+# 2. Inside the container
+cd /src
+apt update && apt install -y python3 python3-pip python3-setuptools devscripts debhelper
+dpkg-buildpackage -us -uc -b
+
+# 3. The .deb file will be returned in the mounted volume
+```
+
+### Option 3: Manual chroot setup
+
+```bash
+# 1. Create minimal Debian environment
+sudo debootstrap --arch=amd64 bookworm /var/lib/schroot/chroots/bookworm http://deb.debian.org/debian
+
+# 2. Configure schroot
+sudo sh -c 'echo "[bookworm]
+type=directory
+directory=/var/lib/schroot/chroots/bookworm
+root=/var/lib/schroot/chroots/bookworm
+personality=linux
+" > /etc/schroot/chroot.d/bookworm.conf'
+
+# 3. Build
+schroot -c bookworm -u root -- apt update
+schroot -c bookworm -u root -- mk-build-deps --install --remove debian/control
+schroot -c bookworm -c . dpkg-buildpackage -us -uc -b
+```
+
+### Verification
+
+```bash
+# Check the built package
+ls -la ../dayzqt_*.deb
+dpkg-deb -c ../dayzqt_*.deb
+```
+
+---
+
+## RPM Package (.rpm)
+
+To build an RPM package under Arch Linux, use `mock` to create a clean Fedora/CentOS build environment.
+
+### Setup
+
+```bash
+# 1. Install dependencies
+sudo pacman -S mock rpkg
+
+# 2. Add user to mock group
+sudo usermod -a -G mock $USER
+
+# 3. Refresh group membership
+newgrp mock
+```
+
+### Building
+
+```bash
+# Option 1: Using rpkg (Recommended)
+rpkg build --nowait
+
+# Option 2: Using mock directly
+rpmbuild -ba dayzqt.spec --define "_topdir $(pwd)"
+
+# Option 3: Via Makefile
+make rpm
+```
+
+### Troubleshooting
+
+```bash
+# Check mock configurations
+sudo ls -la /etc/mock/
+
+# Clean mock cache
+mock -r fedora-rawhide-x86_64 --scrub-all
+
+# Check disk space
+df -h /var/cache/mock
+```
+
+### Expected RPM location
+
+After successful build, the RPM will be available in:
+- `~/rpmbuild/RPMS/noarch/` (direct build)
+- Current directory (Makefile build)
+
+---
+
+## Version Synchronization
+
+Automatically synchronize version numbers across all packaging files:
+
+```bash
+# Run version update script
+python scripts/update_version/update_version.py
+
+# Or via Makefile
+make update-version
+```
+
+This script reads the version from `pyproject.toml` and updates:
+- `PKGBUILD` → `pkgver=X.Y.Z`
+- `debian/changelog` → `dayzqt (X.Y.Z-1) unstable`
+- `dayzqt.spec` → `Version: X.Y.Z`
+- `gui/main/about_dialog.py` → version is read dynamically from `pyproject.toml` (no manual edit required)

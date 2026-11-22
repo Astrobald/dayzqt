@@ -1,0 +1,46 @@
+/* Custom Title Bar Styles */
+/* Dynamic placeholders: {bg_color}, {text_color} */
+
+CustomTitleBar {{
+    background-color: {bg_color};
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}}
+
+QLabel {{
+    color: {text_color};
+    background-color: transparent;
+}}
+
+QPushButton {{
+    background-color: transparent;
+    border: none;
+    color: {text_color};
+    font-weight: bold;
+    border-radius: 0;
+}}
+
+QPushButton:hover {{
+    background-color: rgba(255, 255, 255, 0.1);
+}}
+
+QPushButton:pressed {{
+    background-color: rgba(0, 0, 0, 0.1);
+}}
+
+/* Close button special styling */
+QPushButton#closeButton {{
+    background-color: transparent;
+    border: none;
+    color: {text_color};
+    font-weight: bold;
+}}
+
+QPushButton#closeButton:hover {{
+    background-color: #e81123;
+    color: #ffffff;
+}}
+
+QPushButton#closeButton:pressed {{
+    background-color: #c50f1f;
+    color: #ffffff;
+}}

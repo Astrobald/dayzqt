@@ -1,0 +1,133 @@
+"""Tests for gui.common.toast_notification."""
+
+from __future__ import annotations
+
+import pytest
+from PyQt6.QtWidgets import QApplication, QWidget
+
+from gui.common.toast_notification import (
+    _LEVEL_STYLES,
+    ToastLevel,
+    ToastManager,
+    show_toast,
+)
+
+
+@pytest.fixture
+def fresh_manager() -> ToastManager:
+    """Reset the singleton between tests."""
+    ToastManager.reset()
+    mgr = ToastManager.instance()
+    return mgr
+
+
+@pytest.mark.qt_test
+def test_show_creates_widget(fresh_manager: ToastManager, qapp: object) -> None:
+    toast = fresh_manager.show("Hello", ToastLevel.INFO)
+    assert toast is not None
+    # The widget was added to the manager stack
+    assert toast in fresh_manager._stack
+
+
+@pytest.mark.qt_test
+def test_default_level_is_info(fresh_manager: ToastManager, qapp: object) -> None:
+    toast = fresh_manager.show("Default")
+    # Just ensure the widget was created without raising
+    assert toast is not None
+
+
+@pytest.mark.qt_test
+def test_each_level_has_icon_and_color(
+    fresh_manager: ToastManager, qapp: object
+) -> None:
+    for level in ToastLevel:
+        toast = fresh_manager.show(f"msg-{level.name}", level)
+        # The stylesheet must contain the level's background color
+        assert _LEVEL_STYLES[level]["bg"] in toast.styleSheet()
+
+
+@pytest.mark.qt_test
+def test_stack_contains_multiple_toasts(
+    fresh_manager: ToastManager, qapp: object
+) -> None:
+    fresh_manager.show("a")
+    fresh_manager.show("b")
+    fresh_manager.show("c")
+    assert len(fresh_manager._stack) == 3
+
+
+@pytest.mark.qt_test
+def test_toast_removed_when_destroyed(
+    fresh_manager: ToastManager, qapp: object
+) -> None:
+    toast = fresh_manager.show("transient")
+    assert toast in fresh_manager._stack
+    toast.stop()  # triggers close, eventually destroyed
+    # Force the manager's destroyed callback to run
+    fresh_manager._on_destroyed(toast)
+    assert toast not in fresh_manager._stack
+
+
+@pytest.mark.qt_test
+def test_show_toast_convenience(fresh_manager: ToastManager, qapp: object) -> None:
+    toast = show_toast("Quick", ToastLevel.SUCCESS)
+    assert toast is not None
+    assert toast in fresh_manager._stack
+
+
+@pytest.mark.qt_test
+def test_position_uses_parent_geometry(
+    fresh_manager: ToastManager, qapp: QApplication
+) -> None:
+    parent = QWidget()
+    parent.resize(800, 600)
+    parent.move(0, 0)
+    parent.show()
+    qapp.processEvents()
+    toast = fresh_manager.show("positioned", parent=parent)
+    qapp.processEvents()
+    # The toast is a top-level window anchored to the parent's *window*: it must
+    # land inside the parent window's frame, not over an inner child widget.
+    window = parent.window()
+    assert window is not None
+    window_frame = window.frameGeometry()
+    assert toast.x() < window_frame.right()
+    assert toast.y() < window_frame.bottom()
+    # And it is bounded to the toast width so it can never become a huge block.
+    assert toast.width() == 360
+    parent.close()
+
+
+@pytest.mark.qt_test
+def test_toast_anchors_to_parent_window_not_child(
+    fresh_manager: ToastManager, qapp: QApplication
+) -> None:
+    """A toast must be anchored to the top-level window, not to a child widget.
+
+    Parenting a Tool window to an inner widget pins an opaque block over that
+    widget's own area (the green block reported at the bottom of the mods
+    panel), so the anchor has to be the real window.
+    """
+    window = QWidget()
+    window.resize(800, 600)
+    child = QWidget(window)
+    child.setGeometry(10, 400, 780, 100)
+    window.show()
+    qapp.processEvents()
+    toast = fresh_manager.show("anchored", parent=child)
+    qapp.processEvents()
+    assert toast.window() is not child
+    # The toast sits below the child, inside the window's bottom area.
+    assert toast.y() + toast.height() <= window.frameGeometry().bottom()
+    window.close()
+
+
+@pytest.mark.qt_test
+def test_falls_back_to_screen_when_no_parent(
+    fresh_manager: ToastManager, qapp: object
+) -> None:
+    toast = fresh_manager.show("no parent")
+    # The toast must still be created and visible
+    assert toast is not None
+    # The widget was added to the manager stack
+    assert toast in fresh_manager._stack

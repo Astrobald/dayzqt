@@ -1,0 +1,7 @@
+dayzqt (0.1.0b1-1) unstable; urgency=medium
+
+  * Renamed to DayZQt
+  * Modern launcher for DayZ with server browser and mod management
+  * Geolocation service with MaxMind and RIR lookup support
+
+ -- DayZQt Team  Fri, 24 Apr 2026 00:00:00 +0000
