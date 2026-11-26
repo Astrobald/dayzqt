@@ -10,7 +10,7 @@ This directory contains third-party libraries that have been integrated into the
 - **Copyright**: (c) 2020 Gabriel Huber
 - **License**: MIT License
 - **License File**: `licenses/python-a2s_LICENSE`
-- **Implementation**: Reimplemented in `core/services/servers/a2s_query_service.py`
+- **Implementation**: Reimplemented in `core/services/servers/` (A2S protocol modules; see `core/services/servers/A2S_INTEGRATION_README.md`)
 
 ### dayzquery (Inspired Implementation)
 - **Original Repository**: https://github.com/Yepoleb/dayzquery
@@ -18,7 +18,7 @@ This directory contains third-party libraries that have been integrated into the
 - **Copyright**: (c) 2022 Gabriel Huber
 - **License**: MIT License
 - **License File**: `licenses/dayzquery_LICENSE`
-- **Implementation**: Reimplemented in `core/services/servers/a2s_query_service.py`
+- **Implementation**: Reimplemented in `core/services/servers/` (A2S protocol modules; see `core/services/servers/A2S_INTEGRATION_README.md`)
 
 ### DB-IP Country Lite Database
 - **Source**: https://db-ip.com/db/download/ip-to-country-lite
@@ -123,11 +123,12 @@ gui/
 │       └── IP-API_LICENSE        # IP-API.com Terms of Service
 ├── common/                       # Common GUI components
 │   └── theme_manager.py         # Theme management system
-└── themes/                       # Theme files
-    ├── dayzqt.json       # Custom DayZ theme
-    ├── dracula.json             # Dracula theme
-    ├── blender.json             # Blender theme
-    └── ... (all other themes)
+├── theme/                        # Theme engine
+│   ├── theme_registry.py        # Theme discovery and resolution
+│   ├── colors.py                # ThemePalette color definitions
+│   └── ...                      # Palette engine, factory, stylesheet builder
+└── resources/themes/            # Bundled color themes (JSON)
+    └── *.json                   # e.g. brume.json
 ```
 
 ## Maintenance

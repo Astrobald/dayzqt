@@ -13,9 +13,7 @@ the steps below.
 ```
 gui/resources/
 ├── images/
-│   ├── dayzqt_512.png      ← THE source image (logo + icon). Edit this one.
-│   ├── dayzqt_logo.png     ← not referenced by the code (kept for packaging)
-│   └── dayzqt.png          ← not referenced by the code (kept for packaging)
+│   └── dayzqt_512.png      ← THE source image (logo + icon). Edit this one.
 ├── icons/
 │   └── hicolor/<size>x<size>/apps/dayzqt.png   ← generated desktop icons
 ├── styles/
