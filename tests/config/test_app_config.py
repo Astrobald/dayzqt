@@ -789,13 +789,18 @@ class TestAppConfigRemainingBranches:
         assert any("STEAM_PATH" in e for e in errors)
 
     def test_validate_config_path_outside_home(self, tmp_path: Path) -> None:
-        # existing dir outside home -> outside-home error
+        # existing dir outside home is now accepted: installs may live
+        # under /opt, /mnt or network mounts.
         outside = tmp_path / "outside_dir"
         outside.mkdir()
+        assert AppConfig.validate_config({"steam_path": str(outside)}) is True
+
+    def test_validate_config_path_filesystem_root_rejected(self) -> None:
+        root = Path("/").resolve()
         with pytest.raises(ConfigError) as exc:
-            AppConfig.validate_config({"steam_path": str(outside)})
+            AppConfig.validate_config({"steam_path": str(root)})
         errors = exc.value.details["errors"]
-        assert any("outside the user's home" in e for e in errors)
+        assert any("filesystem root" in e for e in errors)
 
     def test_validate_config_path_not_a_directory(self, tmp_path: Path) -> None:
         # existing file -> not a directory error (use path inside home? file

@@ -784,14 +784,13 @@ class AppConfig:
                 try:
                     resolved = p.resolve()
 
-                    # For existing paths, also check they don't escape reasonable boundaries
-                    if p.exists():
-                        home = Path.home().resolve()
-                        # For path fields, we expect them to be under the user's home directory
-                        if not resolved.is_relative_to(home):
-                            errors.append(
-                                f"Field '{field}' resolves to a path outside the user's home directory: {_sanitize_path_for_error(resolved)}"
-                            )
+                    # Paths may live anywhere on the filesystem (e.g. /opt,
+                    # /mnt, network mounts): only reject the filesystem root,
+                    # which is never a valid install directory.
+                    if resolved == Path(resolved.anchor):
+                        errors.append(
+                            f"Field '{field}' resolves to the filesystem root, which is not a valid install directory"
+                        )
                 except (OSError, ValueError) as e:
                     errors.append(
                         f"Field '{field}' contains invalid path that cannot be resolved: {e}"
