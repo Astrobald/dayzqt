@@ -140,6 +140,18 @@ class TestGetCountry:
         assert result == "FR"
         assert "1.2.3.4" in parent._coordinate_cache
 
+    def test_offline_cache_disabled_bypasses_sqlite(self, parent: MagicMock) -> None:
+        """use_offline_geolocation_cache=False skips SQLite read and write."""
+        prefs = MagicMock()
+        prefs.get.return_value = False
+        parent._active_lookup.get_country.return_value = "DE"
+        lookup = LookupSection(parent)
+        with patch.object(GeolocationService, "_preferences_controller", prefs):
+            result = lookup.get_country("1.2.3.4")
+        assert result == "DE"
+        parent._cache.get_country.assert_not_called()
+        parent._cache.set_country.assert_not_called()
+
 
 class TestEstimateBatchAsyncOnline:
     """Tests for the online path of estimate_countries_batch_async."""

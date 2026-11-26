@@ -306,6 +306,10 @@ class MenuBarManager(IMenuBarManager):
             self.show_console_tab_action = tools_menu.addAction(_("Show Console Tab"))
             if self.show_console_tab_action is not None:
                 self.show_console_tab_action.setCheckable(True)
+                if self.preferences_controller:
+                    self.show_console_tab_action.setChecked(
+                        bool(self.preferences_controller.get("show_console_tab", True))
+                    )
                 self.show_console_tab_action.setStatusTip(
                     _("Toggle visibility of the Console tab for application logs")
                 )
@@ -364,6 +368,11 @@ class MenuBarManager(IMenuBarManager):
                             )
                         )
             theme_menu.setToolTip(_("Select application theme"))
+            if self.preferences_controller is not None:
+                current_theme = str(
+                    self.preferences_controller.get("theme_mode", "Dark")
+                )
+                self.update_theme_checkmarks(current_theme)
 
     def update_theme_checkmarks(self, current_theme: str) -> None:
         """Update the checkmarks in the theme menu to reflect the current theme."""

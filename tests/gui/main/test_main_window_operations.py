@@ -32,6 +32,12 @@ from gui.main.main_window_operations.acf_management_handler import (
 )
 
 
+def _run_coro_and_return_task(coro: Any) -> Any:
+    """Run the coroutine synchronously and return a task-like sentinel."""
+    asyncio.run(coro)
+    return MagicMock()
+
+
 def _make_append_log() -> tuple[list[str], Any]:
     """Return (messages_list, log_func) that records every call."""
     messages: list[str] = []
@@ -957,7 +963,7 @@ class TestModOperationsForceUpdateCoverage:
             ),
             patch(
                 "core.utils.async_helpers.safe_create_task",
-                side_effect=lambda coro: asyncio.run(coro),
+                side_effect=_run_coro_and_return_task,
             ),
         ):
             handler.on_force_update_mods_clicked(parent=MagicMock())
@@ -988,7 +994,7 @@ class TestModOperationsForceUpdateCoverage:
             ),
             patch(
                 "core.utils.async_helpers.safe_create_task",
-                side_effect=lambda coro: asyncio.run(coro),
+                side_effect=_run_coro_and_return_task,
             ),
         ):
             handler.on_force_update_mods_clicked(parent=MagicMock())
@@ -1025,6 +1031,31 @@ class TestModOperationsForceUpdateCoverage:
             "force_update"
         )
         assert any("Failed to initiate force update" in m for m in messages)
+
+    def test_on_force_update_task_none_releases_lock(
+        self, mod_operations_handler: Any
+    ) -> None:
+        """safe_create_task returning None must not leak the operation lock."""
+        handler, messages, _ = mod_operations_handler
+        handler._mod_lock_service.is_operation_in_progress.return_value = False
+        handler._mod_lock_service.acquire_operation_lock.return_value = True
+
+        with (
+            patch(
+                "gui.main.main_window_operations.mod_operations_handler.DialogFactory.question",
+                return_value=QMessageBox.StandardButton.Yes,
+            ),
+            patch(
+                "core.utils.async_helpers.safe_create_task",
+                return_value=None,
+            ),
+        ):
+            handler.on_force_update_mods_clicked(parent=MagicMock())
+
+        handler._mod_lock_service.release_operation_lock.assert_called_once_with(
+            "force_update"
+        )
+        assert any("no event loop" in m for m in messages)
 
 
 @pytest.mark.qt_test

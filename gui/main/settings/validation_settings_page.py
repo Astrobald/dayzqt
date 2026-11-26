@@ -381,7 +381,8 @@ class ValidationSettingsPage(BaseSettingsPage):
         Args:
             title: The title of the message box.
             message: The message text to display.
-            message_type: The type of message ('warning', 'error', or 'information').
+            message_type: The type of message ('warning', 'error'/'critical',
+                or 'information').
 
         """
         self._show_message(title, message, message_type)
@@ -392,13 +393,14 @@ class ValidationSettingsPage(BaseSettingsPage):
         Args:
             title: The title of the message box.
             message: The message text to display.
-            message_type: The type of message ('warning', 'error', or 'information').
+            message_type: The type of message ('warning', 'error'/'critical',
+                or 'information').
 
         """
         icon = QMessageBox.Icon.Information
         if message_type == "warning":
             icon = QMessageBox.Icon.Warning
-        elif message_type == "error":
+        elif message_type in ("error", "critical"):
             icon = QMessageBox.Icon.Critical
 
         if icon == QMessageBox.Icon.Warning:

@@ -59,7 +59,11 @@ class LookupSection:
             else:
                 self.parent._coordinate_cache.pop(ip, None)
 
-        cached_country: str | None = self.parent._cache.get_country(ip)
+        cached_country: str | None = (
+            self.parent._cache.get_country(ip)
+            if self._offline_cache_enabled()
+            else None
+        )
         if cached_country:
             coords = self.parent._country_coordinates.get(cached_country)
             if coords:
@@ -72,7 +76,8 @@ class LookupSection:
         try:
             active_country: str | None = self.parent._active_lookup.get_country(ip)
             if active_country:
-                self.parent._cache.set_country(ip, active_country)
+                if self._offline_cache_enabled():
+                    self.parent._cache.set_country(ip, active_country)
                 coords = self.parent._country_coordinates.get(active_country)
                 if coords:
                     self.parent._coordinate_cache[ip] = (
@@ -111,7 +116,11 @@ class LookupSection:
                         continue
                     self.parent._coordinate_cache.pop(ip, None)
 
-                country: str | None = self.parent._cache.get_country(ip)
+                country: str | None = (
+                    self.parent._cache.get_country(ip)
+                    if self._offline_cache_enabled()
+                    else None
+                )
                 if country:
                     results[ip] = country
                     coords = self.parent._country_coordinates.get(country)
@@ -129,7 +138,8 @@ class LookupSection:
                 )
                 for ip, country in batch_results.items():
                     if country:
-                        self.parent._cache.set_country(ip, country)
+                        if self._offline_cache_enabled():
+                            self.parent._cache.set_country(ip, country)
                         coords = self.parent._country_coordinates.get(country)
                         if coords:
                             self.parent._coordinate_cache[ip] = (
@@ -156,6 +166,26 @@ class LookupSection:
         except EXPECTED_ERRORS as e:
             logger.error(f"Failed to estimate countries batch: {e}")
             return {ip: None for ip in ips}
+
+    @staticmethod
+    def _offline_cache_enabled() -> bool:
+        """Whether the persistent offline geo cache may be read/written.
+
+        Mirrors the "Use Offline Geolocation Cache" setting; defaults to
+        enabled when no preferences controller is registered.
+        """
+        try:
+            from core.services.geolocation.geolocation_service.main import (
+                GeolocationService,
+            )
+
+            preferences = GeolocationService._preferences_controller
+            if preferences is None:
+                return True
+            return bool(preferences.get("use_offline_geolocation_cache", True))
+        except (ImportError, AttributeError, KeyError) as e:
+            logger.debug(f"Could not get offline cache preference: {e}")
+        return True
 
     @staticmethod
     def _is_online_geo_enabled() -> bool:

@@ -137,6 +137,7 @@ class GeneralSettingsPage(BaseSettingsPage):
 
         # Connect signal to update checkbox state when log level changes
         self.log_level_combo.currentTextChanged.connect(self._on_log_level_changed)
+        self.log_redact_paths_checkbox.toggled.connect(self._on_redact_paths_toggled)
 
         # Application UI section
         self.ui_group = QGroupBox(_("Application UI"))
@@ -414,6 +415,15 @@ class GeneralSettingsPage(BaseSettingsPage):
         ) or self.log_redact_paths_checkbox.isChecked()
         set_redact_paths_setting(effective_redact)
 
+    def _on_redact_paths_toggled(self, checked: bool) -> None:
+        """Apply the sanitization setting when the checkbox is toggled.
+
+        Only reachable in DEBUG mode (the checkbox is disabled otherwise),
+        where the user controls whether sensitive paths are redacted.
+        """
+        is_debug_mode = self.log_level_combo.currentText() == "DEBUG"
+        set_redact_paths_setting((not is_debug_mode) or checked)
+
     def load_config(self, preferences_controller: "IPreferencesController") -> None:
         """Load configuration values into the UI controls.
 
@@ -443,7 +453,11 @@ class GeneralSettingsPage(BaseSettingsPage):
         log_redact_paths = preferences_controller.get(
             "LOG_REDACT_PATHS", DefaultConfig.LOG_REDACT_PATHS
         )
+        # Block signals so the programmatic update does not re-trigger
+        # _on_redact_paths_toggled; the explicit call below owns the state.
+        self.log_redact_paths_checkbox.blockSignals(True)
         self.log_redact_paths_checkbox.setChecked(log_redact_paths)
+        self.log_redact_paths_checkbox.blockSignals(False)
 
         # Enable the checkbox only in DEBUG mode for user control
         # In non-DEBUG mode, sanitization is always enabled for security

@@ -395,8 +395,10 @@ class SteamSettingsPage(BaseSettingsPage):
             return
         preferences_controller.set(USER_STEAM_ID, steam_id)
 
-        preferences_controller.set(STEAM_PATH, self.steam_path_edit.text())
-        preferences_controller.set(STEAMAPPS_PATH, self.steamapps_path_edit.text())
+        preferences_controller.set(STEAM_PATH, self.steam_path_edit.text().strip())
+        preferences_controller.set(
+            STEAMAPPS_PATH, self.steamapps_path_edit.text().strip()
+        )
         preferences_controller.set(GAME_PATH, self.dayz_path_edit.text().strip())
         preferences_controller.set(
             "use_direct_launch", self.use_direct_launch_checkbox.isChecked()

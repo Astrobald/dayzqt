@@ -310,14 +310,6 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
         # Apply initial theme
         self.theme_controller.apply_initial_theme()
 
-        # Update menu checkmarks for initial theme
-        initial_theme = self.preferences_controller.get("theme_mode", "Dark")
-        self.menu_bar_manager.update_theme_checkmarks(initial_theme)
-
-        # Set initial state for console tab checkbox
-        show_console = self.preferences_controller.get("show_console_tab", True)
-        self.menu_bar_manager.set_console_tab_checked(show_console)
-
         # Setup keyboard shortcuts
         self._keyboard_shortcut_handler = KeyboardShortcutHandler(self)
         self._keyboard_shortcut_handler.setup()

@@ -205,7 +205,12 @@ class ModOperationsHandler:
                         self._status_bar_manager.end_busy()
                     self._mod_lock_service.release_operation_lock("force_update")
 
-            safe_create_task(run_force_update())
+            task = safe_create_task(run_force_update())
+            if task is None:
+                self._mod_lock_service.release_operation_lock("force_update")
+                self._append_log(
+                    _("\u274c Failed to start force update: no event loop")
+                )
 
         except (KeyError, AttributeError, RuntimeError) as e:
             self._mod_lock_service.release_operation_lock("force_update")
