@@ -8,7 +8,7 @@ safety helpers) without performing any real network or browser operations.
 from __future__ import annotations
 
 from typing import Any, cast
-from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from PyQt6.QtCore import QThreadPool
@@ -1163,16 +1163,6 @@ def test_on_mod_query_progress(widget: SelectedServerWidget) -> None:
 
 
 # UI helper methods (789-828)
-
-
-def test_get_current_server_data(widget: SelectedServerWidget) -> None:
-    with patch.object(
-        type(widget._controller),
-        "current_selected_server_full_data",
-        new_callable=PropertyMock,
-        return_value={"id": "1"},
-    ):
-        assert widget.get_current_server_data() == {"id": "1"}
 
 
 def test_update_theme(widget: SelectedServerWidget) -> None:

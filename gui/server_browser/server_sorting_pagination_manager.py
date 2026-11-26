@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
+from core.config.default_config import DefaultConfig
 from core.i18n import _
 from core.services.geolocation.country_resolver import CountryResolver
 from core.utils.safe_logging import get_safe_logger
@@ -74,6 +75,10 @@ class ServerSortingPaginationManager:
             preferences_controller.get(self.PREF_SERVER_MAX_PAGES, 200)
         )
 
+        # Last (enabled, interval) pair applied to the refresh timer, so
+        # unrelated preference saves do not restart the countdown.
+        self._auto_refresh_state: tuple[bool, int] | None = None
+
         # Listen for preference changes to reload configuration
         preferences_controller.config_saved.connect(self._on_config_changed)
 
@@ -97,6 +102,7 @@ class ServerSortingPaginationManager:
             self.preferences_controller.get(self.PREF_SERVER_MAX_PAGES, 200)
         )
         logger.debug(f"Reloaded max_pages configuration: {self._max_pages}")
+        self._apply_auto_refresh_config()
         actual_page_size = int(
             self.preferences_controller.get(self.PREF_SERVER_PAGE_SIZE, self.page_size)
         )
@@ -108,6 +114,40 @@ class ServerSortingPaginationManager:
             return
         logger.debug(f"Reloaded page_size configuration: {actual_page_size}")
         self.pagination_state = PaginationState(page_size=actual_page_size)
+
+    def _apply_auto_refresh_config(self) -> None:
+        """Apply the auto-refresh preferences to the refresh timer.
+
+        Runs on every preferences save so Cache Settings changes take
+        effect without an application restart. The timer is only touched
+        when the effective ``(enabled, interval)`` pair changed, so
+        unrelated saves do not postpone the next scheduled refresh.
+        """
+        timer = getattr(self, "_refresh_timer", None)
+        if timer is None:
+            return
+        enabled = bool(
+            self.preferences_controller.get(
+                "auto_refresh_enabled", DefaultConfig.AUTO_REFRESH_ENABLED
+            )
+        )
+        interval = max(
+            1,
+            int(
+                self.preferences_controller.get(
+                    "auto_refresh_interval", DefaultConfig.AUTO_REFRESH_INTERVAL
+                )
+            ),
+        )
+        state = (enabled, interval)
+        if state == self._auto_refresh_state:
+            return
+        self._auto_refresh_state = state
+        if enabled:
+            # QTimer.start() restarts an active timer with the new interval.
+            timer.start(interval * 1000)
+        else:
+            timer.stop()
 
     def sort_servers(
         self,

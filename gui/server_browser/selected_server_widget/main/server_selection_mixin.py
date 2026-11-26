@@ -224,10 +224,6 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
             self.a2s_lock_state_changed.emit(False)
             self._enable_buttons_after_update()
 
-    def get_current_server_data(self) -> dict[str, Any] | None:
-        """Get current server data."""
-        return self._controller.current_selected_server_full_data
-
     def _update_server_worker(
         self, server: dict[str, Any], display_rank: int | None, **_: Any
     ) -> dict[str, Any]:

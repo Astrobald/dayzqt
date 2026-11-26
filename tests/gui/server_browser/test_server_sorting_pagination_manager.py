@@ -270,6 +270,43 @@ class TestAutoRefresh:
         sig = manager.refresh_requested
         assert sig is not None
 
+    def test_config_change_applies_auto_refresh_interval(
+        self, manager: ServerSortingPaginationManager, prefs: _FakePrefs, qtbot: Any
+    ) -> None:
+        """A settings save must retarget the running refresh timer."""
+        prefs._overrides["auto_refresh_interval"] = 120
+        manager._on_config_changed()
+        assert manager._refresh_timer.interval() == 120_000
+        assert manager.is_auto_refresh_enabled() is True
+
+    def test_config_change_disables_auto_refresh(
+        self, manager: ServerSortingPaginationManager, prefs: _FakePrefs, qtbot: Any
+    ) -> None:
+        manager.start_auto_refresh(30)
+        prefs._overrides["auto_refresh_enabled"] = False
+        manager._on_config_changed()
+        assert manager.is_auto_refresh_enabled() is False
+
+    def test_config_change_zero_interval_is_clamped(
+        self, manager: ServerSortingPaginationManager, prefs: _FakePrefs, qtbot: Any
+    ) -> None:
+        """A zero/negative interval must not turn the timer into a busy loop."""
+        prefs._overrides["auto_refresh_interval"] = 0
+        manager._on_config_changed()
+        assert manager._refresh_timer.interval() == 1000
+
+    def test_unrelated_config_save_keeps_timer_state(
+        self, manager: ServerSortingPaginationManager, prefs: _FakePrefs, qtbot: Any
+    ) -> None:
+        """Unrelated saves must not restart the refresh countdown."""
+        prefs._overrides["auto_refresh_interval"] = 120
+        manager._on_config_changed()
+        state = manager._auto_refresh_state
+        prefs._overrides["server_max_pages"] = 500
+        manager._on_config_changed()
+        assert manager._auto_refresh_state == state
+        assert manager._refresh_timer.interval() == 120_000
+
 
 class TestCountryList:
     """Tests for update_country_list (lines 224-235)."""

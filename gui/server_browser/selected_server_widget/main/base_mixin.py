@@ -161,7 +161,6 @@ class SelectedServerWidgetBase:
     _update_favorite_button: Callable[[dict[str, Any]], None]
     _should_refresh_server_cache: Callable[[str], bool]
     _start_server_update_worker: Callable[[dict[str, Any], int | None], None]
-    get_current_server_data: Callable[[], dict[str, Any] | None]
     update_theme: Callable[[], None]
     _display_initial_server_data: Callable[[dict[str, Any], int | None], None]
     _disable_buttons_during_update: Callable[[], None]

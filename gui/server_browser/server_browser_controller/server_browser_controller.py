@@ -259,20 +259,6 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         else:
             self.server_manager.stop_auto_refresh()
 
-    def update_cache_settings(self, enabled: bool, ttl: int) -> None:
-        """Update cache settings."""
-        self.preferences_controller.set("server_cache_enabled", enabled)
-        self.preferences_controller.set("server_cache_ttl", ttl)
-        self.preferences_controller.save_config()
-
-    def update_refresh_settings(self, interval: int) -> None:
-        """Update refresh interval."""
-        interval_seconds = interval * 60
-        self.preferences_controller.set("auto_refresh_interval", interval_seconds)
-        self.preferences_controller.save_config()
-        if self.server_manager.is_auto_refresh_enabled():
-            self.server_manager.start_auto_refresh(interval_seconds)
-
     def _on_load_finished(self) -> None:
         """Handle load finished."""
         self._update_map_list()

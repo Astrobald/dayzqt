@@ -11,7 +11,7 @@ import contextlib
 from typing import Any
 
 from PyQt6.QtCore import QObject, Qt, QTimer, pyqtSignal
-from PyQt6.QtWidgets import QLabel, QProgressBar, QStatusBar
+from PyQt6.QtWidgets import QLabel, QStatusBar
 
 from core.config.default_config import DefaultConfig
 from core.i18n import _
@@ -37,9 +37,34 @@ _BUSY_FRAMES: tuple[str, ...] = (
     "\u280f",
 )
 _BUSY_INTERVAL_MS: int = 80
+_CACHE_FRESHNESS_INTERVAL_MS: int = 30_000
 
 
-class StatusBarManager(QObject):
+class IStatusBarManager:
+    """Interface for managing the main window status bar."""
+
+    def setup_status_bar(self, status_bar: QStatusBar) -> None:
+        """Populate the given status bar with the status indicators."""
+        raise NotImplementedError
+
+    def update_steam_status(self) -> None:
+        """Update the Steam connection status in the status bar."""
+        raise NotImplementedError
+
+    def cleanup(self) -> None:
+        """Clean up status bar resources."""
+        raise NotImplementedError
+
+    def update_worker_count(self, count: int) -> None:
+        """Update the worker count indicator."""
+        raise NotImplementedError
+
+    def update_cache_freshness(self, age_seconds: int | None) -> None:
+        """Update the cache freshness indicator."""
+        raise NotImplementedError
+
+
+class StatusBarManager(IStatusBarManager, QObject):
     """Manages the main window status bar with Steam status indicators.
 
     Handles display of Steam client status and connection status in the main window's
@@ -226,24 +251,18 @@ class StatusBarManager(QObject):
         status_bar.addPermanentWidget(self._busy_label)
         status_bar.addPermanentWidget(self._busy_message_label)
 
-        # Global download progress indicator (hidden by default).
-        self._download_progress_bar = QProgressBar()
-        self._download_progress_bar.setVisible(False)
-        self._download_progress_bar.setMaximumWidth(200)
-        self._download_progress_bar.setRange(0, 100)
-        self._download_progress_bar.setValue(0)
-        self._download_progress_label = QLabel("")
-        self._download_progress_label.setVisible(False)
-        status_bar.addPermanentWidget(self._download_progress_label)
-        status_bar.addPermanentWidget(self._download_progress_bar)
-        self._download_count = 0
-        self._download_total = 0
-
         # Periodic worker-count refresh.
         self._worker_refresh_timer = QTimer(self)
         self._worker_refresh_timer.setInterval(1000)
         self._worker_refresh_timer.timeout.connect(self._refresh_worker_count)
         self._worker_refresh_timer.start()
+
+        # Periodic cache-age refresh so the freshness label stays truthful
+        # between server-list refreshes (no-op until a cache key is set).
+        self._cache_refresh_timer = QTimer(self)
+        self._cache_refresh_timer.setInterval(_CACHE_FRESHNESS_INTERVAL_MS)
+        self._cache_refresh_timer.timeout.connect(self.refresh_cache_freshness)
+        self._cache_refresh_timer.start()
 
         if self.thread_monitor is not None:
             with contextlib.suppress(Exception):
@@ -450,54 +469,6 @@ class StatusBarManager(QObject):
             self._last_worker_count = count
             self.update_worker_count(count)
 
-    def begin_download(self, total: int = 0) -> None:
-        """Show the global download progress bar.
-
-        Args:
-            total: Total number of mods to download. If 0, shows indeterminate.
-
-        """
-        self._download_total = max(0, total)
-        self._download_count = 0
-        if self._download_total > 0:
-            self._download_progress_bar.setRange(0, self._download_total)
-        else:
-            self._download_progress_bar.setRange(0, 0)
-        self._download_progress_bar.setValue(0)
-        self._download_progress_label.setText(_("Downloading..."))
-        self._download_progress_label.setVisible(True)
-        self._download_progress_bar.setVisible(True)
-
-    def update_download_progress(self, done: int, total: int | None = None) -> None:
-        """Update the global download progress bar.
-
-        Args:
-            done: Number of mods downloaded so far.
-            total: Total number of mods (optional, updates total if provided).
-
-        """
-        if total is not None:
-            self._download_total = max(0, total)
-            if self._download_total > 0:
-                self._download_progress_bar.setRange(0, self._download_total)
-            else:
-                self._download_progress_bar.setRange(0, 0)
-        self._download_count = max(0, done)
-        self._download_progress_bar.setValue(self._download_count)
-        if self._download_total > 0:
-            self._download_progress_label.setText(
-                _("Downloading: {}/{}").format(
-                    self._download_count, self._download_total
-                )
-            )
-
-    def end_download(self) -> None:
-        """Hide the global download progress bar."""
-        self._download_progress_bar.setVisible(False)
-        self._download_progress_label.setVisible(False)
-        self._download_count = 0
-        self._download_total = 0
-
     def update_worker_count(self, count: int) -> None:
         """Update the worker count indicator.
 
@@ -515,18 +486,6 @@ class StatusBarManager(QObject):
                 label.setToolTip(
                     _("{} background worker(s) currently active.").format(count)
                 )
-
-    def update_workers(self, count: int) -> None:
-        """Alias for :meth:`update_worker_count`."""
-        self.update_worker_count(count)
-
-    def set_worker_count(self, count: int) -> None:
-        """Alias for :meth:`update_worker_count`."""
-        self.update_worker_count(count)
-
-    def clear_worker_count(self) -> None:
-        """Reset the worker count indicator to its default state."""
-        self.update_worker_count(0)
 
     def update_cache_freshness(self, age_seconds: int | None) -> None:
         """Update the cache freshness indicator.
@@ -558,18 +517,6 @@ class StatusBarManager(QObject):
                     label.setToolTip(
                         _("Cached server list is {} second(s) old.").format(age_seconds)
                     )
-
-    def update_cache_age(self, age_seconds: int | None) -> None:
-        """Alias for :meth:`update_cache_freshness`."""
-        self.update_cache_freshness(age_seconds)
-
-    def update_cache_status(self, age_seconds: int | None) -> None:
-        """Alias for :meth:`update_cache_freshness`."""
-        self.update_cache_freshness(age_seconds)
-
-    def set_cache_freshness(self, age_seconds: int | None) -> None:
-        """Alias for :meth:`update_cache_freshness`."""
-        self.update_cache_freshness(age_seconds)
 
     def set_cache_key(self, cache_key: str | None) -> None:
         """Store the cache key used for freshness lookups."""

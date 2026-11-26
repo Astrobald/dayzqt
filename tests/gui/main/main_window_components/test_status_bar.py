@@ -788,7 +788,7 @@ class TestStatusBarIndicators:
         status_manager.clear_server_address()
         assert "—" in _label_text(status_manager._server_address_label)
 
-    def test_worker_count_and_aliases(self, status_manager: StatusBarManager) -> None:
+    def test_worker_count(self, status_manager: StatusBarManager) -> None:
         status_manager.update_worker_count(4)
         for label in (
             status_manager._worker_count_label,
@@ -797,9 +797,7 @@ class TestStatusBarIndicators:
         ):
             assert label is not None
             assert "4" in label.text()
-        status_manager.update_workers(2)
-        status_manager.set_worker_count(1)
-        status_manager.clear_worker_count()
+        status_manager.update_worker_count(0)
         assert "0" in _label_text(status_manager._worker_count_label)
 
     def test_refresh_worker_count_uses_signal_manager(
@@ -835,22 +833,12 @@ class TestStatusBarIndicators:
         ):
             status_manager._refresh_worker_count()  # must not raise
 
-    def test_download_progress_lifecycle(
-        self, status_manager: StatusBarManager
-    ) -> None:
-        status_manager.begin_download(total=5)
-        status_manager.update_download_progress(2)
-        status_manager.update_download_progress(3, total=10)
-        status_manager.end_download()
-        assert not status_manager._download_progress_bar.isVisibleTo(
-            status_manager._download_progress_bar.parentWidget()
-        )
-
-    def test_begin_download_indeterminate(
-        self, status_manager: StatusBarManager
-    ) -> None:
-        status_manager.begin_download(total=0)
-        assert status_manager._download_progress_bar.maximum() == 0
+    def test_download_progress_lifecycle_removed(self) -> None:
+        """The unused global download progress API was removed: per-mod
+        progress UIs cover every download path."""
+        assert not hasattr(StatusBarManager, "begin_download")
+        assert not hasattr(StatusBarManager, "update_download_progress")
+        assert not hasattr(StatusBarManager, "end_download")
 
     def test_cache_freshness_variants(self, status_manager: StatusBarManager) -> None:
         status_manager.update_cache_freshness(42)
@@ -858,9 +846,6 @@ class TestStatusBarIndicators:
         status_manager.update_cache_freshness(None)
         assert "—" in _label_text(status_manager._cache_freshness_label)
         status_manager.update_cache_freshness(cast(Any, "bad"))
-        status_manager.update_cache_age(10)
-        status_manager.update_cache_status(20)
-        status_manager.set_cache_freshness(None)
         status_manager.clear_cache_freshness()
 
     def test_cache_key_and_refresh(self, status_manager: StatusBarManager) -> None:
@@ -890,6 +875,28 @@ class TestStatusBarIndicators:
         status_manager.cleanup()
         assert status_manager._cache_refresh_timer is None
 
+    def test_cache_refresh_timer_is_started(
+        self, status_manager: StatusBarManager
+    ) -> None:
+        """setup_status_bar starts the periodic cache-freshness timer."""
+        timer = status_manager._cache_refresh_timer
+        assert timer is not None
+        assert timer.isActive()
+        assert timer.interval() == 30_000
+
+    def test_cache_refresh_timer_updates_freshness(
+        self, status_manager: StatusBarManager
+    ) -> None:
+        """Timer timeout refreshes the age from the cache service."""
+        status_manager.servers_cache_service = MagicMock()
+        status_manager.servers_cache_service.get_cache_age.return_value = 7
+        status_manager.set_cache_key("k1")
+        timer = status_manager._cache_refresh_timer
+        assert timer is not None
+        timer.timeout.emit()
+        status_manager.servers_cache_service.get_cache_age.assert_called_with("k1")
+        assert "7s" in _label_text(status_manager._cache_freshness_label)
+
     def test_none_label_guards(self) -> None:
         mgr = StatusBarManager(MagicMock())
         mgr._server_address_label = None
@@ -911,13 +918,6 @@ class TestStatusBarIndicators:
             sm.return_value.active_worker_count.return_value = 3
             status_manager._refresh_worker_count()
         assert "3" in _label_text(status_manager._worker_count_label)
-
-    def test_update_download_progress_zero_total(
-        self, status_manager: StatusBarManager
-    ) -> None:
-        status_manager.begin_download(total=4)
-        status_manager.update_download_progress(2, total=0)
-        assert status_manager._download_progress_bar.maximum() == 0
 
     def test_setup_status_bar_connects_thread_monitor(
         self, steam_service: MagicMock

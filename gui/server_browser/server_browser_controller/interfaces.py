@@ -56,14 +56,6 @@ class IServerBrowserController(ABC):
         """Enable/disable auto refresh."""
 
     @abstractmethod
-    def update_cache_settings(self, enabled: bool, ttl: int) -> None:
-        """Update cache settings."""
-
-    @abstractmethod
-    def update_refresh_settings(self, interval: int) -> None:
-        """Update refresh interval."""
-
-    @abstractmethod
     def get_filtered_servers_count(self) -> int:
         """Get the count of filtered servers."""
 

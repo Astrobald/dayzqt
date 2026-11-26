@@ -1687,37 +1687,6 @@ class TestServerBrowserControllerMisc:
         controller.toggle_auto_refresh(True)
         mock_server_manager.start_auto_refresh.assert_called_once()
 
-    def test_update_cache_settings(
-        self, controller: Any, mock_preferences_controller: MagicMock, qapp: Any
-    ) -> None:
-        controller.update_cache_settings(True, 60)
-        mock_preferences_controller.set.assert_any_call("server_cache_enabled", True)
-        mock_preferences_controller.set.assert_any_call("server_cache_ttl", 60)
-        mock_preferences_controller.save_config.assert_called_once()
-
-    def test_update_refresh_settings_enabled(
-        self,
-        controller: Any,
-        mock_preferences_controller: MagicMock,
-        mock_server_manager: MagicMock,
-        qapp: Any,
-    ) -> None:
-        mock_server_manager.is_auto_refresh_enabled.return_value = True
-        controller.update_refresh_settings(5)
-        mock_preferences_controller.set.assert_any_call("auto_refresh_interval", 300)
-        mock_server_manager.start_auto_refresh.assert_called_once_with(300)
-
-    def test_update_refresh_settings_disabled(
-        self,
-        controller: Any,
-        mock_preferences_controller: MagicMock,
-        mock_server_manager: MagicMock,
-        qapp: Any,
-    ) -> None:
-        mock_server_manager.is_auto_refresh_enabled.return_value = False
-        controller.update_refresh_settings(5)
-        mock_server_manager.start_auto_refresh.assert_not_called()
-
 
 @pytest.mark.qt_test
 class TestRefreshMixinCoverage:
