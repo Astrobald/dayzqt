@@ -1,7 +1,7 @@
 # CI Fixes — GitHub Actions Failures
 
 This document records the changes made to restore the GitHub Actions
-pipeline (`quality` and `test` jobs). Four commits on `main`:
+pipeline (`quality` and `test` jobs). Five commits on `main`:
 
 | Commit | Scope |
 |---|---|
@@ -9,6 +9,7 @@ pipeline (`quality` and `test` jobs). Four commits on `main`:
 | `229c2fa` | `fix(compat): restore Python 3.11/3.12 test suite` |
 | `d7822c5` | `fix(gui): parent orphan timers to their owners` |
 | `1e0289c` | `fix(ci): track flake8 config and mirror pyright settings` |
+| `80e965f` | `fix(ci): pin PyQt6 in quality job to validated version` |
 
 ## 1. Unpinned quality tools (`6aa6a9e`)
 
@@ -25,8 +26,15 @@ validated locally:
 
 ```yaml
 pip install "black==26.5.1" "flake8==7.3.0" "mypy==2.3.1" \
-  "ruff==0.16.4" "pyright==1.1.414"
+  "ruff==0.16.4" "pyright==1.1.414" "PyQt6==6.11.0"
 ```
+
+`PyQt6` is pinned for the same reason: version 6.12 changed its bundled
+type stubs (`pyqtSignal` signature, `QObject.setParent`, `QThreadPool`
+annotations), and `mypy --strict` reports 244 errors against them while
+the codebase is clean under the locally validated 6.11.0 stubs —
+reproduced with mypy 2.3.1 under Python 3.12. The `test` jobs keep the
+latest PyQt6 since the runtime suite passes on 6.12.x.
 
 ## 2. Python 3.11/3.12 compatibility (`229c2fa`)
 
