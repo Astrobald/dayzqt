@@ -165,7 +165,8 @@ class CacheSettingsPage(BaseSettingsPage):
         self.cache_size_label.setToolTip(
             _(
                 "<b>Cache Size</b><br><br>"
-                "Approximate size of the server cache on disk."
+                "Approximate size of the whole application cache directory "
+                "on disk, including the server cache and other cached data."
             )
         )
         cache_size_layout.addRow(_("Current Size:"), self.cache_size_label)
