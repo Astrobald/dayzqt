@@ -47,7 +47,7 @@ class AsyncOperationDialog(QProgressDialog):
         self.check_interval = check_interval
         self._result: bool | None = None
         self._start_time = 0.0
-        self._timer = QTimer()
+        self._timer = QTimer(self)
         self._timer.timeout.connect(self._check_condition)
 
     def run_and_wait(self) -> bool:

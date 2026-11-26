@@ -93,7 +93,7 @@ class ServerSortingPaginationManager:
         self._signals = ServerSortingPaginationSignals()
 
         # Auto-refresh timer
-        self._refresh_timer = QTimer()
+        self._refresh_timer = QTimer(self._signals)
         self._refresh_timer.timeout.connect(self._on_refresh_timeout)
 
     def _on_config_changed(self) -> None:
