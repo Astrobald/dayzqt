@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-25 22:08+0100\n"
+"POT-Creation-Date: 2026-11-26 22:16+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -22,7 +22,7 @@ msgstr ""
 #: core/controllers/mod_management_controller.py:368
 #: gui/main/main_window_operations/acf_management_handler.py:498
 #: gui/main/main_window_operations/acf_management_handler.py:583
-#: gui/main/settings/cache_settings_page.py:372
+#: gui/main/settings/cache_settings_page.py:375
 #: gui/server_browser/server_mods_list_widget/main.py:607
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:482
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:498
@@ -30,7 +30,7 @@ msgstr ""
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:91
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:289
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:449
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:97
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:104
 msgid "Error"
 msgstr "Erro"
 
@@ -401,7 +401,7 @@ msgstr ""
 " Selecione a sua conta Steam na janela da Steam e volte a ativar a "
 "transferência."
 
-#: core/services/mods/download/coordinator_preparation.py:297
+#: core/services/mods/download/coordinator_preparation.py:299
 #, python-brace-format
 msgid "⚠️ Insufficient disk space: {:.1f} GB required, {:.1f} GB free"
 msgstr ""
@@ -451,7 +451,7 @@ msgstr ""
 msgid "⚠️ All {} mod(s) blocked from triggering — Steam not available"
 msgstr "⚠️ Todos os {} mod(s) bloqueados para ativação — Steam indisponível"
 
-#: core/services/mods/download/download_coordinator.py:333
+#: core/services/mods/download/download_coordinator.py:332
 #, python-brace-format
 msgid ""
 "⚠️ {} mod(s) completed on disk but Steam has not recorded the latest "
@@ -460,17 +460,17 @@ msgstr ""
 "⚠️ {} mod(s) concluídos em disco mas a Steam ainda não registou a versão "
 "mais recente do workshop; as marcas de data locais não foram atualizadas"
 
-#: core/services/mods/download/download_coordinator.py:440
+#: core/services/mods/download/download_coordinator.py:436
 #, python-brace-format
 msgid "🔗 Triggering download for mod {} (sequential mode)"
 msgstr "🔗 A ativar transferência para o mod {} (modo sequencial)"
 
-#: core/services/mods/download/download_coordinator.py:469
+#: core/services/mods/download/download_coordinator.py:465
 #, python-brace-format
 msgid "✅ Mod {} downloaded and validated"
 msgstr "✅ Mod {} descarregado e validado"
 
-#: core/services/mods/download/download_coordinator.py:475
+#: core/services/mods/download/download_coordinator.py:470
 #, python-brace-format
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ O mod {} não foi concluído — nova tentativa"
@@ -613,19 +613,19 @@ msgid "Resume"
 msgstr "Retomar"
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:359 gui/main/system_menu.py:42
+#: gui/main/main_window.py:352 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "Minimizar"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/main/main_window.py:361 gui/main/system_menu.py:47
+#: gui/main/main_window.py:354 gui/main/system_menu.py:47
 #: gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "Maximizar"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
-#: gui/main/about_dialog.py:123 gui/main/cleanup_unused_mods_dialog.py:477
-#: gui/main/main_window.py:363 gui/main/system_menu.py:57
+#: gui/main/about_dialog.py:122 gui/main/cleanup_unused_mods_dialog.py:476
+#: gui/main/main_window.py:356 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "Fechar"
 
@@ -684,7 +684,7 @@ msgstr "Selecionar diretório"
 
 #: gui/common/launch_coordinator.py:83 gui/common/launch_coordinator.py:91
 #: gui/common/launch_coordinator.py:92 gui/common/mod_info_manager.py:619
-#: gui/main/cleanup_unused_mods_dialog.py:495
+#: gui/main/cleanup_unused_mods_dialog.py:494
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:164
 #: gui/server_browser/selected_server_components/favorites.py:82
@@ -1176,7 +1176,7 @@ msgstr "O tema '{}' não está disponível; o Escuro será usado."
 msgid "Some theme files could not be loaded and were ignored: {}"
 msgstr "Alguns arquivos de tema não puderam ser carregados e foram ignorados: {}"
 
-#: gui/common/workers.py:62
+#: gui/common/workers.py:105
 msgid "Unknown error"
 msgstr "Erro desconhecido"
 
@@ -1184,19 +1184,19 @@ msgstr "Erro desconhecido"
 msgid "About DayZQt (Beta)"
 msgstr "Sobre DayZQt (Beta)"
 
-#: gui/main/about_dialog.py:117 gui/main/main_window_components/menu_bar.py:328
+#: gui/main/about_dialog.py:116 gui/main/main_window_components/menu_bar.py:332
 msgid "About"
 msgstr "Sobre"
 
-#: gui/main/about_dialog.py:118
+#: gui/main/about_dialog.py:117
 msgid "Third-Party Licenses"
 msgstr "Licenças de Terceiros"
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:146
+#: gui/main/about_dialog.py:166 gui/main/main_window.py:146
 msgid "DayZQt (Beta)"
 msgstr "DayZQt (Beta)"
 
-#: gui/main/about_dialog.py:168
+#: gui/main/about_dialog.py:167
 msgid ""
 "A modern, open-source launcher for DayZ with server browser and mod "
 "management."
@@ -1204,68 +1204,68 @@ msgstr ""
 "Um lançador moderno, de código aberto para DayZ com navegador de servidor"
 " e gerenciamento de mods."
 
-#: gui/main/about_dialog.py:169
+#: gui/main/about_dialog.py:168
 #: gui/server_browser/selected_server_widget/server_info_section.py:108
 msgid "Version:"
 msgstr "Versão:"
 
-#: gui/main/about_dialog.py:170
+#: gui/main/about_dialog.py:169
 msgid "License:"
 msgstr "Licença:"
 
-#: gui/main/about_dialog.py:171
+#: gui/main/about_dialog.py:170
 msgid "Author:"
 msgstr "Autor:"
 
-#: gui/main/about_dialog.py:172
+#: gui/main/about_dialog.py:171
 msgid "GitHub Repository"
 msgstr "Repositório do GitHub"
 
-#: gui/main/about_dialog.py:188
+#: gui/main/about_dialog.py:187
 msgid "Thank you to all donors supporting this project."
 msgstr "Obrigado a todos os doadores que apoiam este projeto."
 
-#: gui/main/about_dialog.py:196
+#: gui/main/about_dialog.py:195
 msgid "Ko-fi"
 msgstr "Ko-fi"
 
-#: gui/main/about_dialog.py:205
+#: gui/main/about_dialog.py:204
 msgid "PayPal"
 msgstr "PayPal"
 
-#: gui/main/about_dialog.py:234
+#: gui/main/about_dialog.py:233
 msgid "This application uses the following third-party libraries and services:"
 msgstr "Esta aplicação utiliza as seguintes bibliotecas e serviços de terceiros:"
 
-#: gui/main/about_dialog.py:236 gui/main/about_dialog.py:237
+#: gui/main/about_dialog.py:235 gui/main/about_dialog.py:236
 msgid "MIT License"
 msgstr "Licença MIT"
 
-#: gui/main/about_dialog.py:236
+#: gui/main/about_dialog.py:235
 msgid "A2S protocol query library"
 msgstr "Biblioteca de consulta protocolo A2S"
 
-#: gui/main/about_dialog.py:237
+#: gui/main/about_dialog.py:236
 msgid "DayZ-specific A2S queries"
 msgstr "Consultas A2S específicas para DayZ"
 
-#: gui/main/about_dialog.py:238
+#: gui/main/about_dialog.py:237
 msgid "Creative Commons Attribution 4.0"
 msgstr "Atribuição Creative Commons 4.0"
 
-#: gui/main/about_dialog.py:238
+#: gui/main/about_dialog.py:237
 msgid "IP geolocation database"
 msgstr "Base de dados de geolocalização IP"
 
-#: gui/main/about_dialog.py:239
+#: gui/main/about_dialog.py:238
 msgid "Terms of Service"
 msgstr "Termos de Serviço"
 
-#: gui/main/about_dialog.py:239
+#: gui/main/about_dialog.py:238
 msgid "Online geolocation API, non-commercial use"
 msgstr "API de geolocalização online, uso não comercial"
 
-#: gui/main/about_dialog.py:241
+#: gui/main/about_dialog.py:240
 msgid ""
 "Full license texts are available in the <code>gui/vendor/licenses/</code>"
 " directory."
@@ -1273,36 +1273,36 @@ msgstr ""
 "Textos completos das licenças estão disponíveis no diretório "
 "<code>gui/vendor/licenses/</code>."
 
-#: gui/main/about_dialog.py:257
+#: gui/main/about_dialog.py:256
 msgid "License Files"
 msgstr "Arquivos de Licença"
 
-#: gui/main/about_dialog.py:278 gui/main/about_dialog.py:313
+#: gui/main/about_dialog.py:277 gui/main/about_dialog.py:312
 #, python-brace-format
 msgid "{} License"
 msgstr "{} Licença"
 
-#: gui/main/about_dialog.py:316
+#: gui/main/about_dialog.py:315
 #, python-brace-format
 msgid "License file not found: {}"
 msgstr "Arquivo de licença não encontrado: {}"
 
-#: gui/main/about_dialog.py:321
+#: gui/main/about_dialog.py:320
 #, python-brace-format
 msgid "Error loading license file: {}"
 msgstr "Erro ao carregar arquivo de licença: {}"
 
 #: gui/main/cleanup_unused_mods_dialog.py:144
-#: gui/main/cleanup_unused_mods_dialog.py:188
+#: gui/main/cleanup_unused_mods_dialog.py:187
 #: gui/main/main_window_components/menu_bar.py:212
 msgid "Clean Unused Mods"
 msgstr "Limpar Mods Não Utilizados"
 
-#: gui/main/cleanup_unused_mods_dialog.py:207
+#: gui/main/cleanup_unused_mods_dialog.py:206
 msgid "Close Steam to finish the local cleanup"
 msgstr "Feche o Steam para concluir a limpeza local"
 
-#: gui/main/cleanup_unused_mods_dialog.py:211
+#: gui/main/cleanup_unused_mods_dialog.py:210
 msgid ""
 "Steam overwrites the ACF file on exit, so the local cleanup can only\n"
 "run while Steam is closed. Checking this asks Steam to quit first,\n"
@@ -1315,17 +1315,17 @@ msgstr ""
 "para encerrar primeiro, depois remove as entradas e pastas do ACF e "
 "reinicia o Steam."
 
-#: gui/main/cleanup_unused_mods_dialog.py:317
+#: gui/main/cleanup_unused_mods_dialog.py:316
 #, python-brace-format
 msgid "Kept: {} mod(s) required by your favorite servers — "
 msgstr "Manter: {} mod(s) exigidos por seus servidores favoritos — "
 
-#: gui/main/cleanup_unused_mods_dialog.py:339
+#: gui/main/cleanup_unused_mods_dialog.py:338
 #, python-brace-format
 msgid "{}: {} ({:.0f} KB)"
 msgstr "{}: {} ({:.0f} KB)"
 
-#: gui/main/cleanup_unused_mods_dialog.py:347
+#: gui/main/cleanup_unused_mods_dialog.py:346
 #, python-brace-format
 msgid ""
 "Workshop link: {}\n"
@@ -1335,48 +1335,48 @@ msgstr ""
 "Arraste para selecionar o ID e pressione Ctrl+C (ou clique com botão "
 "direito) para copiar."
 
-#: gui/main/cleanup_unused_mods_dialog.py:383
+#: gui/main/cleanup_unused_mods_dialog.py:382
 #, python-brace-format
 msgid "Copied {} to clipboard"
 msgstr "Copiado {} para área de transferência"
 
-#: gui/main/cleanup_unused_mods_dialog.py:395
+#: gui/main/cleanup_unused_mods_dialog.py:394
 msgid "selection"
 msgstr "seleção"
 
-#: gui/main/cleanup_unused_mods_dialog.py:408
+#: gui/main/cleanup_unused_mods_dialog.py:407
 #, python-brace-format
 msgid "mod ID {}"
 msgstr "ID do mod {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:418
+#: gui/main/cleanup_unused_mods_dialog.py:417
 #, python-brace-format
 msgid "{} mod ID"
 msgid_plural "{} mod IDs"
 msgstr[0] "{} ID do mod"
 msgstr[1] "{} IDs dos mods"
 
-#: gui/main/cleanup_unused_mods_dialog.py:434
+#: gui/main/cleanup_unused_mods_dialog.py:433
 msgid "Copy mod ID"
 msgstr "Copiar ID do mod"
 
-#: gui/main/cleanup_unused_mods_dialog.py:437
+#: gui/main/cleanup_unused_mods_dialog.py:436
 msgid "Copy selection"
 msgstr "Copiar seleção"
 
-#: gui/main/cleanup_unused_mods_dialog.py:439
+#: gui/main/cleanup_unused_mods_dialog.py:438
 #, python-brace-format
 msgid "Copy all {} IDs"
 msgstr "Copiar todos {} IDs"
 
-#: gui/main/cleanup_unused_mods_dialog.py:462
+#: gui/main/cleanup_unused_mods_dialog.py:461
 #, python-brace-format
 msgid "{} mod not used ({} MB) by your favorite servers."
 msgid_plural "{} mods not used ({} MB) by your favorite servers."
 msgstr[0] "{} mod não usado ({} MB) pelos seus servidores favoritos."
 msgstr[1] "{} mods não usados ({} MB) pelos seus servidores favoritos."
 
-#: gui/main/cleanup_unused_mods_dialog.py:480
+#: gui/main/cleanup_unused_mods_dialog.py:479
 msgid ""
 "No unused mods found - all installed mods are required by your favorite "
 "servers."
@@ -1384,44 +1384,44 @@ msgstr ""
 "Nenhum mod não utilizado encontrado - todos os mods instalados são "
 "necessários pelos seus servidores favoritos."
 
-#: gui/main/cleanup_unused_mods_dialog.py:506
+#: gui/main/cleanup_unused_mods_dialog.py:505
 msgid "Warning: Unused mods found but details are unavailable."
 msgstr "Aviso: Modos não utilizados encontrados, mas detalhes estão indisponíveis."
 
-#: gui/main/cleanup_unused_mods_dialog.py:532
+#: gui/main/cleanup_unused_mods_dialog.py:531
 msgid "Fetching mod data..."
 msgstr "Buscando dados do mod..."
 
-#: gui/main/cleanup_unused_mods_dialog.py:544
+#: gui/main/cleanup_unused_mods_dialog.py:543
 #, python-brace-format
 msgid "Failed to fetch mod data: {}"
 msgstr "Falha ao buscar dados do mod: {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:560
+#: gui/main/cleanup_unused_mods_dialog.py:559
 msgid "Cleaning up mods..."
 msgstr "Limpeza de mods..."
 
-#: gui/main/cleanup_unused_mods_dialog.py:610
+#: gui/main/cleanup_unused_mods_dialog.py:609
 msgid "Operation cancelled"
 msgstr "Operação cancelada"
 
-#: gui/main/cleanup_unused_mods_dialog.py:637
+#: gui/main/cleanup_unused_mods_dialog.py:636
 msgid "Cleanup failed: AsyncRuntime not available"
 msgstr "Falha na limpeza: AsyncRuntime não disponível"
 
-#: gui/main/cleanup_unused_mods_dialog.py:651
+#: gui/main/cleanup_unused_mods_dialog.py:650
 #, python-brace-format
 msgid "Cleanup failed: {}"
 msgstr "Falha na limpeza: {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:659
+#: gui/main/cleanup_unused_mods_dialog.py:658
 #, python-brace-format
 msgid "Cleanup incomplete. {} mod cleaned, {} failed."
 msgid_plural "Cleanup incomplete. {} mods cleaned, {} failed."
 msgstr[0] "Limpeza incompleta. {} mod limpo, {} falhou."
 msgstr[1] "Limpeza incompleta. {} mods limpos, {} falhou."
 
-#: gui/main/cleanup_unused_mods_dialog.py:671
+#: gui/main/cleanup_unused_mods_dialog.py:670
 #, python-brace-format
 msgid ""
 "Steam is running, so only the Steam-side unsubscription was applied ({} "
@@ -1432,21 +1432,21 @@ msgstr ""
 " foi aplicada ({} mod(s)). Feche o Steam e execute Limpar Mods Não "
 "Utilizados novamente para concluir a limpeza local."
 
-#: gui/main/cleanup_unused_mods_dialog.py:680
+#: gui/main/cleanup_unused_mods_dialog.py:679
 #, python-brace-format
 msgid "Cleanup complete. {} mod removed."
 msgid_plural "Cleanup complete. {} mods removed."
 msgstr[0] "Limpeza completa. {} mod removido."
 msgstr[1] "Limpeza completa. {} mods removidos."
 
-#: gui/main/cleanup_unused_mods_dialog.py:686
+#: gui/main/cleanup_unused_mods_dialog.py:685
 #, python-brace-format
 msgid "{} mod unsubscribed from Steam (no download on next verification)."
 msgid_plural "{} mods unsubscribed from Steam (no download on next verification)."
 msgstr[0] "{} mod desinscrito do Steam (sem download na próxima verificação)."
 msgstr[1] "{} mods desinscritos do Steam (sem download na próxima verificação)."
 
-#: gui/main/cleanup_unused_mods_dialog.py:694
+#: gui/main/cleanup_unused_mods_dialog.py:693
 #, python-brace-format
 msgid "{} mod could not be unsubscribed: configure a Steam Web API key."
 msgid_plural "{} mods could not be unsubscribed: configure a Steam Web API key."
@@ -1455,11 +1455,11 @@ msgstr[1] ""
 "{} mods não puderam ser desinscritos: configure uma chave de API Web do "
 "Steam."
 
-#: gui/main/cleanup_unused_mods_dialog.py:701
+#: gui/main/cleanup_unused_mods_dialog.py:700
 msgid "Steam was closed for the cleanup and restarted."
 msgstr "O Steam foi fechado para a limpeza e reiniciado."
 
-#: gui/main/cleanup_unused_mods_dialog.py:726
+#: gui/main/cleanup_unused_mods_dialog.py:725
 msgid "Done"
 msgstr "Concluído"
 
@@ -1467,38 +1467,38 @@ msgstr "Concluído"
 msgid "Welcome to DayZQt"
 msgstr "Bem-vindo ao DayZQt"
 
-#: gui/main/first_run_dialog.py:62
+#: gui/main/first_run_dialog.py:61
 msgid "Welcome to DayZQt!"
 msgstr "Bem-vindo ao DayZQt!"
 
-#: gui/main/first_run_dialog.py:63
+#: gui/main/first_run_dialog.py:62
 msgid "This appears to be your first run. Here are the detected paths:"
 msgstr "Parece que este é seu primeiro run. Aqui estão os caminhos detectados:"
 
-#: gui/main/first_run_dialog.py:78
+#: gui/main/first_run_dialog.py:77
 msgid "You can change these paths later in Settings > Environment."
 msgstr ""
 "Você pode alterar esses caminhos posteriormente em Configurações > "
 "Ambiente."
 
-#: gui/main/first_run_dialog.py:84
+#: gui/main/first_run_dialog.py:83
 msgid "Open Settings"
 msgstr "Abrir Configurações"
 
-#: gui/main/first_run_dialog.py:88
+#: gui/main/first_run_dialog.py:87
 msgid "Continue"
 msgstr "Continuar"
 
-#: gui/main/first_run_dialog.py:101 gui/main/first_run_dialog.py:108
+#: gui/main/first_run_dialog.py:100 gui/main/first_run_dialog.py:107
 #, python-brace-format
 msgid "Found: {}"
 msgstr "Encontrado: {}"
 
-#: gui/main/first_run_dialog.py:103
+#: gui/main/first_run_dialog.py:102
 msgid "Not found (using default)"
 msgstr "Não encontrado (usando padrão)"
 
-#: gui/main/first_run_dialog.py:105
+#: gui/main/first_run_dialog.py:104
 #, python-brace-format
 msgid ""
 "Steam Path:\n"
@@ -1507,11 +1507,11 @@ msgstr ""
 "Caminho do Steam:\n"
 "  {}"
 
-#: gui/main/first_run_dialog.py:110
+#: gui/main/first_run_dialog.py:109
 msgid "Not found (will use default)"
 msgstr "Não encontrado (será usado padrão)"
 
-#: gui/main/first_run_dialog.py:112
+#: gui/main/first_run_dialog.py:111
 #, python-brace-format
 msgid ""
 "DayZ Path:\n"
@@ -1520,7 +1520,7 @@ msgstr ""
 "Caminho do DayZ:\n"
 "  {}"
 
-#: gui/main/main_window.py:512
+#: gui/main/main_window.py:505
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
@@ -1528,20 +1528,20 @@ msgstr ""
 "⚠ Serviços do Steam inalcançáveis — lançamento de jogo e downloads de "
 "mods estão desabilitados. Verifique sua conexão com a internet."
 
-#: gui/main/main_window.py:529
+#: gui/main/main_window.py:522
 msgid "Loading server browser..."
 msgstr "Carregando navegador de servidores..."
 
-#: gui/main/main_window.py:531
+#: gui/main/main_window.py:524
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "Navegador de Servidores"
 
-#: gui/main/main_window.py:608
+#: gui/main/main_window.py:601
 msgid "Refreshing servers..."
 msgstr "Atualizando servidores..."
 
-#: gui/main/main_window.py:870
+#: gui/main/main_window.py:863
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1557,23 +1557,23 @@ msgstr ""
 "aplicativo</td></tr><tr><td><b>Dois cliques</b></td><td>Iniciar um "
 "servidor</td></tr></table>"
 
-#: gui/main/main_window.py:883
+#: gui/main/main_window.py:876
 msgid "Keyboard shortcuts"
 msgstr "Teclas de Atalho"
 
-#: gui/main/main_window.py:899 gui/main/main_window_components/menu_bar.py:340
+#: gui/main/main_window.py:892 gui/main/main_window_components/menu_bar.py:344
 msgid "Save Diagnostic Report"
 msgstr "Salvar Relatório de Diagnóstico"
 
-#: gui/main/main_window.py:904
+#: gui/main/main_window.py:897
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "Arquivos JSON (*.json);;Todos os Arquivos (*)"
 
-#: gui/main/main_window.py:917
+#: gui/main/main_window.py:910
 msgid "Diagnostic Report Saved"
 msgstr "Relatório de Diagnóstico Salvo"
 
-#: gui/main/main_window.py:918
+#: gui/main/main_window.py:911
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1582,11 +1582,11 @@ msgstr ""
 "Relatório de diagnóstico salvo em:\n"
 "{}"
 
-#: gui/main/main_window.py:925
+#: gui/main/main_window.py:918
 msgid "Diagnostic Report Failed"
 msgstr "Falha no Relatório de Diagnóstico"
 
-#: gui/main/main_window.py:926
+#: gui/main/main_window.py:919
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "Falha ao gerar relatório de diagnóstico. Verifique os logs para detalhes."
 
@@ -1604,6 +1604,7 @@ msgid "APIs"
 msgstr "APIs"
 
 #: gui/main/settings_window.py:363 gui/main/settings_window.py:459
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:79
 msgid "Steam"
 msgstr "Steam"
 
@@ -1657,7 +1658,7 @@ msgid "Invalid Steam ID"
 msgstr "ID do Steam inválido"
 
 #: gui/main/settings/steam_settings_page.py:384
-#: gui/main/settings/steam_settings_page.py:420 gui/main/settings_window.py:525
+#: gui/main/settings/steam_settings_page.py:422 gui/main/settings_window.py:525
 msgid "Steam ID must be a 17-digit number starting with 7656119."
 msgstr "A ID do Steam deve ser um número de 17 dígitos começando com 7656119."
 
@@ -1922,11 +1923,11 @@ msgstr ""
 msgid "Show Console Tab"
 msgstr "Mostrar Guia de Console"
 
-#: gui/main/main_window_components/menu_bar.py:310
+#: gui/main/main_window_components/menu_bar.py:314
 msgid "Toggle visibility of the Console tab for application logs"
 msgstr "Alternar visibilidade da guia Console para logs do aplicativo"
 
-#: gui/main/main_window_components/menu_bar.py:314
+#: gui/main/main_window_components/menu_bar.py:318
 msgid ""
 "🖥️ SHOW CONSOLE TAB\n"
 "• Toggles the visibility of the Console tab.\n"
@@ -1939,49 +1940,49 @@ msgstr ""
 "• Quando desativado, os logs serão visíveis apenas no terminal/ prompt de"
 " comando."
 
-#: gui/main/main_window_components/menu_bar.py:326
+#: gui/main/main_window_components/menu_bar.py:330
 msgid "Help"
 msgstr "Ajuda"
 
-#: gui/main/main_window_components/menu_bar.py:330
+#: gui/main/main_window_components/menu_bar.py:334
 msgid "Show information about DayZQt"
 msgstr "Mostrar informações sobre DayZQt"
 
-#: gui/main/main_window_components/menu_bar.py:334
+#: gui/main/main_window_components/menu_bar.py:338
 msgid "Keyboard Shortcuts"
 msgstr "Teclas de Atalho"
 
-#: gui/main/main_window_components/menu_bar.py:336
+#: gui/main/main_window_components/menu_bar.py:340
 msgid "Show keyboard shortcuts"
 msgstr "Mostrar teclas de atalho"
 
-#: gui/main/main_window_components/menu_bar.py:342
+#: gui/main/main_window_components/menu_bar.py:346
 msgid "Save a diagnostic report to a file"
 msgstr "Salvar um relatório diagnóstico em um arquivo"
 
-#: gui/main/main_window_components/menu_bar.py:348
+#: gui/main/main_window_components/menu_bar.py:352
 msgid "Theme"
 msgstr "Tema"
 
-#: gui/main/main_window_components/menu_bar.py:366
+#: gui/main/main_window_components/menu_bar.py:370
 msgid "Select application theme"
 msgstr "Selecionar tema do aplicativo"
 
-#: gui/main/main_window_components/status_bar.py:140
+#: gui/main/main_window_components/status_bar.py:165
 msgid "Checking Steam connection..."
 msgstr "Verificando conexão com Steam..."
 
-#: gui/main/main_window_components/status_bar.py:151
+#: gui/main/main_window_components/status_bar.py:176
 msgid "Checking Steam status..."
 msgstr "Verificando status da Steam..."
 
-#: gui/main/main_window_components/status_bar.py:158
-#: gui/main/main_window_components/status_bar.py:316
-#: gui/main/main_window_components/status_bar.py:322
+#: gui/main/main_window_components/status_bar.py:183
+#: gui/main/main_window_components/status_bar.py:335
+#: gui/main/main_window_components/status_bar.py:341
 msgid "Address: —"
 msgstr "Endereço: —"
 
-#: gui/main/main_window_components/status_bar.py:161
+#: gui/main/main_window_components/status_bar.py:186
 msgid ""
 "IP address and port of the currently selected server.\n"
 "Select a server in the browser to see its address."
@@ -1989,13 +1990,13 @@ msgstr ""
 "Endereço IP e porta do servidor selecionado.\n"
 "Selecione um servidor no navegador para ver seu endereço."
 
-#: gui/main/main_window_components/status_bar.py:169
-#: gui/main/main_window_components/status_bar.py:349
+#: gui/main/main_window_components/status_bar.py:194
+#: gui/main/main_window_components/status_bar.py:368
 msgid "Mods: —"
 msgstr "Mods: —"
 
-#: gui/main/main_window_components/status_bar.py:172
-#: gui/main/main_window_components/status_bar.py:352
+#: gui/main/main_window_components/status_bar.py:197
+#: gui/main/main_window_components/status_bar.py:371
 msgid ""
 "Number of mods required by the selected server.\n"
 "Select a server in the browser to see its mod count."
@@ -2003,13 +2004,13 @@ msgstr ""
 "Número de mods necessários pelo servidor selecionado.\n"
 "Selecione um servidor no navegador para ver sua contagem de mods."
 
-#: gui/main/main_window_components/status_bar.py:180
-#: gui/main/main_window_components/status_bar.py:387
+#: gui/main/main_window_components/status_bar.py:205
+#: gui/main/main_window_components/status_bar.py:406
 msgid "Servers: —"
 msgstr "Servidores: —"
 
-#: gui/main/main_window_components/status_bar.py:183
-#: gui/main/main_window_components/status_bar.py:390
+#: gui/main/main_window_components/status_bar.py:208
+#: gui/main/main_window_components/status_bar.py:409
 msgid ""
 "Number of servers displayed / total loaded.\n"
 "Use filters to narrow the list."
@@ -2017,13 +2018,13 @@ msgstr ""
 "Número de servidores exibidos / total carregados.\n"
 "Use filtros para reduzir a lista."
 
-#: gui/main/main_window_components/status_bar.py:191
-#: gui/main/main_window_components/status_bar.py:424
+#: gui/main/main_window_components/status_bar.py:216
+#: gui/main/main_window_components/status_bar.py:443
 msgid "Updates: —"
 msgstr "Atualizações: —"
 
-#: gui/main/main_window_components/status_bar.py:194
-#: gui/main/main_window_components/status_bar.py:427
+#: gui/main/main_window_components/status_bar.py:219
+#: gui/main/main_window_components/status_bar.py:446
 msgid ""
 "Number of mods that need to be updated for the selected server.\n"
 "Select a server in the browser to see its update count."
@@ -2031,69 +2032,69 @@ msgstr ""
 "Número de mods que precisam ser atualizados para o servidor selecionado.\n"
 "Selecione um servidor no navegador para ver seu contagem de atualizações."
 
-#: gui/main/main_window_components/status_bar.py:202
+#: gui/main/main_window_components/status_bar.py:227
 msgid "Workers: 0"
 msgstr "Trabalhadores: 0"
 
-#: gui/main/main_window_components/status_bar.py:204
+#: gui/main/main_window_components/status_bar.py:229
 msgid "Number of background workers currently active."
 msgstr "Número de trabalhadores em segundo plano atualmente ativos."
 
-#: gui/main/main_window_components/status_bar.py:212
-#: gui/main/main_window_components/status_bar.py:540
+#: gui/main/main_window_components/status_bar.py:237
+#: gui/main/main_window_components/status_bar.py:499
 msgid "Cache: —"
 msgstr "Cache: —"
 
-#: gui/main/main_window_components/status_bar.py:214
+#: gui/main/main_window_components/status_bar.py:239
 msgid "Age of the cached server list (freshness)."
 msgstr "Idade da lista de servidores cacheada (frescor)."
 
-#: gui/main/main_window_components/status_bar.py:313
+#: gui/main/main_window_components/status_bar.py:332
 #, python-brace-format
 msgid "Address: {}"
 msgstr "Endereço: {}"
 
-#: gui/main/main_window_components/status_bar.py:334
+#: gui/main/main_window_components/status_bar.py:353
 #, python-brace-format
 msgid "Mods: {}"
 msgstr "Mods: {}"
 
-#: gui/main/main_window_components/status_bar.py:336
+#: gui/main/main_window_components/status_bar.py:355
 #, python-brace-format
 msgid "{} mod(s) required by the selected server.\n"
 msgstr "{} mod(s) exigidos pelo servidor selecionado.\n"
 
-#: gui/main/main_window_components/status_bar.py:337
+#: gui/main/main_window_components/status_bar.py:356
 msgid "Install missing mods from the server mods panel."
 msgstr "Instalar mods faltantes do painel de mods do servidor."
 
-#: gui/main/main_window_components/status_bar.py:340
+#: gui/main/main_window_components/status_bar.py:359
 msgid "Mods: 0"
 msgstr "Mods: 0"
 
-#: gui/main/main_window_components/status_bar.py:342
+#: gui/main/main_window_components/status_bar.py:361
 msgid "The selected server requires no mods (vanilla)."
 msgstr "O servidor selecionado não exige mods (vanilha)."
 
-#: gui/main/main_window_components/status_bar.py:369
+#: gui/main/main_window_components/status_bar.py:388
 #, python-brace-format
 msgid "Servers: {}/{}"
 msgstr "Servidores: {}/{}"
 
-#: gui/main/main_window_components/status_bar.py:372
+#: gui/main/main_window_components/status_bar.py:391
 #, python-brace-format
 msgid "{} server(s) displayed out of {} total.\n"
 msgstr "{} servidor(s) exibido(s) dos {} totais.\n"
 
-#: gui/main/main_window_components/status_bar.py:375
+#: gui/main/main_window_components/status_bar.py:394
 msgid "Use filters to narrow the list."
 msgstr "Use filtros para reduzir a lista."
 
-#: gui/main/main_window_components/status_bar.py:378
+#: gui/main/main_window_components/status_bar.py:397
 msgid "Servers: 0"
 msgstr "Servidores: 0"
 
-#: gui/main/main_window_components/status_bar.py:380
+#: gui/main/main_window_components/status_bar.py:399
 msgid ""
 "No servers loaded.\n"
 "Check your server source configuration."
@@ -2101,68 +2102,57 @@ msgstr ""
 "Nenhum servidor carregado.\n"
 "Verifique sua configuração de fonte do servidor."
 
-#: gui/main/main_window_components/status_bar.py:406
+#: gui/main/main_window_components/status_bar.py:425
 #, python-brace-format
 msgid "Updates: {}"
 msgstr "Atualizações: {}"
 
-#: gui/main/main_window_components/status_bar.py:409
+#: gui/main/main_window_components/status_bar.py:428
 #, python-brace-format
 msgid "{} mod(s) need to be updated for the selected server.\n"
 msgstr "{} mod(s) precisam ser atualizados para o servidor selecionado.\n"
 
-#: gui/main/main_window_components/status_bar.py:412
+#: gui/main/main_window_components/status_bar.py:431
 msgid "Click 'Update Required Mods' to download them."
 msgstr "Clique em 'Atualizar Mods Requeridos' para baixá-los."
 
-#: gui/main/main_window_components/status_bar.py:415
+#: gui/main/main_window_components/status_bar.py:434
 msgid "Updates: 0"
 msgstr "Atualizações: 0"
 
-#: gui/main/main_window_components/status_bar.py:417
+#: gui/main/main_window_components/status_bar.py:436
 msgid "All mods for the selected server are up to date."
 msgstr "Todos os mods para o servidor selecionado estão atualizados."
 
-#: gui/main/main_window_components/status_bar.py:467
-#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:116
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:112
-msgid "Downloading..."
-msgstr "Baixando..."
-
-#: gui/main/main_window_components/status_bar.py:489
-#, python-brace-format
-msgid "Downloading: {}/{}"
-msgstr "Baixando: {}/{}"
-
-#: gui/main/main_window_components/status_bar.py:514
+#: gui/main/main_window_components/status_bar.py:485
 #, python-brace-format
 msgid "Workers: {}"
 msgstr "Trabalhadores: {}"
 
-#: gui/main/main_window_components/status_bar.py:516
+#: gui/main/main_window_components/status_bar.py:487
 #, python-brace-format
 msgid "{} background worker(s) currently active."
 msgstr "{} trabalhador(es) em segundo plano ativo(s)."
 
-#: gui/main/main_window_components/status_bar.py:546
+#: gui/main/main_window_components/status_bar.py:505
 #, python-brace-format
 msgid "Cache: {}s"
 msgstr "Cache: {}s"
 
-#: gui/main/main_window_components/status_bar.py:556
+#: gui/main/main_window_components/status_bar.py:515
 msgid "No cached server list available."
 msgstr "Nenhuma lista de servidores cacheada disponível."
 
-#: gui/main/main_window_components/status_bar.py:559
+#: gui/main/main_window_components/status_bar.py:518
 #, python-brace-format
 msgid "Cached server list is {} second(s) old."
 msgstr "Lista de servidores cacheada tem {} segundo(s) de idade."
 
-#: gui/main/main_window_components/status_bar.py:676
+#: gui/main/main_window_components/status_bar.py:623
 msgid "Running"
 msgstr "Executando"
 
-#: gui/main/main_window_components/status_bar.py:684
+#: gui/main/main_window_components/status_bar.py:631
 msgid ""
 "Steam client is running.\n"
 "• Steam client process detected (steamwebhelper)\n"
@@ -2174,11 +2164,11 @@ msgstr ""
 "• Pronto para lançamentos de jogos e downloads da WorkShop\n"
 "• Interface do jogo e conquistas disponíveis"
 
-#: gui/main/main_window_components/status_bar.py:693
+#: gui/main/main_window_components/status_bar.py:640
 msgid "Not Running"
 msgstr "Não Executando"
 
-#: gui/main/main_window_components/status_bar.py:701
+#: gui/main/main_window_components/status_bar.py:648
 msgid ""
 "Steam client is not running.\n"
 "• Start Steam to enable game launches and workshop downloads\n"
@@ -2189,13 +2179,13 @@ msgstr ""
 "WorkShop\n"
 "• Algumas funcionalidades podem estar indisponíveis"
 
-#: gui/main/main_window_components/status_bar.py:727
+#: gui/main/main_window_components/status_bar.py:674
 #: gui/server_browser/server_display_formatter.py:203
 #: gui/server_browser/server_tooltip.py:177
 msgid "Online"
 msgstr "Online"
 
-#: gui/main/main_window_components/status_bar.py:736
+#: gui/main/main_window_components/status_bar.py:683
 msgid ""
 "Connected to Steam services.\n"
 "• Internet connectivity to Steam verified\n"
@@ -2207,7 +2197,7 @@ msgstr ""
 "• API de Workshop disponível\n"
 "• Navegação de servidores funcional"
 
-#: gui/main/main_window_components/status_bar.py:744
+#: gui/main/main_window_components/status_bar.py:691
 #: gui/server_browser/server_display_formatter.py:205
 #: gui/server_browser/server_display_formatter.py:313
 #: gui/server_browser/server_table_model.py:315
@@ -2216,7 +2206,7 @@ msgstr ""
 msgid "Offline"
 msgstr "Offline"
 
-#: gui/main/main_window_components/status_bar.py:753
+#: gui/main/main_window_components/status_bar.py:700
 msgid ""
 "Cannot reach Steam services.\n"
 "• Check internet connection\n"
@@ -2228,7 +2218,7 @@ msgstr ""
 "• Os serviços do Steam podem estar indisponíveis\n"
 "• Downloads do Workshop podem falhar"
 
-#: gui/main/main_window_components/status_bar.py:796
+#: gui/main/main_window_components/status_bar.py:743
 msgid "Working..."
 msgstr "Trabalhando..."
 
@@ -2296,8 +2286,8 @@ msgstr "'{}' não é um ID de mod válido. Digite {}-{} dígitos."
 #: gui/main/main_window_operations/acf_management_handler.py:639
 #: gui/main/main_window_operations/mod_operations_handler.py:103
 #: gui/main/main_window_operations/mod_operations_handler.py:125
-#: gui/main/main_window_operations/mod_operations_handler.py:231
-#: gui/main/main_window_operations/mod_operations_handler.py:268
+#: gui/main/main_window_operations/mod_operations_handler.py:236
+#: gui/main/main_window_operations/mod_operations_handler.py:273
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:92
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:370
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:468
@@ -2307,7 +2297,7 @@ msgstr "Operação em Progresso"
 
 #: gui/main/main_window_operations/acf_management_handler.py:641
 #: gui/main/main_window_operations/mod_operations_handler.py:105
-#: gui/main/main_window_operations/mod_operations_handler.py:233
+#: gui/main/main_window_operations/mod_operations_handler.py:238
 msgid ""
 "Another mod operation is currently running. Please wait for it to "
 "complete."
@@ -2485,29 +2475,34 @@ msgstr[1] "✅ Atualização forçada concluída: {} mods verificados"
 msgid "⚠️ Force update completed: {} successful, {} failed"
 msgstr "⚠️ Atualização forçada concluída: {} bem-sucedida, {} falhou"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:214
+#: gui/main/main_window_operations/mod_operations_handler.py:212
+#, fuzzy
+msgid "❌ Failed to start force update: no event loop"
+msgstr "Falha ao iniciar operação (sem loop de eventos)"
+
+#: gui/main/main_window_operations/mod_operations_handler.py:219
 #, python-brace-format
 msgid "❌ Failed to initiate force update mods: {}"
 msgstr "❌ Falha ao iniciar atualização forçada de mods: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:269
+#: gui/main/main_window_operations/mod_operations_handler.py:274
 msgid "Clean unused mods operation is already running."
 msgstr "Operação de limpeza de mod não utilizado já está em execução."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:279
+#: gui/main/main_window_operations/mod_operations_handler.py:284
 msgid "Scanning installed mods and favorites..."
 msgstr "Escaneando mods instalados e favoritos..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:309
+#: gui/main/main_window_operations/mod_operations_handler.py:314
 #, python-brace-format
 msgid "❌ Failed to open cleanup dialog: {}"
 msgstr "❌ Falha ao abrir diálogo de limpeza: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:407
+#: gui/main/main_window_operations/mod_operations_handler.py:412
 msgid "Cleaning up unused mods..."
 msgstr "Limpar mods não utilizados..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:415
+#: gui/main/main_window_operations/mod_operations_handler.py:420
 msgid ""
 "Steam could not be closed. Close it manually, then run Clean Unused Mods "
 "again."
@@ -2515,21 +2510,21 @@ msgstr ""
 "Steam não pôde ser fechado. Feche-o manualmente, depois execute a "
 "operação Limpar Mods Não Utilizados novamente."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:447
+#: gui/main/main_window_operations/mod_operations_handler.py:452
 #, python-brace-format
 msgid "❌ Failed to show cleanup dialog: {}"
 msgstr "❌ Falha ao exibir diálogo de limpeza: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:456
+#: gui/main/main_window_operations/mod_operations_handler.py:461
 #, python-brace-format
 msgid "❌ Failed to get unused mods: {}"
 msgstr "❌ Falha ao obter mods não utilizados: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:477
+#: gui/main/main_window_operations/mod_operations_handler.py:482
 msgid "Favorite Servers Unreachable"
 msgstr "Servidores Favoritos Inalcançáveis"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:479
+#: gui/main/main_window_operations/mod_operations_handler.py:484
 #, python-brace-format
 msgid ""
 "Cleanup has been cancelled because the mod list of {} favorite server(s) "
@@ -2555,11 +2550,11 @@ msgstr ""
 "Feche seus servidores favoritos, ou certifique-se de que eles estejam "
 "online, depois tente novamente."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:496
+#: gui/main/main_window_operations/mod_operations_handler.py:501
 msgid "Maximum Retries Reached"
 msgstr "Máximo de Retries Alcançado"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:498
+#: gui/main/main_window_operations/mod_operations_handler.py:503
 msgid ""
 "You have reached the maximum number of retry attempts. Please try again "
 "later."
@@ -2886,20 +2881,23 @@ msgid "Cache Size"
 msgstr "Tamanho do Cache"
 
 #: gui/main/settings/cache_settings_page.py:167
-msgid "<b>Cache Size</b><br><br>Approximate size of the server cache on disk."
+#, fuzzy
+msgid ""
+"<b>Cache Size</b><br><br>Approximate size of the whole application cache "
+"directory on disk, including the server cache and other cached data."
 msgstr ""
 "<b>Tamanho do Cache</b><br><br>Tamanho aproximado do cache de servidores "
 "no disco."
 
-#: gui/main/settings/cache_settings_page.py:171
+#: gui/main/settings/cache_settings_page.py:172
 msgid "Current Size:"
 msgstr "Tamanho Atual:"
 
-#: gui/main/settings/cache_settings_page.py:173
+#: gui/main/settings/cache_settings_page.py:174
 msgid "Refresh Size"
 msgstr "Atualizar Tamanho"
 
-#: gui/main/settings/cache_settings_page.py:176
+#: gui/main/settings/cache_settings_page.py:177
 msgid ""
 "<b>Refresh Size</b><br><br>Recompute the current cache size from the "
 "cache directory."
@@ -2907,12 +2905,12 @@ msgstr ""
 "<b>Atualizar Tamanho</b><br><br>Recomputa o tamanho atual do cache a "
 "partir da pasta de cache."
 
-#: gui/main/settings/cache_settings_page.py:183
-#: gui/main/settings/cache_settings_page.py:335
+#: gui/main/settings/cache_settings_page.py:184
+#: gui/main/settings/cache_settings_page.py:336
 msgid "Clear Cache"
 msgstr "Limpar Cache"
 
-#: gui/main/settings/cache_settings_page.py:186
+#: gui/main/settings/cache_settings_page.py:187
 msgid ""
 "<b>Clear Cache</b><br><br>Delete all cached server data. The next launch "
 "will rebuild the cache."
@@ -2920,7 +2918,7 @@ msgstr ""
 "<b>Limpar Cache</b><br><br>Exclui todos os dados de cache de servidor. O "
 "próximo lançamento reconstruirá o cache."
 
-#: gui/main/settings/cache_settings_page.py:337
+#: gui/main/settings/cache_settings_page.py:338
 msgid ""
 "Delete all cached server data?\n"
 "The next server list load will rebuild the cache from scratch."
@@ -2929,17 +2927,13 @@ msgstr ""
 "O próximo carregamento da lista de servidores reconstruirá o cache do "
 "zero."
 
-#: gui/main/settings/cache_settings_page.py:351
+#: gui/main/settings/cache_settings_page.py:352
 msgid "Clear Cache Failed"
 msgstr "Falha ao limpar o cache"
 
-#: gui/main/settings/cache_settings_page.py:352
+#: gui/main/settings/cache_settings_page.py:353
 msgid "The cache could not be cleared. Please try again."
 msgstr "Não foi possível limpar o cache. Tente novamente."
-
-#: gui/main/settings/cache_settings_page.py:355
-msgid "0 KB"
-msgstr "0 KB"
 
 #: gui/main/settings/general_settings_page.py:80
 msgid ""
@@ -3022,15 +3016,15 @@ msgstr ""
 "modo DEBUG, você pode desabilitá-lo para solução de "
 "problemas.<br><i>Padrão: Habilitado</i>"
 
-#: gui/main/settings/general_settings_page.py:142
+#: gui/main/settings/general_settings_page.py:143
 msgid "Application UI"
 msgstr "Interface do Aplicativo"
 
-#: gui/main/settings/general_settings_page.py:145
+#: gui/main/settings/general_settings_page.py:146
 msgid "Use Custom Title Bar"
 msgstr "Usar Título de Barra Personalizado"
 
-#: gui/main/settings/general_settings_page.py:149
+#: gui/main/settings/general_settings_page.py:150
 msgid ""
 "<b>Use Custom Title Bar</b><br><br>Enables a custom title bar that "
 "integrates with the application's theme.<br>The custom title bar provides"
@@ -3054,11 +3048,11 @@ msgstr ""
 " janela.<br><br><i>Mudanças entram em vigor após reinicialização da "
 "aplicação.</i>"
 
-#: gui/main/settings/general_settings_page.py:163
+#: gui/main/settings/general_settings_page.py:164
 msgid "Save Window Geometry"
 msgstr "Salvar Geometria da Janela"
 
-#: gui/main/settings/general_settings_page.py:167
+#: gui/main/settings/general_settings_page.py:168
 msgid ""
 "<b>Save Window Geometry</b><br><br>Save the window's position, size, and "
 "maximized state when closing the application.<br>The window will be "
@@ -3076,11 +3070,11 @@ msgstr ""
 "abrirá na posição e tamanho padrão.<br>• Este ajuste se aplica à janela "
 "principal apenas.<br><br><i>Mudanças entram em vigor imediatamente.</i>"
 
-#: gui/main/settings/general_settings_page.py:179
+#: gui/main/settings/general_settings_page.py:180
 msgid "Qt Platform:"
 msgstr "Plataforma Qt:"
 
-#: gui/main/settings/general_settings_page.py:185
+#: gui/main/settings/general_settings_page.py:186
 msgid ""
 "<b>Qt Platform</b><br><br>Select the Qt platform backend for window "
 "rendering.<br><br><b>Options:</b><br>• <b>auto</b>: Let Qt automatically "
@@ -3101,15 +3095,15 @@ msgstr ""
 "geralmente funciona melhor.<br>• Se estiver experimentando problemas de "
 "exibição, tente alternar entre xcb e wayland.<br><br><i>Padrão: auto</i>"
 
-#: gui/main/settings/general_settings_page.py:200
+#: gui/main/settings/general_settings_page.py:201
 msgid "Language:"
 msgstr "Idioma:"
 
-#: gui/main/settings/general_settings_page.py:203
+#: gui/main/settings/general_settings_page.py:204
 msgid "System default"
 msgstr "Padrão do Sistema"
 
-#: gui/main/settings/general_settings_page.py:208
+#: gui/main/settings/general_settings_page.py:209
 msgid ""
 "<b>Language</b><br><br>Select the language used for the application "
 "interface.<br>'System default' follows your operating system "
@@ -3120,15 +3114,15 @@ msgstr ""
 "operacional.<br><br><i>Mudanças entram em vigor no reinício do "
 "aplicativo.</i>"
 
-#: gui/main/settings/general_settings_page.py:219
+#: gui/main/settings/general_settings_page.py:220
 msgid "DayZ Launch Options"
 msgstr "Opções de Iniciação DayZ"
 
-#: gui/main/settings/general_settings_page.py:222
+#: gui/main/settings/general_settings_page.py:223
 msgid "Disable Steam Launcher (-nolauncher)"
 msgstr "Desabilitar Launcher do Steam (-nolauncher)"
 
-#: gui/main/settings/general_settings_page.py:226
+#: gui/main/settings/general_settings_page.py:227
 msgid ""
 "<b>Disable Steam Launcher (-nolauncher)</b><br><br>Skips the official "
 "DayZQt and starts the game directly.<br>This is recommended for a faster "
@@ -3142,11 +3136,11 @@ msgstr ""
 "launcher.<br><br><i>Deselecione apenas se precisar usar uma "
 "funcionalidade do launcher oficial antes da partida.</i>"
 
-#: gui/main/settings/general_settings_page.py:234
+#: gui/main/settings/general_settings_page.py:235
 msgid "Skip Splash Screen (-nosplash)"
 msgstr "Pular Tela de Boas-Vindas (-nosplash)"
 
-#: gui/main/settings/general_settings_page.py:238
+#: gui/main/settings/general_settings_page.py:239
 msgid ""
 "<b>Skip Splash Screen (-nosplash)</b><br><br>Skips the introductory "
 "splash screens when the game loads.<br>This helps you get to the main "
@@ -3157,11 +3151,11 @@ msgstr ""
 "principal mais rapidamente.<br><br><i>Uma mudança puramente estética para"
 " startup mais rápido.</i>"
 
-#: gui/main/settings/general_settings_page.py:246
+#: gui/main/settings/general_settings_page.py:247
 msgid "Skip Intro Videos (-skipintro)"
 msgstr "Pular Vídeos de Introdução (-skipintro)"
 
-#: gui/main/settings/general_settings_page.py:250
+#: gui/main/settings/general_settings_page.py:251
 msgid ""
 "<b>Skip Intro Videos (-skipintro)</b><br><br>Skips the cinematic intro "
 "videos at the start of the game.<br>This significantly speeds up the time"
@@ -3174,13 +3168,13 @@ msgstr ""
 "principal.<br><br><i>Recomendado para jogadores que lançam o jogo com "
 "frequência.</i>"
 
-#: gui/main/settings/general_settings_page.py:259
+#: gui/main/settings/general_settings_page.py:260
 msgid "Auto-connect when launch preparation completes"
 msgstr ""
 "Conectar automaticamente quando a preparação de lançamento estiver "
 "completa"
 
-#: gui/main/settings/general_settings_page.py:264
+#: gui/main/settings/general_settings_page.py:265
 msgid ""
 "<b>Auto-Connect When Ready</b><br><br>Automatically launches the game and"
 " connects to the selected server as soon as the launch preparation "
@@ -3196,15 +3190,15 @@ msgstr ""
 "revisa o plano de lançamento e clica em '🚀 Conectar ao Servidor' por "
 "conta própria.<br><br><i>Padrão: Desabilitado</i>"
 
-#: gui/main/settings/general_settings_page.py:279
+#: gui/main/settings/general_settings_page.py:280
 msgid "Game Performance"
 msgstr "Desempenho do Jogo"
 
-#: gui/main/settings/general_settings_page.py:286
+#: gui/main/settings/general_settings_page.py:287
 msgid "Auto"
 msgstr "Auto"
 
-#: gui/main/settings/general_settings_page.py:289
+#: gui/main/settings/general_settings_page.py:290
 msgid ""
 "<b>CPU Core Count (-cpuCount)</b><br><br>Specifies the number of CPU "
 "cores the game should use.<br>Set to 'Auto' to let the game decide, which"
@@ -3219,11 +3213,11 @@ msgstr ""
 "núcleos físicos em seu CPU (por exemplo, 6 ou 8).<br>• Não conte núcleos "
 "hiper-threaded/virtuais."
 
-#: gui/main/settings/general_settings_page.py:297
+#: gui/main/settings/general_settings_page.py:298
 msgid "CPU Core Count:"
 msgstr "Contagem de Núcleos da CPU:"
 
-#: gui/main/settings/general_settings_page.py:304
+#: gui/main/settings/general_settings_page.py:305
 msgid ""
 "<b>Extension Threads (-exThreads)</b><br><br>Configures threading for "
 "game data loading (files, textures, geometry).<br>The value is a bitmask,"
@@ -3243,15 +3237,15 @@ msgstr ""
 " pode até causar problemas.<br><br><i>É altamente recomendado manter isso"
 " em 7.</i>"
 
-#: gui/main/settings/general_settings_page.py:313
+#: gui/main/settings/general_settings_page.py:314
 msgid "Extension Threads:"
 msgstr "Extensão Threads:"
 
-#: gui/main/settings/general_settings_page.py:321
+#: gui/main/settings/general_settings_page.py:322
 msgid "System Memory Allocator (-malloc=system)"
 msgstr "Alocador de Memória do Sistema (-malloc=system)"
 
-#: gui/main/settings/general_settings_page.py:326
+#: gui/main/settings/general_settings_page.py:327
 msgid ""
 "<b>System Memory Allocator (-malloc=system)</b><br><br>Forces the game to"
 " use the operating system's default memory allocator instead of its "
@@ -3268,11 +3262,11 @@ msgstr ""
 "sistema.<br><br><i>Mantenha desabilitado a menos que esteja solucionando "
 "problemas de crash.</i>"
 
-#: gui/main/settings/general_settings_page.py:336
+#: gui/main/settings/general_settings_page.py:337
 msgid "Windows XP Compatibility (-winxp)"
 msgstr "Compatibilidade Windows XP (-winxp)"
 
-#: gui/main/settings/general_settings_page.py:340
+#: gui/main/settings/general_settings_page.py:341
 msgid ""
 "<b>Windows XP Compatibility (-winxp)</b><br><br>This is a legacy option "
 "and should not be used on modern systems.<br>It can cause more problems "
@@ -3284,11 +3278,11 @@ msgstr ""
 " do que resolve.<br><br><i>Só considere isso como último recurso em "
 "hardware muito antigo.</i>"
 
-#: gui/main/settings/general_settings_page.py:351
+#: gui/main/settings/general_settings_page.py:352
 msgid "Disable Game Logs (-nologs)"
 msgstr "Desabilitar Logs de Jogo (-nologs)"
 
-#: gui/main/settings/general_settings_page.py:355
+#: gui/main/settings/general_settings_page.py:356
 msgid ""
 "<b>Disable Game Logs (-nologs)</b><br><br>Prevents the game from writing "
 "log files to your disk during gameplay.<br>This can provide a minor "
@@ -3303,11 +3297,11 @@ msgstr ""
 "diagnosticar crashes ou outros problemas.<br>Os logs deste launcher não "
 "são afetados."
 
-#: gui/main/settings/general_settings_page.py:367
+#: gui/main/settings/general_settings_page.py:368
 msgid "Clean DayZ logs on launch (AppData\\Local\\DayZ)"
 msgstr "Limpar Logs DayZ ao iniciar (AppData\\Local\\DayZ)"
 
-#: gui/main/settings/general_settings_page.py:372
+#: gui/main/settings/general_settings_page.py:373
 msgid ""
 "<b>Clean DayZ Logs on Launch</b><br><br>Automatically deletes DayZ client"
 " log files (*.rpt, *.mdmp, *.log) from the DayZ logs folder before the "
@@ -3326,15 +3320,15 @@ msgstr ""
 "(compatdata/221100/.../steamuser/AppData/Local/DayZ).<br><i>Padrão: "
 "Desabilitado</i>"
 
-#: gui/main/settings/general_settings_page.py:386
+#: gui/main/settings/general_settings_page.py:387
 msgid "Additional launch parameters:"
 msgstr "Parâmetros de lançamento adicionais:"
 
-#: gui/main/settings/general_settings_page.py:389
+#: gui/main/settings/general_settings_page.py:390
 msgid "e.g., -maxMem=8192 -maxVRAM=4096"
 msgstr "por exemplo, -maxMem=8192 -maxVRAM=4096"
 
-#: gui/main/settings/general_settings_page.py:392
+#: gui/main/settings/general_settings_page.py:393
 msgid ""
 "<b>Additional Launch Parameters</b><br><br>Enter any other command-line "
 "parameters to pass to the DayZ executable.<br>Use this for advanced "
@@ -3354,15 +3348,15 @@ msgstr ""
 "Linux)<br><br><i>Separe os parâmetros com espaços. Não adicione "
 "parâmetros já gerenciados pelos checkmarks acima.</i>"
 
-#: gui/main/settings/general_settings_page.py:653
+#: gui/main/settings/general_settings_page.py:667
 msgid "Player name must be 32 characters or less"
 msgstr "O nome do jogador deve ter 32 caracteres ou menos"
 
-#: gui/main/settings/general_settings_page.py:658
+#: gui/main/settings/general_settings_page.py:672
 msgid "Additional launch parameters must be 256 characters or less"
 msgstr "Os parâmetros de lançamento adicionais devem ter 256 caracteres ou menos"
 
-#: gui/main/settings/general_settings_page.py:682
+#: gui/main/settings/general_settings_page.py:696
 #, python-brace-format
 msgid "Launch parameters contain potentially dangerous characters: {}"
 msgstr "Parâmetros de lançamento contêm caracteres potencialmente perigosos: {}"
@@ -4117,24 +4111,24 @@ msgstr "Selecionar Diretório steamapps"
 msgid "Select DayZ Game Directory"
 msgstr "Selecionar Diretório de Jogo DayZ"
 
-#: gui/main/settings/steam_settings_page.py:425
+#: gui/main/settings/steam_settings_page.py:427
 msgid "Steam Directory"
 msgstr "Diretório do Steam"
 
-#: gui/main/settings/steam_settings_page.py:426
+#: gui/main/settings/steam_settings_page.py:428
 msgid "Steamapps Directory"
 msgstr "Diretório steamapps"
 
-#: gui/main/settings/steam_settings_page.py:427
+#: gui/main/settings/steam_settings_page.py:429
 msgid "DayZ Game Directory"
 msgstr "Diretório de Jogo DayZ"
 
-#: gui/main/settings/steam_settings_page.py:450
+#: gui/main/settings/steam_settings_page.py:452
 #, python-brace-format
 msgid "{} contains invalid null bytes"
 msgstr "{} contém bytes nulos inválidos"
 
-#: gui/main/settings/steam_settings_page.py:456
+#: gui/main/settings/steam_settings_page.py:458
 #, python-brace-format
 msgid "{} contains invalid path traversal sequences"
 msgstr "{} contém sequências de travessia de caminho inválidas"
@@ -4642,8 +4636,8 @@ msgid "Vanilla"
 msgstr "Puro"
 
 #: gui/server_browser/mod_count_utils.py:67
-#: gui/server_browser/selected_server_components/distance.py:201
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:273
+#: gui/server_browser/selected_server_components/distance.py:206
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:269
 #: gui/server_browser/server_data_manager.py:312
 #: gui/server_browser/server_display_formatter.py:81
 #: gui/server_browser/server_table_model.py:275
@@ -4990,14 +4984,14 @@ msgstr "Todas as Mapas"
 
 #: gui/server_browser/components/pagination_manager.py:65
 #: gui/server_browser/server_list_state.py:88
-#: gui/server_browser/server_sorting_pagination_manager.py:190
+#: gui/server_browser/server_sorting_pagination_manager.py:230
 #, python-brace-format
 msgid "Page {} of {}"
 msgstr "Página {} de {}"
 
 #: gui/server_browser/components/pagination_manager.py:68
 #: gui/server_browser/server_list_state.py:89
-#: gui/server_browser/server_sorting_pagination_manager.py:193
+#: gui/server_browser/server_sorting_pagination_manager.py:233
 msgid "Page 1 of 1"
 msgstr "Página 1 de 1"
 
@@ -5692,12 +5686,12 @@ msgid "Failed to query server mods."
 msgstr "Falha ao consultar mods do servidor."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:183
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:365
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:361
 msgid "Please try again."
 msgstr "Por favor, tente novamente."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:185
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:366
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:362
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:529
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:91
 #, python-brace-format
@@ -5748,11 +5742,11 @@ msgstr "{} relata que este servidor é vanilla (sem mods)."
 msgid "An error occurred while querying mods:"
 msgstr "Um erro ocorreu ao consultar mods:"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:362
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:358
 msgid "Server Update Failed"
 msgstr "Atualização do servidor Falhou"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:363
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:359
 msgid "Failed to update server information."
 msgstr "Falha ao atualizar informações do servidor."
 
@@ -5772,14 +5766,16 @@ msgstr "Atualizar Detalhes do Servidor"
 msgid ""
 "Some server filters are unavailable (map/mod/country). Favorites "
 "filtering still works."
-msgstr "Alguns filtros de servidores não estão disponíveis (mapa/mods/país). A filtragem de favoritos continua funcionando."
+msgstr ""
+"Alguns filtros de servidores não estão disponíveis (mapa/mods/país). A "
+"filtragem de favoritos continua funcionando."
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:316
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:302
 #, python-brace-format
 msgid "Currently showing {} of {} servers"
 msgstr "Atualmente exibindo {} de {} servidores"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:318
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:304
 #, python-brace-format
 msgid "Currently showing {} servers"
 msgstr "Atualmente exibindo {} servidores"
@@ -6285,6 +6281,11 @@ msgstr "Descrição: {}"
 msgid "... ({} more lines)"
 msgstr "... ({} linhas mais)"
 
+#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:116
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:112
+msgid "Downloading..."
+msgstr "Baixando..."
+
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:232
 msgid "Installed"
 msgstr "Instalado"
@@ -6509,16 +6510,21 @@ msgstr ""
 "Steam não está em execução.\n"
 "Deseja iniciar o Steam?"
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:83
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:80
+#, fuzzy, python-brace-format
+msgid "Unable to launch Steam."
+msgstr "Falha ao iniciar o Steam: {}"
+
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:90
 msgid "Workshop"
 msgstr "Workshop"
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:84
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:91
 #, python-brace-format
 msgid "Unable to open the Workshop page for mod {}."
 msgstr "Não foi possível abrir a página do Workshop para o mod {}."
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:98
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:105
 #, python-brace-format
 msgid ""
 "Unable to open the Workshop page for mod {}.\n"
@@ -6624,4 +6630,10 @@ msgstr ""
 
 #~ msgid "Operation timed out"
 #~ msgstr "Operação timeout"
+
+#~ msgid "Downloading: {}/{}"
+#~ msgstr "Baixando: {}/{}"
+
+#~ msgid "0 KB"
+#~ msgstr "0 KB"
 

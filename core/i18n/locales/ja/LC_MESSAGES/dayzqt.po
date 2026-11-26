@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-25 22:08+0100\n"
+"POT-Creation-Date: 2026-11-26 22:16+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -22,7 +22,7 @@ msgstr ""
 #: core/controllers/mod_management_controller.py:368
 #: gui/main/main_window_operations/acf_management_handler.py:498
 #: gui/main/main_window_operations/acf_management_handler.py:583
-#: gui/main/settings/cache_settings_page.py:372
+#: gui/main/settings/cache_settings_page.py:375
 #: gui/server_browser/server_mods_list_widget/main.py:607
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:482
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:498
@@ -30,7 +30,7 @@ msgstr ""
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:91
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:289
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:449
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:97
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:104
 msgid "Error"
 msgstr "エラー"
 
@@ -398,7 +398,7 @@ msgstr ""
 "これは Steam がアカウント選択画面を表示している可能性があります。Steam クライアントウィンドウで Steam "
 "アカウントを選択してから、ダウンロードを再トリガーしてください。"
 
-#: core/services/mods/download/coordinator_preparation.py:297
+#: core/services/mods/download/coordinator_preparation.py:299
 #, python-brace-format
 msgid "⚠️ Insufficient disk space: {:.1f} GB required, {:.1f} GB free"
 msgstr "⚠️ ディスク容量不足: {:.1f} GB 必要、空き {:.1f} GB"
@@ -440,7 +440,7 @@ msgstr "⚠︎ Steam を起動できませんでした - {} 個の MOD のダウ
 msgid "⚠️ All {} mod(s) blocked from triggering — Steam not available"
 msgstr "⚠️ {} 個すべての MOD のトリガーがブロックされました - Steam が利用できません"
 
-#: core/services/mods/download/download_coordinator.py:333
+#: core/services/mods/download/download_coordinator.py:332
 #, python-brace-format
 msgid ""
 "⚠️ {} mod(s) completed on disk but Steam has not recorded the latest "
@@ -449,17 +449,17 @@ msgstr ""
 "⚠️ {} 個の MOD はディスク上で完了していますが、Steam がまだ最新の Workshop "
 "バージョンを記録していません。ローカルのタイムスタンプは更新されていません"
 
-#: core/services/mods/download/download_coordinator.py:440
+#: core/services/mods/download/download_coordinator.py:436
 #, python-brace-format
 msgid "🔗 Triggering download for mod {} (sequential mode)"
 msgstr "🔗 MOD {} のダウンロードを開始します（シーケンシャルモード）"
 
-#: core/services/mods/download/download_coordinator.py:469
+#: core/services/mods/download/download_coordinator.py:465
 #, python-brace-format
 msgid "✅ Mod {} downloaded and validated"
 msgstr "✅ MOD {} をダウンロードし、検証しました"
 
-#: core/services/mods/download/download_coordinator.py:475
+#: core/services/mods/download/download_coordinator.py:470
 #, python-brace-format
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ MOD {} が完了しませんでした - 再試行します"
@@ -591,19 +591,19 @@ msgid "Resume"
 msgstr "再開"
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:359 gui/main/system_menu.py:42
+#: gui/main/main_window.py:352 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "最小化"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/main/main_window.py:361 gui/main/system_menu.py:47
+#: gui/main/main_window.py:354 gui/main/system_menu.py:47
 #: gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "最大化"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
-#: gui/main/about_dialog.py:123 gui/main/cleanup_unused_mods_dialog.py:477
-#: gui/main/main_window.py:363 gui/main/system_menu.py:57
+#: gui/main/about_dialog.py:122 gui/main/cleanup_unused_mods_dialog.py:476
+#: gui/main/main_window.py:356 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "閉じる"
 
@@ -662,7 +662,7 @@ msgstr "ディレクトリを選択"
 
 #: gui/common/launch_coordinator.py:83 gui/common/launch_coordinator.py:91
 #: gui/common/launch_coordinator.py:92 gui/common/mod_info_manager.py:619
-#: gui/main/cleanup_unused_mods_dialog.py:495
+#: gui/main/cleanup_unused_mods_dialog.py:494
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:164
 #: gui/server_browser/selected_server_components/favorites.py:82
@@ -1144,7 +1144,7 @@ msgstr "テーマ '{}' は使用できません。Dark が代わりに使用さ�
 msgid "Some theme files could not be loaded and were ignored: {}"
 msgstr "いくつかのテーマファイルがロードできず、無視されました：{}"
 
-#: gui/common/workers.py:62
+#: gui/common/workers.py:105
 msgid "Unknown error"
 msgstr "不明なエラー"
 
@@ -1152,121 +1152,121 @@ msgstr "不明なエラー"
 msgid "About DayZQt (Beta)"
 msgstr "DayZQt について (ベータ版)"
 
-#: gui/main/about_dialog.py:117 gui/main/main_window_components/menu_bar.py:328
+#: gui/main/about_dialog.py:116 gui/main/main_window_components/menu_bar.py:332
 msgid "About"
 msgstr "DayZQt について"
 
-#: gui/main/about_dialog.py:118
+#: gui/main/about_dialog.py:117
 msgid "Third-Party Licenses"
 msgstr "サードパーティライセンス"
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:146
+#: gui/main/about_dialog.py:166 gui/main/main_window.py:146
 msgid "DayZQt (Beta)"
 msgstr "DayZQt (ベータ版)"
 
-#: gui/main/about_dialog.py:168
+#: gui/main/about_dialog.py:167
 msgid ""
 "A modern, open-source launcher for DayZ with server browser and mod "
 "management."
 msgstr "サーバーブラウザと MOD 管理を備えた、DayZ 用のモダンでオープンソースのランチャー。"
 
-#: gui/main/about_dialog.py:169
+#: gui/main/about_dialog.py:168
 #: gui/server_browser/selected_server_widget/server_info_section.py:108
 msgid "Version:"
 msgstr "バージョン:"
 
-#: gui/main/about_dialog.py:170
+#: gui/main/about_dialog.py:169
 msgid "License:"
 msgstr "ライセンス:"
 
-#: gui/main/about_dialog.py:171
+#: gui/main/about_dialog.py:170
 msgid "Author:"
 msgstr "作者:"
 
-#: gui/main/about_dialog.py:172
+#: gui/main/about_dialog.py:171
 msgid "GitHub Repository"
 msgstr "GitHub リポジトリ"
 
-#: gui/main/about_dialog.py:188
+#: gui/main/about_dialog.py:187
 msgid "Thank you to all donors supporting this project."
 msgstr "このプロジェクトを支援してくださるすべての寄付者に感謝します。"
 
-#: gui/main/about_dialog.py:196
+#: gui/main/about_dialog.py:195
 msgid "Ko-fi"
 msgstr "Ko-fi"
 
-#: gui/main/about_dialog.py:205
+#: gui/main/about_dialog.py:204
 msgid "PayPal"
 msgstr "PayPal"
 
-#: gui/main/about_dialog.py:234
+#: gui/main/about_dialog.py:233
 msgid "This application uses the following third-party libraries and services:"
 msgstr "このアプリケーションは以下のサードパーティライブラリとサービスを使用しています:"
 
-#: gui/main/about_dialog.py:236 gui/main/about_dialog.py:237
+#: gui/main/about_dialog.py:235 gui/main/about_dialog.py:236
 msgid "MIT License"
 msgstr "MIT ライセンス"
 
-#: gui/main/about_dialog.py:236
+#: gui/main/about_dialog.py:235
 msgid "A2S protocol query library"
 msgstr "A2S プロトコルクエリライブラリ"
 
-#: gui/main/about_dialog.py:237
+#: gui/main/about_dialog.py:236
 msgid "DayZ-specific A2S queries"
 msgstr "DayZ 専用 A2S クエリ"
 
-#: gui/main/about_dialog.py:238
+#: gui/main/about_dialog.py:237
 msgid "Creative Commons Attribution 4.0"
 msgstr "クリエイティブ・コモンズ 表示 4.0"
 
-#: gui/main/about_dialog.py:238
+#: gui/main/about_dialog.py:237
 msgid "IP geolocation database"
 msgstr "IP ジオロケーションデータベース"
 
-#: gui/main/about_dialog.py:239
+#: gui/main/about_dialog.py:238
 msgid "Terms of Service"
 msgstr "利用規約"
 
-#: gui/main/about_dialog.py:239
+#: gui/main/about_dialog.py:238
 msgid "Online geolocation API, non-commercial use"
 msgstr "オンラインジオロケーション API (非商用)"
 
-#: gui/main/about_dialog.py:241
+#: gui/main/about_dialog.py:240
 msgid ""
 "Full license texts are available in the <code>gui/vendor/licenses/</code>"
 " directory."
 msgstr "ライセンス全文は <code>gui/vendor/licenses/</code> ディレクトリで確認できます。"
 
-#: gui/main/about_dialog.py:257
+#: gui/main/about_dialog.py:256
 msgid "License Files"
 msgstr "ライセンスファイル"
 
-#: gui/main/about_dialog.py:278 gui/main/about_dialog.py:313
+#: gui/main/about_dialog.py:277 gui/main/about_dialog.py:312
 #, python-brace-format
 msgid "{} License"
 msgstr "{} ライセンス"
 
-#: gui/main/about_dialog.py:316
+#: gui/main/about_dialog.py:315
 #, python-brace-format
 msgid "License file not found: {}"
 msgstr "ライセンスファイルが見つかりません: {}"
 
-#: gui/main/about_dialog.py:321
+#: gui/main/about_dialog.py:320
 #, python-brace-format
 msgid "Error loading license file: {}"
 msgstr "ライセンスファイルの読み込みエラー: {}"
 
 #: gui/main/cleanup_unused_mods_dialog.py:144
-#: gui/main/cleanup_unused_mods_dialog.py:188
+#: gui/main/cleanup_unused_mods_dialog.py:187
 #: gui/main/main_window_components/menu_bar.py:212
 msgid "Clean Unused Mods"
 msgstr "未使用 MOD のクリーンアップ"
 
-#: gui/main/cleanup_unused_mods_dialog.py:207
+#: gui/main/cleanup_unused_mods_dialog.py:206
 msgid "Close Steam to finish the local cleanup"
 msgstr "ローカルクリーンアップを完了するには Steam を終了してください"
 
-#: gui/main/cleanup_unused_mods_dialog.py:211
+#: gui/main/cleanup_unused_mods_dialog.py:210
 msgid ""
 "Steam overwrites the ACF file on exit, so the local cleanup can only\n"
 "run while Steam is closed. Checking this asks Steam to quit first,\n"
@@ -1276,17 +1276,17 @@ msgstr ""
 "Steam が終了している間のみ実行できます。これをチェックすると、まず Steam の終了を要求し、\n"
 "その後 ACF エントリとフォルダを削除し、最後に Steam を再起動します。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:317
+#: gui/main/cleanup_unused_mods_dialog.py:316
 #, python-brace-format
 msgid "Kept: {} mod(s) required by your favorite servers — "
 msgstr "保持: お気に入りサーバーに必要な MOD {} 個 — "
 
-#: gui/main/cleanup_unused_mods_dialog.py:339
+#: gui/main/cleanup_unused_mods_dialog.py:338
 #, python-brace-format
 msgid "{}: {} ({:.0f} KB)"
 msgstr "{}: {} ({:.0f} KB)"
 
-#: gui/main/cleanup_unused_mods_dialog.py:347
+#: gui/main/cleanup_unused_mods_dialog.py:346
 #, python-brace-format
 msgid ""
 "Workshop link: {}\n"
@@ -1295,88 +1295,88 @@ msgstr ""
 "Workshop リンク: {}\n"
 "ID をドラッグして選択し、Ctrl+C (または右クリック) でコピーします。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:383
+#: gui/main/cleanup_unused_mods_dialog.py:382
 #, python-brace-format
 msgid "Copied {} to clipboard"
 msgstr "{} をクリップボードにコピーしました"
 
-#: gui/main/cleanup_unused_mods_dialog.py:395
+#: gui/main/cleanup_unused_mods_dialog.py:394
 msgid "selection"
 msgstr "選択範囲"
 
-#: gui/main/cleanup_unused_mods_dialog.py:408
+#: gui/main/cleanup_unused_mods_dialog.py:407
 #, python-brace-format
 msgid "mod ID {}"
 msgstr "MOD ID {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:418
+#: gui/main/cleanup_unused_mods_dialog.py:417
 #, python-brace-format
 msgid "{} mod ID"
 msgid_plural "{} mod IDs"
 msgstr[0] "{} 個の MOD ID"
 
-#: gui/main/cleanup_unused_mods_dialog.py:434
+#: gui/main/cleanup_unused_mods_dialog.py:433
 msgid "Copy mod ID"
 msgstr "MOD ID をコピー"
 
-#: gui/main/cleanup_unused_mods_dialog.py:437
+#: gui/main/cleanup_unused_mods_dialog.py:436
 msgid "Copy selection"
 msgstr "選択範囲をコピー"
 
-#: gui/main/cleanup_unused_mods_dialog.py:439
+#: gui/main/cleanup_unused_mods_dialog.py:438
 #, python-brace-format
 msgid "Copy all {} IDs"
 msgstr "すべての {} 個の ID をコピー"
 
-#: gui/main/cleanup_unused_mods_dialog.py:462
+#: gui/main/cleanup_unused_mods_dialog.py:461
 #, python-brace-format
 msgid "{} mod not used ({} MB) by your favorite servers."
 msgid_plural "{} mods not used ({} MB) by your favorite servers."
 msgstr[0] "{} 個の MOD はお気に入りサーバーで使用されていません ({} MB)。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:480
+#: gui/main/cleanup_unused_mods_dialog.py:479
 msgid ""
 "No unused mods found - all installed mods are required by your favorite "
 "servers."
 msgstr "未使用の MOD は見つかりませんでした - インストール済みのすべての MOD がお気に入りサーバーで必要です。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:506
+#: gui/main/cleanup_unused_mods_dialog.py:505
 msgid "Warning: Unused mods found but details are unavailable."
 msgstr "警告: 未使用の MOD が見つかりましたが、詳細を取得できません。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:532
+#: gui/main/cleanup_unused_mods_dialog.py:531
 msgid "Fetching mod data..."
 msgstr "MOD データを取得中..."
 
-#: gui/main/cleanup_unused_mods_dialog.py:544
+#: gui/main/cleanup_unused_mods_dialog.py:543
 #, python-brace-format
 msgid "Failed to fetch mod data: {}"
 msgstr "MOD データの取得に失敗: {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:560
+#: gui/main/cleanup_unused_mods_dialog.py:559
 msgid "Cleaning up mods..."
 msgstr "MOD をクリーンアップ中..."
 
-#: gui/main/cleanup_unused_mods_dialog.py:610
+#: gui/main/cleanup_unused_mods_dialog.py:609
 msgid "Operation cancelled"
 msgstr "操作がキャンセルされました"
 
-#: gui/main/cleanup_unused_mods_dialog.py:637
+#: gui/main/cleanup_unused_mods_dialog.py:636
 msgid "Cleanup failed: AsyncRuntime not available"
 msgstr "クリーンアップ失敗: AsyncRuntime が利用できません"
 
-#: gui/main/cleanup_unused_mods_dialog.py:651
+#: gui/main/cleanup_unused_mods_dialog.py:650
 #, python-brace-format
 msgid "Cleanup failed: {}"
 msgstr "クリーンアップ失敗: {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:659
+#: gui/main/cleanup_unused_mods_dialog.py:658
 #, python-brace-format
 msgid "Cleanup incomplete. {} mod cleaned, {} failed."
 msgid_plural "Cleanup incomplete. {} mods cleaned, {} failed."
 msgstr[0] "クリーンアップ未完了。{} 個の MOD を削除、{} 個失敗。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:671
+#: gui/main/cleanup_unused_mods_dialog.py:670
 #, python-brace-format
 msgid ""
 "Steam is running, so only the Steam-side unsubscription was applied ({} "
@@ -1386,29 +1386,29 @@ msgstr ""
 "Steam が実行中のため、Steam 側の登録解除のみ適用されました ({} 個の MOD)。ローカルクリーンアップを完了するには Steam "
 "を終了して「未使用 MOD のクリーンアップ」を再実行してください。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:680
+#: gui/main/cleanup_unused_mods_dialog.py:679
 #, python-brace-format
 msgid "Cleanup complete. {} mod removed."
 msgid_plural "Cleanup complete. {} mods removed."
 msgstr[0] "クリーンアップ完了。{} 個の MOD を削除しました。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:686
+#: gui/main/cleanup_unused_mods_dialog.py:685
 #, python-brace-format
 msgid "{} mod unsubscribed from Steam (no download on next verification)."
 msgid_plural "{} mods unsubscribed from Steam (no download on next verification)."
 msgstr[0] "{} 個の MOD の Steam 登録を解除しました (次回検証時にダウンロードされません)。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:694
+#: gui/main/cleanup_unused_mods_dialog.py:693
 #, python-brace-format
 msgid "{} mod could not be unsubscribed: configure a Steam Web API key."
 msgid_plural "{} mods could not be unsubscribed: configure a Steam Web API key."
 msgstr[0] "{} 個の MOD を登録解除できませんでした: Steam Web API キーを設定してください。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:701
+#: gui/main/cleanup_unused_mods_dialog.py:700
 msgid "Steam was closed for the cleanup and restarted."
 msgstr "クリーンアップのため Steam を終了し、再起動しました。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:726
+#: gui/main/cleanup_unused_mods_dialog.py:725
 msgid "Done"
 msgstr "完了"
 
@@ -1416,36 +1416,36 @@ msgstr "完了"
 msgid "Welcome to DayZQt"
 msgstr "DayZQt へようこそ"
 
-#: gui/main/first_run_dialog.py:62
+#: gui/main/first_run_dialog.py:61
 msgid "Welcome to DayZQt!"
 msgstr "DayZQt へようこそ！"
 
-#: gui/main/first_run_dialog.py:63
+#: gui/main/first_run_dialog.py:62
 msgid "This appears to be your first run. Here are the detected paths:"
 msgstr "初回起動のようです。検出されたパスは次のとおりです:"
 
-#: gui/main/first_run_dialog.py:78
+#: gui/main/first_run_dialog.py:77
 msgid "You can change these paths later in Settings > Environment."
 msgstr "これらのパスは後で 設定 > 環境 で変更できます。"
 
-#: gui/main/first_run_dialog.py:84
+#: gui/main/first_run_dialog.py:83
 msgid "Open Settings"
 msgstr "設定を開く"
 
-#: gui/main/first_run_dialog.py:88
+#: gui/main/first_run_dialog.py:87
 msgid "Continue"
 msgstr "続行"
 
-#: gui/main/first_run_dialog.py:101 gui/main/first_run_dialog.py:108
+#: gui/main/first_run_dialog.py:100 gui/main/first_run_dialog.py:107
 #, python-brace-format
 msgid "Found: {}"
 msgstr "検出: {}"
 
-#: gui/main/first_run_dialog.py:103
+#: gui/main/first_run_dialog.py:102
 msgid "Not found (using default)"
 msgstr "見つかりません (デフォルトを使用)"
 
-#: gui/main/first_run_dialog.py:105
+#: gui/main/first_run_dialog.py:104
 #, python-brace-format
 msgid ""
 "Steam Path:\n"
@@ -1454,11 +1454,11 @@ msgstr ""
 "Steam パス:\n"
 "  {}"
 
-#: gui/main/first_run_dialog.py:110
+#: gui/main/first_run_dialog.py:109
 msgid "Not found (will use default)"
 msgstr "見つかりません (デフォルトを使用します)"
 
-#: gui/main/first_run_dialog.py:112
+#: gui/main/first_run_dialog.py:111
 #, python-brace-format
 msgid ""
 "DayZ Path:\n"
@@ -1467,26 +1467,26 @@ msgstr ""
 "DayZ パス:\n"
 "  {}"
 
-#: gui/main/main_window.py:512
+#: gui/main/main_window.py:505
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
 msgstr "⚠ Steam サービスに接続できません - ゲーム起動と MOD ダウンロードは無効です。インターネット接続を確認してください。"
 
-#: gui/main/main_window.py:529
+#: gui/main/main_window.py:522
 msgid "Loading server browser..."
 msgstr "サーバーブラウザを読み込み中..."
 
-#: gui/main/main_window.py:531
+#: gui/main/main_window.py:524
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "サーバーブラウザ"
 
-#: gui/main/main_window.py:608
+#: gui/main/main_window.py:601
 msgid "Refreshing servers..."
 msgstr "サーバーを更新中..."
 
-#: gui/main/main_window.py:870
+#: gui/main/main_window.py:863
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1496,23 +1496,23 @@ msgid ""
 "server</td></tr></table>"
 msgstr "<b>キーボードショートカット</b><br><br><table><tr><td><b>F11</b></td><td>全画面の切り替え</td></tr><tr><td><b>Ctrl+M</b></td><td>ウィンドウの最小化</td></tr><tr><td><b>Esc</b></td><td>全画面の終了</td></tr><tr><td><b>Ctrl+Q</b></td><td>アプリケーションの終了</td></tr><tr><td><b>ダブルクリック</b></td><td>サーバーを起動</td></tr></table>"
 
-#: gui/main/main_window.py:883
+#: gui/main/main_window.py:876
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
 
-#: gui/main/main_window.py:899 gui/main/main_window_components/menu_bar.py:340
+#: gui/main/main_window.py:892 gui/main/main_window_components/menu_bar.py:344
 msgid "Save Diagnostic Report"
 msgstr "診断レポートを保存"
 
-#: gui/main/main_window.py:904
+#: gui/main/main_window.py:897
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON ファイル (*.json);;すべてのファイル (*)"
 
-#: gui/main/main_window.py:917
+#: gui/main/main_window.py:910
 msgid "Diagnostic Report Saved"
 msgstr "診断レポートを保存しました"
 
-#: gui/main/main_window.py:918
+#: gui/main/main_window.py:911
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1521,11 +1521,11 @@ msgstr ""
 "診断レポートを保存しました:\n"
 "{}"
 
-#: gui/main/main_window.py:925
+#: gui/main/main_window.py:918
 msgid "Diagnostic Report Failed"
 msgstr "診断レポートの保存に失敗"
 
-#: gui/main/main_window.py:926
+#: gui/main/main_window.py:919
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "診断レポートの生成に失敗しました。詳細はログを確認してください。"
 
@@ -1543,6 +1543,7 @@ msgid "APIs"
 msgstr "API"
 
 #: gui/main/settings_window.py:363 gui/main/settings_window.py:459
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:79
 msgid "Steam"
 msgstr "Steam"
 
@@ -1596,7 +1597,7 @@ msgid "Invalid Steam ID"
 msgstr "Steam ID が無効です"
 
 #: gui/main/settings/steam_settings_page.py:384
-#: gui/main/settings/steam_settings_page.py:420 gui/main/settings_window.py:525
+#: gui/main/settings/steam_settings_page.py:422 gui/main/settings_window.py:525
 msgid "Steam ID must be a 17-digit number starting with 7656119."
 msgstr "Steam ID は 7656119 で始まる 17 桁の数字である必要があります。"
 
@@ -1855,11 +1856,11 @@ msgstr ""
 msgid "Show Console Tab"
 msgstr "コンソールタブを表示"
 
-#: gui/main/main_window_components/menu_bar.py:310
+#: gui/main/main_window_components/menu_bar.py:314
 msgid "Toggle visibility of the Console tab for application logs"
 msgstr "アプリケーションログ用コンソールタブの表示を切り替え"
 
-#: gui/main/main_window_components/menu_bar.py:314
+#: gui/main/main_window_components/menu_bar.py:318
 msgid ""
 "🖥️ SHOW CONSOLE TAB\n"
 "• Toggles the visibility of the Console tab.\n"
@@ -1871,49 +1872,49 @@ msgstr ""
 "• 有効にすると、コンソールタブにアプリケーションログが表示されます。\n"
 "• 無効にすると、ログはターミナル/コマンドプロンプトでのみ表示されます。"
 
-#: gui/main/main_window_components/menu_bar.py:326
+#: gui/main/main_window_components/menu_bar.py:330
 msgid "Help"
 msgstr "ヘルプ"
 
-#: gui/main/main_window_components/menu_bar.py:330
+#: gui/main/main_window_components/menu_bar.py:334
 msgid "Show information about DayZQt"
 msgstr "DayZQt の情報を表示"
 
-#: gui/main/main_window_components/menu_bar.py:334
+#: gui/main/main_window_components/menu_bar.py:338
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
-#: gui/main/main_window_components/menu_bar.py:336
+#: gui/main/main_window_components/menu_bar.py:340
 msgid "Show keyboard shortcuts"
 msgstr "キーボードショートカットを表示"
 
-#: gui/main/main_window_components/menu_bar.py:342
+#: gui/main/main_window_components/menu_bar.py:346
 msgid "Save a diagnostic report to a file"
 msgstr "診断レポートをファイルに保存"
 
-#: gui/main/main_window_components/menu_bar.py:348
+#: gui/main/main_window_components/menu_bar.py:352
 msgid "Theme"
 msgstr "テーマ"
 
-#: gui/main/main_window_components/menu_bar.py:366
+#: gui/main/main_window_components/menu_bar.py:370
 msgid "Select application theme"
 msgstr "アプリケーションテーマを選択"
 
-#: gui/main/main_window_components/status_bar.py:140
+#: gui/main/main_window_components/status_bar.py:165
 msgid "Checking Steam connection..."
 msgstr "Steam 接続を確認中..."
 
-#: gui/main/main_window_components/status_bar.py:151
+#: gui/main/main_window_components/status_bar.py:176
 msgid "Checking Steam status..."
 msgstr "Steam の状態を確認中..."
 
-#: gui/main/main_window_components/status_bar.py:158
-#: gui/main/main_window_components/status_bar.py:316
-#: gui/main/main_window_components/status_bar.py:322
+#: gui/main/main_window_components/status_bar.py:183
+#: gui/main/main_window_components/status_bar.py:335
+#: gui/main/main_window_components/status_bar.py:341
 msgid "Address: —"
 msgstr "アドレス: —"
 
-#: gui/main/main_window_components/status_bar.py:161
+#: gui/main/main_window_components/status_bar.py:186
 msgid ""
 "IP address and port of the currently selected server.\n"
 "Select a server in the browser to see its address."
@@ -1921,13 +1922,13 @@ msgstr ""
 "選択中のサーバーの IP アドレスとポート。\n"
 "ブラウザでサーバーを選択するとアドレスが表示されます。"
 
-#: gui/main/main_window_components/status_bar.py:169
-#: gui/main/main_window_components/status_bar.py:349
+#: gui/main/main_window_components/status_bar.py:194
+#: gui/main/main_window_components/status_bar.py:368
 msgid "Mods: —"
 msgstr "MOD: —"
 
-#: gui/main/main_window_components/status_bar.py:172
-#: gui/main/main_window_components/status_bar.py:352
+#: gui/main/main_window_components/status_bar.py:197
+#: gui/main/main_window_components/status_bar.py:371
 msgid ""
 "Number of mods required by the selected server.\n"
 "Select a server in the browser to see its mod count."
@@ -1935,13 +1936,13 @@ msgstr ""
 "選択中のサーバーに必要な MOD の数。\n"
 "ブラウザでサーバーを選択すると MOD 数が表示されます。"
 
-#: gui/main/main_window_components/status_bar.py:180
-#: gui/main/main_window_components/status_bar.py:387
+#: gui/main/main_window_components/status_bar.py:205
+#: gui/main/main_window_components/status_bar.py:406
 msgid "Servers: —"
 msgstr "サーバー: —"
 
-#: gui/main/main_window_components/status_bar.py:183
-#: gui/main/main_window_components/status_bar.py:390
+#: gui/main/main_window_components/status_bar.py:208
+#: gui/main/main_window_components/status_bar.py:409
 msgid ""
 "Number of servers displayed / total loaded.\n"
 "Use filters to narrow the list."
@@ -1949,13 +1950,13 @@ msgstr ""
 "表示中のサーバー数 / 読み込み済み総数。\n"
 "フィルターでリストを絞り込めます。"
 
-#: gui/main/main_window_components/status_bar.py:191
-#: gui/main/main_window_components/status_bar.py:424
+#: gui/main/main_window_components/status_bar.py:216
+#: gui/main/main_window_components/status_bar.py:443
 msgid "Updates: —"
 msgstr "更新: —"
 
-#: gui/main/main_window_components/status_bar.py:194
-#: gui/main/main_window_components/status_bar.py:427
+#: gui/main/main_window_components/status_bar.py:219
+#: gui/main/main_window_components/status_bar.py:446
 msgid ""
 "Number of mods that need to be updated for the selected server.\n"
 "Select a server in the browser to see its update count."
@@ -1963,69 +1964,69 @@ msgstr ""
 "選択中のサーバーで更新が必要な MOD の数。\n"
 "ブラウザでサーバーを選択すると更新数が表示されます。"
 
-#: gui/main/main_window_components/status_bar.py:202
+#: gui/main/main_window_components/status_bar.py:227
 msgid "Workers: 0"
 msgstr "ワーカー: 0"
 
-#: gui/main/main_window_components/status_bar.py:204
+#: gui/main/main_window_components/status_bar.py:229
 msgid "Number of background workers currently active."
 msgstr "現在アクティブなバックグラウンドワーカーの数。"
 
-#: gui/main/main_window_components/status_bar.py:212
-#: gui/main/main_window_components/status_bar.py:540
+#: gui/main/main_window_components/status_bar.py:237
+#: gui/main/main_window_components/status_bar.py:499
 msgid "Cache: —"
 msgstr "キャッシュ: —"
 
-#: gui/main/main_window_components/status_bar.py:214
+#: gui/main/main_window_components/status_bar.py:239
 msgid "Age of the cached server list (freshness)."
 msgstr "キャッシュされたサーバーリストの経過時間 (鮮度)。"
 
-#: gui/main/main_window_components/status_bar.py:313
+#: gui/main/main_window_components/status_bar.py:332
 #, python-brace-format
 msgid "Address: {}"
 msgstr "アドレス: {}"
 
-#: gui/main/main_window_components/status_bar.py:334
+#: gui/main/main_window_components/status_bar.py:353
 #, python-brace-format
 msgid "Mods: {}"
 msgstr "MOD: {}"
 
-#: gui/main/main_window_components/status_bar.py:336
+#: gui/main/main_window_components/status_bar.py:355
 #, python-brace-format
 msgid "{} mod(s) required by the selected server.\n"
 msgstr "選択中のサーバーに必要な MOD: {} 個\n"
 
-#: gui/main/main_window_components/status_bar.py:337
+#: gui/main/main_window_components/status_bar.py:356
 msgid "Install missing mods from the server mods panel."
 msgstr "サーバー MOD パネルから不足している MOD をインストールしてください。"
 
-#: gui/main/main_window_components/status_bar.py:340
+#: gui/main/main_window_components/status_bar.py:359
 msgid "Mods: 0"
 msgstr "MOD: 0"
 
-#: gui/main/main_window_components/status_bar.py:342
+#: gui/main/main_window_components/status_bar.py:361
 msgid "The selected server requires no mods (vanilla)."
 msgstr "選択中のサーバーは MOD を必要としません (バニラ)。"
 
-#: gui/main/main_window_components/status_bar.py:369
+#: gui/main/main_window_components/status_bar.py:388
 #, python-brace-format
 msgid "Servers: {}/{}"
 msgstr "サーバー: {}/{}"
 
-#: gui/main/main_window_components/status_bar.py:372
+#: gui/main/main_window_components/status_bar.py:391
 #, python-brace-format
 msgid "{} server(s) displayed out of {} total.\n"
 msgstr "全 {} 台中 {} 台を表示中。\n"
 
-#: gui/main/main_window_components/status_bar.py:375
+#: gui/main/main_window_components/status_bar.py:394
 msgid "Use filters to narrow the list."
 msgstr "フィルターでリストを絞り込めます。"
 
-#: gui/main/main_window_components/status_bar.py:378
+#: gui/main/main_window_components/status_bar.py:397
 msgid "Servers: 0"
 msgstr "サーバー: 0"
 
-#: gui/main/main_window_components/status_bar.py:380
+#: gui/main/main_window_components/status_bar.py:399
 msgid ""
 "No servers loaded.\n"
 "Check your server source configuration."
@@ -2033,68 +2034,57 @@ msgstr ""
 "サーバーが読み込まれていません。\n"
 "サーバーソースの設定を確認してください。"
 
-#: gui/main/main_window_components/status_bar.py:406
+#: gui/main/main_window_components/status_bar.py:425
 #, python-brace-format
 msgid "Updates: {}"
 msgstr "更新: {}"
 
-#: gui/main/main_window_components/status_bar.py:409
+#: gui/main/main_window_components/status_bar.py:428
 #, python-brace-format
 msgid "{} mod(s) need to be updated for the selected server.\n"
 msgstr "選択中のサーバーで更新が必要な MOD: {} 個\n"
 
-#: gui/main/main_window_components/status_bar.py:412
+#: gui/main/main_window_components/status_bar.py:431
 msgid "Click 'Update Required Mods' to download them."
 msgstr "「必要な MOD を更新」をクリックしてダウンロードしてください。"
 
-#: gui/main/main_window_components/status_bar.py:415
+#: gui/main/main_window_components/status_bar.py:434
 msgid "Updates: 0"
 msgstr "更新: 0"
 
-#: gui/main/main_window_components/status_bar.py:417
+#: gui/main/main_window_components/status_bar.py:436
 msgid "All mods for the selected server are up to date."
 msgstr "選択中のサーバーのすべての MOD が最新です。"
 
-#: gui/main/main_window_components/status_bar.py:467
-#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:116
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:112
-msgid "Downloading..."
-msgstr "ダウンロード中..."
-
-#: gui/main/main_window_components/status_bar.py:489
-#, python-brace-format
-msgid "Downloading: {}/{}"
-msgstr "ダウンロード中: {}/{}"
-
-#: gui/main/main_window_components/status_bar.py:514
+#: gui/main/main_window_components/status_bar.py:485
 #, python-brace-format
 msgid "Workers: {}"
 msgstr "ワーカー: {}"
 
-#: gui/main/main_window_components/status_bar.py:516
+#: gui/main/main_window_components/status_bar.py:487
 #, python-brace-format
 msgid "{} background worker(s) currently active."
 msgstr "現在アクティブなバックグラウンドワーカー: {} 個。"
 
-#: gui/main/main_window_components/status_bar.py:546
+#: gui/main/main_window_components/status_bar.py:505
 #, python-brace-format
 msgid "Cache: {}s"
 msgstr "キャッシュ: {}秒"
 
-#: gui/main/main_window_components/status_bar.py:556
+#: gui/main/main_window_components/status_bar.py:515
 msgid "No cached server list available."
 msgstr "キャッシュされたサーバーリストがありません。"
 
-#: gui/main/main_window_components/status_bar.py:559
+#: gui/main/main_window_components/status_bar.py:518
 #, python-brace-format
 msgid "Cached server list is {} second(s) old."
 msgstr "キャッシュされたサーバーリストは {} 秒前のものです。"
 
-#: gui/main/main_window_components/status_bar.py:676
+#: gui/main/main_window_components/status_bar.py:623
 msgid "Running"
 msgstr "実行中"
 
-#: gui/main/main_window_components/status_bar.py:684
+#: gui/main/main_window_components/status_bar.py:631
 msgid ""
 "Steam client is running.\n"
 "• Steam client process detected (steamwebhelper)\n"
@@ -2106,11 +2096,11 @@ msgstr ""
 "• ゲーム起動と Workshop ダウンロードの準備完了\n"
 "• ゲームオーバーレイと実績が利用可能"
 
-#: gui/main/main_window_components/status_bar.py:693
+#: gui/main/main_window_components/status_bar.py:640
 msgid "Not Running"
 msgstr "停止中"
 
-#: gui/main/main_window_components/status_bar.py:701
+#: gui/main/main_window_components/status_bar.py:648
 msgid ""
 "Steam client is not running.\n"
 "• Start Steam to enable game launches and workshop downloads\n"
@@ -2120,13 +2110,13 @@ msgstr ""
 "• ゲーム起動と Workshop ダウンロードを有効にするには Steam を起動してください\n"
 "• 一部の機能が利用できない場合があります"
 
-#: gui/main/main_window_components/status_bar.py:727
+#: gui/main/main_window_components/status_bar.py:674
 #: gui/server_browser/server_display_formatter.py:203
 #: gui/server_browser/server_tooltip.py:177
 msgid "Online"
 msgstr "オンライン"
 
-#: gui/main/main_window_components/status_bar.py:736
+#: gui/main/main_window_components/status_bar.py:683
 msgid ""
 "Connected to Steam services.\n"
 "• Internet connectivity to Steam verified\n"
@@ -2138,7 +2128,7 @@ msgstr ""
 "• Workshop API が利用可能\n"
 "• サーバーブラウジングが機能しています"
 
-#: gui/main/main_window_components/status_bar.py:744
+#: gui/main/main_window_components/status_bar.py:691
 #: gui/server_browser/server_display_formatter.py:205
 #: gui/server_browser/server_display_formatter.py:313
 #: gui/server_browser/server_table_model.py:315
@@ -2147,7 +2137,7 @@ msgstr ""
 msgid "Offline"
 msgstr "オフライン"
 
-#: gui/main/main_window_components/status_bar.py:753
+#: gui/main/main_window_components/status_bar.py:700
 msgid ""
 "Cannot reach Steam services.\n"
 "• Check internet connection\n"
@@ -2159,7 +2149,7 @@ msgstr ""
 "• Steam サービスが利用できない可能性があります\n"
 "• Workshop ダウンロードが失敗する場合があります"
 
-#: gui/main/main_window_components/status_bar.py:796
+#: gui/main/main_window_components/status_bar.py:743
 msgid "Working..."
 msgstr "処理中..."
 
@@ -2225,8 +2215,8 @@ msgstr "'{}' は有効な MOD ID ではありません。{}〜{} 桁の数字を
 #: gui/main/main_window_operations/acf_management_handler.py:639
 #: gui/main/main_window_operations/mod_operations_handler.py:103
 #: gui/main/main_window_operations/mod_operations_handler.py:125
-#: gui/main/main_window_operations/mod_operations_handler.py:231
-#: gui/main/main_window_operations/mod_operations_handler.py:268
+#: gui/main/main_window_operations/mod_operations_handler.py:236
+#: gui/main/main_window_operations/mod_operations_handler.py:273
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:92
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:370
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:468
@@ -2236,7 +2226,7 @@ msgstr "操作を実行中"
 
 #: gui/main/main_window_operations/acf_management_handler.py:641
 #: gui/main/main_window_operations/mod_operations_handler.py:105
-#: gui/main/main_window_operations/mod_operations_handler.py:233
+#: gui/main/main_window_operations/mod_operations_handler.py:238
 msgid ""
 "Another mod operation is currently running. Please wait for it to "
 "complete."
@@ -2406,49 +2396,54 @@ msgstr[0] "✅ 強制更新完了: {} 個の MOD を確認"
 msgid "⚠️ Force update completed: {} successful, {} failed"
 msgstr "⚠️ 強制更新完了: 成功 {}、失敗 {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:214
+#: gui/main/main_window_operations/mod_operations_handler.py:212
+#, fuzzy
+msgid "❌ Failed to start force update: no event loop"
+msgstr "操作の開始に失敗 (イベントループなし)"
+
+#: gui/main/main_window_operations/mod_operations_handler.py:219
 #, python-brace-format
 msgid "❌ Failed to initiate force update mods: {}"
 msgstr "❌ MOD 強制更新の開始に失敗: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:269
+#: gui/main/main_window_operations/mod_operations_handler.py:274
 msgid "Clean unused mods operation is already running."
 msgstr "未使用 MOD クリーンアップ操作が既に実行中です。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:279
+#: gui/main/main_window_operations/mod_operations_handler.py:284
 msgid "Scanning installed mods and favorites..."
 msgstr "インストール済み MOD とお気に入りをスキャン中..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:309
+#: gui/main/main_window_operations/mod_operations_handler.py:314
 #, python-brace-format
 msgid "❌ Failed to open cleanup dialog: {}"
 msgstr "❌ クリーンアップダイアログを開けませんでした: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:407
+#: gui/main/main_window_operations/mod_operations_handler.py:412
 msgid "Cleaning up unused mods..."
 msgstr "未使用 MOD をクリーンアップ中..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:415
+#: gui/main/main_window_operations/mod_operations_handler.py:420
 msgid ""
 "Steam could not be closed. Close it manually, then run Clean Unused Mods "
 "again."
 msgstr "Steam を終了できませんでした。手動で終了してから「未使用 MOD のクリーンアップ」を再実行してください。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:447
+#: gui/main/main_window_operations/mod_operations_handler.py:452
 #, python-brace-format
 msgid "❌ Failed to show cleanup dialog: {}"
 msgstr "❌ クリーンアップダイアログを表示できませんでした: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:456
+#: gui/main/main_window_operations/mod_operations_handler.py:461
 #, python-brace-format
 msgid "❌ Failed to get unused mods: {}"
 msgstr "❌ 未使用 MOD の取得に失敗: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:477
+#: gui/main/main_window_operations/mod_operations_handler.py:482
 msgid "Favorite Servers Unreachable"
 msgstr "お気に入りサーバーに接続できません"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:479
+#: gui/main/main_window_operations/mod_operations_handler.py:484
 #, python-brace-format
 msgid ""
 "Cleanup has been cancelled because the mod list of {} favorite server(s) "
@@ -2471,11 +2466,11 @@ msgstr ""
 "\n"
 "お気に入りサーバーを閉じるか、オンラインであることを確認してから再試行してください。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:496
+#: gui/main/main_window_operations/mod_operations_handler.py:501
 msgid "Maximum Retries Reached"
 msgstr "最大再試行回数に達しました"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:498
+#: gui/main/main_window_operations/mod_operations_handler.py:503
 msgid ""
 "You have reached the maximum number of retry attempts. Please try again "
 "later."
@@ -2767,35 +2762,38 @@ msgid "Cache Size"
 msgstr "キャッシュサイズ"
 
 #: gui/main/settings/cache_settings_page.py:167
-msgid "<b>Cache Size</b><br><br>Approximate size of the server cache on disk."
+#, fuzzy
+msgid ""
+"<b>Cache Size</b><br><br>Approximate size of the whole application cache "
+"directory on disk, including the server cache and other cached data."
 msgstr "<b>キャッシュサイズ</b><br><br>ディスク上のサーバーキャッシュのおおよそのサイズ。"
 
-#: gui/main/settings/cache_settings_page.py:171
+#: gui/main/settings/cache_settings_page.py:172
 msgid "Current Size:"
 msgstr "現在のサイズ:"
 
-#: gui/main/settings/cache_settings_page.py:173
+#: gui/main/settings/cache_settings_page.py:174
 msgid "Refresh Size"
 msgstr "サイズを更新"
 
-#: gui/main/settings/cache_settings_page.py:176
+#: gui/main/settings/cache_settings_page.py:177
 msgid ""
 "<b>Refresh Size</b><br><br>Recompute the current cache size from the "
 "cache directory."
 msgstr "<b>サイズを更新</b><br><br>キャッシュディレクトリから現在のキャッシュサイズを再計算します。"
 
-#: gui/main/settings/cache_settings_page.py:183
-#: gui/main/settings/cache_settings_page.py:335
+#: gui/main/settings/cache_settings_page.py:184
+#: gui/main/settings/cache_settings_page.py:336
 msgid "Clear Cache"
 msgstr "キャッシュをクリア"
 
-#: gui/main/settings/cache_settings_page.py:186
+#: gui/main/settings/cache_settings_page.py:187
 msgid ""
 "<b>Clear Cache</b><br><br>Delete all cached server data. The next launch "
 "will rebuild the cache."
 msgstr "<b>キャッシュをクリア</b><br><br>キャッシュされたすべてのサーバーデータを削除します。次回起動時にキャッシュが再構築されます。"
 
-#: gui/main/settings/cache_settings_page.py:337
+#: gui/main/settings/cache_settings_page.py:338
 msgid ""
 "Delete all cached server data?\n"
 "The next server list load will rebuild the cache from scratch."
@@ -2803,17 +2801,13 @@ msgstr ""
 "すべてのキャッシュサーバーデータを削除しますか？\n"
 "次回のサーバーリストロードでは、キャッシュはゼロから再構築されます。"
 
-#: gui/main/settings/cache_settings_page.py:351
+#: gui/main/settings/cache_settings_page.py:352
 msgid "Clear Cache Failed"
 msgstr "キャッシュクリアに失敗しました"
 
-#: gui/main/settings/cache_settings_page.py:352
+#: gui/main/settings/cache_settings_page.py:353
 msgid "The cache could not be cleared. Please try again."
 msgstr "キャッシュをクリアできません。もう一度お試しください。"
-
-#: gui/main/settings/cache_settings_page.py:355
-msgid "0 KB"
-msgstr "0 KB"
 
 #: gui/main/settings/general_settings_page.py:80
 msgid ""
@@ -2887,15 +2881,15 @@ msgstr ""
 "モードでは、セキュリティのためこの設定は常に有効です。<br>• DEBUG "
 "モードでは、トラブルシューティングのため無効にできます。<br><i>デフォルト: 有効</i>"
 
-#: gui/main/settings/general_settings_page.py:142
+#: gui/main/settings/general_settings_page.py:143
 msgid "Application UI"
 msgstr "アプリケーション UI"
 
-#: gui/main/settings/general_settings_page.py:145
+#: gui/main/settings/general_settings_page.py:146
 msgid "Use Custom Title Bar"
 msgstr "カスタムタイトルバーを使用"
 
-#: gui/main/settings/general_settings_page.py:149
+#: gui/main/settings/general_settings_page.py:150
 msgid ""
 "<b>Use Custom Title Bar</b><br><br>Enables a custom title bar that "
 "integrates with the application's theme.<br>The custom title bar provides"
@@ -2913,11 +2907,11 @@ msgstr ""
 "はカスタムタイトルバーが提供します。<br>• タイトルバーをダブルクリックするとウィンドウを最大化/復元します。<br>• "
 "タイトルバーをドラッグしてウィンドウを移動します。<br><br><i>変更はアプリケーションの再起動時に有効になります。</i>"
 
-#: gui/main/settings/general_settings_page.py:163
+#: gui/main/settings/general_settings_page.py:164
 msgid "Save Window Geometry"
 msgstr "ウィンドウ位置を保存"
 
-#: gui/main/settings/general_settings_page.py:167
+#: gui/main/settings/general_settings_page.py:168
 msgid ""
 "<b>Save Window Geometry</b><br><br>Save the window's position, size, and "
 "maximized state when closing the application.<br>The window will be "
@@ -2931,11 +2925,11 @@ msgstr ""
 " 有効にすると、ウィンドウは同じ位置とサイズで再表示されます。<br>• 無効にすると、ウィンドウはデフォルトの位置とサイズで開きます。<br>•"
 " この設定はメインウィンドウのみに適用されます。<br><br><i>変更は即座に有効になります。</i>"
 
-#: gui/main/settings/general_settings_page.py:179
+#: gui/main/settings/general_settings_page.py:180
 msgid "Qt Platform:"
 msgstr "Qt プラットフォーム:"
 
-#: gui/main/settings/general_settings_page.py:185
+#: gui/main/settings/general_settings_page.py:186
 msgid ""
 "<b>Qt Platform</b><br><br>Select the Qt platform backend for window "
 "rendering.<br><br><b>Options:</b><br>• <b>auto</b>: Let Qt automatically "
@@ -2954,15 +2948,15 @@ msgstr ""
 "ハイブリッドシステムでは 'auto' が通常最適です。<br>• 表示の問題が発生した場合は xcb と wayland "
 "を切り替えてみてください。<br><br><i>デフォルト: auto</i>"
 
-#: gui/main/settings/general_settings_page.py:200
+#: gui/main/settings/general_settings_page.py:201
 msgid "Language:"
 msgstr "言語:"
 
-#: gui/main/settings/general_settings_page.py:203
+#: gui/main/settings/general_settings_page.py:204
 msgid "System default"
 msgstr "システムデフォルト"
 
-#: gui/main/settings/general_settings_page.py:208
+#: gui/main/settings/general_settings_page.py:209
 msgid ""
 "<b>Language</b><br><br>Select the language used for the application "
 "interface.<br>'System default' follows your operating system "
@@ -2971,15 +2965,15 @@ msgstr ""
 "<b>言語</b><br><br>アプリケーションインターフェースに使用する言語を選択します。<br>'システムデフォルト' "
 "はオペレーティングシステムのロケールに従います。<br><br><i>変更はアプリケーションの再起動時に有効になります。</i>"
 
-#: gui/main/settings/general_settings_page.py:219
+#: gui/main/settings/general_settings_page.py:220
 msgid "DayZ Launch Options"
 msgstr "DayZ 起動オプション"
 
-#: gui/main/settings/general_settings_page.py:222
+#: gui/main/settings/general_settings_page.py:223
 msgid "Disable Steam Launcher (-nolauncher)"
 msgstr "Steam ランチャーを無効化 (-nolauncher)"
 
-#: gui/main/settings/general_settings_page.py:226
+#: gui/main/settings/general_settings_page.py:227
 msgid ""
 "<b>Disable Steam Launcher (-nolauncher)</b><br><br>Skips the official "
 "DayZQt and starts the game directly.<br>This is recommended for a faster "
@@ -2990,11 +2984,11 @@ msgstr ""
 "<b>Steam ランチャーを無効化 "
 "(-nolauncher)</b><br><br>公式ランチャーをスキップしてゲームを直接起動します。<br>より速い起動とこのランチャーとの競合回避のために推奨されます。<br><br><i>ゲーム開始前に公式ランチャーの機能が必要な場合のみチェックを外してください。</i>"
 
-#: gui/main/settings/general_settings_page.py:234
+#: gui/main/settings/general_settings_page.py:235
 msgid "Skip Splash Screen (-nosplash)"
 msgstr "スプラッシュ画面をスキップ (-nosplash)"
 
-#: gui/main/settings/general_settings_page.py:238
+#: gui/main/settings/general_settings_page.py:239
 msgid ""
 "<b>Skip Splash Screen (-nosplash)</b><br><br>Skips the introductory "
 "splash screens when the game loads.<br>This helps you get to the main "
@@ -3003,11 +2997,11 @@ msgstr ""
 "<b>スプラッシュ画面をスキップ "
 "(-nosplash)</b><br><br>ゲーム読み込み時の導入スプラッシュ画面をスキップします。<br>メインメニューへより速く到達できます。<br><br><i>起動を速くするための純粋に外観上の変更です。</i>"
 
-#: gui/main/settings/general_settings_page.py:246
+#: gui/main/settings/general_settings_page.py:247
 msgid "Skip Intro Videos (-skipintro)"
 msgstr "イントロ動画をスキップ (-skipintro)"
 
-#: gui/main/settings/general_settings_page.py:250
+#: gui/main/settings/general_settings_page.py:251
 msgid ""
 "<b>Skip Intro Videos (-skipintro)</b><br><br>Skips the cinematic intro "
 "videos at the start of the game.<br>This significantly speeds up the time"
@@ -3017,11 +3011,11 @@ msgstr ""
 "<b>イントロ動画をスキップ "
 "(-skipintro)</b><br><br>ゲーム開始時のシネマティックイントロ動画をスキップします。<br>メインメニューまでの時間を大幅に短縮します。<br><br><i>頻繁にゲームを起動するプレイヤーに推奨されます。</i>"
 
-#: gui/main/settings/general_settings_page.py:259
+#: gui/main/settings/general_settings_page.py:260
 msgid "Auto-connect when launch preparation completes"
 msgstr "起動準備完了時に自動接続"
 
-#: gui/main/settings/general_settings_page.py:264
+#: gui/main/settings/general_settings_page.py:265
 msgid ""
 "<b>Auto-Connect When Ready</b><br><br>Automatically launches the game and"
 " connects to the selected server as soon as the launch preparation "
@@ -3034,15 +3028,15 @@ msgstr ""
 " 有効にすると、「🎮 DayZ をプレイ」をクリックするだけですべてを一度に処理します。<br>• 無効にすると、起動プランを確認し、自分で「🚀 "
 "サーバーに接続」をクリックします。<br><br><i>デフォルト: 無効</i>"
 
-#: gui/main/settings/general_settings_page.py:279
+#: gui/main/settings/general_settings_page.py:280
 msgid "Game Performance"
 msgstr "ゲームパフォーマンス"
 
-#: gui/main/settings/general_settings_page.py:286
+#: gui/main/settings/general_settings_page.py:287
 msgid "Auto"
 msgstr "自動"
 
-#: gui/main/settings/general_settings_page.py:289
+#: gui/main/settings/general_settings_page.py:290
 msgid ""
 "<b>CPU Core Count (-cpuCount)</b><br><br>Specifies the number of CPU "
 "cores the game should use.<br>Set to 'Auto' to let the game decide, which"
@@ -3054,11 +3048,11 @@ msgstr ""
 "に設定するとゲームが決定し、通常これが最適です。<br><br><b>変更する場合:</b><br>• スタッタリングが発生した場合、CPU "
 "の物理コア数 (例: 6 または 8) に設定してみてください。<br>• ハイパースレッディング/仮想コアはカウントしないでください。"
 
-#: gui/main/settings/general_settings_page.py:297
+#: gui/main/settings/general_settings_page.py:298
 msgid "CPU Core Count:"
 msgstr "CPU コア数:"
 
-#: gui/main/settings/general_settings_page.py:304
+#: gui/main/settings/general_settings_page.py:305
 msgid ""
 "<b>Extension Threads (-exThreads)</b><br><br>Configures threading for "
 "game data loading (files, textures, geometry).<br>The value is a bitmask,"
@@ -3075,15 +3069,15 @@ msgstr ""
 "を有効にし、ゲームエンジンが効果的に使用できる最大数です。<br>それ以上のスレッドはパフォーマンスを向上させず、問題を引き起こす可能性があります。<br><br><i>7"
 " のままにすることを強く推奨します。</i>"
 
-#: gui/main/settings/general_settings_page.py:313
+#: gui/main/settings/general_settings_page.py:314
 msgid "Extension Threads:"
 msgstr "拡張スレッド数:"
 
-#: gui/main/settings/general_settings_page.py:321
+#: gui/main/settings/general_settings_page.py:322
 msgid "System Memory Allocator (-malloc=system)"
 msgstr "システムメモリアロケーター (-malloc=system)"
 
-#: gui/main/settings/general_settings_page.py:326
+#: gui/main/settings/general_settings_page.py:327
 msgid ""
 "<b>System Memory Allocator (-malloc=system)</b><br><br>Forces the game to"
 " use the operating system's default memory allocator instead of its "
@@ -3097,11 +3091,11 @@ msgstr ""
 " メモリ関連のクラッシュが頻繁に発生する場合に有効にしてみてください。<br>• "
 "特定のシステム構成で安定性が向上する場合があります。<br><br><i>クラッシュのトラブルシューティングをしていない限り無効のままにしてください。</i>"
 
-#: gui/main/settings/general_settings_page.py:336
+#: gui/main/settings/general_settings_page.py:337
 msgid "Windows XP Compatibility (-winxp)"
 msgstr "Windows XP 互換性 (-winxp)"
 
-#: gui/main/settings/general_settings_page.py:340
+#: gui/main/settings/general_settings_page.py:341
 msgid ""
 "<b>Windows XP Compatibility (-winxp)</b><br><br>This is a legacy option "
 "and should not be used on modern systems.<br>It can cause more problems "
@@ -3111,11 +3105,11 @@ msgstr ""
 "<b>Windows XP 互換性 "
 "(-winxp)</b><br><br>これはレガシーオプションで、モダンシステムでは使用すべきではありません。<br>解決するよりも多くの問題を引き起こす可能性があります。<br><br><i>非常に古いハードウェアでの最終手段としてのみ検討してください。</i>"
 
-#: gui/main/settings/general_settings_page.py:351
+#: gui/main/settings/general_settings_page.py:352
 msgid "Disable Game Logs (-nologs)"
 msgstr "ゲームログを無効化 (-nologs)"
 
-#: gui/main/settings/general_settings_page.py:355
+#: gui/main/settings/general_settings_page.py:356
 msgid ""
 "<b>Disable Game Logs (-nologs)</b><br><br>Prevents the game from writing "
 "log files to your disk during gameplay.<br>This can provide a minor "
@@ -3127,11 +3121,11 @@ msgstr ""
 "(-nologs)</b><br><br>ゲームプレイ中にログファイルをディスクに書き込まないようにします。<br>ディスク I/O "
 "を削減してわずかなパフォーマンス向上が得られます。<br><br><b>注意:</b><br>ログを無効にすると、クラッシュやその他の問題の診断が困難になります。<br>このランチャーのログには影響しません。"
 
-#: gui/main/settings/general_settings_page.py:367
+#: gui/main/settings/general_settings_page.py:368
 msgid "Clean DayZ logs on launch (AppData\\Local\\DayZ)"
 msgstr "起動時に DayZ ログをクリーンアップ (AppData\\Local\\DayZ)"
 
-#: gui/main/settings/general_settings_page.py:372
+#: gui/main/settings/general_settings_page.py:373
 msgid ""
 "<b>Clean DayZ Logs on Launch</b><br><br>Automatically deletes DayZ client"
 " log files (*.rpt, *.mdmp, *.log) from the DayZ logs folder before the "
@@ -3149,15 +3143,15 @@ msgstr ""
 "プレフィックス (compatdata/221100/.../steamuser/AppData/Local/DayZ) "
 "が対象です。<br><i>デフォルト: 無効</i>"
 
-#: gui/main/settings/general_settings_page.py:386
+#: gui/main/settings/general_settings_page.py:387
 msgid "Additional launch parameters:"
 msgstr "追加の起動パラメータ:"
 
-#: gui/main/settings/general_settings_page.py:389
+#: gui/main/settings/general_settings_page.py:390
 msgid "e.g., -maxMem=8192 -maxVRAM=4096"
 msgstr "例: -maxMem=8192 -maxVRAM=4096"
 
-#: gui/main/settings/general_settings_page.py:392
+#: gui/main/settings/general_settings_page.py:393
 msgid ""
 "<b>Additional Launch Parameters</b><br><br>Enter any other command-line "
 "parameters to pass to the DayZ executable.<br>Use this for advanced "
@@ -3175,15 +3169,15 @@ msgstr ""
 "<b>-hugepages</b> (Linux "
 "でパフォーマンスが向上する場合があります)<br><br><i>パラメータはスペースで区切ります。上記のチェックボックスで管理されているパラメータは追加しないでください。</i>"
 
-#: gui/main/settings/general_settings_page.py:653
+#: gui/main/settings/general_settings_page.py:667
 msgid "Player name must be 32 characters or less"
 msgstr "プレイヤー名は 32 文字以内である必要があります"
 
-#: gui/main/settings/general_settings_page.py:658
+#: gui/main/settings/general_settings_page.py:672
 msgid "Additional launch parameters must be 256 characters or less"
 msgstr "追加の起動パラメータは 256 文字以内である必要があります"
 
-#: gui/main/settings/general_settings_page.py:682
+#: gui/main/settings/general_settings_page.py:696
 #, python-brace-format
 msgid "Launch parameters contain potentially dangerous characters: {}"
 msgstr "起動パラメータに危険な可能性のある文字が含まれています: {}"
@@ -3873,24 +3867,24 @@ msgstr "Steamapps ディレクトリを選択"
 msgid "Select DayZ Game Directory"
 msgstr "DayZ ゲームディレクトリを選択"
 
-#: gui/main/settings/steam_settings_page.py:425
+#: gui/main/settings/steam_settings_page.py:427
 msgid "Steam Directory"
 msgstr "Steam ディレクトリ"
 
-#: gui/main/settings/steam_settings_page.py:426
+#: gui/main/settings/steam_settings_page.py:428
 msgid "Steamapps Directory"
 msgstr "Steamapps ディレクトリ"
 
-#: gui/main/settings/steam_settings_page.py:427
+#: gui/main/settings/steam_settings_page.py:429
 msgid "DayZ Game Directory"
 msgstr "DayZ ゲームディレクトリ"
 
-#: gui/main/settings/steam_settings_page.py:450
+#: gui/main/settings/steam_settings_page.py:452
 #, python-brace-format
 msgid "{} contains invalid null bytes"
 msgstr "{} に無効なヌルバイトが含まれています"
 
-#: gui/main/settings/steam_settings_page.py:456
+#: gui/main/settings/steam_settings_page.py:458
 #, python-brace-format
 msgid "{} contains invalid path traversal sequences"
 msgstr "{} に無効なパストラバーサルシーケンスが含まれています"
@@ -4361,8 +4355,8 @@ msgid "Vanilla"
 msgstr "バニラ"
 
 #: gui/server_browser/mod_count_utils.py:67
-#: gui/server_browser/selected_server_components/distance.py:201
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:273
+#: gui/server_browser/selected_server_components/distance.py:206
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:269
 #: gui/server_browser/server_data_manager.py:312
 #: gui/server_browser/server_display_formatter.py:81
 #: gui/server_browser/server_table_model.py:275
@@ -4698,14 +4692,14 @@ msgstr "すべてのマップ"
 
 #: gui/server_browser/components/pagination_manager.py:65
 #: gui/server_browser/server_list_state.py:88
-#: gui/server_browser/server_sorting_pagination_manager.py:190
+#: gui/server_browser/server_sorting_pagination_manager.py:230
 #, python-brace-format
 msgid "Page {} of {}"
 msgstr "{} / {} ページ"
 
 #: gui/server_browser/components/pagination_manager.py:68
 #: gui/server_browser/server_list_state.py:89
-#: gui/server_browser/server_sorting_pagination_manager.py:193
+#: gui/server_browser/server_sorting_pagination_manager.py:233
 msgid "Page 1 of 1"
 msgstr "1 / 1 ページ"
 
@@ -5373,12 +5367,12 @@ msgid "Failed to query server mods."
 msgstr "サーバー MOD のクエリに失敗しました。"
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:183
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:365
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:361
 msgid "Please try again."
 msgstr "もう一度お試しください。"
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:185
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:366
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:362
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:529
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:91
 #, python-brace-format
@@ -5428,11 +5422,11 @@ msgstr "{} はこのサーバーがバニラ (MOD なし) と報告していま�
 msgid "An error occurred while querying mods:"
 msgstr "MOD のクエリ中にエラーが発生しました:"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:362
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:358
 msgid "Server Update Failed"
 msgstr "サーバー更新に失敗"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:363
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:359
 msgid "Failed to update server information."
 msgstr "サーバー情報の更新に失敗しました。"
 
@@ -5454,12 +5448,12 @@ msgid ""
 "filtering still works."
 msgstr "サーバーのフィルタの一部は利用できません（マップ/モッド/国）。お気に入りのフィルタリングは引き続き機能します。"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:316
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:302
 #, python-brace-format
 msgid "Currently showing {} of {} servers"
 msgstr "{} / {} 台のサーバーを表示中"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:318
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:304
 #, python-brace-format
 msgid "Currently showing {} servers"
 msgstr "{} 台のサーバーを表示中"
@@ -5929,6 +5923,11 @@ msgstr "説明: {}"
 msgid "... ({} more lines)"
 msgstr "... (さらに {} 行)"
 
+#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:116
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:112
+msgid "Downloading..."
+msgstr "ダウンロード中..."
+
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:232
 msgid "Installed"
 msgstr "インストール済み"
@@ -6145,16 +6144,21 @@ msgstr ""
 "Steam が実行されていません。\n"
 "Steam を起動しますか?"
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:83
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:80
+#, fuzzy, python-brace-format
+msgid "Unable to launch Steam."
+msgstr "Steam の起動に失敗: {}"
+
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:90
 msgid "Workshop"
 msgstr "ワークショップ"
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:84
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:91
 #, python-brace-format
 msgid "Unable to open the Workshop page for mod {}."
 msgstr "mod {} の Workshop ページを開けません。"
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:98
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:105
 #, python-brace-format
 msgid ""
 "Unable to open the Workshop page for mod {}.\n"
@@ -6247,4 +6251,10 @@ msgstr ""
 
 #~ msgid "Operation timed out"
 #~ msgstr "操作がタイムアウトしました"
+
+#~ msgid "Downloading: {}/{}"
+#~ msgstr "ダウンロード中: {}/{}"
+
+#~ msgid "0 KB"
+#~ msgstr "0 KB"
 
