@@ -77,6 +77,5 @@ AppDir/
 
 # Project-specific config (ignored)
 dayzqt.prof
-.flake8
 .qoderignore
 pyrightconfig.json

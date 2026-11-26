@@ -224,6 +224,37 @@ extend-exclude = [
 [tool.black]
 target-version = ["py311"]
 
+# Mirror of pyrightconfig.json for environments where that file is absent
+# (e.g. CI checkout); local devs keep using pyrightconfig.json which
+# additionally points at the local .venv.
+[tool.pyright]
+typeCheckingMode = "basic"
+reportMissingTypeStubs = "none"
+reportUnknownMemberType = "none"
+reportUnknownArgumentType = "none"
+reportUnknownParameterType = "none"
+reportUnusedVariable = "warning"
+reportUnusedFunction = "warning"
+reportUnusedClass = "warning"
+reportUnusedImport = "warning"
+reportUnnecessaryCast = "warning"
+reportUnnecessaryIsInstance = "warning"
+reportPossiblyUnboundVariable = "error"
+reportUnnecessaryComparison = "warning"
+reportIncompatibleMethodOverride = "warning"
+reportIncompatibleVariableOverride = "warning"
+reportArgumentType = "none"
+reportGeneralTypeIssues = "warning"
+ignore = [
+    "gui/common/custom_title_bar.py",
+    "gui/server_browser/server_table_widget.py",
+    "gui/server_browser/selected_server_components.py",
+    "gui/main/settings/geolocation_settings_page.py",
+    "gui/server_browser/input_validator.py",
+    "gui/server_browser/server_display_formatter.py",
+    "gui/services/qt_workshop_mod_downloader.py",
+]
+
 [tool.ruff.lint]
 # Curated subset that complements (not replaces) pylint + flake8.
 # We keep pylint/flake8 in the pipeline; ruff is added for fast feedback on
