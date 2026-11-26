@@ -1194,6 +1194,52 @@ class TestA2SOrchestratorRemainingBranches:
         assert result == (fake_mods, "API")
 
     @pytest.mark.asyncio
+    async def test_mods_blacklist_uses_cache_before_fallback(
+        self, orchestrator: A2SQueryOrchestrator
+    ) -> None:
+        """A blacklisted server with a cached mod list must not hit the API."""
+        orchestrator._a2s_rules_blacklist["1.2.3.4:27015"] = (
+            orchestrator.MAX_A2S_FAILURES
+        )
+        orchestrator.cache.cache_result("1.2.3.4:27015", ["111"])
+        with patch.object(
+            orchestrator,
+            "_try_battlemetrics_fallback",
+            new=AsyncMock(),
+        ) as fb:
+            result = await orchestrator.get_server_mods_async(
+                "1.2.3.4", 27015, 0, timeout=1.0, use_cache=True
+            )
+        fb.assert_not_awaited()
+        mods, source = result
+        assert source == "CACHE"
+        assert mods is not None and mods[0].workshop_id == 111
+
+    @pytest.mark.asyncio
+    async def test_mods_blacklist_fallback_result_is_cached(
+        self, orchestrator: A2SQueryOrchestrator
+    ) -> None:
+        """API fallback results are cached so repeat queries skip the API."""
+        orchestrator._a2s_rules_blacklist["1.2.3.4:27015"] = (
+            orchestrator.MAX_A2S_FAILURES
+        )
+        fake_mods = [DayzMod(hash=0, workshop_id_len=0, workshop_id=111, name="")]
+        with patch.object(
+            orchestrator,
+            "_try_battlemetrics_fallback",
+            new=AsyncMock(return_value=fake_mods),
+        ) as fb:
+            first = await orchestrator.get_server_mods_async(
+                "1.2.3.4", 27015, 0, timeout=1.0, use_cache=True
+            )
+            second = await orchestrator.get_server_mods_async(
+                "1.2.3.4", 27015, 0, timeout=1.0, use_cache=True
+            )
+        assert first == (fake_mods, "API")
+        fb.assert_awaited_once()
+        assert second[1] == "CACHE"
+
+    @pytest.mark.asyncio
     async def test_mods_vanilla_info_response_cached_empty(
         self, orchestrator: A2SQueryOrchestrator
     ) -> None:

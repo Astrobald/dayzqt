@@ -239,23 +239,7 @@ class A2SQueryOrchestrator(BaseAsyncService):
 
         query_start_time = time.time()
 
-        # Check blacklist (entries expire after BLACKLIST_TTL_SECONDS)
         cache_key = f"{ip}:{query_port}"
-        if self._is_blacklisted(cache_key):
-            logger.info(
-                "Server %s is A2S-blocked (blacklist), immediate fallback to API"
-            )
-            # Note: server_data not available here, fallback will try BattleMetrics only
-            fallback_mods = await self._try_battlemetrics_fallback(
-                ip,
-                game_port,
-                query_port,
-                server_name=server_name,
-                battlemetrics_id=battlemetrics_id,
-            )
-            if fallback_mods:
-                return (fallback_mods, "API")
-            return (None, "A2S")
 
         if use_cache:
             cached_mods = self.cache.get_cached_result(cache_key)
@@ -278,6 +262,26 @@ class A2SQueryOrchestrator(BaseAsyncService):
                     ],
                     "CACHE",
                 )
+
+        # Check blacklist (entries expire after BLACKLIST_TTL_SECONDS)
+        if self._is_blacklisted(cache_key):
+            logger.info(
+                "Server %s is A2S-blocked (blacklist), immediate fallback to API"
+            )
+            # Note: server_data not available here, fallback will try BattleMetrics only
+            fallback_mods = await self._try_battlemetrics_fallback(
+                ip,
+                game_port,
+                query_port,
+                server_name=server_name,
+                battlemetrics_id=battlemetrics_id,
+            )
+            if fallback_mods:
+                self.cache.cache_result(
+                    cache_key, [str(m.workshop_id) for m in fallback_mods]
+                )
+                return (fallback_mods, "API")
+            return (None, "A2S")
 
         if not self._check_rate_limit(cache_key):
             logger.warning("Rate limit exceeded for server %s, skipping query")
