@@ -9,7 +9,7 @@
 
 # Core dependencies
 requests>=2.32.0
-urllib3==2.2.3
+urllib3==2.8.0
 PyQt6>=6.5.0
 pyqt6-sip>=13.6.0
 qasync>=0.27.0
