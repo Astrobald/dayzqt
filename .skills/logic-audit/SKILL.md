@@ -12,7 +12,7 @@ Audit the scopes given in the user's prompt, **in order**. A scope is one of:
   subdirectory is a distinct scope audited later in the list, so a
   directory scope never recurses into its own subdirectories. This
   keeps coverage exhaustive and non-overlapping when the orchestrator
-  enumerates every directory (e.g. `scripts/audit/logic_audit.sh` lists all
+  enumerates every directory (e.g. `.tools/audit/logic_audit.sh` lists all
   of `core/` and `gui/`). Exception: asset-only directories without
   Python files (e.g. `gui/resources`) are audited as a single scope
   covering their whole subtree — check the data files (theme JSON,

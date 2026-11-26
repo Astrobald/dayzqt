@@ -2,8 +2,8 @@
 
 ## Overview
 
-DayZQt is a local Python project (no git required). It is a modern launcher for DayZ
-with server browser and mod management, built on PyQt6 + asyncio.
+DayZQt is a Python project hosted on GitHub (`Astrobald/dayzqt`). It is a modern
+launcher for DayZ with server browser and mod management, built on PyQt6 + asyncio.
 
 ## Essential Rules
 
@@ -112,18 +112,6 @@ with server browser and mod management, built on PyQt6 + asyncio.
 
 Repository skills live in `.skills/<name>/SKILL.md` — they are not
 auto-discovered, so read the skill file first, then follow its protocol.
-Each audit skill has a wrapper script under `scripts/audit/` that handles
-scope enumeration, rotation state, and resumable progress:
-
-- `bug-audit` — `scripts/audit/bug_audit.sh [scopes...]`
-- `logic-audit` — `scripts/audit/logic_audit.sh [scopes...]` (or an
-  end-to-end flow description)
-- `security-audit` — `scripts/audit/security_audit.sh [scopes...]`
-- `ux-audit` — `scripts/audit/ux_audit.sh [scopes...]`
-- `architecture-audit` — `scripts/audit/architecture_audit.sh [scopes...]`
-  (report-only: structural findings and suggestions, no refactoring)
-
-Progress is tracked per skill in `logs/<skill>_progress.md`.
 
 ## Refactoring Rules
 
