@@ -429,6 +429,8 @@ class LaunchCoordinator:
             if task is not None:
                 self._active_tasks.add(task)
                 task.add_done_callback(self._active_tasks.discard)
+            else:
+                logger.error("Failed to start final launch (no running event loop)")
         except RuntimeError:
             # No running loop - submit to async_runtime if available
             from core.services.async_runtime import async_runtime

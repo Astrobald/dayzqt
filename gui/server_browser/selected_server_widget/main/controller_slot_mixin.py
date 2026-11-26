@@ -56,7 +56,9 @@ class ControllerSlotMixin(SelectedServerWidgetBase):
     @Slot()
     def _on_controller_launch_steam_requested(self) -> None:
         """Handle controller Steam launch request signal."""
-        safe_create_task(self.launch_manager.launch_steam())
+        task = safe_create_task(self.launch_manager.launch_steam())
+        if task is None:
+            logger.error("Failed to launch Steam (no running event loop)")
 
     @Slot(str)
     def _on_controller_external_link_requested(self, url: str) -> None:

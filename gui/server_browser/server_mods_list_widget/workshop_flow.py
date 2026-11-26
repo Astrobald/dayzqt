@@ -71,7 +71,14 @@ class WorkshopFlowMixin:
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             ).exec()
             if reply == QMessageBox.StandardButton.Yes:
-                safe_create_task(self._async_launch_and_open(mod_id))
+                task = safe_create_task(self._async_launch_and_open(mod_id))
+                if task is None:
+                    logger.error("Failed to launch Steam (no running event loop)")
+                    self._show_message_box(
+                        QMessageBox.Icon.Warning,
+                        _("Steam"),
+                        _("Unable to launch Steam."),
+                    )
             return
 
         self._mod_operations.open_workshop_page(mod_id)
