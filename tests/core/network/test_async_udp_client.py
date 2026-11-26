@@ -6,7 +6,7 @@ import errno
 import socket
 import struct
 import time
-from typing import Any
+from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -61,8 +61,10 @@ class _EchoProtocol(asyncio.DatagramProtocol):
         self.transport = transport
 
     def datagram_received(self, data: bytes, addr: Any) -> None:
-        assert isinstance(self.transport, asyncio.DatagramTransport)
-        self.transport.sendto(data, addr)
+        # Selector datagram transports only register as DatagramTransport
+        # on Python 3.12+; cast keeps mypy happy on every supported version.
+        transport = cast(asyncio.DatagramTransport, self.transport)
+        transport.sendto(data, addr)
 
 
 class _SinkProtocol(asyncio.DatagramProtocol):

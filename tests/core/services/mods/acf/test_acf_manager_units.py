@@ -298,7 +298,7 @@ class TestRemoveModsFromAcfOnly:
                 return_value=True,
             ),
             patch.object(manager._unsubscribe_service, "unsubscribe_from_mods"),
-            patch("time.time", side_effect=[0.0, 1.5]),
+            patch("time.monotonic", side_effect=[0.0, 1.5]),
             patch.object(
                 manager,
                 "_validate_acf_after_modification",
@@ -330,7 +330,7 @@ class TestRemoveModsFromAcfOnly:
                 "_validate_acf_after_modification",
                 return_value=True,
             ),
-            patch("time.time", side_effect=[0.0, 0.5]),
+            patch("time.monotonic", side_effect=[0.0, 0.5]),
             caplog.at_level("INFO"),
         ):
             result = manager.remove_mods_from_acf_only(["111"])
@@ -496,7 +496,7 @@ class TestDeleteModFolderWithRetryBranches:
         with (
             patch("pathlib.Path.exists", return_value=True),
             patch("shutil.rmtree", side_effect=OSError("locked")),
-            patch("time.time", side_effect=[0.0, 0.1, 200.0, 200.1, 200.2]),
+            patch("time.monotonic", side_effect=[0.0, 0.1, 200.0, 200.1, 200.2]),
             patch("time.sleep"),
         ):
             result = manager.delete_mod_folder_with_retry(
@@ -524,7 +524,7 @@ class TestDeleteModFolderWithRetryBranches:
         with (
             patch("pathlib.Path.exists", new=mock_exists),
             patch("shutil.rmtree", side_effect=mock_rmtree),
-            patch("time.time", side_effect=[0.0, 0.1, 0.2]),
+            patch("time.monotonic", side_effect=[0.0, 0.1, 0.2]),
             patch("time.sleep"),
         ):
             result = manager.delete_mod_folder_with_retry(
@@ -538,7 +538,7 @@ class TestDeleteModFolderWithRetryBranches:
         with (
             patch("pathlib.Path.exists", return_value=True),
             patch("shutil.rmtree", side_effect=OSError("always")),
-            patch("time.time", side_effect=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5]),
+            patch("time.monotonic", side_effect=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5]),
             patch("time.sleep"),
         ):
             result = manager.delete_mod_folder_with_retry(

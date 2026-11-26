@@ -356,9 +356,9 @@ class ACFManager(IACFManager):
         # Wait for the queued operation to complete before validating
         # the ACF file. Without this wait, validation runs on the
         # unmodified ACF (before the queue processes the unsubscription).
-        queue_start = time.time()
+        queue_start = time.monotonic()
         queue_ok = self._queue_service.wait_for_completion(timeout=30.0)
-        queue_duration = time.time() - queue_start
+        queue_duration = time.monotonic() - queue_start
 
         if queue_duration > 1.0:
             logger.warning(
@@ -517,9 +517,9 @@ class ACFManager(IACFManager):
             True if deletion successful, False otherwise
 
         """
-        start_time = time.time()
+        start_time = time.monotonic()
         for attempt in range(max_retries):
-            elapsed = time.time() - start_time
+            elapsed = time.monotonic() - start_time
             if elapsed >= global_timeout:
                 logger.warning(
                     "Global timeout reached for mod %s after %.1fs",
@@ -542,7 +542,7 @@ class ACFManager(IACFManager):
                     e,
                 )
                 if attempt < max_retries - 1:
-                    remaining = global_timeout - (time.time() - start_time)
+                    remaining = global_timeout - (time.monotonic() - start_time)
                     sleep_time = min(0.5 * (attempt + 1), max(remaining, 0.0))
                     if sleep_time > 0:
                         time.sleep(sleep_time)

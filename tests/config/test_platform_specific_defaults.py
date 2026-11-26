@@ -85,7 +85,7 @@ class TestPlatformSpecificDefaults:
         """Test Windows Steam path detection when Steam is installed."""
         mock_exists = MagicMock(return_value=True)
 
-        with patch("os.path.exists", mock_exists):
+        with patch("pathlib.Path.exists", mock_exists):
             steam_path = DefaultConfig.get_default_steam_path()
 
             # On Linux (where tests run), Windows env vars don't exist
@@ -99,7 +99,7 @@ class TestPlatformSpecificDefaults:
         """Test Windows Steam path fallback when Steam is not installed."""
         mock_exists = MagicMock(return_value=False)
 
-        with patch("os.path.exists", mock_exists):
+        with patch("pathlib.Path.exists", mock_exists):
             steam_path = DefaultConfig.get_default_steam_path()
 
             # On Linux (where tests run), Windows env vars don't exist

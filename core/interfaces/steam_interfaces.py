@@ -13,6 +13,8 @@ Classes:
     ISteamOwnershipVerifier: Interface for game ownership verification.
 """
 
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from pathlib import Path

@@ -27,7 +27,7 @@ class TestACFFileLockService:
 
         lock = ACFFileLockService.get_file_lock(file_path)
 
-        assert isinstance(lock, threading.Lock)
+        assert isinstance(lock, type(threading.Lock()))
         assert ACFFileLockService.get_locks_count() == 1
 
     def test_get_file_lock_returns_existing_lock(self, tmp_path: Path) -> None:
