@@ -12,6 +12,7 @@ from core.utils.display_detection import is_wayland_session
 from gui.colored_logging import (
     TRACE_LEVEL_NUM,
     ColoredFormatter,
+    SafeStreamHandler,
     setup_logging,
 )
 from gui.common.log_buffer import LogBuffer
@@ -287,7 +288,7 @@ def main_qt(
             root_logger.removeHandler(handler)
             break
 
-    terminal_handler = logging.StreamHandler(sys.stderr)
+    terminal_handler = SafeStreamHandler(sys.stderr, refresh_stream=lambda: sys.stderr)
     terminal_handler.setFormatter(
         ColoredFormatter(output_format="ansi", show_emoji=True)
     )

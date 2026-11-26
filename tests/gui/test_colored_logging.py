@@ -17,6 +17,7 @@ from gui.colored_logging import (
     ColoredFormatter,
     HTMLColors,
     SafeFileHandler,
+    SafeStreamHandler,
     setup_logging,
     update_formatter_palettes,
 )
@@ -675,6 +676,65 @@ class TestSafeFileHandler:
         ):
             handler.emit(record)
 
+        handler.close()
+
+
+class TestSafeStreamHandler:
+    """Tests for SafeStreamHandler class."""
+
+    @staticmethod
+    def _record() -> logging.LogRecord:
+        return logging.LogRecord(
+            name="test",
+            level=logging.INFO,
+            pathname="",
+            lineno=0,
+            msg="test message",
+            args=None,
+            exc_info=None,
+        )
+
+    def test_emit_on_open_stream_writes(self) -> None:
+        """A healthy stream receives the formatted record."""
+        import io
+
+        stream = io.StringIO()
+        handler = SafeStreamHandler(stream)
+        handler.emit(self._record())
+        assert "test message" in stream.getvalue()
+        handler.close()
+
+    def test_emit_on_closed_stream_rebinds(self) -> None:
+        """A closed stream is replaced by the refresh callback's stream."""
+        import io
+
+        closed = io.StringIO()
+        closed.close()
+        fresh = io.StringIO()
+        handler = SafeStreamHandler(closed, refresh_stream=lambda: fresh)
+        handler.emit(self._record())
+        assert handler.stream is fresh
+        assert "test message" in fresh.getvalue()
+        handler.close()
+
+    def test_emit_on_closed_stream_without_refresh_drops(self) -> None:
+        """With no refresh callback a closed stream drops the record silently."""
+        import io
+
+        closed = io.StringIO()
+        closed.close()
+        handler = SafeStreamHandler(closed)
+        handler.emit(self._record())  # must not raise nor hit handleError
+        handler.close()
+
+    def test_emit_when_refresh_returns_closed_stream_drops(self) -> None:
+        """A refresh callback yielding a closed stream also drops quietly."""
+        import io
+
+        closed = io.StringIO()
+        closed.close()
+        handler = SafeStreamHandler(closed, refresh_stream=lambda: closed)
+        handler.emit(self._record())
         handler.close()
 
 

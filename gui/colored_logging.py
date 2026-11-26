@@ -16,7 +16,8 @@ Functions:
 import html
 import logging
 import sys
-from typing import Any, ClassVar, Literal
+from collections.abc import Callable
+from typing import Any, ClassVar, Literal, TextIO
 
 from gui.theme.colors import ThemePalette, current_palette
 
@@ -125,6 +126,42 @@ class SafeFileHandler(logging.FileHandler):
             if self.baseFilename:
                 self.stream = self._open()
                 super().emit(record)
+
+
+class SafeStreamHandler(logging.StreamHandler[TextIO]):
+    """Stream handler resilient to closed or replaced streams.
+
+    Test harnesses and ``contextlib.redirect_stdout`` swap ``sys.stdout`` /
+    ``sys.stderr`` for capture objects that are closed at teardown; a plain
+    ``StreamHandler`` keeps the stale reference and every later record
+    triggers ``handleError`` noise ("Logging error"). On a closed stream the
+    handler rebinds to the stream returned by ``refresh_stream`` when
+    provided, and drops the record when no writable stream is available.
+    """
+
+    def __init__(
+        self,
+        stream: TextIO | None = None,
+        refresh_stream: Callable[[], TextIO | None] | None = None,
+    ) -> None:
+        """Initialize with an optional stream rebind callback."""
+        super().__init__(stream)
+        self._refresh_stream = refresh_stream
+
+    def emit(self, record: logging.LogRecord) -> None:
+        """Emit a record, rebinding or dropping on a closed stream."""
+        stream = self.stream
+        if getattr(stream, "closed", False):
+            candidate = None
+            if self._refresh_stream is not None:
+                try:
+                    candidate = self._refresh_stream()
+                except Exception:  # pylint: disable=broad-exception-caught
+                    candidate = None
+            if candidate is None or getattr(candidate, "closed", False):
+                return
+            self.stream = candidate
+        super().emit(record)
 
 
 class ColoredFormatter(logging.Formatter):
@@ -306,7 +343,7 @@ def setup_logging(
     for handler in root_logger.handlers[:]:
         root_logger.removeHandler(handler)
 
-    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler = SafeStreamHandler(sys.stdout, refresh_stream=lambda: sys.stdout)
     console_handler.setLevel(level)
     console_formatter = ColoredFormatter(
         output_format=output_format,
