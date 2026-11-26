@@ -20,8 +20,11 @@ jobs:
           # Pin quality tools to the versions validated locally; unpinned
           # releases drift and flag pre-existing code (e.g. ruff SIM rules,
           # newer mypy strictness) unrelated to the change under review.
+          # PyQt6 is pinned to the locally validated version too: its
+          # bundled type stubs changed in 6.12 and mypy reports hundreds
+          # of errors against them.
           pip install "black==26.5.1" "flake8==7.3.0" "mypy==2.3.1" \
-            "ruff==0.16.4" "pyright==1.1.414"
+            "ruff==0.16.4" "pyright==1.1.414" "PyQt6==6.11.0"
       - name: Black
         run: python -m black --check core/ gui/ tests/
       - name: flake8
