@@ -1,0 +1,509 @@
+"""Game Launch Executor - Execute Game Launch.
+
+This module handles the execution phase of game launching:
+- DayZ process launching via Steam
+- PipeWire audio settings preservation and restoration
+- Mods file cleanup after launch
+"""
+
+import asyncio
+import atexit
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from collections.abc import Callable
+from typing import Any
+
+from core.async_runtime import async_runtime
+from core.config.app_config import TimeoutConfig
+from core.config.default_config import DefaultConfig
+from core.i18n import _
+from core.services.infra.launch.game_launch_models import GameLaunchResult
+from core.services.steam.steam_launch_options_service import (
+    SteamLaunchOptionsService,
+)
+from core.utils.dayz_log_cleaner import clean_dayz_logs_on_launch
+from core.utils.game_app_id import get_game_app_id
+from core.utils.launch_options import build_launch_options
+from core.utils.safe_logging import get_safe_logger
+
+logger = get_safe_logger(__name__)
+
+# pgrep -f matches an ERE against the full command line: a bare substring
+# would also match unrelated processes merely mentioning the executable
+# name (editors, log viewers), delaying the PipeWire settings restoration.
+DAYZ_PROCESS_PATTERN = r"(^|[^A-Za-z0-9_.-])DayZ_x64\.exe([^A-Za-z0-9_.-]|$)"
+
+
+class LaunchExecutor:
+    """Execute the game launch process with Steam integration."""
+
+    LAUNCH_TIMEOUT = TimeoutConfig.SUBPROCESS_TIMEOUT_LONG
+    GAME_APPEARANCE_TIMEOUT = TimeoutConfig.GAME_APPEARANCE_TIMEOUT
+    GAME_MONITOR_INTERVAL = TimeoutConfig.GAME_MONITOR_INTERVAL
+
+    def __init__(
+        self,
+        steam_service: Any,
+        preferences: Any,
+        dayzqt: Any,
+    ) -> None:
+        """Initialize the LaunchExecutor.
+
+        Args:
+            steam_service: Steam integration service.
+            preferences: User preferences controller.
+            dayzqt: DayZQt service for launching the game.
+        """
+        self.steam_service = steam_service
+        self.preferences = preferences
+        self.dayzqt = dayzqt
+        self._launch_options_service = SteamLaunchOptionsService(
+            app_id=get_game_app_id(preferences)
+        )
+        self._status_callback: Callable[[str], None] | None = None
+        self._progress_callback: Callable[[str, int], None] | None = None
+
+    def _set_callbacks(
+        self,
+        status_callback: Callable[[str], None] | None,
+        progress_callback: Callable[[str, int], None] | None,
+    ) -> None:
+        """Store callbacks for UI feedback during launch."""
+        self._status_callback = status_callback
+        self._progress_callback = progress_callback
+
+    def _clear_callbacks(self) -> None:
+        """Clear stored callbacks."""
+        self._status_callback = None
+        self._progress_callback = None
+
+    def _status(self, message: str) -> None:
+        """Send status message via callback if available."""
+        logger.info(message)
+        if self._status_callback:
+            self._status_callback(message)
+
+    def _progress(self, message: str, percent: int = 0) -> None:
+        """Send progress update via callback if available."""
+        logger.debug(f"{percent}%: {message}")
+        if self._progress_callback:
+            self._progress_callback(message, percent)
+
+    async def _execute_launch(
+        self,
+        launch_params: dict[str, Any],
+        status_callback: Callable[[str], None] | None = None,
+        progress_callback: Callable[[str, int], None] | None = None,
+    ) -> GameLaunchResult:
+        """Execute final Steam launch."""
+        self._set_callbacks(status_callback, progress_callback)
+        pipewire_settings_applied = False
+        original_pipewire_settings: dict[str, str] = {}
+        try:
+            self._status(
+                _("Launching DayZ on {}:{}...").format(
+                    launch_params["ip"], launch_params["port"]
+                )
+            )
+            self._progress(_("Cleaning DayZ logs..."), 96)
+
+            await self._clean_dayz_logs_if_enabled()
+
+            pipewire_low_latency = launch_params.get("pipewire_low_latency", False)
+            pipewire_quantum = launch_params.get("pipewire_quantum", 512)
+
+            if pipewire_low_latency:
+                pipewire_settings_applied, original_pipewire_settings = (
+                    await self._apply_low_latency_pipewire(pipewire_quantum)
+                )
+                if pipewire_settings_applied:
+                    self._register_pipewire_atexit_restore(original_pipewire_settings)
+
+            await self._sync_steam_launch_options(
+                launch_params.get("audio_env_dict", {})
+            )
+            self._progress(_("Steam launch options synced"), 97)
+
+            self._status(_("Starting Steam..."))
+            steam_running = await self.steam_service.ensure_steam_running(
+                timeout=TimeoutConfig.STEAM_ENSURE_RUNNING_TIMEOUT
+            )
+
+            if not steam_running:
+                self._status(_("Steam did not start within timeout"))
+                logger.warning("Steam did not start within timeout.")
+                allow_launch = self.preferences.get("allow_launch_without_steam", False)
+                if not allow_launch:
+                    guidance = ""
+                    if sys.platform.startswith("linux"):
+                        guidance = _(
+                            " On Linux, ensure Steam is installed "
+                            "(e.g., apt install steam or Flatpak) "
+                            "or set 'steam_path' in settings."
+                        )
+                    return GameLaunchResult(
+                        False,
+                        _("Steam could not be started \u2014 launch blocked.")
+                        + guidance
+                        + _(" Set 'allow_launch_without_steam' to override."),
+                    )
+            else:
+                self._status(_("Steam is running, launching DayZ..."))
+
+            try:
+                success = await asyncio.to_thread(self._launch_dayz, launch_params)
+
+                if success:
+                    self._status(_("Game launched successfully"))
+                    self._progress(_("DayZ launched"), 100)
+                    return GameLaunchResult(True, _("Game launched"))
+                else:
+                    self._status(_("DayZ launch execution failed"))
+                    self._progress(_("Launch failed"), 100)
+                    return GameLaunchResult(False, _("DayZ launch execution failed"))
+
+            except (OSError, RuntimeError, TimeoutError) as e:
+                logger.error(f"Launch execution failed: {e}")
+                self._status(_("Launch error: {}").format(e))
+                return GameLaunchResult(False, str(e))
+        finally:
+            self._cleanup_mods_file(launch_params.get("mods_file_path"))
+            if pipewire_settings_applied:
+                self._schedule_pipewire_restoration(original_pipewire_settings)
+            self._clear_callbacks()
+
+    async def _apply_low_latency_pipewire(
+        self, pipewire_quantum: int
+    ) -> tuple[bool, dict[str, str]]:
+        """Apply PipeWire ultra-low latency settings.
+
+        Args:
+            pipewire_quantum: Quantum value to apply.
+
+        Returns:
+            Tuple of (settings_applied, original_settings). When pw-metadata
+            returns no lines, original_settings is empty and restoration
+            will reset to 0.
+        """
+        original_pipewire_settings: dict[str, str] = {}
+
+        try:
+            result = await asyncio.to_thread(
+                subprocess.run,
+                ["pw-metadata", "-n", "settings"],
+                capture_output=True,
+                text=True,
+                timeout=TimeoutConfig.SUBPROCESS_TIMEOUT_MEDIUM,
+            )
+
+            # pw-metadata dumps properties as
+            # "update: id:0 key:'clock.force-rate' value:'0' type:''".
+            prop_re = re.compile(
+                r"key:'(clock\.force-rate|clock\.force-quantum)'\s+value:'([^']*)'"
+            )
+            for line in result.stdout.split("\n"):
+                match = prop_re.search(line)
+                if match:
+                    original_pipewire_settings[match.group(1)] = match.group(2)
+
+            await asyncio.to_thread(
+                subprocess.run,
+                [
+                    "pw-metadata",
+                    "-n",
+                    "settings",
+                    "0",
+                    "clock.force-rate",
+                    "48000",
+                ],
+                check=True,
+                timeout=TimeoutConfig.SUBPROCESS_TIMEOUT_MEDIUM,
+            )
+
+            await asyncio.to_thread(
+                subprocess.run,
+                [
+                    "pw-metadata",
+                    "-n",
+                    "settings",
+                    "0",
+                    "clock.force-quantum",
+                    str(pipewire_quantum),
+                ],
+                check=True,
+                timeout=TimeoutConfig.SUBPROCESS_TIMEOUT_MEDIUM,
+            )
+
+            logger.info(
+                f"Applied PipeWire ultra-low latency settings "
+                f"(48kHz, {pipewire_quantum} samples)"
+            )
+
+            self._status(
+                _("PipeWire low-latency applied (48kHz, {} samples)").format(
+                    pipewire_quantum
+                )
+            )
+            return True, original_pipewire_settings
+
+        except (
+            AttributeError,
+            RuntimeError,
+            OSError,
+            ValueError,
+            TypeError,
+            subprocess.CalledProcessError,
+            subprocess.TimeoutExpired,
+        ) as e:
+            logger.warning(f"Failed to apply PipeWire low latency: {e}")
+            self._status(_("PipeWire low-latency unavailable: {}").format(e))
+            return False, original_pipewire_settings
+
+    async def _clean_dayz_logs_if_enabled(self) -> None:
+        """Delete DayZ client log files at launch when the option is enabled."""
+        try:
+            await clean_dayz_logs_on_launch(self.steam_service, self.preferences)
+        except (
+            AttributeError,
+            RuntimeError,
+            OSError,
+            ValueError,
+            TypeError,
+        ) as e:
+            logger.warning(f"DayZ log cleanup skipped due to error: {e}")
+
+    async def _sync_steam_launch_options(self, env_vars: dict[str, str]) -> None:
+        """Sync Steam launch options with environment variables."""
+        wrapper_command = self.preferences.get("launch_wrapper_command", "")
+        desired = build_launch_options(env_vars, wrapper_command)
+
+        steam_path = await self.steam_service.find_steam_path()
+        if steam_path is None:
+            self._status(_("Steam path not found; cannot sync Launch Options"))
+            logger.warning("Steam path not found; cannot sync Launch Options")
+            return
+
+        service = self._launch_options_service
+        current = await asyncio.to_thread(service.read_launch_options, steam_path)
+        if current is None:
+            self._status(_("Could not read current Launch Options"))
+            logger.warning(
+                "Could not read current Launch Options; leaving them unchanged"
+            )
+            return
+        if current == desired:
+            logger.info("Steam Launch Options already up to date")
+            return
+
+        last_written = self.preferences.get("steam_launch_options_last_written", "")
+        if not desired and current != last_written:
+            self._status(_("Launch Options user-managed; leaving unchanged"))
+            logger.info(
+                "Launch Options are user-managed and no injection is configured; "
+                "leaving them untouched"
+            )
+            return
+
+        logger.info(f"Updating Steam Launch Options to: {desired!r}")
+        self._status(_("Syncing Steam Launch Options..."))
+        if not await self.steam_service.shutdown_steam_client():
+            self._status(_("Steam could not be stopped; Launch Options not updated"))
+            logger.warning(
+                "Steam could not be stopped; Launch Options not updated "
+                "(Steam rewrites localconfig.vdf on exit)"
+            )
+            return
+
+        written = await asyncio.to_thread(
+            service.write_launch_options, steam_path, desired
+        )
+        if written:
+            # Verify by re-reading the file
+            verified = await asyncio.to_thread(service.read_launch_options, steam_path)
+            if verified == desired:
+                self.preferences.set("steam_launch_options_last_written", desired)
+                self._status(_("Steam Launch Options synced and verified"))
+                logger.info("Steam Launch Options verified: %r", desired)
+            else:
+                self._status(_("Steam Launch Options written but verification failed"))
+                logger.warning(
+                    "Steam Launch Options written but verification mismatch: "
+                    "desired=%r, read=%r",
+                    desired,
+                    verified,
+                )
+        else:
+            self._status(_("Failed to write Steam Launch Options"))
+            logger.error("Failed to write Steam Launch Options")
+
+    def _launch_dayz(self, launch_params: dict[str, Any]) -> bool:
+        """Launch DayZ via Steam.
+
+        Calls ``_execute_dayz_launch`` directly. The inner
+        ``async_runtime.submit_coroutine(...).result(timeout=...)``
+        already enforces ``DIALOG_TASK_TIMEOUT``, so there is no need for
+        a redundant outer ThreadPoolExecutor or timeout.
+
+        Returns:
+            True if the launch command was accepted, False on error.
+        """
+        try:
+            return self._execute_dayz_launch(launch_params)
+        except TimeoutError as e:
+            logger.error(f"DayZ launch timeout: {e}")
+            return False
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as e:
+            logger.error(f"Failed to launch DayZ: {e}")
+            return False
+
+    def _execute_dayz_launch(self, launch_params: dict[str, Any]) -> bool:
+        """Execute the actual DayZ launch command."""
+        if not self.dayzqt or not hasattr(self.dayzqt, "launch_dayz"):
+            raise RuntimeError(
+                "DayZQt service not available. "
+                "This is a configuration error - the service must be "
+                "injected via the application context."
+            )
+
+        try:
+            async_runtime.submit_coroutine(
+                self.dayzqt.launch_dayz(
+                    ip=launch_params["ip"],
+                    port=launch_params["port"],
+                    password=launch_params.get("password") or "",
+                    mod_string=launch_params["mod_string"],
+                    player_name=launch_params["player_name"],
+                    ui_options=launch_params.get("ui_options"),
+                    performance_options=launch_params.get("performance_options"),
+                    extra_params=launch_params.get("extra_params", ""),
+                )
+            ).result(timeout=DefaultConfig.DIALOG_TASK_TIMEOUT)
+            return True
+
+        except TimeoutError as e:
+            logger.error(f"DayZ launch execution timed out: {e}")
+            return False
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as e:
+            logger.error(f"DayZ launch execution failed: {e}")
+            return False
+
+    def _schedule_pipewire_restoration(self, original_settings: dict[str, str]) -> None:
+        """Schedule PipeWire settings restoration when game process exits."""
+
+        def restore_when_game_exits() -> None:
+            def dayz_process_running() -> bool:
+                try:
+                    result = subprocess.run(
+                        ["pgrep", "-f", DAYZ_PROCESS_PATTERN],
+                        capture_output=True,
+                        text=True,
+                        timeout=TimeoutConfig.STEAM_PROCESS_CHECK_TIMEOUT,
+                    )
+                    return bool(result.stdout.strip())
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                    return False
+
+            try:
+                appeared = False
+                deadline = time.monotonic() + self.GAME_APPEARANCE_TIMEOUT
+                while time.monotonic() < deadline:
+                    if dayz_process_running():
+                        appeared = True
+                        break
+                    time.sleep(self.GAME_MONITOR_INTERVAL)
+
+                if appeared:
+                    logger.info("DayZ process detected; monitoring until it exits.")
+                    while dayz_process_running():
+                        time.sleep(self.GAME_MONITOR_INTERVAL)
+                    logger.info("DayZ process ended, restoring PipeWire settings...")
+                else:
+                    logger.warning(
+                        "DayZ process did not appear within %ds; "
+                        "restoring settings now.",
+                        self.GAME_APPEARANCE_TIMEOUT,
+                    )
+
+                self._restore_setting("clock.force-rate", original_settings, "0")
+                self._restore_setting("clock.force-quantum", original_settings, "0")
+
+                logger.info("Restored original PipeWire settings after game session")
+
+            except (
+                AttributeError,
+                RuntimeError,
+                OSError,
+                ValueError,
+                TypeError,
+                subprocess.CalledProcessError,
+            ) as e:
+                logger.warning(f"Failed to restore PipeWire settings: {e}")
+
+        thread = threading.Thread(
+            target=restore_when_game_exits, daemon=True, name="pipewire-restore"
+        )
+        thread.start()
+        logger.info("Started PipeWire settings restoration monitoring")
+
+    @staticmethod
+    def _register_pipewire_atexit_restore(original_settings: dict[str, str]) -> None:
+        """Restore PipeWire settings at interpreter exit as a safety net.
+
+        The daemon ``pipewire-restore`` thread handles the normal flow
+        (game exit), but if the app is killed or crashes before that,
+        the daemon-wide clock settings would stay modified. ``atexit``
+        restoration is idempotent with the thread-based one.
+        """
+
+        def _restore() -> None:
+            LaunchExecutor._restore_setting("clock.force-rate", original_settings, "0")
+            LaunchExecutor._restore_setting(
+                "clock.force-quantum", original_settings, "0"
+            )
+
+        atexit.register(_restore)
+
+    @staticmethod
+    def _restore_setting(
+        key: str,
+        original_settings: dict[str, str],
+        default_value: str,
+    ) -> None:
+        """Restore a single PipeWire setting, falling back to default."""
+        value = original_settings.get(key, default_value)
+        try:
+            subprocess.run(
+                [
+                    "pw-metadata",
+                    "-n",
+                    "settings",
+                    "0",
+                    key,
+                    value,
+                ],
+                check=True,
+                timeout=TimeoutConfig.SUBPROCESS_TIMEOUT_MEDIUM,
+            )
+        except (
+            OSError,
+            subprocess.SubprocessError,
+            subprocess.TimeoutExpired,
+        ) as e:
+            logger.warning(f"Failed to restore PipeWire {key}: {e}")
+
+    @staticmethod
+    def _cleanup_mods_file(mods_file_path: str | None) -> None:
+        """Clean up temporary mods file."""
+        if not mods_file_path:
+            return
+
+        try:
+            if os.path.exists(mods_file_path):
+                os.remove(mods_file_path)
+                logger.debug(f"Cleaned up mods file: {mods_file_path}")
+        except OSError as e:
+            logger.error(f"Failed to cleanup mods file {mods_file_path}: {e}")

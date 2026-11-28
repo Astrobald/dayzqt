@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+*.pkg.tar.zst
+*.pkg.tar.xz
+*.pkg.tar.gz
+
+# Virtual environments
+*.venv/
+.venv*/
+.env/
+.venv/
+
+# IDE
+.vscode/
+.tools/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Test / coverage
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Profiling
+*.prof
+*.pyprof
+
+# Local cache / data
+.dayzqt_cache/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+# Application state (XDG dirs)
+*.local/
+*.cache/
+
+# Logs
+*.log
+logs/
+dayzqt_diagnostic_*.*
+
+# Generated reports and script caches
+reports/
+temp_cache/
+i18n-work/
+
+# OS
+Thumbs.db
+Desktop.ini
+AppDir/
+
+# Project-specific config (ignored)
+dayzqt.prof
+.qoderignore
+pyrightconfig.json

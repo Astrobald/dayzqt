@@ -1,0 +1,39 @@
+Source: dayzqt
+Section: games
+Priority: optional
+Maintainer: DayZQt Team
+Build-Depends: debhelper-compat (= 13),
+               python3-all,
+               python3-setuptools,
+               python3-wheel,
+               python3-pybuild-plugin-pyproject
+Standards-Version: 4.6.2
+Homepage: https://github.com/Astrobald/dayzqt
+Vcs-Git: https://github.com/Astrobald/dayzqt.git
+Vcs-Browser: https://github.com/Astrobald/dayzqt
+
+Package: dayzqt
+Architecture: all
+Depends: python3 (>= 3.11),
+         python3-cryptography (>= 48.0.0),
+         python3-keyring (>= 25.0.0),
+         python3-watchdog (>= 4.0.0),
+         python3-requests (>= 2.32.0),
+         python3-urllib3 (= 2.2.3),
+         python3-chardet (= 5.2.0),
+         python3-charset-normalizer (= 3.3.2),
+         python3-pyqt6 (>= 6.5.0),
+         python3-pyqt6-sip,
+         python3-qasync (>= 0.27.0),
+         python3-pyyaml (>= 6.0),
+         python3-vdf,
+         python3-psutil,
+         python3-aiohttp (>= 3.8.0),
+         python3-aiofiles (>= 23.0.0),
+         python3-maxminddb (>= 2.6.0),
+         ${misc:Depends},
+         ${python3:Depends}
+Description: Modern launcher for DayZ with server browser and mod management
+ DayZ Launcher is a modern launcher for DayZ with server browser and mod
+ management. Features include server browsing, mod management, and
+ geolocation services using MaxMind and RIR databases.

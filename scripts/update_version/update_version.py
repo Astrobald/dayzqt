@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""
+Update version across PKGBUILD, Debian, and RPM packaging files.
+
+This script reads the version from pyproject.toml and updates:
+- PKGBUILD (pkgver=)
+- debian/changelog (via dch)
+- dayzqt.spec (Version:)
+"""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+def get_version_from_pyproject() -> str:
+    """Extract version from pyproject.toml."""
+    pyproject_path = Path(__file__).parent.parent.parent / "pyproject.toml"
+
+    if not pyproject_path.exists():
+        raise FileNotFoundError("pyproject.toml not found")
+
+    content = pyproject_path.read_text(encoding="utf-8")
+
+    # Match version = "X.Y.Z"
+    match = re.search(r'^version\s*=\s*"([^"]+)"', content, re.MULTILINE)
+    if not match:
+        raise ValueError("Could not find version in pyproject.toml")
+
+    return match.group(1)
+
+
+def update_pkgbuild(new_version: str) -> None:
+    """Update pkgver in PKGBUILD."""
+    pkgbuild_path = Path(__file__).parent.parent.parent / "PKGBUILD"
+
+    if not pkgbuild_path.exists():
+        print("\u26a0\ufe0f  PKGBUILD not found, skipping")
+        return
+
+    content = pkgbuild_path.read_text(encoding="utf-8")
+
+    # Update pkgver=VERSION
+    new_content = re.sub(
+        r"^pkgver\s*=\s*[\w.]+", f"pkgver={new_version}", content, flags=re.MULTILINE
+    )
+
+    if new_content != content:
+        pkgbuild_path.write_text(new_content, encoding="utf-8")
+        print(f"\u2705 Updated PKGBUILD to pkgver={new_version}")
+    else:
+        print("[i]  PKGBUILD already up to date")
+
+
+def update_debian_changelog(new_version: str) -> None:
+    """Update debian/changelog using dch command."""
+    try:
+        # Try using dch (Debian changelog tool)
+        subprocess.run(
+            ["dch", "-v", f"{new_version}-1", "New upstream release"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        print("\u2705 Updated debian/changelog via dch")
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        # Fallback: manual update
+        changelog_path = Path(__file__).parent.parent.parent / "debian" / "changelog"
+
+        if not changelog_path.exists():
+            print("\u26a0\ufe0f  debian/changelog not found, skipping")
+            return
+
+        content = changelog_path.read_text(encoding="utf-8")
+
+        # Update first line: package (VERSION-1) ...
+        new_content = re.sub(
+            r"^(\w+)\s*\(\S+\)", rf"\1 ({new_version}-1)", content, flags=re.MULTILINE
+        )
+
+        if new_content != content:
+            changelog_path.write_text(new_content, encoding="utf-8")
+            print(f"\u2705 Updated debian/changelog to version {new_version}")
+        else:
+            print("[i]  debian/changelog already up to date")
+
+
+def update_rpm_spec(new_version: str) -> None:
+    """Update Version in dayzqt.spec."""
+    spec_path = Path(__file__).parent.parent.parent / "dayzqt.spec"
+
+    if not spec_path.exists():
+        print("\u26a0\ufe0f  dayzqt.spec not found, skipping")
+        return
+
+    content = spec_path.read_text(encoding="utf-8")
+
+    # Update Version: X.Y.Z (RPM spec format)
+    new_content = re.sub(
+        r"^Version:\s*[\w.]+",
+        f"Version:        {new_version}",
+        content,
+        flags=re.MULTILINE,
+    )
+
+    if new_content != content:
+        spec_path.write_text(new_content, encoding="utf-8")
+        print(f"\u2705 Updated dayzqt.spec to Version: {new_version}")
+    else:
+        print("[i]  dayzqt.spec already up to date")
+
+
+def main() -> int:
+    """Main entry point."""
+    try:
+        version = get_version_from_pyproject()
+        print(f"\U0001f4cb Version from pyproject.toml: {version}")
+
+        update_pkgbuild(version)
+        update_debian_changelog(version)
+        update_rpm_spec(version)
+
+        print("\n\u2705 Version synchronization complete!")
+        return 0
+    except Exception as e:
+        print(f"\u274c Error: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

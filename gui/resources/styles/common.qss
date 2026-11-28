@@ -1,0 +1,426 @@
+/* Common GUI Stylesheet - DayZQt */
+/* Centralized styling for consistent UI appearance */
+
+/* Application frame - uniform 1px outline around the whole client area.
+   The frame wraps the central container (title bar, menu bar, tab content
+   and the integrated status bar) as a single block, so the window keeps a
+   visible edge against the desktop background in frameless mode. */
+QWidget#app-frame {
+    border: 1px solid {frame_color};
+}
+/* Dialogs (frameless windows with a custom title bar such as Settings and
+   About) carry the same full outline; native dialogs have no OS-less edge. */
+QWidget#dialog-frame {
+    border: 1px solid {frame_color};
+}
+
+/* Button Styles */
+/* Primary action button. No border and no border-radius: declaring any of them
+   hands the widget to QStyleSheetStyle, which paints it as a flat rounded rect
+   and drops the native style gradient/bevel. The fill comes from the Button role
+   of the widget palette, and the hover/pressed shading from the native style.
+   Keep this rule free of box properties; a background-color alone still lets the
+   native style shade the fill, but border or border-radius always flatten it. */
+QPushButton[class="primary"] {
+    color: {primary_text_color};
+    padding: 4px 12px;
+}
+
+QPushButton.secondary {
+    background-color: {secondary_color};
+    color: {text_color};
+    border: 1px solid {border_color};
+    border-radius: 4px;
+    padding: 6px 12px;
+    min-width: 60px;
+}
+
+QPushButton.secondary:hover {
+    background-color: {secondary_hover_color};
+    border-color: {secondary_hover_border};
+}
+
+QPushButton.danger {
+    background-color: {error_color};
+    color: {white_color};
+    border: 1px solid {error_color};
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-weight: bold;
+}
+
+QPushButton.danger:hover {
+    background-color: {error_hover_color};
+    border-color: {error_hover_border};
+}
+
+/* Label Styles */
+QLabel.header {
+    font-size: 16px;
+    font-weight: bold;
+    color: {header_color};
+    margin-bottom: 8px;
+}
+
+QLabel.body {
+    font-size: 12px;
+    color: {text_color};
+}
+
+QLabel.caption {
+    font-size: 10px;
+    color: {caption_color};
+    font-style: italic;
+}
+
+QLabel.status {
+    padding: 2px 6px;
+    border-radius: 2px;
+}
+
+QLabel.status.success {
+    background-color: {success_bg_color};
+    color: {success_text_color};
+}
+
+QLabel.status.warning {
+    background-color: {warning_bg_color};
+    color: {warning_text_color};
+}
+
+QLabel.status.error {
+    background-color: {error_color};
+    color: {white_color};
+}
+
+/* Degraded-mode banner shown above the tab content when Steam services are
+   unreachable. Hidden by default; MainWindow toggles its visibility. */
+QLabel#offline-banner {
+    background-color: {warning_bg_color};
+    color: {warning_text_color};
+    border: 1px solid {warning_border_color};
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-weight: bold;
+}
+
+/* Group Box: border uses overlay1 so it reads as a section divider, not
+   the same as the input/widget border. The padding-top leaves room for
+   the native ::title, which the layout itself does not reserve. Groups
+   titling themselves with a custom QLabel put it as first layout item
+   with no top margin, so it does not stack on top of the padding. */
+QGroupBox {
+    border: 1px solid {overlay1_color};
+    border-radius: 4px;
+    padding-top: 8px;
+}
+QGroupBox::title {
+    color: {caption_color};
+    padding: 0 4px;
+}
+
+/* Separator */
+QSeparator {
+    border: 1px solid {overlay1_color};
+}
+
+/* Splitter Handle */
+QSplitter::handle {
+    background-color: {overlay2_color};
+}
+
+/* Table Styles */
+/* List surfaces (server list, mod list, settings tables).
+   The item area is painted from its own tokens so it can be darker than
+   the window background without touching ``Base``, which also paints the
+   checkbox/radio indicators. */
+QTableView,
+QTableWidget {
+    background-color: {list_background_color};
+    alternate-background-color: {list_alternate_background_color};
+    gridline-color: {list_grid_color};
+}
+
+QTableWidget.styled {
+    alternate-background-color: {table_alternate_color};
+    gridline-color: {table_grid_color};
+    selection-background-color: {table_selection_color};
+    selection-color: {table_selection_text};
+}
+
+QTableWidget.styled::item {
+    padding: 4px;
+    border-bottom: 1px solid {table_grid_color};
+}
+
+QTableWidget.styled::item:selected {
+    background-color: {table_selection_color};
+    color: {table_selection_text};
+}
+
+/* Hover state for table items uses surface2 to distinguish from
+   the selection color while staying within the surface palette. */
+QTableWidget.styled::item:hover {
+    background-color: {surface2_color};
+}
+
+QTableWidget.styled::header {
+    background-color: {table_header_bg};
+    color: {table_header_text};
+    font-weight: bold;
+    padding: 6px;
+    border: 1px solid {table_border_color};
+}
+
+/* Progress Bar Styles */
+QProgressBar.success {
+    text-align: center;
+    border: 1px solid {success_border_color};
+    border-radius: 3px;
+}
+
+QProgressBar.success::chunk {
+    background-color: {success_color};
+    border-radius: 2px;
+}
+
+QProgressBar.warning {
+    text-align: center;
+    border: 1px solid {warning_border_color};
+    border-radius: 3px;
+}
+
+QProgressBar.warning::chunk {
+    background-color: {warning_color};
+    border-radius: 2px;
+}
+
+QProgressBar.error {
+    text-align: center;
+    border: 1px solid {error_color};
+    border-radius: 3px;
+}
+
+QProgressBar.error::chunk {
+    background-color: {error_color};
+    border-radius: 2px;
+}
+
+/* Dialog Styles */
+QDialog.styled {
+    background-color: {dialog_bg_color};
+    border: 1px solid {dialog_border_color};
+    border-radius: 6px;
+}
+
+/* Input Field Styles.
+   QLineEdit mirrors what Fusion paints natively for a plain input (field =
+   Base role, frame = Window.darker(140)), so it matches the raw-Fusion
+   QSpinBox/QComboBox. QAbstractSpinBox deliberately has no rule: any
+   border/background declaration hands the whole widget to
+   QStyleSheetStyle, which flattens the native up/down buttons. */
+QLineEdit {
+    border: 1px solid {input_border_color};
+    border-radius: 3px;
+    padding: 3px;
+    background-color: {input_bg_color};
+    color: {input_text_color};
+}
+
+QLineEdit:focus {
+    border-color: {input_border_color};
+}
+
+QLineEdit[class="error"] {
+    border: 1px solid {error_color};
+}
+
+/* Caption labels: subdued helper/note text in settings pages. */
+QLabel[class="caption"] {
+    color: {caption_color};
+}
+
+/* Settings window surface.
+   Handled by the dialog palette (see SettingsWindow._apply_surface_color)
+   rather than by these selectors: the scroll area viewport, the page widget
+   and the group boxes are separate children that each paint the inherited
+   Window role, and naming every one of them in QSS would be brittle. */
+
+/* Settings Category Buttons */
+QPushButton[class="settings-category"] {
+    text-align: left;
+    padding: 8px;
+    border: none;
+    background-color: transparent;
+    color: {text_color};
+}
+
+QPushButton[class="settings-category"]:checked,
+QPushButton[class="settings-category"]:hover {
+    background-color: {table_alternate_color};
+    border-radius: 4px;
+}
+
+/* Password Toggle Button */
+QPushButton[class="password-toggle"] {
+    border: none;
+    background: transparent;
+    color: {caption_color};
+    font-size: 14px;
+    padding: 2px;
+    min-width: 24px;
+    max-width: 24px;
+    min-height: 24px;
+    max-height: 24px;
+}
+
+QPushButton[class="password-toggle"]:hover {
+    color: {text_color};
+}
+
+QPushButton[class="password-toggle"]:pressed {
+    color: {header_color};
+}
+
+/* Title Bar Styles */
+CustomTitleBar[class="title-bar"] {
+    background-color: {dialog_bg_color};
+    border-bottom: 1px solid {frame_color};
+}
+
+QLabel[class="title-bar-label"] {
+    color: {text_color};
+    background-color: transparent;
+    font-weight: bold;
+}
+
+QPushButton[class="title-bar-button"] {
+    background-color: transparent;
+    border: none;
+    color: {text_color};
+    font-weight: bold;
+    border-radius: 0;
+    padding: 4px 8px;
+    min-width: 20px;
+    min-height: 20px;
+}
+
+QPushButton[class="title-bar-button"]:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+QPushButton[class="title-bar-button"]:pressed {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+QPushButton[class="title-bar-close-button"] {
+    background-color: transparent;
+    border: none;
+    color: {text_color};
+    font-weight: bold;
+    border-radius: 0;
+    padding: 4px 8px;
+    min-width: 20px;
+    min-height: 20px;
+}
+
+QPushButton[class="title-bar-close-button"]:hover {
+    background-color: #e81123;
+    color: #ffffff;
+}
+
+QPushButton[class="title-bar-close-button"]:pressed {
+    background-color: #c50f1f;
+    color: #ffffff;
+}
+
+/* Soft disabled buttons: in dark themes the placeholder computation keeps
+   the block flat and low-contrast (a bright border/fill would read as a
+   bigger button on dark surfaces); light themes keep the subtle shading. */
+QPushButton:disabled {
+    background-color: {light_disabled_button_fill};
+    color: {light_disabled_button_text};
+    border: 1px solid {light_disabled_button_frame};
+    border-top-color: {light_disabled_button_frame_light};
+    border-bottom-color: {light_disabled_button_frame_dark};
+    padding: 3px 6px;
+    border-radius: 2px;
+}
+
+/* Disabled geometry must match the enabled rule above, otherwise the button
+   changes size when it is disabled. */
+QPushButton[class="primary"]:disabled {
+    padding: 4px 12px;
+}
+
+QPushButton.secondary:disabled,
+QPushButton.danger:disabled {
+    border: none;
+    padding: 4px 12px;
+    border-radius: 0px;
+    min-width: 0px;
+    font-weight: normal;
+}
+
+/* Flat Button Class Overrides */
+/* Flat overrides for the secondary/danger buttons: they remove the 1px border
+   and the rounded corners so those buttons keep a consistent size between
+   enabled and disabled states. The primary button is absent on purpose — it
+   keeps the native style rendering. */
+QPushButton.secondary {
+    border: none;
+    border-radius: 0px;
+    padding: 4px 12px;
+}
+QPushButton.danger {
+    border: none;
+    border-radius: 0px;
+    padding: 4px 12px;
+    font-weight: normal;
+}
+
+QPushButton[class="title-bar-button"]:disabled,
+QPushButton[class="title-bar-close-button"]:disabled {
+    background-color: transparent;
+    background-image: none;
+    color: {light_disabled_button_text};
+    border: none;
+    padding: 4px 8px;
+}
+
+QPushButton[class="password-toggle"]:disabled {
+    background-color: transparent;
+    background-image: none;
+    color: {light_disabled_button_text};
+    border: none;
+    padding: 2px 2px;
+}
+
+QPushButton[class="settings-category"]:disabled {
+    background-color: transparent;
+    background-image: none;
+    color: {light_disabled_button_text};
+    border: none;
+    padding: 8px 8px;
+}
+
+/* Console Styles */
+QTextBrowser[class="console-themed"] {
+    background-color: {console_bg_color};
+    color: {console_fg_color};
+    border: 1px solid {console_border_color};
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 12px;
+    selection-background-color: {table_selection_color};
+    selection-color: {table_selection_text};
+}
+
+QTextBrowser[class="console-native"] {
+    background-color: {console_bg_color};
+    color: {console_fg_color};
+    border: 1px solid {console_border_color};
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 12px;
+    selection-background-color: {table_selection_color};
+    selection-color: {table_selection_text};
+}

@@ -1,0 +1,171 @@
+"""Branch tests for LaunchExecutor callbacks, timeouts and cleanup."""
+
+from __future__ import annotations
+
+import threading
+from pathlib import Path
+from typing import Any
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from core.services.infra.launch.launch_executor import LaunchExecutor
+
+
+def _executor() -> LaunchExecutor:
+    """Executor instance without heavy service wiring."""
+    return LaunchExecutor.__new__(LaunchExecutor)
+
+
+class TestStatusProgressCallbacks:
+    """_status/_progress invoke stored callbacks."""
+
+    def test_status_callback_invoked(self) -> None:
+        ex = _executor()
+        ex._set_callbacks(None, None)
+        seen: list[str] = []
+        ex._status_callback = seen.append
+        ex._status("hello")
+        assert seen == ["hello"]
+
+    def test_progress_callback_invoked(self) -> None:
+        ex = _executor()
+        seen: list[tuple[str, int]] = []
+        ex._progress_callback = lambda m, p: seen.append((m, p))
+        ex._progress("working", 42)
+        assert seen == [("working", 42)]
+
+
+class TestLaunchDayzTimeout:
+    """_launch_dayz/_execute_dayz_launch timeout paths."""
+
+    def test_launch_dayz_timeout_returns_false(self) -> None:
+        ex = _executor()
+        ex._execute_dayz_launch = MagicMock(  # type: ignore[method-assign]
+            side_effect=TimeoutError("too slow")
+        )
+        assert ex._launch_dayz({"ip": "1.2.3.4", "port": 2302}) is False
+
+    def test_execute_dayz_launch_result_timeout(self) -> None:
+        """Future.result(timeout=...) raising TimeoutError -> False."""
+        ex = _executor()
+        dayzqt = MagicMock()
+        dayzqt.launch_dayz.return_value = MagicMock()  # coroutine stand-in
+        ex.dayzqt = dayzqt
+
+        future = MagicMock()
+        future.result.side_effect = TimeoutError("dialog timeout")
+        with patch(
+            "core.services.infra.launch.launch_executor.async_runtime"
+        ) as runtime:
+            runtime.submit_coroutine.return_value = future
+            result = ex._execute_dayz_launch(
+                {
+                    "ip": "1.2.3.4",
+                    "port": 2302,
+                    "mod_string": "",
+                    "player_name": "p",
+                }
+            )
+        assert result is False
+
+
+class TestPipewireRestoreException:
+    """restore_when_game_exits outer except branch."""
+
+    def test_restore_setting_exception_swallowed(self, mocker: Any) -> None:
+        ex = _executor()
+        ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+        ex.GAME_APPEARANCE_TIMEOUT = 0  # pyright: ignore[reportAttributeAccessIssue]
+
+        def fake_run(cmd: list[str], *args: Any, **kwargs: Any) -> Any:
+            result = mocker.MagicMock()
+            result.stdout = ""  # game never appears -> immediate restore
+            return result
+
+        mocker.patch("subprocess.run", side_effect=fake_run)
+        mocker.patch.object(
+            LaunchExecutor,
+            "_restore_setting",
+            side_effect=RuntimeError("pw-metadata exploded"),
+        )
+
+        before = set(threading.enumerate())
+        ex._schedule_pipewire_restoration({"clock.force-rate": "0"})
+        for thread in set(threading.enumerate()) - before:
+            thread.join(timeout=5)
+        # No exception propagated out of the daemon thread.
+
+
+class TestPipewireAtexitRestore:
+    """_register_pipewire_atexit_restore registers and restores."""
+
+    def test_registered_restore_runs(self) -> None:
+        captured: list[Any] = []
+        with patch("atexit.register", side_effect=captured.append):
+            LaunchExecutor._register_pipewire_atexit_restore(
+                {"clock.force-rate": "48000"}
+            )
+        assert len(captured) == 1
+        restore_fn = captured[0]
+
+        with patch.object(LaunchExecutor, "_restore_setting") as restore_mock:
+            restore_fn()
+        calls = restore_mock.call_args_list
+        assert calls[0].args[0] == "clock.force-rate"
+        assert calls[0].args[2] == "0"
+        assert calls[1].args[0] == "clock.force-quantum"
+
+
+class TestApplyLowLatencyPipewire:
+    """_apply_low_latency_pipewire parses the real pw-metadata dump format."""
+
+    @pytest.mark.asyncio
+    async def test_parses_update_style_output(self, mocker: Any) -> None:
+        ex = _executor()
+        ex._set_callbacks(None, None)
+        dump = (
+            'Found "settings" metadata 31\n'
+            "update: id:0 key:'clock.force-rate' value:'48000' type:''\n"
+            "update: id:0 key:'clock.force-quantum' value:'512' type:''\n"
+        )
+
+        def fake_run(cmd: list[str], *args: Any, **kwargs: Any) -> Any:
+            result = mocker.MagicMock()
+            result.stdout = dump if len(cmd) == 3 else ""
+            return result
+
+        mocker.patch("subprocess.run", side_effect=fake_run)
+        applied, original = await ex._apply_low_latency_pipewire(256)
+
+        assert applied is True
+        assert original == {
+            "clock.force-rate": "48000",
+            "clock.force-quantum": "512",
+        }
+
+
+class TestCleanupModsFile:
+    """LaunchExecutor._cleanup_mods_file branches."""
+
+    def test_none_path_noop(self) -> None:
+        LaunchExecutor._cleanup_mods_file(None)
+
+    def test_empty_path_noop(self) -> None:
+        LaunchExecutor._cleanup_mods_file("")
+
+    def test_removes_existing_file(self, tmp_path: Path) -> None:
+        f = tmp_path / "mods.txt"
+        f.write_text("mod")
+        LaunchExecutor._cleanup_mods_file(str(f))
+        assert not f.exists()
+
+    def test_missing_file_noop(self, tmp_path: Path) -> None:
+        LaunchExecutor._cleanup_mods_file(str(tmp_path / "nope.txt"))
+
+    def test_oserror_logged(self, tmp_path: Path, mocker: Any) -> None:
+        f = tmp_path / "mods.txt"
+        f.write_text("mod")
+        mocker.patch("os.remove", side_effect=OSError("denied"))
+        # Should not raise.
+        LaunchExecutor._cleanup_mods_file(str(f))

@@ -1,0 +1,467 @@
+# Makefile for dayzqt
+
+# Variables
+ENV_PYTHON := .venv/bin/python
+PYTHON := python3
+PIP := $(PYTHON) -m pip
+
+# Check Python version (require 3.12+)
+PYTHON_VERSION_MIN := 3.12
+PYTHON_VERSION_OK := $(shell $(PYTHON) -c "import sys; print(sys.version_info >= tuple(map(int, '$(PYTHON_VERSION_MIN)'.split('.'))))" 2>/dev/null)
+
+.PHONY: help install dev-install run test coverage coverage-ci inventory i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality pkgbuild pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
+
+help:
+	@echo "dayzqt Makefile"
+	@echo ""
+	@echo "Usage:"
+	@echo "  make install              Install the application using pip"
+	@echo "  make dev-install          Install in editable mode with development dependencies"
+	@echo "  make run                  Run the application from the local source"
+	@echo "  make test                 Run all tests with pytest"
+	@echo "  make coverage             Run tests with coverage report (HTML in htmlcov/)"
+	@echo "  make inventory            Generate function inventory docs"
+	@echo "  make i18n                 Extract strings and update .po/.mo catalogs"
+	@echo "  make i18n-status          Show translation coverage per locale"
+	@echo "  make i18n-translate       Export untranslated/fuzzy strings to i18n-work/*.json"
+	@echo "  make i18n-apply           Apply filled i18n-work/*.json back to .po catalogs"
+	@echo "  make clean                Clean all build artifacts, caches, and virtual environment"
+	@echo "  make format               Format code with black"
+	@echo "  make lint                 Lint code with flake8"
+	@echo "  make ruff                 Lint code with ruff (fast, complementary to flake8/pylint)"
+	@echo "  make ruff-fix             Run ruff with --fix (auto-applies safe fixes)"
+	@echo "  make type-check           Type check with mypy"
+	@echo "  make pylint               Lint code with pylint for quality checks"
+	@echo "  make pylint-lite          Lint code with pylint for quality checks (lighter)"
+	@echo "  make quality              Run all quality checks (black, flake8, mypy, pylint)"
+	@echo "  make pkgbuild             Generate PKGBUILD template for Arch Linux"
+	@echo "  make pkg                  Build and install the Arch Linux package (clean chroot)"
+	@echo "  make pkg-local            Build the Arch Linux package locally (faster, no chroot)"
+	@echo "  make rpm                  Build RPM package for Fedora/RHEL/CentOS"
+	@echo "  make deb                  Build DEB package for Debian/Ubuntu"
+	@echo "  make rebuild-env          Clean and rebuild the entire development environment"
+	@echo "  make icons-update         Generate application icons from the source image"
+	@echo "  make update-version       Synchronize version numbers across packaging files and About"
+	@echo "  make update-maps          Regenerate map filter constants from server APIs"
+
+check-python-version:
+	@if [ "$(PYTHON_VERSION_OK)" != "True" ]; then \
+		echo "Error: Python $(PYTHON_VERSION_MIN) or higher is required. Please upgrade your Python installation."; \
+		exit 1; \
+	fi
+
+install: check-python-version
+	$(PIP) install .
+
+dev-install: check-python-version
+	$(PIP) install -e .[dev]
+
+run: check-python-version
+	$(PYTHON) main.py
+
+test: check-python-version
+	$(ENV_PYTHON) -m pytest -v --tb=short -n auto
+
+coverage: check-python-version
+	@echo "Running tests with coverage..."
+	$(ENV_PYTHON) -m pytest -n auto --cov=gui --cov=core --cov=tests --cov-report=html --cov-report=term-missing -vv
+	@echo ""
+	@echo "Coverage report generated in htmlcov/"
+	@echo "Open htmlcov/index.html in your browser to view the report"
+
+coverage-ci: check-python-version
+	@echo "Running tests with coverage for CI (term + xml)..."
+	$(ENV_PYTHON) -m pytest -n auto --cov=gui --cov=core --cov=tests \
+		--cov-report=term-missing --cov-report=xml -q
+	@echo "Coverage XML report generated: coverage.xml"
+	@echo ""
+	@echo "Note: overall coverage is ~95%; a hard --cov-fail-under gate is"
+	@echo "a tracked project goal and is not enforced yet."
+
+inventory: check-python-version
+	$(ENV_PYTHON) scripts/function_inventory.py --root . --out docs/functions
+
+i18n: check-python-version
+	@echo "Extracting translatable strings to core/i18n/dayzqt.pot..."
+	pybabel extract -k "_:1" -k "ngettext:1,2" \
+		-o core/i18n/dayzqt.pot core gui main.py
+	@echo "Updating .po catalogs..."
+	@for lang in fr es pt de ru ja zh ar; do \
+		mkdir -p core/i18n/locales/$$lang/LC_MESSAGES; \
+		po_file=core/i18n/locales/$$lang/LC_MESSAGES/dayzqt.po; \
+		if [ -f "$$po_file" ]; then \
+			pybabel update -D dayzqt -i core/i18n/dayzqt.pot -d core/i18n/locales -l $$lang; \
+		else \
+			pybabel init -D dayzqt -i core/i18n/dayzqt.pot -d core/i18n/locales -l $$lang; \
+		fi; \
+	done
+	@echo "Compiling .mo catalogs..."
+	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
+		msgfmt -o "$${po%.po}.mo" "$$po"; \
+	done
+	@echo "Done. Edit the .po files under core/i18n/locales/, then re-run 'make i18n'."
+
+i18n-status:
+	$(ENV_PYTHON) scripts/i18n/i18n_status.py
+
+i18n-translate:
+	$(ENV_PYTHON) scripts/i18n/i18n_exchange.py export --out i18n-work $(if $(I18N_LANG),--lang $(I18N_LANG),)
+
+i18n-apply:
+	$(ENV_PYTHON) scripts/i18n/i18n_exchange.py import --dir i18n-work $(if $(I18N_LANG),--lang $(I18N_LANG),)
+	@echo "Compiling .mo catalogs..."
+	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
+		msgfmt -o "$${po%.po}.mo" "$$po" || exit 1; \
+	done
+	@echo "Done. Verify coverage with 'make i18n-status'."
+
+clean:
+	@echo "Cleaning project artifacts..."
+	rm -rf build/ dist/ *.egg-info/
+	@find . -type d -name "__pycache__" -exec rm -rf {} +
+	@find . -type f -name "*.pyc" -exec rm -f {} +
+	rm -rf .pytest_cache/ .mypy_cache/ .ruff_cache/
+	rm -rf .dayzqt_cache/ htmlcov/ coverage.xml .coverage
+	@ls -t *.pkg.tar.zst 2>/dev/null | tail -n +3 | xargs -r rm -f
+	rm -rf node_modules/ package-lock.json
+
+format: check-python-version
+	$(ENV_PYTHON) -m black core/ gui/ tests/ main.py
+
+lint: check-python-version
+	$(ENV_PYTHON) -m flake8 core/ gui/ tests/ main.py
+
+ruff: check-python-version
+	@echo "🦀 Running ruff (fast linter, complementary to flake8 + pylint)..."
+	$(ENV_PYTHON) -m ruff check .
+
+ruff-fix: check-python-version
+	@echo "🦀 Running ruff with --fix (auto-applies safe fixes)..."
+	$(ENV_PYTHON) -m ruff check --fix .
+
+type-check: check-python-version
+	$(ENV_PYTHON) -m mypy --config-file pyproject.toml --ignore-missing-imports . --exclude '(gui/vendor/.*|\.venv/.*|build/.*|dist/.*|scripts/.*|User_Source_Code/.*|dzgui/.*|conftest\.py)'
+
+pylint-lite: check-python-version
+	$(ENV_PYTHON) -m pylint core/ gui/ main.py --disable=all --enable=C,W --disable=W0212,W0201,W2301,W0603,C0301,C0302,R0801,R0902,R0903,R0913,R0914,R0915,R0401,R0912,R1705,C0103,C0115,C0116,C0303,W0107,W0621,W0404,C0413,C0415,W0611,W0612,W0613,W1309,W1514,W0718,W1510,R1711 --output-format=colorized --fail-under=7.8 --jobs=0 --min-similarity-lines=5
+
+pylint: check-python-version
+	$(ENV_PYTHON) -m pylint core/ gui/ main.py --disable=all --enable=C,W --disable=W0212,W0201,W2301,W0603,C0301,C0302,R0801,R0902,R0903,R0913,R0914,R0915,R0401,R0912,R1705,C0103,C0115,C0116,C0303,W0107,W0621,W0404,C0413,C0415,W0611,W0612,W0613,W1309,W1514,W0718,W1510,R1711 --output-format=colorized --fail-under=7.8 --jobs=0 --min-similarity-lines=5
+
+quality: check-python-version
+	@echo "🎯 Running all quality checks..."
+	@echo "1/6: Formatting with black..."
+	$(ENV_PYTHON) -m black core/ gui/ tests/ main.py
+	@echo "2/6: Type checking with mypy..."
+	$(ENV_PYTHON) -m mypy --strict core/ gui/ tests/ main.py
+	@echo "3/6: Linting with flake8..."
+	$(ENV_PYTHON) -m flake8 core/ gui/ tests/ main.py
+	@echo "4/6: Quality checking with pyright..."
+	$(ENV_PYTHON) -m pyright core/ gui/ tests/ main.py
+	@echo "5/6: Running ruff..."
+	$(ENV_PYTHON) -m ruff check .
+	@echo "6/6: Quality checking with pylint..."
+	$(ENV_PYTHON) -m pylint core/ gui/ main.py --disable=all --enable=C,W --disable=W0212,W0201,W2301,W0603,C0301,C0302,R0801,R0902,R0903,R0913,R0914,R0915,R0401,R0912,R1705,C0103,C0115,C0116,C0303,W0107,W0621,W0404,C0413,C0415,W0611,W0612,W0613,W1309,W1514,W0718,W1510,R1711 --output-format=colorized --fail-under=7.8 --jobs=0 --min-similarity-lines=5
+	@echo "✅ All quality checks completed successfully!"
+
+quality-gates: check-python-version
+	@echo "🎯 Running quality gates..."
+	@echo ""
+	@echo "Gate 1: Max lines per file (threshold: 500)"
+	@find . -name "*.py" -not -path "./.venv/*" -not -path "./build/*" -not -path "./dist/*" | xargs wc -l 2>/dev/null | awk '$$1 > 500 { print "  ❌ " $$2 " has " $$1 " lines"; count++ } END { if (count == 0) print "  ✅ All files under 500 lines"; else exit 1 }'
+	@echo "Gate 2: Magic string resolve() calls (threshold: 0)"
+	@count=$$(grep -rn "\.resolve(" --include="*.py" . 2>/dev/null | grep -v "composition_root" | grep -v test | grep -v __pycache__ | wc -l); \
+	if [ "$$count" -eq 0 ]; then \
+		echo "  ✅ No magic string .resolve() calls"; \
+	else \
+		echo "  ⚠️  Found $$count .resolve() calls (may be intentional)"); \
+	fi
+	@echo ""
+	@echo "✅ All quality gates passed!"
+
+update-maps: check-python-version
+	@echo "Regenerating map filter constants from server APIs..."
+	$(ENV_PYTHON) scripts/list_maps/list_maps_from_all_apis.py --apis dzsa steam --output-dir reports/maps --format both
+	@echo "Constants written to core/constants/map_filter_constants.py"
+	@echo "Review the diff before committing: git diff core/constants/map_filter_constants.py"
+
+update-version: check-python-version
+	@echo "Synchronizing version numbers..."
+	$(ENV_PYTHON) scripts/update_version/update_version.py
+	@echo "Version synchronization complete (About reads the version from pyproject.toml)."
+
+lock: check-python-version
+	@echo "Generating locked, reproducible requirements.lock (exact transitive pins)..."
+	$(ENV_PYTHON) -m pip freeze 2>/dev/null \
+		| grep -v '^# ' \
+		| grep -vi '^dayzqt' \
+		| grep -v '^-e ' \
+		| sort > requirements.lock
+	@echo "Locked $(shell wc -l < requirements.lock | tr -d ' ') dependencies into requirements.lock."
+	@echo "Install reproducibly with: pip install -r requirements.lock"
+
+pkgbuild: check-python-version
+	@echo "Generating PKGBUILD template for Arch Linux..."
+	@if [ ! -f "PKGBUILD" ]; then \
+		echo "# Auto-generated PKGBUILD template for dayzqt" > PKGBUILD; \
+		echo "# This file was created by 'make pkgbuild'" >> PKGBUILD; \
+		echo "# Edit manually as needed for your Arch Linux packaging needs" >> PKGBUILD; \
+		echo "" >> PKGBUILD; \
+		echo "# Maintainer: DayZQt Team" >> PKGBUILD; \
+		echo "pkgname=dayzqt" >> PKGBUILD; \
+		echo "pkgver=$$($(ENV_PYTHON) -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")" >> PKGBUILD; \
+		echo "pkgrel=1" >> PKGBUILD; \
+		echo "pkgdesc='A modern launcher for DayZ with server browser and mod management'" >> PKGBUILD; \
+		echo "arch=('any')" >> PKGBUILD; \
+		echo "url='https://github.com/Astrobald/dayzqt'" >> PKGBUILD; \
+		echo "license=('GPL-3.0-or-later')" >> PKGBUILD; \
+		echo "depends=(" >> PKGBUILD; \
+		echo "    'python'" >> PKGBUILD; \
+		echo ")" >> PKGBUILD; \
+		echo "makedepends=(" >> PKGBUILD; \
+		echo "    'python-setuptools'" >> PKGBUILD; \
+		echo ")" >> PKGBUILD; \
+		echo "source=(\"git+https://github.com/Astrobald/dayzqt.git#tag=v\$${pkgver}\")" >> PKGBUILD; \
+		echo "sha256sums=('SKIP')" >> PKGBUILD; \
+		echo "" >> PKGBUILD; \
+		echo "package() {" >> PKGBUILD; \
+		echo "    cd \"$${srcdir}/$${pkgname}-$${pkgver}\"" >> PKGBUILD; \
+		echo "    python -m pip install --root=\"$${pkgdir}\" --no-deps ." >> PKGBUILD; \
+		echo "}" >> PKGBUILD; \
+		echo "" >> PKGBUILD; \
+		echo "PKGBUILD template created successfully."; \
+	else \
+		echo "PKGBUILD already exists. Edit its depends= section manually."; \
+	fi
+
+# Build Arch Linux package
+pkg: check-python-version
+	@echo "Building Arch Linux package using devtools (chroot)..."
+	@if ! command -v extra-x86_64-build &> /dev/null; then \
+		echo "Error: 'devtools' package is not installed. Please run 'sudo pacman -S devtools'."; \
+		exit 1; \
+	fi
+	@echo "--- Preparing to build Arch package for dayzqt ---"
+	@PKG_VER=$$($(ENV_PYTHON) -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"); \
+	ARCHIVE_NAME="dayzqt-$${PKG_VER}.tar.gz"; \
+	BUILD_DIR="/tmp/dayzqt_build"; \
+	SRC_COPY_DIR="/tmp/dayzqt_src_copy"; \
+	echo "Package version: $${PKG_VER}"; \
+	echo "Archive name: $${ARCHIVE_NAME}"; \
+	\
+	echo "Creating a temporary copy of source files to avoid 'file changed as we read it' errors..."; \
+	rm -rf "$${SRC_COPY_DIR}"; \
+	mkdir -p "$${SRC_COPY_DIR}"; \
+	rsync -a --exclude='.git' --exclude='.idea' --exclude='.vscode' --exclude='__pycache__' --exclude='.venv' --exclude='build' --exclude='dist' --exclude='*.egg-info' --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' . "$${SRC_COPY_DIR}/"; \
+	\
+	echo "Creating source archive from temporary copy..."; \
+	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt-$${PKG_VER}/|" .; then \
+		echo "Error: Failed to create source archive with tar."; \
+		exit 1; \
+	fi; \
+	\
+	echo "Preparing temporary build directory ($${BUILD_DIR})..."; \
+	rm -rf "$${BUILD_DIR}"; \
+	mkdir -p "$${BUILD_DIR}"; \
+	cp PKGBUILD "$${BUILD_DIR}/"; \
+	mv "$${ARCHIVE_NAME}" "$${BUILD_DIR}/"; \
+	sed -i 's|^source=.*|source=("$${_pkgname}-$${pkgver}.tar.gz")|' "$${BUILD_DIR}/PKGBUILD"; \
+	\
+	echo "Running build process in temporary directory using devtools..."; \
+	(cd "$${BUILD_DIR}" && \
+		echo "Updating checksums..." && \
+		updpkgsums && \
+		echo "Running extra-x86_64-build..." && \
+		if ! extra-x86_64-build; then \
+			echo "Error: extra-x86_64-build failed."; \
+			exit 1; \
+		fi \
+	) || exit 1; \
+	\
+	echo "Moving final package to project root..."; \
+	mv "$${BUILD_DIR}"/*.pkg.tar.zst .; \
+	\
+	echo "Cleaning up temporary directories..."; \
+	rm -rf "$${SRC_COPY_DIR}"; \
+	\
+	echo "--- Build process completed successfully! ---"
+
+# Build Arch Linux package locally (faster, uses host system)
+pkg-local: check-python-version
+	@echo "Building Arch Linux package locally (using makepkg)..."
+	@echo "--- Preparing to build Arch package for dayzqt ---"
+	@PKG_VER=$$($(ENV_PYTHON) -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"); \
+	ARCHIVE_NAME="dayzqt-$${PKG_VER}.tar.gz"; \
+	BUILD_DIR="/tmp/dayzqt_build_local"; \
+	SRC_COPY_DIR="/tmp/dayzqt_src_copy_local"; \
+	echo "Package version: $${PKG_VER}"; \
+	\
+	echo "Creating a temporary copy of source files..."; \
+	rm -rf "$${SRC_COPY_DIR}"; \
+	mkdir -p "$${SRC_COPY_DIR}"; \
+	rsync -a --exclude='.git' --exclude='.idea' --exclude='.vscode' --exclude='__pycache__' --exclude='.venv' --exclude='build' --exclude='dist' --exclude='*.egg-info' --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' . "$${SRC_COPY_DIR}/"; \
+	\
+	echo "Creating source archive..."; \
+	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt-$${PKG_VER}/|" .; then \
+		echo "Error: Failed to create source archive."; \
+		exit 1; \
+	fi; \
+	\
+	echo "Preparing build directory ($${BUILD_DIR})..."; \
+	rm -rf "$${BUILD_DIR}"; \
+	mkdir -p "$${BUILD_DIR}"; \
+	cp PKGBUILD "$${BUILD_DIR}/"; \
+	mv "$${ARCHIVE_NAME}" "$${BUILD_DIR}/"; \
+	sed -i 's|^source=.*|source=("$${_pkgname}-$${pkgver}.tar.gz")|' "$${BUILD_DIR}/PKGBUILD"; \
+	\
+	echo "Running makepkg..."; \
+	(cd "$${BUILD_DIR}" && \
+		echo "Updating checksums..." && \
+		updpkgsums && \
+		makepkg -s --noconfirm \
+	) || exit 1; \
+	\
+	echo "Moving final package to project root..."; \
+	mv "$${BUILD_DIR}"/*.pkg.tar.zst .; \
+	\
+	echo "Cleaning up..."; \
+	rm -rf "$${SRC_COPY_DIR}"; \
+	rm -rf "$${BUILD_DIR}"; \
+	\
+	echo "--- Local build completed successfully! ---"
+
+rebuild-env: clean
+	@echo "--- Rebuilding environment ---"
+	@echo "Creating new virtual environment..."
+	@$(PYTHON) -m venv .venv
+
+	@echo "Installing project in editable mode with dev dependencies..."
+	@.venv/bin/pip install -e .[dev]
+
+	@if [ -f "package.json" ]; then \
+		if ! command -v npm &> /dev/null; then \
+			echo "Warning: 'npm' is not installed. Skipping Node.js dependency installation."; \
+			exit 0; \
+		fi; \
+		echo "Installing Node.js dependencies..."; \
+		npm install; \
+	fi
+
+	@echo ""
+	@echo "To activate the new environment, run:"
+	@echo "source .venv/bin/activate"
+	@echo "--- Project rebuild complete! ---"
+
+icons-update: check-python-version
+	@echo "Updating application icons..."
+	@SOURCE_IMAGE="gui/resources/images/dayzqt_512.png"; \
+	DEST_DIR="gui/resources/icons/hicolor"; \
+	APP_NAME="dayzqt"; \
+	\
+	if ! command -v convert &> /dev/null; then \
+		echo "Error: 'imagemagick' is not installed. Please install it to continue."; \
+		exit 1; \
+	fi; \
+	\
+	if [ ! -f "$$SOURCE_IMAGE" ]; then \
+		echo "Error: Source image '$$SOURCE_IMAGE' not found in the project root."; \
+		exit 1; \
+	fi; \
+	\
+	echo "Generating icons from $$SOURCE_IMAGE..."; \
+	\
+	for size in 16 24 32 48 64 128 256 512; do \
+		size_dir="$$DEST_DIR/$${size}x$${size}/apps"; \
+		mkdir -p "$$size_dir"; \
+		convert "$$SOURCE_IMAGE" -resize "$${size}x$${size}" "$$size_dir/$${APP_NAME}.png"; \
+		echo "Created $${size}x$${size} icon in $$size_dir"; \
+	done;
+
+# Build RPM package for Fedora/RHEL/CentOS
+rpm: check-python-version
+	@echo "Building RPM package..."
+	@PKG_VER=$$($(ENV_PYTHON) -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"); \
+	ARCHIVE_NAME="dayzqt-$${PKG_VER}.tar.gz"; \
+	SRC_COPY_DIR="/tmp/dayzqt_src_copy_rpm"; \
+	RPM_BUILD_DIR="/tmp/rpmbuild"; \
+	echo "Package version: $${PKG_VER}"; \
+	\
+	echo "Creating source archive..."; \
+	rm -rf "$${SRC_COPY_DIR}"; \
+	mkdir -p "$${SRC_COPY_DIR}"; \
+	rsync -a --exclude='.git' --exclude='.idea' --exclude='.vscode' --exclude='__pycache__' --exclude='.venv' --exclude='build' --exclude='dist' --exclude='*.egg-info' --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' --exclude='*.rpm' --exclude='*.deb' . "$${SRC_COPY_DIR}/"; \
+	\
+	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt-$${PKG_VER}/|" .; then \
+		echo "Error: Failed to create source archive."; \
+		exit 1; \
+	fi; \
+	\
+	echo "Setting up RPM build environment..."; \
+	rm -rf "$${RPM_BUILD_DIR}"; \
+	mkdir -p "$${RPM_BUILD_DIR}"/{SOURCES,SPECS,BUILD,RPMS,SRPMS,SOURCES}; \
+	cp dayzqt.spec "$${RPM_BUILD_DIR}/SPECS/"; \
+	mv "$${ARCHIVE_NAME}" "$${RPM_BUILD_DIR}/SOURCES/"; \
+	\
+	echo "Building RPM package..."; \
+	rpmbuild -ba "$${RPM_BUILD_DIR}/SPECS/dayzqt.spec" \
+		--define "_topdir $${RPM_BUILD_DIR}" \
+		--define "_sourcedir $${RPM_BUILD_DIR}/SOURCES" \
+		--define "_builddir $${RPM_BUILD_DIR}/BUILD" \
+		--define "_rpmdir $${RPM_BUILD_DIR}/RPMS" \
+		--define "_srcrpmdir $${RPM_BUILD_DIR}/SRPMS" || exit 1; \
+	\
+	echo "Copying RPM package to project root..."; \
+	cp "$${RPM_BUILD_DIR}"/RPMS/noarch/*.rpm .; \
+	\
+	echo "Cleaning up..."; \
+	rm -rf "$${SRC_COPY_DIR}"; \
+	rm -rf "$${RPM_BUILD_DIR}"; \
+	\
+	echo "--- RPM package build completed successfully! ---"
+
+# Build DEB package for Debian/Ubuntu
+deb: check-python-version
+	@echo "Building DEB package..."
+	@PKG_VER=$$($(ENV_PYTHON) -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"); \
+	ARCHIVE_NAME="dayzqt_$${PKG_VER}.orig.tar.gz"; \
+	DEB_BUILD_DIR="/tmp/dayzqt_deb_build"; \
+	SRC_COPY_DIR="/tmp/dayzqt_src_copy_deb"; \
+	echo "Package version: $${PKG_VER}"; \
+	\
+	if ! command -v dpkg-buildpackage &> /dev/null; then \
+		echo "Error: 'dpkg-buildpackage' is not installed. Please run 'sudo apt install devscripts debhelper'."; \
+		exit 1; \
+	fi; \
+	\
+	echo "Creating source archive..."; \
+	rm -rf "$${SRC_COPY_DIR}"; \
+	mkdir -p "$${SRC_COPY_DIR}"; \
+	rsync -a --exclude='.git' --exclude='.idea' --exclude='.vscode' --exclude='__pycache__' --exclude='.venv' --exclude='build' --exclude='dist' --exclude='*.egg-info' --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' --exclude='*.rpm' --exclude='*.deb' --exclude='debian' . "$${SRC_COPY_DIR}/"; \
+	\
+	mkdir -p "$${SRC_COPY_DIR}/debian"; \
+	cp debian/* "$${SRC_COPY_DIR}/debian/"; \
+	\
+	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt-$${PKG_VER}/|" .; then \
+		echo "Error: Failed to create source archive."; \
+		exit 1; \
+	fi; \
+	\
+	echo "Setting up DEB build environment..."; \
+	rm -rf "$${DEB_BUILD_DIR}"; \
+	mkdir -p "$${DEB_BUILD_DIR}"; \
+	mv "$${SRC_COPY_DIR}" "$${DEB_BUILD_DIR}/dayzqt-$${PKG_VER}"; \
+	cp "$${ARCHIVE_NAME}" "$${DEB_BUILD_DIR}/"; \
+	\
+	echo "Building DEB package..."; \
+	(cd "$${DEB_BUILD_DIR}/dayzqt-$${PKG_VER}" && \
+		dpkg-buildpackage -us -uc -b) || exit 1; \
+	\
+	echo "Copying DEB package to project root..."; \
+	cp "$${DEB_BUILD_DIR}"/*.deb .; \
+	\
+	echo "Cleaning up..."; \
+	rm -rf "$${DEB_BUILD_DIR}"; \
+	rm -rf "$${SRC_COPY_DIR}"; \
+	\
+	echo "--- DEB package build completed successfully! ---"
+ \

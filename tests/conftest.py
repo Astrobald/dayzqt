@@ -1,0 +1,148 @@
+# pyright: reportUnusedFunction=false
+# Pytest fixtures and hook implementations are invoked by the framework,
+# never by name, so they always look unused to static analysis.
+from collections.abc import Iterator
+from typing import Any
+
+import pytest
+
+pytest_plugins = ["tests.qt_lifecycle"]
+
+
+@pytest.fixture(autouse=True)
+def _clear_app_config_cache() -> Iterator[None]:
+    """Clear AppConfig lru_cache before each test to pick up env changes."""
+    try:
+        from core.config.app_config import AppConfig
+
+        for method_name in (
+            "get_user_config_dir",
+            "get_user_data_dir",
+            "get_user_cache_dir",
+            "get_user_state_dir",
+            "get_user_runtime_dir",
+        ):
+            method = getattr(AppConfig, method_name, None)
+            if method is not None and hasattr(method, "cache_clear"):
+                method.cache_clear()
+    except (ImportError, AttributeError):
+        pass
+    yield
+
+
+@pytest.fixture(autouse=True)
+def _reset_i18n_state() -> Iterator[None]:
+    """Restore the English fallback catalog after each test.
+
+    ``setup_i18n`` mutates process-wide gettext state. Under pytest-xdist a
+    worker reuses the same interpreter for many tests, so a test that
+    activates another language — e.g. the GUI bootstrap resolving the French
+    system locale — would otherwise leak translations into unrelated tests.
+    """
+    yield
+    try:
+        from core.i18n import SOURCE_LANGUAGE, setup_i18n
+
+        setup_i18n(SOURCE_LANGUAGE)
+    except (ImportError, AttributeError, RuntimeError):
+        pass
+
+
+@pytest.fixture(autouse=True)
+def _reset_signal_manager() -> Iterator[None]:
+    """Reset the SignalManager singleton around each test.
+
+    ``SignalManager`` is a process-wide singleton whose shutdown flag and
+    worker registry are mutated by ``Worker`` lifecycle and ``cleanup()``
+    paths. Under pytest-xdist a worker reuses the interpreter across tests,
+    so a test that requests shutdown would otherwise silently disable every
+    later ``Worker`` in the same process.
+    """
+    try:
+        from core.utils.signal_manager import SignalManager
+
+        SignalManager.reset()
+        SignalManager.set_max_concurrent_workers(8)
+    except (ImportError, AttributeError, RuntimeError, ValueError):
+        pass
+    yield
+    try:
+        from core.utils.signal_manager import SignalManager
+
+        SignalManager.reset()
+        SignalManager.set_max_concurrent_workers(8)
+    except (ImportError, AttributeError, RuntimeError, ValueError):
+        pass
+
+
+@pytest.fixture
+def sample_search_inputs() -> dict[str, Any]:
+    """Sample search inputs for testing."""
+    return {
+        "valid": [
+            "dayz",
+            "DayZ Expansion",
+            "mod_123",
+            "test@mod.com",
+            "search[123]",
+            "test-mod_name",
+            "12345",
+            "   spaced   ",
+        ],
+        "sanitized": [
+            ("dayz<script>", "dayzscript"),
+            ("mod\x00test", "modtest"),
+            ("test\u200b", "test"),  # Zero-width space removed correctly
+            ("test\200B", "testB"),  # \x80 control char removed
+        ],
+        "length_limited": [
+            ("a" * 100, "a" * 100, True),  # Exactly at limit
+            ("a" * 101, "a" * 100, False),  # Over limit
+            ("a" * 1000, "a" * 100, False),  # Way over limit
+        ],
+        "edge_cases": [
+            ("", "", True),  # Empty
+            ("   ", "", False),  # Only spaces
+            ("___", "___", True),  # Only underscores
+            ("---", "---", True),  # Only dashes
+        ],
+    }
+
+
+@pytest.fixture
+def sample_password_inputs() -> dict[str, Any]:
+    """Sample password inputs for testing."""
+    return {
+        "valid": [
+            "password123",
+            "P@ssw0rd!",
+            "my_secure_password",
+            "complex-p@ss_w0rd#123",
+        ],
+        "sanitized": [
+            ("pass\x00word", "password"),
+            ("test\x08backspace", "testbackspace"),
+            ("test\x1bescape", "testescape"),
+            ("pass\x7fdelete", "passdelete"),
+        ],
+        "length_limited": [
+            ("a" * 128, "a" * 128, True),  # Exactly at limit
+            ("a" * 129, "a" * 128, False),  # Over limit
+        ],
+        "control_chars": [
+            ("password\n\r", "password"),
+            ("test\ttab", "testtab"),
+            ("line1\nline2", "line1line2"),
+        ],
+    }
+
+
+@pytest.fixture
+def dos_attack_inputs() -> dict[str, str]:
+    """Sample DoS attack inputs for testing."""
+    return {
+        "very_long": "a" * 10000,
+        "many_special": "!@#$%^&*()[]{}<>?/\\|`~;:'\"" * 100,
+        "mixed_attack": "a" * 5000 + "\x00" * 100 + "<script>" * 50,
+        "unicode_heavy": "\u200b\u200c\u200d\ufeff" * 1000 + "test" * 100,
+    }

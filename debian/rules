@@ -1,0 +1,27 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --buildsystem=pybuild
+
+override_dh_auto_install:
+	dh_auto_install
+	# Create launcher script
+	mkdir -p debian/dayz-launcher/usr/bin
+	cat > debian/dayz-launcher/usr/bin/dayz-launcher <<EOF
+#!/bin/sh
+export QT_LOGGING_RULES="qt.qpa.wayland.textinput=false"
+exec python3 -m main "\$@"
+EOF
+	chmod 755 debian/dayz-launcher/usr/bin/dayz-launcher
+	# Install desktop file
+	mkdir -p debian/dayz-launcher/usr/share/applications
+	cat > debian/dayz-launcher/usr/share/applications/dayz-launcher.desktop <<EOF
+[Desktop Entry]
+Name=DayZ Launcher
+Comment=A modern launcher for DayZ with server browser and mod management
+Exec=dayz-launcher
+Icon=applications-games
+Terminal=false
+Type=Application
+Categories=Game;
+EOF

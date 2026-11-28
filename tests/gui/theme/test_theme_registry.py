@@ -1,0 +1,242 @@
+"""Tests for gui.theme.theme_registry — JSON-driven theme definitions."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from gui.theme.colors import ThemePalette
+from gui.theme.theme_registry import (
+    ThemeDefinition,
+    build_theme_palette,
+    get_available_themes,
+    list_theme_definitions,
+    load_theme_definition,
+    resolve_theme,
+)
+
+
+def _write_theme(directory: Path, filename: str, data: dict[str, object]) -> Path:
+    path = directory / filename
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def theme_dir(tmp_path: Path) -> Path:
+    directory = tmp_path / "themes"
+    directory.mkdir()
+    return directory
+
+
+class TestLoadThemeDefinition:
+    """Validation of a single theme JSON file."""
+
+    def test_valid_theme_loads(self, theme_dir: Path) -> None:
+        path = _write_theme(
+            theme_dir,
+            "ocean.json",
+            {
+                "name": "Ocean",
+                "is_dark": True,
+                "accent_color": "#00bcd4",
+                "overrides": {"BASE": "#0a1a2f", "TEXT": "#e0f7fa"},
+            },
+        )
+        definition = load_theme_definition(path)
+        assert definition is not None
+        assert definition.name == "Ocean"
+        assert definition.is_dark is True
+        assert definition.accent_color == "#00bcd4"
+        assert definition.overrides["BASE"] == "#0a1a2f"
+
+    def test_missing_name_is_rejected(self, theme_dir: Path) -> None:
+        path = _write_theme(theme_dir, "bad.json", {"is_dark": True})
+        assert load_theme_definition(path) is None
+
+    def test_reserved_name_is_rejected(self, theme_dir: Path) -> None:
+        path = _write_theme(theme_dir, "dark.json", {"name": "Dark", "is_dark": True})
+        assert load_theme_definition(path) is None
+
+    def test_native_is_rejected_even_for_user_dir(self, theme_dir: Path) -> None:
+        path = _write_theme(
+            theme_dir, "native.json", {"name": "Native", "is_dark": True}
+        )
+        assert load_theme_definition(path, allow_builtin_names=True) is None
+
+    def test_missing_is_dark_is_rejected(self, theme_dir: Path) -> None:
+        path = _write_theme(theme_dir, "bad.json", {"name": "Bad"})
+        assert load_theme_definition(path) is None
+
+    def test_invalid_json_is_rejected(self, theme_dir: Path) -> None:
+        path = theme_dir / "broken.json"
+        path.write_text("{not json", encoding="utf-8")
+        assert load_theme_definition(path) is None
+
+    def test_invalid_override_keys_are_dropped(
+        self, theme_dir: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        path = _write_theme(
+            theme_dir,
+            "mixed.json",
+            {
+                "name": "Mixed",
+                "is_dark": False,
+                "overrides": {
+                    "BASE": "#ffffff",
+                    "NOT_A_FIELD": "#000000",
+                    "TEXT": "red",
+                    "is_dark": False,
+                },
+            },
+        )
+        definition = load_theme_definition(path)
+        assert definition is not None
+        assert definition.overrides == {"BASE": "#ffffff"}
+
+    def test_nullable_and_tuple_overrides(self, theme_dir: Path) -> None:
+        path = _write_theme(
+            theme_dir,
+            "nullable.json",
+            {
+                "name": "Nullable",
+                "is_dark": True,
+                "overrides": {
+                    "CONSOLE_BG": None,
+                    "SERVER_LIST_FAVORITE_BG": [255, 0, 0, 64],
+                },
+            },
+        )
+        definition = load_theme_definition(path)
+        assert definition is not None
+        assert definition.overrides["CONSOLE_BG"] is None
+        assert definition.overrides["SERVER_LIST_FAVORITE_BG"] == [255, 0, 0, 64]
+
+
+class TestThemeRegistry:
+    """Resolution, listing and palette building across search dirs."""
+
+    def test_builtin_themes_resolve(self) -> None:
+        assert resolve_theme("Light") == ThemeDefinition(
+            "Light", is_dark=False, sync_highlight=True
+        )
+        assert resolve_theme("Dark") == ThemeDefinition(
+            "Dark", is_dark=True, sync_highlight=True
+        )
+        assert resolve_theme("Native") is None
+
+    def test_user_dir_can_redefine_light_and_dark(
+        self, theme_dir: Path, tmp_path: Path
+    ) -> None:
+        bundled = tmp_path / "bundled"
+        bundled.mkdir()
+        _write_theme(
+            theme_dir,
+            "dark.json",
+            {
+                "name": "Dark",
+                "is_dark": True,
+                "overrides": {"BASE": "#101418"},
+            },
+        )
+        _write_theme(
+            theme_dir,
+            "light.json",
+            {"name": "Light", "is_dark": False, "overrides": {"BASE": "#fdfdfd"}},
+        )
+        dirs = [bundled, theme_dir]
+        dark = resolve_theme("Dark", dirs)
+        light = resolve_theme("Light", dirs)
+        assert dark is not None and dark.overrides["BASE"] == "#101418"
+        assert light is not None and light.overrides["BASE"] == "#fdfdfd"
+        # Custom redefinitions keep their built-in menu slots: no duplicates.
+        assert get_available_themes(dirs) == ["Native", "Light", "Dark"]
+        # JSON themes never sync HIGHLIGHT with PRIMARY.
+        assert dark.sync_highlight is False
+
+    def test_builtin_names_rejected_outside_user_dir(
+        self, theme_dir: Path, tmp_path: Path
+    ) -> None:
+        bundled = tmp_path / "bundled"
+        bundled.mkdir()
+        _write_theme(bundled, "dark.json", {"name": "Dark", "is_dark": True})
+        dirs = [bundled, theme_dir]
+        # The bundled-position file is rejected; the built-in fallback wins.
+        dark = resolve_theme("Dark", dirs)
+        assert dark is not None
+        assert dark.overrides == {}
+        assert dark.sync_highlight is True
+
+    def test_invalid_user_dark_falls_back_to_builtin(
+        self, theme_dir: Path, tmp_path: Path
+    ) -> None:
+        bundled = tmp_path / "bundled"
+        bundled.mkdir()
+        _write_theme(theme_dir, "dark.json", {"name": "Dark"})  # no is_dark
+        dirs = [bundled, theme_dir]
+        dark = resolve_theme("Dark", dirs)
+        assert dark is not None
+        assert dark.overrides == {}
+        assert dark.sync_highlight is True
+
+    def test_unknown_theme_returns_none(self, theme_dir: Path) -> None:
+        assert resolve_theme("Nope", [theme_dir]) is None
+
+    def test_json_theme_resolves_and_builds(self, theme_dir: Path) -> None:
+        _write_theme(
+            theme_dir,
+            "ocean.json",
+            {
+                "name": "Ocean",
+                "is_dark": True,
+                "overrides": {"BASE": "#0a1a2f"},
+            },
+        )
+        palette = build_theme_palette("Ocean", [theme_dir])
+        assert isinstance(palette, ThemePalette)
+        assert palette.is_dark is True
+        assert palette.BASE == "#0a1a2f"
+
+    def test_user_dir_overrides_bundled_name(
+        self, theme_dir: Path, tmp_path: Path
+    ) -> None:
+        bundled = tmp_path / "bundled"
+        bundled.mkdir()
+        _write_theme(bundled, "ocean.json", {"name": "Ocean", "is_dark": True})
+        _write_theme(
+            theme_dir,
+            "ocean.json",
+            {"name": "Ocean", "is_dark": False, "overrides": {"BASE": "#fafafa"}},
+        )
+        dirs = [bundled, theme_dir]
+        definition = resolve_theme("Ocean", dirs)
+        assert definition is not None
+        assert definition.is_dark is False
+        assert len(list_theme_definitions(dirs)) == 1
+
+    def test_available_themes_lists_builtins_then_custom(self, theme_dir: Path) -> None:
+        _write_theme(theme_dir, "zebra.json", {"name": "Zebra", "is_dark": True})
+        _write_theme(theme_dir, "apple.json", {"name": "Apple", "is_dark": False})
+        assert get_available_themes([theme_dir]) == [
+            "Native",
+            "Light",
+            "Dark",
+            "Apple",
+            "Zebra",
+        ]
+
+    def test_brume_theme_is_shipped_as_json(self) -> None:
+        """The bundled Brume theme resolves through the registry."""
+        definition = resolve_theme("Brume")
+        assert definition is not None
+        assert definition.is_dark is True
+        palette = definition.build_palette()
+        assert palette.BASE == "#171a21"
+        assert palette.HIGHLIGHT == "#2b6cb0"
+        assert palette.PRIMARY == "#7cb342"
+
+    def test_build_theme_palette_raises_on_unknown(self, theme_dir: Path) -> None:
+        with pytest.raises(KeyError):
+            build_theme_palette("Missing", [theme_dir])

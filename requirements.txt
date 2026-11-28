@@ -1,0 +1,47 @@
+# requirements.txt
+# Runtime dependencies (keep in sync with pyproject.toml [project.dependencies])
+#
+# Setup Python environment:
+# rm -rf .venv  # Clean existing environment (optional)
+# python -m venv .venv
+# source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+# pip install -r requirements.txt
+
+# Core dependencies
+requests>=2.32.0
+urllib3==2.8.0
+PyQt6>=6.5.0
+pyqt6-sip>=13.6.0
+qasync>=0.27.0
+PyYAML>=6.0
+vdf>=3.4
+psutil>=5.9.0
+aiohttp>=3.8.0
+aiofiles>=23.0.0
+maxminddb>=2.6.0
+cryptography>=48.0.0
+keyring>=25.0.0
+
+# Dev dependencies
+pytest-qt
+pytest-asyncio
+pytest-cov
+pytest-mock
+pytest-xdist
+mypy
+pyright
+pylint
+types-requests
+types-psutil
+types-PyYAML
+types-aiofiles
+flake8
+ruff
+setuptools
+wheel
+black
+tomli-w
+snakeviz
+
+# Tts dependencies
+

@@ -1,0 +1,91 @@
+IP-API.com Terms of Service
+
+This document outlines the terms of service for the IP-API.com geolocation API used in this application.
+
+===============================================================================
+
+TERMS OF SERVICE (FREE TIER)
+
+USAGE LIMITATIONS
+- The use of the API is strictly limited for a non-commercial purpose and in a non-commercial environment.
+- Only members with a pro subscription can use the API in a commercial environment.
+
+ALLOWED NON-COMMERCIAL USAGE EXAMPLES
+- Display cookie banner to visitors from EU on your personal blog
+- Display country flag for users of a free, ad-supported game (like DayZQt)
+
+FORBIDDEN COMMERCIAL USAGE EXAMPLES
+- Local currency or closest store for visitors of an online shop
+- Geo-targeted ads for users of an ad network
+- Fraud prevention for online orders
+
+RATE LIMITS
+- 45 requests per minute maximum for the free tier
+- If you exceed the usage limit, your access to the API will be temporarily blocked
+- Repeatedly exceeding the limit will result in your IP address being banned for up to 1 hour
+
+DATA SOURCES
+IP-API.com uses multiple sources for populating their database, including:
+- BGP (Border Gateway Protocol)
+- RIR (Regional Internet Registry)
+- ISP data sharing agreements
+- Geofeeds
+- Latency-based tracking
+
+For some IP ranges, they fallback to GeoLite2 data created by MaxMind, available from www.maxmind.com.
+
+DATA ACCURACY
+IP-API.com does their best effort to return accurate data, but the information returned may contain errors or be inaccurate.
+
+===============================================================================
+
+PRIVACY POLICY
+
+WEBSITE
+- IP-API.com does not track or analyze access or use of their website in any manner
+- No cookies are placed on your computer during use of their website
+- Information provided via the Data Correction page can be used to update their databases (public data)
+
+API
+- To protect and rate-limit the API, they store the network IP address of your client in memory (RAM) for up to 1 minute
+- Any other information provided is discarded after the request is answered
+- They do not log requests
+
+===============================================================================
+
+ATTRIBUTION REQUIREMENTS
+
+IP-API.COM
+While not explicitly required in their terms, it is good practice to attribute IP-API.com when using their service.
+
+MAXMIND (GEOLITE2)
+For IP ranges where IP-API.com uses GeoLite2 data from MaxMind, the following attribution is required:
+
+"This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com."
+
+===============================================================================
+
+CONTACT
+
+Have questions or concerns about ip-api, their services and privacy?
+Email: contact@ip-api.com
+
+===============================================================================
+
+ADDITIONAL INFORMATION
+
+- Website: https://ip-api.com
+- Documentation: https://ip-api.com/docs
+- Terms and Policies: https://ip-api.com/docs/legal
+- Service Status: https://status.ip-api.com/
+
+===============================================================================
+
+DAYZQT USAGE
+
+DayZQt uses IP-API.com's free API for online geolocation lookup when the user enables the "Use Online Geolocation (ip-api.com)" option in Settings.
+
+USAGE IN DAYZQT
+- Non-commercial usage: DayZQt is a free, open-source application (GPL-3.0-or-later)
+- Rate limit compliance: Uses batch API (100 IPs per request) to stay within 45 requests/minute limit
+- Attribution: IP-API.com and MaxMind (GeoLite2) attribution displayed in Settings when online geolocation is enabled
