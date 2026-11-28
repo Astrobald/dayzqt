@@ -40,6 +40,8 @@ launcher for DayZ with server browser and mod management, built on PyQt6 + async
 - **Code Review**: All changes require peer review; verify tests, types, and security
 
 ### Commits
+- **Ask first**: Always ask the user before creating a commit; the user
+  handles pushing themselves.
 - **Format**: `type(scope): subject` (conventional commits)
 - **Types**: feat, fix, refactor, docs, test, chore
 - **Subject**: ≤50 chars, imperative mood
