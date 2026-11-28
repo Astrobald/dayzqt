@@ -37,7 +37,7 @@ from PyQt6.QtWidgets import (
 from core.async_runtime import AsyncRuntime
 from core.config.default_config import DefaultConfig
 from core.i18n import _, ngettext
-from core.utils.safe_logging import get_safe_logger
+from core.utils.safe_logging import get_safe_logger, sanitize_error_message
 from gui.common.base_dialog import BaseDialog
 from gui.common.gui_thread_safe import single_shot
 
@@ -611,13 +611,19 @@ class CleanupUnusedModsDialog(BaseDialog):
                     else:
                         exc = fut.exception()
                         if exc is not None:
-                            result = {"error": str(exc), "total_cleaned": 0}
+                            result = {
+                                "error": sanitize_error_message(str(exc)),
+                                "total_cleaned": 0,
+                            }
                         else:
                             result = fut.result()
                 except (
                     Exception
                 ) as e:  # pylint: disable=broad-exception-caught  # Future boundary: any coroutine error must reach the result signal
-                    result = {"error": str(e), "total_cleaned": 0}
+                    result = {
+                        "error": sanitize_error_message(str(e)),
+                        "total_cleaned": 0,
+                    }
                     self._logger.error(
                         f"Error in future completion: {e}", exc_info=True
                     )
@@ -632,8 +638,21 @@ class CleanupUnusedModsDialog(BaseDialog):
             future.add_done_callback(on_future_done)
         except RuntimeError as e:
             self._logger.error(f"RuntimeError in cleanup: {e}", exc_info=True)
+            self._is_cleaning = False
             self._status_label.setText(_("Cleanup failed: AsyncRuntime not available"))
             self._progress_bar.setValue(0)
+            self.button_box.setStandardButtons(
+                QDialogButtonBox.StandardButton.Ok
+                | QDialogButtonBox.StandardButton.Cancel
+            )
+            ok_btn = self.button_box.button(QDialogButtonBox.StandardButton.Ok)
+            cancel_btn = self.button_box.button(QDialogButtonBox.StandardButton.Cancel)
+            if ok_btn:
+                ok_btn.setEnabled(True)
+            if cancel_btn:
+                cancel_btn.setEnabled(True)
+            if self._lock_release_func:
+                self._lock_release_func()
 
     def _on_cleanup_finished(self, results: dict[str, Any]) -> None:
         """Handle cleanup completion (called from signal slot in main thread)."""

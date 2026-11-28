@@ -72,7 +72,7 @@ class ProgressManager(QObject):
         self,
         progress_bar: QProgressBar,
         button: QPushButton | None = None,
-        initial_message: str = "Starting download...",
+        initial_message: str | None = None,
         cancel_button: QPushButton | None = None,
         cancellation_token: CancellationToken | None = None,
     ) -> None:
@@ -103,7 +103,9 @@ class ProgressManager(QObject):
 
         progress_bar.setVisible(True)
         progress_bar.setRange(0, 0)
-        progress_bar.setFormat(_(initial_message))
+        if initial_message is None:
+            initial_message = _("Starting download...")
+        progress_bar.setFormat(initial_message)
 
         self.logger.info(f"Progress manager setup with message: {initial_message}")
 

@@ -20,12 +20,14 @@ from PyQt6.QtWidgets import (
 
 from core.config.default_config import DefaultConfig
 from core.i18n import LANGUAGE_CHOICES, _
-from core.utils.safe_logging import set_redact_paths_setting
+from core.utils.safe_logging import get_safe_logger, set_redact_paths_setting
 
 from ...common.base_settings_page import BaseSettingsPage
 
 if TYPE_CHECKING:
     from core.interfaces.infrastructure_interfaces import IPreferencesController
+
+logger = get_safe_logger(__name__)
 
 
 class GeneralSettingsPage(BaseSettingsPage):
@@ -424,6 +426,27 @@ class GeneralSettingsPage(BaseSettingsPage):
         is_debug_mode = self.log_level_combo.currentText() == "DEBUG"
         set_redact_paths_setting((not is_debug_mode) or checked)
 
+    def _select_qt_platform(self, qt_platform: str) -> None:
+        """Select the Qt platform combo entry matching ``qt_platform``.
+
+        Falls back to the first entry (``auto``) when the configured value
+        is not in the list, since the combo is not editable and
+        ``setCurrentText`` would silently leave the previous selection.
+
+        Args:
+            qt_platform: Configured Qt platform value.
+
+        """
+        index = self.qt_platform_combo.findText(qt_platform)
+        if index >= 0:
+            self.qt_platform_combo.setCurrentIndex(index)
+        else:
+            logger.warning(
+                "Unrecognized QT_PLATFORM value %r, falling back to 'auto'",
+                qt_platform,
+            )
+            self.qt_platform_combo.setCurrentIndex(0)
+
     def load_config(self, preferences_controller: "IPreferencesController") -> None:
         """Load configuration values into the UI controls.
 
@@ -486,11 +509,7 @@ class GeneralSettingsPage(BaseSettingsPage):
         qt_platform = preferences_controller.get(
             "QT_PLATFORM", DefaultConfig.QT_PLATFORM
         )
-        index = self.qt_platform_combo.findText(qt_platform)
-        if index >= 0:
-            self.qt_platform_combo.setCurrentIndex(index)
-        else:
-            self.qt_platform_combo.setCurrentText(qt_platform)
+        self._select_qt_platform(qt_platform)
 
         # Load Language setting
         language = preferences_controller.get("LANGUAGE", DefaultConfig.LANGUAGE)
@@ -642,11 +661,7 @@ class GeneralSettingsPage(BaseSettingsPage):
         self.save_geometry_checkbox.setChecked(DefaultConfig.SAVE_WINDOW_GEOMETRY)
 
         # Reset Qt Platform setting
-        index = self.qt_platform_combo.findText(DefaultConfig.QT_PLATFORM)
-        if index >= 0:
-            self.qt_platform_combo.setCurrentIndex(index)
-        else:
-            self.qt_platform_combo.setCurrentText(DefaultConfig.QT_PLATFORM)
+        self._select_qt_platform(DefaultConfig.QT_PLATFORM)
 
         # Reset Language setting
         language_index = self.language_combo.findData(DefaultConfig.LANGUAGE)
