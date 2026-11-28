@@ -55,6 +55,7 @@ class _OwnershipSignals(QObject):
     """
 
     message_ready = pyqtSignal(str, str, str)
+    revert_requested = pyqtSignal()
 
 
 class ValidationSettingsPage(BaseSettingsPage):
@@ -93,6 +94,9 @@ class ValidationSettingsPage(BaseSettingsPage):
         super().__init__(parent)
         self._ownership_signals = _OwnershipSignals(self)
         self._ownership_signals.message_ready.connect(self._show_validation_message)
+        self._ownership_signals.revert_requested.connect(
+            lambda: self._revert_checkbox(self.verify_ownership_checkbox)
+        )
 
     def _get_description(self) -> str:
         """Get the description for validation settings page."""
@@ -224,6 +228,24 @@ class ValidationSettingsPage(BaseSettingsPage):
             for checkbox in checkboxes:
                 checkbox.blockSignals(False)
 
+    @staticmethod
+    def _revert_checkbox(checkbox: QCheckBox) -> None:
+        """Uncheck a validation option after its enable-time check failed.
+
+        Signals are blocked so reverting does not re-enter the toggle
+        handler; the user can re-enable the option once the underlying
+        problem is fixed.
+
+        Args:
+            checkbox: The checkbox to uncheck.
+
+        """
+        checkbox.blockSignals(True)
+        try:
+            checkbox.setChecked(False)
+        finally:
+            checkbox.blockSignals(False)
+
     def _on_validate_mod_format_toggled(self, checked: bool) -> None:
         """Handle mod format validation checkbox toggle.
 
@@ -235,6 +257,7 @@ class ValidationSettingsPage(BaseSettingsPage):
             return
         workshop_client = self._workshop_api_client
         if workshop_client is None:
+            self._revert_checkbox(self.validate_mod_format_checkbox)
             self._show_message(
                 _("Service not available"),
                 _("Service Error"),
@@ -243,6 +266,7 @@ class ValidationSettingsPage(BaseSettingsPage):
             return
         is_valid, error_msg = workshop_client.validate_mod_id_format(_TEST_MOD_ID)
         if not is_valid:
+            self._revert_checkbox(self.validate_mod_format_checkbox)
             self._show_validation_message(
                 _("Validation Test Failed"),
                 _(
@@ -263,6 +287,7 @@ class ValidationSettingsPage(BaseSettingsPage):
             return
         workshop_client = self._workshop_api_client
         if workshop_client is None:
+            self._revert_checkbox(self.validate_mod_operations_checkbox)
             self._show_message(
                 _("Service not available"),
                 _("Service Error"),
@@ -271,6 +296,7 @@ class ValidationSettingsPage(BaseSettingsPage):
             return
         is_valid, error_msg = workshop_client.validate_mod_id_format(_TEST_MOD_ID)
         if not is_valid:
+            self._revert_checkbox(self.validate_mod_operations_checkbox)
             self._show_validation_message(
                 _("Validation Test Failed"),
                 _(
@@ -294,6 +320,7 @@ class ValidationSettingsPage(BaseSettingsPage):
             steam_id = prefs.get(USER_STEAM_ID, DefaultConfig.USER_STEAM_ID)
 
             if not steam_id:
+                self._revert_checkbox(self.verify_ownership_checkbox)
                 self._show_validation_message(
                     _("Steam ID Required"),
                     _("Please set your Steam ID in Steam settings first."),
@@ -303,6 +330,7 @@ class ValidationSettingsPage(BaseSettingsPage):
 
             ownership_verifier = self._steam_ownership_verifier
             if ownership_verifier is None:
+                self._revert_checkbox(self.verify_ownership_checkbox)
                 self._show_message(
                     _("Service not available"),
                     _("Service Error"),
@@ -313,12 +341,14 @@ class ValidationSettingsPage(BaseSettingsPage):
             runtime = self._async_runtime
             if runtime is None:
                 logger.warning("AsyncRuntime unavailable, skipping ownership check")
+                self._revert_checkbox(self.verify_ownership_checkbox)
                 return
             request_id = runtime.submit_coroutine(
                 ownership_verifier.verify_dayz_ownership(steam_id)
             )
         except (KeyError, RuntimeError) as e:
             logger.warning(f"Could not verify ownership: {e}")
+            self._revert_checkbox(self.verify_ownership_checkbox)
             return
         request_id.add_done_callback(
             lambda fut: self._on_ownership_result(fut, steam_id)
@@ -341,6 +371,7 @@ class ValidationSettingsPage(BaseSettingsPage):
             KeyError,
         ) as e:
             logger.warning(f"Could not verify ownership: {e}")
+            self._ownership_signals.revert_requested.emit()
             self._deliver_message(
                 _("Ownership Verification Unavailable"),
                 _(
@@ -352,6 +383,7 @@ class ValidationSettingsPage(BaseSettingsPage):
             return
 
         if status is OwnershipStatus.NOT_OWNED:
+            self._ownership_signals.revert_requested.emit()
             self._deliver_message(
                 _("Ownership Verification Failed"),
                 _(
@@ -361,6 +393,7 @@ class ValidationSettingsPage(BaseSettingsPage):
                 "critical",
             )
         elif status is OwnershipStatus.UNVERIFIABLE:
+            self._ownership_signals.revert_requested.emit()
             self._deliver_message(
                 _("Ownership Verification Unavailable"),
                 _(

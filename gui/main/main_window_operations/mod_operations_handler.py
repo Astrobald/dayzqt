@@ -166,11 +166,14 @@ class ModOperationsHandler:
 
                 progress_dialog = QProgressDialog(
                     _("Checking all installed mods..."),
-                    _("Cancel"),
+                    "",
                     0,
                     0,
                     parent if isinstance(parent, QWidget) else None,
                 )
+                # The force update cannot be cancelled mid-run; hide the
+                # cancel affordance instead of leaving a dead button.
+                progress_dialog.setCancelButton(None)
                 progress_dialog.setWindowTitle(_("Force Update Local Mods"))
                 progress_dialog.setWindowModality(Qt.WindowModality.WindowModal)
                 progress_dialog.setMinimumDuration(0)

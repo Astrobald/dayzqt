@@ -935,7 +935,14 @@ class AcfManagementHandler:
             folder_deleted: Whether the mod folder was deleted.
 
         """
-        self._append_log(_("\u2705 Removed mod {} from ACF file").format(mod_id))
+        if remove_ok:
+            self._append_log(_("\u2705 Removed mod {} from ACF file").format(mod_id))
+        else:
+            self._append_log(
+                _("\u26a0\ufe0f ACF update may have failed for mod {} (ID: {})").format(
+                    mod_name, mod_id
+                )
+            )
         if folder_deleted:
             self._append_log(_("\U0001f5d1\ufe0f Deleted mod folder {}").format(mod_id))
         else:

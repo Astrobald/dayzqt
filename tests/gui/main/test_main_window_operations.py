@@ -2209,7 +2209,6 @@ class TestRemoveAcfIncompleteDeletion:
             _immediate_future("Mod"),
             _immediate_future(None),
             _immediate_future(False),
-            _immediate_future((False, False, None)),
             _immediate_future((True, False, None)),
         ]
 
