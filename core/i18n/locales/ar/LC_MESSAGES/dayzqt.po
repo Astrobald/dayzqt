@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 20:37+0100\n"
+"POT-Creation-Date: 2026-11-28 21:32+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -530,7 +530,6 @@ msgid ""
 msgstr "فشل تهيئة بعض الخدمات ({}). قد لا تعمل بعض الميزات بشكل صحيح."
 
 #: gui/common/async_dialog.py:40
-#: gui/main/main_window_operations/mod_operations_handler.py:169
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -1849,7 +1848,7 @@ msgstr ""
 
 #: gui/main/main_window_components/menu_bar.py:195
 #: gui/main/main_window_operations/mod_operations_handler.py:124
-#: gui/main/main_window_operations/mod_operations_handler.py:174
+#: gui/main/main_window_operations/mod_operations_handler.py:177
 msgid "Force Update Local Mods"
 msgstr "تحديث الإضافات المحلية إجباريًا"
 
@@ -2335,8 +2334,8 @@ msgstr "'{}' ليس معرّف إضافة صالحًا. أدخل {}-{} خانة.
 #: gui/main/main_window_operations/acf_management_handler.py:655
 #: gui/main/main_window_operations/mod_operations_handler.py:111
 #: gui/main/main_window_operations/mod_operations_handler.py:133
-#: gui/main/main_window_operations/mod_operations_handler.py:241
-#: gui/main/main_window_operations/mod_operations_handler.py:278
+#: gui/main/main_window_operations/mod_operations_handler.py:244
+#: gui/main/main_window_operations/mod_operations_handler.py:281
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:92
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:370
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:468
@@ -2347,7 +2346,7 @@ msgstr "عملية قيد التنفيذ"
 #: gui/main/main_window_operations/acf_management_handler.py:645
 #: gui/main/main_window_operations/acf_management_handler.py:657
 #: gui/main/main_window_operations/mod_operations_handler.py:113
-#: gui/main/main_window_operations/mod_operations_handler.py:243
+#: gui/main/main_window_operations/mod_operations_handler.py:246
 msgid ""
 "Another mod operation is currently running. Please wait for it to "
 "complete."
@@ -2420,32 +2419,37 @@ msgstr ""
 "\n"
 "هل تريد إغلاق Steam الآن لإتمام الإزالة؟"
 
-#: gui/main/main_window_operations/acf_management_handler.py:938
+#: gui/main/main_window_operations/acf_management_handler.py:939
 #, python-brace-format
 msgid "✅ Removed mod {} from ACF file"
 msgstr "✅ تمت إزالة الإضافة {} من ملف ACF"
 
-#: gui/main/main_window_operations/acf_management_handler.py:940
+#: gui/main/main_window_operations/acf_management_handler.py:942
+#, python-brace-format
+msgid "⚠️ ACF update may have failed for mod {} (ID: {})"
+msgstr "⚠️ ربما فشل تحديث ACF للمود {} (المعرف: {})"
+
+#: gui/main/main_window_operations/acf_management_handler.py:947
 #, python-brace-format
 msgid "🗑️ Deleted mod folder {}"
 msgstr "🗑️ تم حذف مجلد الإضافة {}"
 
-#: gui/main/main_window_operations/acf_management_handler.py:943
+#: gui/main/main_window_operations/acf_management_handler.py:950
 #, python-brace-format
 msgid "[i] Mod folder not found for {} (or already deleted)"
 msgstr "[i] مجلد الإضافة غير موجود لـ {} (أو تم حذفه بالفعل)"
 
-#: gui/main/main_window_operations/acf_management_handler.py:952
-#: gui/main/main_window_operations/acf_management_handler.py:963
+#: gui/main/main_window_operations/acf_management_handler.py:959
+#: gui/main/main_window_operations/acf_management_handler.py:970
 msgid "Mod Removed"
 msgstr "تمت إزالة الإضافة"
 
-#: gui/main/main_window_operations/acf_management_handler.py:954
+#: gui/main/main_window_operations/acf_management_handler.py:961
 #, python-brace-format
 msgid "Mod '{}' (ID: {}) has been removed from ACF and deleted from disk."
 msgstr "تمت إزالة الإضافة '{}' (المعرّف: {}) من ACF وحذفها من القرص."
 
-#: gui/main/main_window_operations/acf_management_handler.py:965
+#: gui/main/main_window_operations/acf_management_handler.py:972
 #, python-brace-format
 msgid ""
 "Mod '{}' (ID: {}) has been removed from ACF file.\n"
@@ -2454,11 +2458,11 @@ msgstr ""
 "تمت إزالة الإضافة '{}' (المعرّف: {}) من ملف ACF.\n"
 "لم يتم العثور على مجلد الإضافة على القرص."
 
-#: gui/main/main_window_operations/acf_management_handler.py:974
+#: gui/main/main_window_operations/acf_management_handler.py:981
 msgid "Warning"
 msgstr "تحذير"
 
-#: gui/main/main_window_operations/acf_management_handler.py:976
+#: gui/main/main_window_operations/acf_management_handler.py:983
 #, python-brace-format
 msgid "Mod '{}' (ID: {}) was removed from display but ACF update may have failed."
 msgstr ""
@@ -2505,15 +2509,15 @@ msgstr "❌ خدمة التحديث الإجباري غير متوفرة."
 msgid "Checking all installed mods..."
 msgstr "جارٍ التحقق من جميع الإضافات المثبتة..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:182
+#: gui/main/main_window_operations/mod_operations_handler.py:185
 msgid "Force-updating all mods..."
 msgstr "جارٍ التحديث الإجباري لجميع الإضافات..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:185
+#: gui/main/main_window_operations/mod_operations_handler.py:188
 msgid "🔄 Starting force update of all mods..."
 msgstr "🔄 بدء التحديث الإجباري لجميع الإضافات..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:195
+#: gui/main/main_window_operations/mod_operations_handler.py:198
 #, python-brace-format
 msgid "✅ Force update completed: {} mod checked"
 msgid_plural "✅ Force update completed: {} mods checked"
@@ -2524,38 +2528,38 @@ msgstr[3] "✅ اكتمل التحديث الإجباري: تم فحص {} إضا
 msgstr[4] "✅ اكتمل التحديث الإجباري: تم فحص {} إضافة"
 msgstr[5] "✅ اكتمل التحديث الإجباري: تم فحص {} إضافة"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:203
+#: gui/main/main_window_operations/mod_operations_handler.py:206
 #, python-brace-format
 msgid "⚠️ Force update completed: {} successful, {} failed"
 msgstr "⚠️ اكتمل التحديث الإجباري: {} ناجحة، {} فاشلة"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:217
+#: gui/main/main_window_operations/mod_operations_handler.py:220
 msgid "❌ Failed to start force update: no event loop"
 msgstr "❌ فشل بدء التحديث الإجباري: لا توجد حلقة أحداث"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:224
+#: gui/main/main_window_operations/mod_operations_handler.py:227
 #, python-brace-format
 msgid "❌ Failed to initiate force update mods: {}"
 msgstr "❌ فشل بدء التحديث الإجباري للإضافات: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:279
+#: gui/main/main_window_operations/mod_operations_handler.py:282
 msgid "Clean unused mods operation is already running."
 msgstr "عملية تنظيف الإضافات غير المستخدمة قيد التنفيذ بالفعل."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:289
+#: gui/main/main_window_operations/mod_operations_handler.py:292
 msgid "Scanning installed mods and favorites..."
 msgstr "جارٍ فحص الإضافات المثبتة والمفضلة..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:320
+#: gui/main/main_window_operations/mod_operations_handler.py:323
 #, python-brace-format
 msgid "❌ Failed to open cleanup dialog: {}"
 msgstr "❌ فشل فتح مربع حوار التنظيف: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:418
+#: gui/main/main_window_operations/mod_operations_handler.py:421
 msgid "Cleaning up unused mods..."
 msgstr "جارٍ تنظيف الإضافات غير المستخدمة..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:426
+#: gui/main/main_window_operations/mod_operations_handler.py:429
 msgid ""
 "Steam could not be closed. Close it manually, then run Clean Unused Mods "
 "again."
@@ -2563,21 +2567,21 @@ msgstr ""
 "تعذّر إغلاق Steam. أغلقه يدويًا ثم شغّل «تنظيف الإضافات غير المستخدمة» "
 "مرة أخرى."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:458
+#: gui/main/main_window_operations/mod_operations_handler.py:461
 #, python-brace-format
 msgid "❌ Failed to show cleanup dialog: {}"
 msgstr "❌ فشل إظهار مربع حوار التنظيف: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:467
+#: gui/main/main_window_operations/mod_operations_handler.py:470
 #, python-brace-format
 msgid "❌ Failed to get unused mods: {}"
 msgstr "❌ فشل الحصول على الإضافات غير المستخدمة: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:488
+#: gui/main/main_window_operations/mod_operations_handler.py:491
 msgid "Favorite Servers Unreachable"
 msgstr "الخوادم المفضلة غير متاحة"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:490
+#: gui/main/main_window_operations/mod_operations_handler.py:493
 #, python-brace-format
 msgid ""
 "Cleanup has been cancelled because the mod list of {} favorite server(s) "
@@ -2600,11 +2604,11 @@ msgstr ""
 "\n"
 "أغلق خوادمك المفضلة، أو تأكد من أنها متصلة، ثم حاول مرة أخرى."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:507
+#: gui/main/main_window_operations/mod_operations_handler.py:510
 msgid "Maximum Retries Reached"
 msgstr "تم بلوغ الحد الأقصى للمحاولات"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:509
+#: gui/main/main_window_operations/mod_operations_handler.py:512
 msgid ""
 "You have reached the maximum number of retry attempts. Please try again "
 "later."
@@ -2968,7 +2972,7 @@ msgstr "فشل مسح ذاكرة التخزين"
 msgid "The cache could not be cleared. Please try again."
 msgstr "تعذر مسح ذاكرة التخزين. حاول مرة أخرى."
 
-#: gui/main/settings/general_settings_page.py:80
+#: gui/main/settings/general_settings_page.py:82
 msgid ""
 "Configure basic application settings and preferences.\n"
 "Set your player name, logging options, and UI preferences."
@@ -2976,7 +2980,7 @@ msgstr ""
 "قم بتكوين الإعدادات والتفضيلات الأساسية للتطبيق.\n"
 "عيّن اسم لاعبك وخيارات التسجيل وتفضيلات واجهة المستخدم."
 
-#: gui/main/settings/general_settings_page.py:89
+#: gui/main/settings/general_settings_page.py:91
 msgid ""
 "<b>Player Name</b><br><br>Sets the in-game name that will be visible to "
 "other players and on server lists.<br>If left empty, DayZ will use your "
@@ -2986,11 +2990,11 @@ msgstr ""
 "للاعبين الآخرين وفي قوائم الخوادم.<br>إذا تُرك فارغًا، سيستخدم DayZ اسم "
 "ملف Steam الافتراضي لديك.<br><br><i>مثال: Survivor</i>"
 
-#: gui/main/settings/general_settings_page.py:95
+#: gui/main/settings/general_settings_page.py:97
 msgid "Player Name:"
 msgstr "اسم اللاعب:"
 
-#: gui/main/settings/general_settings_page.py:101
+#: gui/main/settings/general_settings_page.py:103
 msgid ""
 "<b>Log Level</b><br><br>Controls the amount of information written to the"
 " application's log file.<br>This is useful for troubleshooting "
@@ -3010,15 +3014,15 @@ msgstr ""
 "<b>CRITICAL:</b> أخطاء خطيرة قد تسبب تعطّل التطبيق.<br><br><i>تسري "
 "التغييرات عند إعادة تشغيل التطبيق.</i>"
 
-#: gui/main/settings/general_settings_page.py:113
+#: gui/main/settings/general_settings_page.py:115
 msgid "Log Level:"
 msgstr "مستوى السجل:"
 
-#: gui/main/settings/general_settings_page.py:115
+#: gui/main/settings/general_settings_page.py:117
 msgid "Redact Sensitive Paths in Logs"
 msgstr "إخفاء المسارات الحساسة في السجلات"
 
-#: gui/main/settings/general_settings_page.py:120
+#: gui/main/settings/general_settings_page.py:122
 msgid ""
 "<b>Redact Sensitive Paths in Logs</b><br><br>Controls whether sensitive "
 "user information in log messages is sanitized:<br>• When <b>enabled</b> "
@@ -3046,15 +3050,15 @@ msgstr ""
 "هذا الإعداد مفعَّلًا دائمًا للأمان.<br>• في وضع DEBUG، يمكنك تعطيله "
 "لاستكشاف الأخطاء.<br><i>الافتراضي: مفعَّل</i>"
 
-#: gui/main/settings/general_settings_page.py:143
+#: gui/main/settings/general_settings_page.py:145
 msgid "Application UI"
 msgstr "واجهة مستخدم التطبيق"
 
-#: gui/main/settings/general_settings_page.py:146
+#: gui/main/settings/general_settings_page.py:148
 msgid "Use Custom Title Bar"
 msgstr "استخدام شريط عنوان مخصص"
 
-#: gui/main/settings/general_settings_page.py:150
+#: gui/main/settings/general_settings_page.py:152
 msgid ""
 "<b>Use Custom Title Bar</b><br><br>Enables a custom title bar that "
 "integrates with the application's theme.<br>The custom title bar provides"
@@ -3075,11 +3079,11 @@ msgstr ""
 "النافذة.<br>• اسحب شريط العنوان لتحريك النافذة.<br><br><i>تسري التغييرات "
 "عند إعادة تشغيل التطبيق.</i>"
 
-#: gui/main/settings/general_settings_page.py:164
+#: gui/main/settings/general_settings_page.py:166
 msgid "Save Window Geometry"
 msgstr "حفظ هندسة النافذة"
 
-#: gui/main/settings/general_settings_page.py:168
+#: gui/main/settings/general_settings_page.py:170
 msgid ""
 "<b>Save Window Geometry</b><br><br>Save the window's position, size, and "
 "maximized state when closing the application.<br>The window will be "
@@ -3096,11 +3100,11 @@ msgstr ""
 "الافتراضيين.<br>• ينطبق هذا الإعداد على النافذة الرئيسية "
 "فقط.<br><br><i>تسري التغييرات فورًا.</i>"
 
-#: gui/main/settings/general_settings_page.py:180
+#: gui/main/settings/general_settings_page.py:182
 msgid "Qt Platform:"
 msgstr "منصة Qt:"
 
-#: gui/main/settings/general_settings_page.py:186
+#: gui/main/settings/general_settings_page.py:188
 msgid ""
 "<b>Qt Platform</b><br><br>Select the Qt platform backend for window "
 "rendering.<br><br><b>Options:</b><br>• <b>auto</b>: Let Qt automatically "
@@ -3120,15 +3124,15 @@ msgstr ""
 "'auto' يعمل عادةً بشكل أفضل.<br>• إذا واجهت مشاكل في العرض، جرّب التبديل "
 "بين xcb وwayland.<br><br><i>الافتراضي: auto</i>"
 
-#: gui/main/settings/general_settings_page.py:201
+#: gui/main/settings/general_settings_page.py:203
 msgid "Language:"
 msgstr "اللغة:"
 
-#: gui/main/settings/general_settings_page.py:204
+#: gui/main/settings/general_settings_page.py:206
 msgid "System default"
 msgstr "افتراضي النظام"
 
-#: gui/main/settings/general_settings_page.py:209
+#: gui/main/settings/general_settings_page.py:211
 msgid ""
 "<b>Language</b><br><br>Select the language used for the application "
 "interface.<br>'System default' follows your operating system "
@@ -3138,15 +3142,15 @@ msgstr ""
 "النظام' يتبع لغة نظام التشغيل لديك.<br><br><i>تسري التغييرات عند إعادة "
 "تشغيل التطبيق.</i>"
 
-#: gui/main/settings/general_settings_page.py:220
+#: gui/main/settings/general_settings_page.py:222
 msgid "DayZ Launch Options"
 msgstr "خيارات إطلاق DayZ"
 
-#: gui/main/settings/general_settings_page.py:223
+#: gui/main/settings/general_settings_page.py:225
 msgid "Disable Steam Launcher (-nolauncher)"
 msgstr "تعطيل مشغّل Steam (-nolauncher)"
 
-#: gui/main/settings/general_settings_page.py:227
+#: gui/main/settings/general_settings_page.py:229
 msgid ""
 "<b>Disable Steam Launcher (-nolauncher)</b><br><br>Skips the official "
 "DayZQt and starts the game directly.<br>This is recommended for a faster "
@@ -3159,11 +3163,11 @@ msgstr ""
 "المحتملة مع هذا المشغّل.<br><br><i>ألغِ تحديده فقط إذا كنت تحتاج إلى ميزة"
 " من المشغّل الرسمي قبل بدء اللعبة.</i>"
 
-#: gui/main/settings/general_settings_page.py:235
+#: gui/main/settings/general_settings_page.py:237
 msgid "Skip Splash Screen (-nosplash)"
 msgstr "تخطي شاشة البداية (-nosplash)"
 
-#: gui/main/settings/general_settings_page.py:239
+#: gui/main/settings/general_settings_page.py:241
 msgid ""
 "<b>Skip Splash Screen (-nosplash)</b><br><br>Skips the introductory "
 "splash screens when the game loads.<br>This helps you get to the main "
@@ -3173,11 +3177,11 @@ msgstr ""
 "التمهيدية عند تحميل اللعبة.<br>هذا يساعدك على الوصول إلى القائمة الرئيسية"
 " بشكل أسرع.<br><br><i>تغيير تجميلي بحت لبدء تشغيل أسرع.</i>"
 
-#: gui/main/settings/general_settings_page.py:247
+#: gui/main/settings/general_settings_page.py:249
 msgid "Skip Intro Videos (-skipintro)"
 msgstr "تخطي مقاطع المقدمة (-skipintro)"
 
-#: gui/main/settings/general_settings_page.py:251
+#: gui/main/settings/general_settings_page.py:253
 msgid ""
 "<b>Skip Intro Videos (-skipintro)</b><br><br>Skips the cinematic intro "
 "videos at the start of the game.<br>This significantly speeds up the time"
@@ -3189,11 +3193,11 @@ msgstr ""
 "إلى القائمة الرئيسية.<br><br><i>موصى به للاعبين الذين يشغّلون اللعبة بشكل"
 " متكرر.</i>"
 
-#: gui/main/settings/general_settings_page.py:260
+#: gui/main/settings/general_settings_page.py:262
 msgid "Auto-connect when launch preparation completes"
 msgstr "الاتصال التلقائي عند اكتمال تحضير الإطلاق"
 
-#: gui/main/settings/general_settings_page.py:265
+#: gui/main/settings/general_settings_page.py:267
 msgid ""
 "<b>Auto-Connect When Ready</b><br><br>Automatically launches the game and"
 " connects to the selected server as soon as the launch preparation "
@@ -3208,15 +3212,15 @@ msgstr ""
 " خطة الإطلاق وتنقر '🚀 الاتصال بالخادم' بنفسك.<br><br><i>الافتراضي: "
 "معطَّل</i>"
 
-#: gui/main/settings/general_settings_page.py:280
+#: gui/main/settings/general_settings_page.py:282
 msgid "Game Performance"
 msgstr "أداء اللعبة"
 
-#: gui/main/settings/general_settings_page.py:287
+#: gui/main/settings/general_settings_page.py:289
 msgid "Auto"
 msgstr "تلقائي"
 
-#: gui/main/settings/general_settings_page.py:290
+#: gui/main/settings/general_settings_page.py:292
 msgid ""
 "<b>CPU Core Count (-cpuCount)</b><br><br>Specifies the number of CPU "
 "cores the game should use.<br>Set to 'Auto' to let the game decide, which"
@@ -3230,11 +3234,11 @@ msgstr ""
 "تعيينه على عدد الأنوية الفعلية في معالجك (مثلاً 6 أو 8).<br>• لا تحتسب "
 "الأنوية الافتراضية/الافتراضية المتعددة."
 
-#: gui/main/settings/general_settings_page.py:298
+#: gui/main/settings/general_settings_page.py:300
 msgid "CPU Core Count:"
 msgstr "عدد أنوية المعالج:"
 
-#: gui/main/settings/general_settings_page.py:305
+#: gui/main/settings/general_settings_page.py:307
 msgid ""
 "<b>Extension Threads (-exThreads)</b><br><br>Configures threading for "
 "game data loading (files, textures, geometry).<br>The value is a bitmask,"
@@ -3252,15 +3256,15 @@ msgstr ""
 "بفعالية.<br>استخدام خيوط أكثر لن يحسّن الأداء وقد يسبب "
 "مشاكل.<br><br><i>يوصى بشدة بإبقائه عند 7.</i>"
 
-#: gui/main/settings/general_settings_page.py:314
+#: gui/main/settings/general_settings_page.py:316
 msgid "Extension Threads:"
 msgstr "خيوط التوسعة:"
 
-#: gui/main/settings/general_settings_page.py:322
+#: gui/main/settings/general_settings_page.py:324
 msgid "System Memory Allocator (-malloc=system)"
 msgstr "موزّع ذاكرة النظام (-malloc=system)"
 
-#: gui/main/settings/general_settings_page.py:327
+#: gui/main/settings/general_settings_page.py:329
 msgid ""
 "<b>System Memory Allocator (-malloc=system)</b><br><br>Forces the game to"
 " use the operating system's default memory allocator instead of its "
@@ -3275,11 +3279,11 @@ msgstr ""
 "متكررة متعلقة بالذاكرة.<br>• قد يحسّن الاستقرار أحيانًا في تكوينات نظام "
 "معينة.<br><br><i>أبقِه معطَّلًا ما لم تكن تستكشف أعطالًا.</i>"
 
-#: gui/main/settings/general_settings_page.py:337
+#: gui/main/settings/general_settings_page.py:339
 msgid "Windows XP Compatibility (-winxp)"
 msgstr "توافق Windows XP (-winxp)"
 
-#: gui/main/settings/general_settings_page.py:341
+#: gui/main/settings/general_settings_page.py:343
 msgid ""
 "<b>Windows XP Compatibility (-winxp)</b><br><br>This is a legacy option "
 "and should not be used on modern systems.<br>It can cause more problems "
@@ -3290,11 +3294,11 @@ msgstr ""
 "على الأنظمة الحديثة.<br>قد يسبب مشاكل أكثر مما يحل.<br><br><i>فكّر فيه "
 "فقط كملاذ أخير على الأجهزة القديمة جدًا.</i>"
 
-#: gui/main/settings/general_settings_page.py:352
+#: gui/main/settings/general_settings_page.py:354
 msgid "Disable Game Logs (-nologs)"
 msgstr "تعطيل سجلات اللعبة (-nologs)"
 
-#: gui/main/settings/general_settings_page.py:356
+#: gui/main/settings/general_settings_page.py:358
 msgid ""
 "<b>Disable Game Logs (-nologs)</b><br><br>Prevents the game from writing "
 "log files to your disk during gameplay.<br>This can provide a minor "
@@ -3308,11 +3312,11 @@ msgstr ""
 "تشخيص الأعطال أو المشاكل الأخرى أصعب بكثير.<br>سجلات هذا المشغّل لا "
 "تتأثر."
 
-#: gui/main/settings/general_settings_page.py:368
+#: gui/main/settings/general_settings_page.py:370
 msgid "Clean DayZ logs on launch (AppData\\Local\\DayZ)"
 msgstr "تنظيف سجلات DayZ عند الإطلاق (AppData\\Local\\DayZ)"
 
-#: gui/main/settings/general_settings_page.py:373
+#: gui/main/settings/general_settings_page.py:375
 msgid ""
 "<b>Clean DayZ Logs on Launch</b><br><br>Automatically deletes DayZ client"
 " log files (*.rpt, *.mdmp, *.log) from the DayZ logs folder before the "
@@ -3331,15 +3335,15 @@ msgstr ""
 "(compatdata/221100/.../steamuser/AppData/Local/DayZ).<br><i>الافتراضي: "
 "معطَّل</i>"
 
-#: gui/main/settings/general_settings_page.py:387
+#: gui/main/settings/general_settings_page.py:389
 msgid "Additional launch parameters:"
 msgstr "معاملات إطلاق إضافية:"
 
-#: gui/main/settings/general_settings_page.py:390
+#: gui/main/settings/general_settings_page.py:392
 msgid "e.g., -maxMem=8192 -maxVRAM=4096"
 msgstr "مثال: -maxMem=8192 -maxVRAM=4096"
 
-#: gui/main/settings/general_settings_page.py:393
+#: gui/main/settings/general_settings_page.py:395
 msgid ""
 "<b>Additional Launch Parameters</b><br><br>Enter any other command-line "
 "parameters to pass to the DayZ executable.<br>Use this for advanced "
@@ -3358,15 +3362,15 @@ msgstr ""
 "Linux)<br><br><i>افصل المعاملات بمسافات. لا تُضف معاملات مُدارة بالفعل "
 "بواسطة خانات الاختيار أعلاه.</i>"
 
-#: gui/main/settings/general_settings_page.py:667
+#: gui/main/settings/general_settings_page.py:682
 msgid "Player name must be 32 characters or less"
 msgstr "يجب ألا يتجاوز اسم اللاعب 32 حرفًا"
 
-#: gui/main/settings/general_settings_page.py:672
+#: gui/main/settings/general_settings_page.py:687
 msgid "Additional launch parameters must be 256 characters or less"
 msgstr "يجب ألا تتجاوز معاملات الإطلاق الإضافية 256 حرفًا"
 
-#: gui/main/settings/general_settings_page.py:696
+#: gui/main/settings/general_settings_page.py:711
 #, python-brace-format
 msgid "Launch parameters contain potentially dangerous characters: {}"
 msgstr "تحتوي معاملات الإطلاق على أحرف قد تكون خطرة: {}"
@@ -4123,19 +4127,19 @@ msgstr "{} يحتوي على بايتات فارغة غير صالحة"
 msgid "{} contains invalid path traversal sequences"
 msgstr "{} يحتوي على تسلسلات اجتياز مسار غير صالحة"
 
-#: gui/main/settings/validation_settings_page.py:100
+#: gui/main/settings/validation_settings_page.py:104
 msgid "Configure security and validation settings to ensure safe mod operations."
 msgstr "قم بتكوين إعدادات الأمان والتحقق لضمان عمليات إضافات آمنة."
 
-#: gui/main/settings/validation_settings_page.py:106
+#: gui/main/settings/validation_settings_page.py:110
 msgid "Mod Validation"
 msgstr "التحقق من الإضافات"
 
-#: gui/main/settings/validation_settings_page.py:110
+#: gui/main/settings/validation_settings_page.py:114
 msgid "Validate Mod ID Format"
 msgstr "التحقق من تنسيق معرّف الإضافة"
 
-#: gui/main/settings/validation_settings_page.py:113
+#: gui/main/settings/validation_settings_page.py:117
 msgid ""
 "<b>Validate Mod ID Format</b><br><br>Automatically validates Steam "
 "Workshop mod ID format before operations.<br>Prevents invalid mod IDs "
@@ -4149,11 +4153,11 @@ msgstr ""
 " أن يحتوي على أرقام فقط<br>• يحذّر من الأطوال غير "
 "المعتادة<br><br><i>يُنصح بإبقائه مفعَّلًا للأمان.</i>"
 
-#: gui/main/settings/validation_settings_page.py:126
+#: gui/main/settings/validation_settings_page.py:130
 msgid "Validate Mod Operations"
 msgstr "التحقق من عمليات الإضافات"
 
-#: gui/main/settings/validation_settings_page.py:129
+#: gui/main/settings/validation_settings_page.py:133
 msgid ""
 "<b>Validate Mod Operations</b><br><br>Validates mod operations before "
 "execution.<br>Checks Steam status and prerequisites before mod "
@@ -4168,15 +4172,15 @@ msgstr ""
 "من الوصول إلى الورشة<br>• فحص تنسيق معرّف الإضافة قبل "
 "التثبيت<br><br><i>يمنع العمليات الفاشلة ويحسّن الموثوقية.</i>"
 
-#: gui/main/settings/validation_settings_page.py:144
+#: gui/main/settings/validation_settings_page.py:148
 msgid "Steam Validation"
 msgstr "التحقق من Steam"
 
-#: gui/main/settings/validation_settings_page.py:148
+#: gui/main/settings/validation_settings_page.py:152
 msgid "Verify DayZ Ownership"
 msgstr "التحقق من ملكية DayZ"
 
-#: gui/main/settings/validation_settings_page.py:151
+#: gui/main/settings/validation_settings_page.py:155
 msgid ""
 "<b>Verify DayZ Ownership</b><br><br>Automatically verifies that the user "
 "owns DayZ before operations.<br>Uses Steam Web API to validate game "
@@ -4190,24 +4194,24 @@ msgstr ""
 "بها<br>• يضمن ملكية لعبة شرعية<br>• يقلل مشاكل الدعم<br><br><i>مطلوب "
 "لعمليات إضافات آمنة.</i>"
 
-#: gui/main/settings/validation_settings_page.py:239
-#: gui/main/settings/validation_settings_page.py:267
-#: gui/main/settings/validation_settings_page.py:307
+#: gui/main/settings/validation_settings_page.py:262
+#: gui/main/settings/validation_settings_page.py:292
+#: gui/main/settings/validation_settings_page.py:335
 msgid "Service not available"
 msgstr "الخدمة غير متوفرة"
 
-#: gui/main/settings/validation_settings_page.py:240
-#: gui/main/settings/validation_settings_page.py:268
-#: gui/main/settings/validation_settings_page.py:308
+#: gui/main/settings/validation_settings_page.py:263
+#: gui/main/settings/validation_settings_page.py:293
+#: gui/main/settings/validation_settings_page.py:336
 msgid "Service Error"
 msgstr "خطأ في الخدمة"
 
-#: gui/main/settings/validation_settings_page.py:247
-#: gui/main/settings/validation_settings_page.py:275
+#: gui/main/settings/validation_settings_page.py:271
+#: gui/main/settings/validation_settings_page.py:301
 msgid "Validation Test Failed"
 msgstr "فشل اختبار التحقق"
 
-#: gui/main/settings/validation_settings_page.py:249
+#: gui/main/settings/validation_settings_page.py:273
 #, python-brace-format
 msgid ""
 "Mod format validation test failed: {}\n"
@@ -4218,7 +4222,7 @@ msgstr ""
 "\n"
 "يرجى التحقق من تكوينك."
 
-#: gui/main/settings/validation_settings_page.py:277
+#: gui/main/settings/validation_settings_page.py:303
 #, python-brace-format
 msgid ""
 "Mod operations validation test failed: {}\n"
@@ -4229,20 +4233,20 @@ msgstr ""
 "\n"
 "يرجى التحقق من تكوينك."
 
-#: gui/main/settings/validation_settings_page.py:298
+#: gui/main/settings/validation_settings_page.py:325
 msgid "Steam ID Required"
 msgstr "معرّف Steam مطلوب"
 
-#: gui/main/settings/validation_settings_page.py:299
+#: gui/main/settings/validation_settings_page.py:326
 msgid "Please set your Steam ID in Steam settings first."
 msgstr "يرجى تعيين معرّف Steam الخاص بك في إعدادات Steam أولًا."
 
-#: gui/main/settings/validation_settings_page.py:345
-#: gui/main/settings/validation_settings_page.py:365
+#: gui/main/settings/validation_settings_page.py:376
+#: gui/main/settings/validation_settings_page.py:398
 msgid "Ownership Verification Unavailable"
 msgstr "التحقق من الملكية غير متاح"
 
-#: gui/main/settings/validation_settings_page.py:347
+#: gui/main/settings/validation_settings_page.py:378
 msgid ""
 "Ownership could not be checked right now.\n"
 "\n"
@@ -4252,11 +4256,11 @@ msgstr ""
 "\n"
 "يرجى التحقق من تكوين Steam API الخاص بك."
 
-#: gui/main/settings/validation_settings_page.py:356
+#: gui/main/settings/validation_settings_page.py:388
 msgid "Ownership Verification Failed"
 msgstr "فشل التحقق من الملكية"
 
-#: gui/main/settings/validation_settings_page.py:358
+#: gui/main/settings/validation_settings_page.py:390
 #, python-brace-format
 msgid ""
 "DayZ ownership NOT found for Steam ID: {}...\n"
@@ -4267,7 +4271,7 @@ msgstr ""
 "\n"
 "يرجى التأكد من أنك تملك DayZ على Steam."
 
-#: gui/main/settings/validation_settings_page.py:367
+#: gui/main/settings/validation_settings_page.py:400
 msgid ""
 "DayZ ownership could not be verified.\n"
 "\n"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 20:37+0100\n"
+"POT-Creation-Date: 2026-11-28 21:32+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -529,7 +529,6 @@ msgid ""
 msgstr "{} のサービスの初期化に失敗しました。一部の機能が正しく動作しない可能性があります。"
 
 #: gui/common/async_dialog.py:40
-#: gui/main/main_window_operations/mod_operations_handler.py:169
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -1778,7 +1777,7 @@ msgstr ""
 
 #: gui/main/main_window_components/menu_bar.py:195
 #: gui/main/main_window_operations/mod_operations_handler.py:124
-#: gui/main/main_window_operations/mod_operations_handler.py:174
+#: gui/main/main_window_operations/mod_operations_handler.py:177
 msgid "Force Update Local Mods"
 msgstr "ローカル MOD を強制更新"
 
@@ -2257,8 +2256,8 @@ msgstr "'{}' は有効な MOD ID ではありません。{}〜{} 桁の数字を
 #: gui/main/main_window_operations/acf_management_handler.py:655
 #: gui/main/main_window_operations/mod_operations_handler.py:111
 #: gui/main/main_window_operations/mod_operations_handler.py:133
-#: gui/main/main_window_operations/mod_operations_handler.py:241
-#: gui/main/main_window_operations/mod_operations_handler.py:278
+#: gui/main/main_window_operations/mod_operations_handler.py:244
+#: gui/main/main_window_operations/mod_operations_handler.py:281
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:92
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:370
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:468
@@ -2269,7 +2268,7 @@ msgstr "操作を実行中"
 #: gui/main/main_window_operations/acf_management_handler.py:645
 #: gui/main/main_window_operations/acf_management_handler.py:657
 #: gui/main/main_window_operations/mod_operations_handler.py:113
-#: gui/main/main_window_operations/mod_operations_handler.py:243
+#: gui/main/main_window_operations/mod_operations_handler.py:246
 msgid ""
 "Another mod operation is currently running. Please wait for it to "
 "complete."
@@ -2341,32 +2340,37 @@ msgstr ""
 "\n"
 "削除を完了するため今すぐ Steam を終了しますか?"
 
-#: gui/main/main_window_operations/acf_management_handler.py:938
+#: gui/main/main_window_operations/acf_management_handler.py:939
 #, python-brace-format
 msgid "✅ Removed mod {} from ACF file"
 msgstr "✅ ACF ファイルから MOD {} を削除しました"
 
-#: gui/main/main_window_operations/acf_management_handler.py:940
+#: gui/main/main_window_operations/acf_management_handler.py:942
+#, python-brace-format
+msgid "⚠️ ACF update may have failed for mod {} (ID: {})"
+msgstr "⚠️ モッド {} (ID: {}) の ACF 更新に失敗した可能性があります"
+
+#: gui/main/main_window_operations/acf_management_handler.py:947
 #, python-brace-format
 msgid "🗑️ Deleted mod folder {}"
 msgstr "🗑️ MOD フォルダ {} を削除しました"
 
-#: gui/main/main_window_operations/acf_management_handler.py:943
+#: gui/main/main_window_operations/acf_management_handler.py:950
 #, python-brace-format
 msgid "[i] Mod folder not found for {} (or already deleted)"
 msgstr "[i] {} の MOD フォルダが見つかりません (または既に削除済み)"
 
-#: gui/main/main_window_operations/acf_management_handler.py:952
-#: gui/main/main_window_operations/acf_management_handler.py:963
+#: gui/main/main_window_operations/acf_management_handler.py:959
+#: gui/main/main_window_operations/acf_management_handler.py:970
 msgid "Mod Removed"
 msgstr "MOD を削除しました"
 
-#: gui/main/main_window_operations/acf_management_handler.py:954
+#: gui/main/main_window_operations/acf_management_handler.py:961
 #, python-brace-format
 msgid "Mod '{}' (ID: {}) has been removed from ACF and deleted from disk."
 msgstr "MOD '{}' (ID: {}) を ACF から削除し、ディスクからも削除しました。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:965
+#: gui/main/main_window_operations/acf_management_handler.py:972
 #, python-brace-format
 msgid ""
 "Mod '{}' (ID: {}) has been removed from ACF file.\n"
@@ -2375,11 +2379,11 @@ msgstr ""
 "MOD '{}' (ID: {}) を ACF ファイルから削除しました。\n"
 "MOD フォルダはディスク上に見つかりませんでした。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:974
+#: gui/main/main_window_operations/acf_management_handler.py:981
 msgid "Warning"
 msgstr "警告"
 
-#: gui/main/main_window_operations/acf_management_handler.py:976
+#: gui/main/main_window_operations/acf_management_handler.py:983
 #, python-brace-format
 msgid "Mod '{}' (ID: {}) was removed from display but ACF update may have failed."
 msgstr "MOD '{}' (ID: {}) を表示から削除しましたが、ACF の更新に失敗した可能性があります。"
@@ -2424,72 +2428,72 @@ msgstr "❌ 強制更新サービスが利用できません。"
 msgid "Checking all installed mods..."
 msgstr "インストール済みのすべての MOD を確認中..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:182
+#: gui/main/main_window_operations/mod_operations_handler.py:185
 msgid "Force-updating all mods..."
 msgstr "すべての MOD を強制更新中..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:185
+#: gui/main/main_window_operations/mod_operations_handler.py:188
 msgid "🔄 Starting force update of all mods..."
 msgstr "🔄 すべての MOD の強制更新を開始..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:195
+#: gui/main/main_window_operations/mod_operations_handler.py:198
 #, python-brace-format
 msgid "✅ Force update completed: {} mod checked"
 msgid_plural "✅ Force update completed: {} mods checked"
 msgstr[0] "✅ 強制更新完了: {} 個の MOD を確認"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:203
+#: gui/main/main_window_operations/mod_operations_handler.py:206
 #, python-brace-format
 msgid "⚠️ Force update completed: {} successful, {} failed"
 msgstr "⚠️ 強制更新完了: 成功 {}、失敗 {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:217
+#: gui/main/main_window_operations/mod_operations_handler.py:220
 msgid "❌ Failed to start force update: no event loop"
 msgstr "❌ 強制更新の開始に失敗: イベントループなし"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:224
+#: gui/main/main_window_operations/mod_operations_handler.py:227
 #, python-brace-format
 msgid "❌ Failed to initiate force update mods: {}"
 msgstr "❌ MOD 強制更新の開始に失敗: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:279
+#: gui/main/main_window_operations/mod_operations_handler.py:282
 msgid "Clean unused mods operation is already running."
 msgstr "未使用 MOD クリーンアップ操作が既に実行中です。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:289
+#: gui/main/main_window_operations/mod_operations_handler.py:292
 msgid "Scanning installed mods and favorites..."
 msgstr "インストール済み MOD とお気に入りをスキャン中..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:320
+#: gui/main/main_window_operations/mod_operations_handler.py:323
 #, python-brace-format
 msgid "❌ Failed to open cleanup dialog: {}"
 msgstr "❌ クリーンアップダイアログを開けませんでした: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:418
+#: gui/main/main_window_operations/mod_operations_handler.py:421
 msgid "Cleaning up unused mods..."
 msgstr "未使用 MOD をクリーンアップ中..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:426
+#: gui/main/main_window_operations/mod_operations_handler.py:429
 msgid ""
 "Steam could not be closed. Close it manually, then run Clean Unused Mods "
 "again."
 msgstr "Steam を終了できませんでした。手動で終了してから「未使用 MOD のクリーンアップ」を再実行してください。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:458
+#: gui/main/main_window_operations/mod_operations_handler.py:461
 #, python-brace-format
 msgid "❌ Failed to show cleanup dialog: {}"
 msgstr "❌ クリーンアップダイアログを表示できませんでした: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:467
+#: gui/main/main_window_operations/mod_operations_handler.py:470
 #, python-brace-format
 msgid "❌ Failed to get unused mods: {}"
 msgstr "❌ 未使用 MOD の取得に失敗: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:488
+#: gui/main/main_window_operations/mod_operations_handler.py:491
 msgid "Favorite Servers Unreachable"
 msgstr "お気に入りサーバーに接続できません"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:490
+#: gui/main/main_window_operations/mod_operations_handler.py:493
 #, python-brace-format
 msgid ""
 "Cleanup has been cancelled because the mod list of {} favorite server(s) "
@@ -2512,11 +2516,11 @@ msgstr ""
 "\n"
 "お気に入りサーバーを閉じるか、オンラインであることを確認してから再試行してください。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:507
+#: gui/main/main_window_operations/mod_operations_handler.py:510
 msgid "Maximum Retries Reached"
 msgstr "最大再試行回数に達しました"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:509
+#: gui/main/main_window_operations/mod_operations_handler.py:512
 msgid ""
 "You have reached the maximum number of retry attempts. Please try again "
 "later."
@@ -2855,7 +2859,7 @@ msgstr "キャッシュクリアに失敗しました"
 msgid "The cache could not be cleared. Please try again."
 msgstr "キャッシュをクリアできません。もう一度お試しください。"
 
-#: gui/main/settings/general_settings_page.py:80
+#: gui/main/settings/general_settings_page.py:82
 msgid ""
 "Configure basic application settings and preferences.\n"
 "Set your player name, logging options, and UI preferences."
@@ -2863,7 +2867,7 @@ msgstr ""
 "基本的なアプリケーション設定と環境設定を構成します。\n"
 "プレイヤー名、ログオプション、UI 設定を行います。"
 
-#: gui/main/settings/general_settings_page.py:89
+#: gui/main/settings/general_settings_page.py:91
 msgid ""
 "<b>Player Name</b><br><br>Sets the in-game name that will be visible to "
 "other players and on server lists.<br>If left empty, DayZ will use your "
@@ -2872,11 +2876,11 @@ msgstr ""
 "<b>プレイヤー名</b><br><br>他のプレイヤーやサーバーリストに表示されるゲーム内の名前を設定します。<br>空のままの場合、DayZ "
 "は Steam プロフィールのデフォルト名を使用します。<br><br><i>例: Survivor</i>"
 
-#: gui/main/settings/general_settings_page.py:95
+#: gui/main/settings/general_settings_page.py:97
 msgid "Player Name:"
 msgstr "プレイヤー名:"
 
-#: gui/main/settings/general_settings_page.py:101
+#: gui/main/settings/general_settings_page.py:103
 msgid ""
 "<b>Log Level</b><br><br>Controls the amount of information written to the"
 " application's log file.<br>This is useful for troubleshooting "
@@ -2894,15 +2898,15 @@ msgstr ""
 " <b>CRITICAL:</b> "
 "アプリケーションのクラッシュを引き起こす可能性のある重大なエラー。<br><br><i>変更はアプリケーションの再起動時に有効になります。</i>"
 
-#: gui/main/settings/general_settings_page.py:113
+#: gui/main/settings/general_settings_page.py:115
 msgid "Log Level:"
 msgstr "ログレベル:"
 
-#: gui/main/settings/general_settings_page.py:115
+#: gui/main/settings/general_settings_page.py:117
 msgid "Redact Sensitive Paths in Logs"
 msgstr "ログ内の機密パスをマスク"
 
-#: gui/main/settings/general_settings_page.py:120
+#: gui/main/settings/general_settings_page.py:122
 msgid ""
 "<b>Redact Sensitive Paths in Logs</b><br><br>Controls whether sensitive "
 "user information in log messages is sanitized:<br>• When <b>enabled</b> "
@@ -2927,15 +2931,15 @@ msgstr ""
 "モードでは、セキュリティのためこの設定は常に有効です。<br>• DEBUG "
 "モードでは、トラブルシューティングのため無効にできます。<br><i>デフォルト: 有効</i>"
 
-#: gui/main/settings/general_settings_page.py:143
+#: gui/main/settings/general_settings_page.py:145
 msgid "Application UI"
 msgstr "アプリケーション UI"
 
-#: gui/main/settings/general_settings_page.py:146
+#: gui/main/settings/general_settings_page.py:148
 msgid "Use Custom Title Bar"
 msgstr "カスタムタイトルバーを使用"
 
-#: gui/main/settings/general_settings_page.py:150
+#: gui/main/settings/general_settings_page.py:152
 msgid ""
 "<b>Use Custom Title Bar</b><br><br>Enables a custom title bar that "
 "integrates with the application's theme.<br>The custom title bar provides"
@@ -2953,11 +2957,11 @@ msgstr ""
 "はカスタムタイトルバーが提供します。<br>• タイトルバーをダブルクリックするとウィンドウを最大化/復元します。<br>• "
 "タイトルバーをドラッグしてウィンドウを移動します。<br><br><i>変更はアプリケーションの再起動時に有効になります。</i>"
 
-#: gui/main/settings/general_settings_page.py:164
+#: gui/main/settings/general_settings_page.py:166
 msgid "Save Window Geometry"
 msgstr "ウィンドウ位置を保存"
 
-#: gui/main/settings/general_settings_page.py:168
+#: gui/main/settings/general_settings_page.py:170
 msgid ""
 "<b>Save Window Geometry</b><br><br>Save the window's position, size, and "
 "maximized state when closing the application.<br>The window will be "
@@ -2971,11 +2975,11 @@ msgstr ""
 " 有効にすると、ウィンドウは同じ位置とサイズで再表示されます。<br>• 無効にすると、ウィンドウはデフォルトの位置とサイズで開きます。<br>•"
 " この設定はメインウィンドウのみに適用されます。<br><br><i>変更は即座に有効になります。</i>"
 
-#: gui/main/settings/general_settings_page.py:180
+#: gui/main/settings/general_settings_page.py:182
 msgid "Qt Platform:"
 msgstr "Qt プラットフォーム:"
 
-#: gui/main/settings/general_settings_page.py:186
+#: gui/main/settings/general_settings_page.py:188
 msgid ""
 "<b>Qt Platform</b><br><br>Select the Qt platform backend for window "
 "rendering.<br><br><b>Options:</b><br>• <b>auto</b>: Let Qt automatically "
@@ -2994,15 +2998,15 @@ msgstr ""
 "ハイブリッドシステムでは 'auto' が通常最適です。<br>• 表示の問題が発生した場合は xcb と wayland "
 "を切り替えてみてください。<br><br><i>デフォルト: auto</i>"
 
-#: gui/main/settings/general_settings_page.py:201
+#: gui/main/settings/general_settings_page.py:203
 msgid "Language:"
 msgstr "言語:"
 
-#: gui/main/settings/general_settings_page.py:204
+#: gui/main/settings/general_settings_page.py:206
 msgid "System default"
 msgstr "システムデフォルト"
 
-#: gui/main/settings/general_settings_page.py:209
+#: gui/main/settings/general_settings_page.py:211
 msgid ""
 "<b>Language</b><br><br>Select the language used for the application "
 "interface.<br>'System default' follows your operating system "
@@ -3011,15 +3015,15 @@ msgstr ""
 "<b>言語</b><br><br>アプリケーションインターフェースに使用する言語を選択します。<br>'システムデフォルト' "
 "はオペレーティングシステムのロケールに従います。<br><br><i>変更はアプリケーションの再起動時に有効になります。</i>"
 
-#: gui/main/settings/general_settings_page.py:220
+#: gui/main/settings/general_settings_page.py:222
 msgid "DayZ Launch Options"
 msgstr "DayZ 起動オプション"
 
-#: gui/main/settings/general_settings_page.py:223
+#: gui/main/settings/general_settings_page.py:225
 msgid "Disable Steam Launcher (-nolauncher)"
 msgstr "Steam ランチャーを無効化 (-nolauncher)"
 
-#: gui/main/settings/general_settings_page.py:227
+#: gui/main/settings/general_settings_page.py:229
 msgid ""
 "<b>Disable Steam Launcher (-nolauncher)</b><br><br>Skips the official "
 "DayZQt and starts the game directly.<br>This is recommended for a faster "
@@ -3030,11 +3034,11 @@ msgstr ""
 "<b>Steam ランチャーを無効化 "
 "(-nolauncher)</b><br><br>公式ランチャーをスキップしてゲームを直接起動します。<br>より速い起動とこのランチャーとの競合回避のために推奨されます。<br><br><i>ゲーム開始前に公式ランチャーの機能が必要な場合のみチェックを外してください。</i>"
 
-#: gui/main/settings/general_settings_page.py:235
+#: gui/main/settings/general_settings_page.py:237
 msgid "Skip Splash Screen (-nosplash)"
 msgstr "スプラッシュ画面をスキップ (-nosplash)"
 
-#: gui/main/settings/general_settings_page.py:239
+#: gui/main/settings/general_settings_page.py:241
 msgid ""
 "<b>Skip Splash Screen (-nosplash)</b><br><br>Skips the introductory "
 "splash screens when the game loads.<br>This helps you get to the main "
@@ -3043,11 +3047,11 @@ msgstr ""
 "<b>スプラッシュ画面をスキップ "
 "(-nosplash)</b><br><br>ゲーム読み込み時の導入スプラッシュ画面をスキップします。<br>メインメニューへより速く到達できます。<br><br><i>起動を速くするための純粋に外観上の変更です。</i>"
 
-#: gui/main/settings/general_settings_page.py:247
+#: gui/main/settings/general_settings_page.py:249
 msgid "Skip Intro Videos (-skipintro)"
 msgstr "イントロ動画をスキップ (-skipintro)"
 
-#: gui/main/settings/general_settings_page.py:251
+#: gui/main/settings/general_settings_page.py:253
 msgid ""
 "<b>Skip Intro Videos (-skipintro)</b><br><br>Skips the cinematic intro "
 "videos at the start of the game.<br>This significantly speeds up the time"
@@ -3057,11 +3061,11 @@ msgstr ""
 "<b>イントロ動画をスキップ "
 "(-skipintro)</b><br><br>ゲーム開始時のシネマティックイントロ動画をスキップします。<br>メインメニューまでの時間を大幅に短縮します。<br><br><i>頻繁にゲームを起動するプレイヤーに推奨されます。</i>"
 
-#: gui/main/settings/general_settings_page.py:260
+#: gui/main/settings/general_settings_page.py:262
 msgid "Auto-connect when launch preparation completes"
 msgstr "起動準備完了時に自動接続"
 
-#: gui/main/settings/general_settings_page.py:265
+#: gui/main/settings/general_settings_page.py:267
 msgid ""
 "<b>Auto-Connect When Ready</b><br><br>Automatically launches the game and"
 " connects to the selected server as soon as the launch preparation "
@@ -3074,15 +3078,15 @@ msgstr ""
 " 有効にすると、「🎮 DayZ をプレイ」をクリックするだけですべてを一度に処理します。<br>• 無効にすると、起動プランを確認し、自分で「🚀 "
 "サーバーに接続」をクリックします。<br><br><i>デフォルト: 無効</i>"
 
-#: gui/main/settings/general_settings_page.py:280
+#: gui/main/settings/general_settings_page.py:282
 msgid "Game Performance"
 msgstr "ゲームパフォーマンス"
 
-#: gui/main/settings/general_settings_page.py:287
+#: gui/main/settings/general_settings_page.py:289
 msgid "Auto"
 msgstr "自動"
 
-#: gui/main/settings/general_settings_page.py:290
+#: gui/main/settings/general_settings_page.py:292
 msgid ""
 "<b>CPU Core Count (-cpuCount)</b><br><br>Specifies the number of CPU "
 "cores the game should use.<br>Set to 'Auto' to let the game decide, which"
@@ -3094,11 +3098,11 @@ msgstr ""
 "に設定するとゲームが決定し、通常これが最適です。<br><br><b>変更する場合:</b><br>• スタッタリングが発生した場合、CPU "
 "の物理コア数 (例: 6 または 8) に設定してみてください。<br>• ハイパースレッディング/仮想コアはカウントしないでください。"
 
-#: gui/main/settings/general_settings_page.py:298
+#: gui/main/settings/general_settings_page.py:300
 msgid "CPU Core Count:"
 msgstr "CPU コア数:"
 
-#: gui/main/settings/general_settings_page.py:305
+#: gui/main/settings/general_settings_page.py:307
 msgid ""
 "<b>Extension Threads (-exThreads)</b><br><br>Configures threading for "
 "game data loading (files, textures, geometry).<br>The value is a bitmask,"
@@ -3115,15 +3119,15 @@ msgstr ""
 "を有効にし、ゲームエンジンが効果的に使用できる最大数です。<br>それ以上のスレッドはパフォーマンスを向上させず、問題を引き起こす可能性があります。<br><br><i>7"
 " のままにすることを強く推奨します。</i>"
 
-#: gui/main/settings/general_settings_page.py:314
+#: gui/main/settings/general_settings_page.py:316
 msgid "Extension Threads:"
 msgstr "拡張スレッド数:"
 
-#: gui/main/settings/general_settings_page.py:322
+#: gui/main/settings/general_settings_page.py:324
 msgid "System Memory Allocator (-malloc=system)"
 msgstr "システムメモリアロケーター (-malloc=system)"
 
-#: gui/main/settings/general_settings_page.py:327
+#: gui/main/settings/general_settings_page.py:329
 msgid ""
 "<b>System Memory Allocator (-malloc=system)</b><br><br>Forces the game to"
 " use the operating system's default memory allocator instead of its "
@@ -3137,11 +3141,11 @@ msgstr ""
 " メモリ関連のクラッシュが頻繁に発生する場合に有効にしてみてください。<br>• "
 "特定のシステム構成で安定性が向上する場合があります。<br><br><i>クラッシュのトラブルシューティングをしていない限り無効のままにしてください。</i>"
 
-#: gui/main/settings/general_settings_page.py:337
+#: gui/main/settings/general_settings_page.py:339
 msgid "Windows XP Compatibility (-winxp)"
 msgstr "Windows XP 互換性 (-winxp)"
 
-#: gui/main/settings/general_settings_page.py:341
+#: gui/main/settings/general_settings_page.py:343
 msgid ""
 "<b>Windows XP Compatibility (-winxp)</b><br><br>This is a legacy option "
 "and should not be used on modern systems.<br>It can cause more problems "
@@ -3151,11 +3155,11 @@ msgstr ""
 "<b>Windows XP 互換性 "
 "(-winxp)</b><br><br>これはレガシーオプションで、モダンシステムでは使用すべきではありません。<br>解決するよりも多くの問題を引き起こす可能性があります。<br><br><i>非常に古いハードウェアでの最終手段としてのみ検討してください。</i>"
 
-#: gui/main/settings/general_settings_page.py:352
+#: gui/main/settings/general_settings_page.py:354
 msgid "Disable Game Logs (-nologs)"
 msgstr "ゲームログを無効化 (-nologs)"
 
-#: gui/main/settings/general_settings_page.py:356
+#: gui/main/settings/general_settings_page.py:358
 msgid ""
 "<b>Disable Game Logs (-nologs)</b><br><br>Prevents the game from writing "
 "log files to your disk during gameplay.<br>This can provide a minor "
@@ -3167,11 +3171,11 @@ msgstr ""
 "(-nologs)</b><br><br>ゲームプレイ中にログファイルをディスクに書き込まないようにします。<br>ディスク I/O "
 "を削減してわずかなパフォーマンス向上が得られます。<br><br><b>注意:</b><br>ログを無効にすると、クラッシュやその他の問題の診断が困難になります。<br>このランチャーのログには影響しません。"
 
-#: gui/main/settings/general_settings_page.py:368
+#: gui/main/settings/general_settings_page.py:370
 msgid "Clean DayZ logs on launch (AppData\\Local\\DayZ)"
 msgstr "起動時に DayZ ログをクリーンアップ (AppData\\Local\\DayZ)"
 
-#: gui/main/settings/general_settings_page.py:373
+#: gui/main/settings/general_settings_page.py:375
 msgid ""
 "<b>Clean DayZ Logs on Launch</b><br><br>Automatically deletes DayZ client"
 " log files (*.rpt, *.mdmp, *.log) from the DayZ logs folder before the "
@@ -3189,15 +3193,15 @@ msgstr ""
 "プレフィックス (compatdata/221100/.../steamuser/AppData/Local/DayZ) "
 "が対象です。<br><i>デフォルト: 無効</i>"
 
-#: gui/main/settings/general_settings_page.py:387
+#: gui/main/settings/general_settings_page.py:389
 msgid "Additional launch parameters:"
 msgstr "追加の起動パラメータ:"
 
-#: gui/main/settings/general_settings_page.py:390
+#: gui/main/settings/general_settings_page.py:392
 msgid "e.g., -maxMem=8192 -maxVRAM=4096"
 msgstr "例: -maxMem=8192 -maxVRAM=4096"
 
-#: gui/main/settings/general_settings_page.py:393
+#: gui/main/settings/general_settings_page.py:395
 msgid ""
 "<b>Additional Launch Parameters</b><br><br>Enter any other command-line "
 "parameters to pass to the DayZ executable.<br>Use this for advanced "
@@ -3215,15 +3219,15 @@ msgstr ""
 "<b>-hugepages</b> (Linux "
 "でパフォーマンスが向上する場合があります)<br><br><i>パラメータはスペースで区切ります。上記のチェックボックスで管理されているパラメータは追加しないでください。</i>"
 
-#: gui/main/settings/general_settings_page.py:667
+#: gui/main/settings/general_settings_page.py:682
 msgid "Player name must be 32 characters or less"
 msgstr "プレイヤー名は 32 文字以内である必要があります"
 
-#: gui/main/settings/general_settings_page.py:672
+#: gui/main/settings/general_settings_page.py:687
 msgid "Additional launch parameters must be 256 characters or less"
 msgstr "追加の起動パラメータは 256 文字以内である必要があります"
 
-#: gui/main/settings/general_settings_page.py:696
+#: gui/main/settings/general_settings_page.py:711
 #, python-brace-format
 msgid "Launch parameters contain potentially dangerous characters: {}"
 msgstr "起動パラメータに危険な可能性のある文字が含まれています: {}"
@@ -3943,19 +3947,19 @@ msgstr "{} に無効なヌルバイトが含まれています"
 msgid "{} contains invalid path traversal sequences"
 msgstr "{} に無効なパストラバーサルシーケンスが含まれています"
 
-#: gui/main/settings/validation_settings_page.py:100
+#: gui/main/settings/validation_settings_page.py:104
 msgid "Configure security and validation settings to ensure safe mod operations."
 msgstr "安全な MOD 操作を確保するため、セキュリティと検証設定を構成します。"
 
-#: gui/main/settings/validation_settings_page.py:106
+#: gui/main/settings/validation_settings_page.py:110
 msgid "Mod Validation"
 msgstr "MOD 検証"
 
-#: gui/main/settings/validation_settings_page.py:110
+#: gui/main/settings/validation_settings_page.py:114
 msgid "Validate Mod ID Format"
 msgstr "MOD ID 形式を検証"
 
-#: gui/main/settings/validation_settings_page.py:113
+#: gui/main/settings/validation_settings_page.py:117
 msgid ""
 "<b>Validate Mod ID Format</b><br><br>Automatically validates Steam "
 "Workshop mod ID format before operations.<br>Prevents invalid mod IDs "
@@ -3968,11 +3972,11 @@ msgstr ""
 "桁である必要があります<br>• 数字のみを含む必要があります<br>• "
 "異常な長さの場合は警告<br><br><i>セキュリティのため有効のままにすることを推奨します。</i>"
 
-#: gui/main/settings/validation_settings_page.py:126
+#: gui/main/settings/validation_settings_page.py:130
 msgid "Validate Mod Operations"
 msgstr "MOD 操作を検証"
 
-#: gui/main/settings/validation_settings_page.py:129
+#: gui/main/settings/validation_settings_page.py:133
 msgid ""
 "<b>Validate Mod Operations</b><br><br>Validates mod operations before "
 "execution.<br>Checks Steam status and prerequisites before mod "
@@ -3986,15 +3990,15 @@ msgstr ""
 "Workshop アクセス確認<br>• インストール前の MOD ID "
 "形式チェック<br><br><i>失敗した操作を防ぎ、信頼性を向上させます。</i>"
 
-#: gui/main/settings/validation_settings_page.py:144
+#: gui/main/settings/validation_settings_page.py:148
 msgid "Steam Validation"
 msgstr "Steam 検証"
 
-#: gui/main/settings/validation_settings_page.py:148
+#: gui/main/settings/validation_settings_page.py:152
 msgid "Verify DayZ Ownership"
 msgstr "DayZ の所有権を確認"
 
-#: gui/main/settings/validation_settings_page.py:151
+#: gui/main/settings/validation_settings_page.py:155
 msgid ""
 "<b>Verify DayZ Ownership</b><br><br>Automatically verifies that the user "
 "owns DayZ before operations.<br>Uses Steam Web API to validate game "
@@ -4006,24 +4010,24 @@ msgstr ""
 " API を使用してゲーム所有権を検証します。<br><br><b>利点:</b><br>• 不正なアクセス試行を防止<br>• "
 "正当なゲーム所有権を確保<br>• サポート問題を削減<br><br><i>安全な MOD 操作に必要です。</i>"
 
-#: gui/main/settings/validation_settings_page.py:239
-#: gui/main/settings/validation_settings_page.py:267
-#: gui/main/settings/validation_settings_page.py:307
+#: gui/main/settings/validation_settings_page.py:262
+#: gui/main/settings/validation_settings_page.py:292
+#: gui/main/settings/validation_settings_page.py:335
 msgid "Service not available"
 msgstr "サービスが利用できません"
 
-#: gui/main/settings/validation_settings_page.py:240
-#: gui/main/settings/validation_settings_page.py:268
-#: gui/main/settings/validation_settings_page.py:308
+#: gui/main/settings/validation_settings_page.py:263
+#: gui/main/settings/validation_settings_page.py:293
+#: gui/main/settings/validation_settings_page.py:336
 msgid "Service Error"
 msgstr "サービスエラー"
 
-#: gui/main/settings/validation_settings_page.py:247
-#: gui/main/settings/validation_settings_page.py:275
+#: gui/main/settings/validation_settings_page.py:271
+#: gui/main/settings/validation_settings_page.py:301
 msgid "Validation Test Failed"
 msgstr "検証テストに失敗しました"
 
-#: gui/main/settings/validation_settings_page.py:249
+#: gui/main/settings/validation_settings_page.py:273
 #, python-brace-format
 msgid ""
 "Mod format validation test failed: {}\n"
@@ -4034,7 +4038,7 @@ msgstr ""
 "\n"
 "設定を確認してください。"
 
-#: gui/main/settings/validation_settings_page.py:277
+#: gui/main/settings/validation_settings_page.py:303
 #, python-brace-format
 msgid ""
 "Mod operations validation test failed: {}\n"
@@ -4045,20 +4049,20 @@ msgstr ""
 "\n"
 "設定を確認してください。"
 
-#: gui/main/settings/validation_settings_page.py:298
+#: gui/main/settings/validation_settings_page.py:325
 msgid "Steam ID Required"
 msgstr "Steam ID が必要です"
 
-#: gui/main/settings/validation_settings_page.py:299
+#: gui/main/settings/validation_settings_page.py:326
 msgid "Please set your Steam ID in Steam settings first."
 msgstr "先に Steam 設定で Steam ID を設定してください。"
 
-#: gui/main/settings/validation_settings_page.py:345
-#: gui/main/settings/validation_settings_page.py:365
+#: gui/main/settings/validation_settings_page.py:376
+#: gui/main/settings/validation_settings_page.py:398
 msgid "Ownership Verification Unavailable"
 msgstr "所有権確認が利用できません"
 
-#: gui/main/settings/validation_settings_page.py:347
+#: gui/main/settings/validation_settings_page.py:378
 msgid ""
 "Ownership could not be checked right now.\n"
 "\n"
@@ -4068,11 +4072,11 @@ msgstr ""
 "\n"
 "Steam API の設定を確認してください。"
 
-#: gui/main/settings/validation_settings_page.py:356
+#: gui/main/settings/validation_settings_page.py:388
 msgid "Ownership Verification Failed"
 msgstr "所有権確認に失敗しました"
 
-#: gui/main/settings/validation_settings_page.py:358
+#: gui/main/settings/validation_settings_page.py:390
 #, python-brace-format
 msgid ""
 "DayZ ownership NOT found for Steam ID: {}...\n"
@@ -4083,7 +4087,7 @@ msgstr ""
 "\n"
 "Steam で DayZ を所有していることを確認してください。"
 
-#: gui/main/settings/validation_settings_page.py:367
+#: gui/main/settings/validation_settings_page.py:400
 msgid ""
 "DayZ ownership could not be verified.\n"
 "\n"
