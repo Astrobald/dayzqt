@@ -444,6 +444,13 @@ class ValidationService:
             app_id: Steam AppID
 
         """
+        # mod_id is interpolated into filesystem paths that are then passed
+        # to shutil.rmtree: reject anything that is not a plain numeric
+        # workshop ID so a malformed value cannot escape the library root.
+        if not mod_id or not str(mod_id).isdigit():
+            logger.error("Refusing temp cleanup for unsafe mod ID: %r", mod_id)
+            return
+
         temp_patterns = [
             f"steamapps/workshop/downloads/{app_id}/{{mod_id}}",
             f"steamapps/workshop/content/{app_id}/temp_{{mod_id}}",

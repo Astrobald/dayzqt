@@ -12,6 +12,7 @@ import sqlite3
 import sys
 import threading
 import time
+import zlib
 from collections.abc import Generator
 from contextlib import contextmanager, suppress
 from pathlib import Path
@@ -47,6 +48,9 @@ class ServersCacheBase:
     """
 
     _INSTALLED_MODS_SCAN_TTL_SECONDS = 30.0
+    # Cap on decompressed payloads: protects against gzip bombs in a
+    # corrupted or tampered cache database.
+    MAX_DECOMPRESSED_SIZE: int = 64 * 1024 * 1024
 
     def __init__(
         self,
@@ -397,7 +401,18 @@ class ServersCacheBase:
 
         """
         try:
-            decompressed = gzip.decompress(compressed_data)
+            # Decompress with gzip, bounding the output size so a crafted
+            # compressed payload cannot exhaust memory.
+            decompressor = zlib.decompressobj(wbits=zlib.MAX_WBITS | 16)
+            decompressed = decompressor.decompress(
+                compressed_data, self.MAX_DECOMPRESSED_SIZE + 1
+            )
+            if (
+                len(decompressed) > self.MAX_DECOMPRESSED_SIZE
+                or decompressor.unconsumed_tail
+                or not decompressor.eof
+            ):
+                raise ValueError("Decompressed cache data exceeds maximum size")
 
             try:
                 data = json.loads(decompressed.decode("utf-8"))
@@ -430,7 +445,13 @@ class ServersCacheBase:
                         entry.pop(SERVER_LAST_SEEN_FIELD, None)
             return result
 
-        except (OSError, gzip.BadGzipFile, ValueError, RuntimeError) as e:
+        except (
+            OSError,
+            gzip.BadGzipFile,
+            ValueError,
+            RuntimeError,
+            zlib.error,
+        ) as e:
             self.logger.error(f"Unexpected error in _decompress_data: {e}")
             raise CacheError(
                 "Unexpected error decompressing cache data",

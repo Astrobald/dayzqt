@@ -241,6 +241,22 @@ class TestValidationServiceCleanup:
         assert call_count >= 2  # At least one retry
         assert not downloads.exists()
 
+    def test_cleanup_temporary_folders_rejects_unsafe_mod_id(
+        self, tmp_path: Path
+    ) -> None:
+        """Test cleanup refuses mod IDs that could escape the library root."""
+        lib_path = tmp_path / "steam"
+        victim = tmp_path / "victim"
+        victim.mkdir()
+        (victim / "keep.txt").write_text("data", encoding="utf-8")
+
+        # "../../../../../victim" would resolve to tmp_path/victim, outside
+        # every workshop directory, if the ID were interpolated unchecked.
+        for unsafe_id in ("../../../../../victim", "..\\victim", "abc", ""):
+            ValidationService.cleanup_temporary_folders(unsafe_id, [lib_path], 221100)
+
+        assert (victim / "keep.txt").exists()
+
     def test_cleanup_temporary_folders_handles_missing_folders(
         self, tmp_path: Path
     ) -> None:

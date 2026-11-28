@@ -559,6 +559,24 @@ class TestServersReadServiceRemaining:
         with pytest.raises(CacheSerializationError):
             read_service._decompress_data(compressed, 0)
 
+    def test_decompress_data_exceeding_size_limit_raises_cache_error(
+        self, read_service: ServersReadService
+    ) -> None:
+        """A gzip payload decompressing past the cap is rejected."""
+        from core.services.cache.servers_cache_base import ServersCacheBase
+        from core.utils.cache_exceptions import CacheError
+
+        payload = [{"id": str(i), "pad": "x" * 100} for i in range(50)]
+        compressed = gzip.compress(json.dumps(payload).encode())
+
+        original = ServersCacheBase.MAX_DECOMPRESSED_SIZE
+        ServersCacheBase.MAX_DECOMPRESSED_SIZE = 1024
+        try:
+            with pytest.raises(CacheError):
+                read_service._decompress_data(compressed, 0)
+        finally:
+            ServersCacheBase.MAX_DECOMPRESSED_SIZE = original
+
     def test_decompress_data_bad_gzip_raises_cache_error(
         self, read_service: ServersReadService
     ) -> None:

@@ -315,6 +315,11 @@ class AsyncUDPProtocol(asyncio.DatagramProtocol):
 
     # Cleanup interval for stale fragments (seconds)
     FRAGMENT_CLEANUP_INTERVAL = 10.0
+    # Bounds on reassembly state: a hostile or spoofed peer could otherwise
+    # grow _fragments within the cleanup window by sending multi-packet
+    # headers with huge fragment counts or many distinct packet IDs.
+    MAX_FRAGMENT_COUNT = 64
+    MAX_FRAGMENT_SETS = 512
 
     def __init__(
         self,
@@ -429,16 +434,30 @@ class AsyncUDPProtocol(asyncio.DatagramProtocol):
                 )
 
             # Validate fragment parameters
-            if not fragment_count or fragment_id >= fragment_count:
+            if (
+                not fragment_count
+                or fragment_count > self.MAX_FRAGMENT_COUNT
+                or fragment_id >= fragment_count
+            ):
                 logger.warning(
                     f"Invalid fragment index {fragment_id}/{fragment_count} "
                     f"for packet {packet_id} from {addr}"
                 )
                 return
 
+            # Bound the number of concurrent reassembly buffers.
+            key = (addr, packet_id)
+            if key not in self._fragments and (
+                len(self._fragments) >= self.MAX_FRAGMENT_SETS
+            ):
+                logger.warning(
+                    f"Fragment buffer limit reached ({self.MAX_FRAGMENT_SETS}); "
+                    f"dropping packet {packet_id} from {addr}"
+                )
+                return
+
             # Store fragment synchronously (since we are on the loop)
             # Use unique key (addr, packet_id) to avoid cross-server collisions
-            key = (addr, packet_id)
             if key not in self._fragments:
                 # Check if this fragment arrived after its buffer was cleaned up
                 if key in self._recently_cleaned:

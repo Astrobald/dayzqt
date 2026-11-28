@@ -121,7 +121,10 @@ class TestServersCacheExceptions:
         import gzip
 
         valid_data = gzip.compress(json.dumps([{"ip": "192.168.1.1"}]).encode("utf-8"))
-        with patch("gzip.decompress", side_effect=RuntimeError("Unexpected error")):
+        with patch(
+            "core.services.cache.servers_cache_base.zlib.decompressobj",
+            side_effect=RuntimeError("Unexpected error"),
+        ):
             with pytest.raises(CacheError) as exc_info:
                 self.service._decompress_data(valid_data, 100)
             assert "Unexpected error decompressing cache data" in str(exc_info.value)
