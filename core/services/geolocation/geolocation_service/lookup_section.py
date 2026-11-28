@@ -12,7 +12,12 @@ from typing import TYPE_CHECKING
 from core.utils.exceptions import EXPECTED_ERRORS
 from core.utils.safe_logging import get_safe_logger
 
-from .helpers import mask_ip
+from .helpers import (
+    IP_API_BATCH_SIZE,
+    IP_API_RATE_LIMIT,
+    IP_API_RATE_LIMIT_WINDOW,
+    mask_ip,
+)
 
 if TYPE_CHECKING:
     from core.services.geolocation.geolocation_service.main import GeolocationService
@@ -154,6 +159,23 @@ class LookupSection:
 
         return results
 
+    @staticmethod
+    def _batch_timeout(num_ips: int) -> float:
+        """Worst-case wall time for ``estimate_countries_batch_async``.
+
+        The online path is bounded by the ip-api.com rate limit: batches
+        beyond ``IP_API_RATE_LIMIT`` per ``IP_API_RATE_LIMIT_WINDOW``
+        seconds must wait for the next window, so a fixed timeout would
+        expire on large server lists and return ``None`` for every IP.
+        """
+        base = 30.0
+        if not LookupSection._is_online_geo_enabled():
+            # Offline path: local MaxMind/SQLite lookups only.
+            return base + num_ips * 0.05
+        batches = -(-num_ips // IP_API_BATCH_SIZE)
+        windows = -(-batches // IP_API_RATE_LIMIT)
+        return base + windows * (IP_API_RATE_LIMIT_WINDOW + 5.0) + batches * 3.0
+
     def estimate_countries_batch(self, ips: list[str]) -> dict[str, str | None]:
         """Batch geolocation for multiple IPs (synchronous wrapper)."""
         try:
@@ -162,7 +184,7 @@ class LookupSection:
             future: Future[dict[str, str | None]] = async_runtime.submit_coroutine(
                 self.estimate_countries_batch_async(ips)
             )
-            return future.result(timeout=30.0)
+            return future.result(timeout=self._batch_timeout(len(ips)))
         except EXPECTED_ERRORS as e:
             logger.error(f"Failed to estimate countries batch: {e}")
             return {ip: None for ip in ips}
