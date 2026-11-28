@@ -539,7 +539,24 @@ class ServerFilterService(IServerFilterService):
             and hasattr(cache_service, "filter_servers_sql")
         ):
             try:
-                sql_result = cache_service.filter_servers_sql(str(cache_key), filters)
+                # Only forward criteria the in-memory chain also enforces.
+                # ``filter_servers_sql`` accepts extra keys (``search``,
+                # ``type``) that no chain filter reads; honouring them here
+                # would narrow the working set below what the chain would
+                # keep. The SQL result must stay a superset of the chain's.
+                sql_filters = {
+                    key: filters[key]
+                    for key in (
+                        "country",
+                        "search_text",
+                        "server_type",
+                        "perspective",
+                    )
+                    if key in filters
+                }
+                sql_result = cache_service.filter_servers_sql(
+                    str(cache_key), sql_filters
+                )
                 if sql_result is not None:
                     matching_ids = {str(s.get("id", "")) for s in sql_result}
                     before = len(items)

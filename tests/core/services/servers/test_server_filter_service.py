@@ -706,6 +706,11 @@ class TestSqlPythonParity:
         {"min_players": 10, "max_players": 30},
         {"search_text": "alpha"},
         {"search_text": "CHERNARUS"},
+        # Keys the SQL layer accepts but no chain filter reads must not
+        # narrow the working set (they are filtered out before the call).
+        {"search": "alpha"},
+        {"type": "Community"},
+        {"search": "alpha", "search_text": "server"},
         {"country": "FR"},
         {"country": "JP"},
         {"server_type": "Community"},
