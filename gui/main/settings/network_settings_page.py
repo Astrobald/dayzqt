@@ -82,11 +82,9 @@ class NetworkSettingsPage(BaseSettingsPage):
 
         # Individual Source dropdown
         self.individual_source_combo = QComboBox()
-        # Item texts stay in English: _set_source_entry_enabled and
-        # _on_server_source_changed match on the displayed text.
-        self.individual_source_combo.addItem("Steam API", "steam_api")
-        self.individual_source_combo.addItem("DayZ SALauncher", "dayz_sa_launcher")
-        self.individual_source_combo.addItem("BattleMetrics API", "battlemetrics")
+        self.individual_source_combo.addItem(_("Steam API"), "steam_api")
+        self.individual_source_combo.addItem(_("DayZ SALauncher"), "dayz_sa_launcher")
+        self.individual_source_combo.addItem(_("BattleMetrics API"), "battlemetrics")
         self.individual_source_combo.setToolTip(
             _(
                 "<b>Server Source</b><br><br>"
@@ -249,7 +247,7 @@ class NetworkSettingsPage(BaseSettingsPage):
 
         Shows/hides Steam and BattleMetrics options based on selection.
         """
-        server_source = self.individual_source_combo.itemText(index)
+        server_source = str(self.individual_source_combo.itemData(index) or "")
 
         # Hide Steam and BattleMetrics options first
         if self.steam_options_group:
@@ -258,9 +256,9 @@ class NetworkSettingsPage(BaseSettingsPage):
             self.bm_options_group.hide()
 
         # Show relevant options based on individual source selection
-        if "BattleMetrics" in server_source and self.bm_options_group:
+        if server_source == "battlemetrics" and self.bm_options_group:
             self.bm_options_group.show()
-        elif "Steam API" in server_source and self.steam_options_group:
+        elif server_source == "steam_api" and self.steam_options_group:
             self.steam_options_group.show()
         # DayZ SA Launcher - no specific options to show
 
@@ -280,7 +278,7 @@ class NetworkSettingsPage(BaseSettingsPage):
         disabled, the source falls back to the first still-enabled source to
         stay consistent with the server-source factory.
         """
-        self._set_source_entry_enabled("BattleMetrics API", enabled)
+        self._set_source_entry_enabled("battlemetrics", enabled)
 
     @pyqtSlot(bool)
     def set_dzsa_api_enabled(self, enabled: bool) -> None:
@@ -290,12 +288,12 @@ class NetworkSettingsPage(BaseSettingsPage):
         off, its combo entry is greyed out and, if currently selected, the
         source falls back to the first still-enabled source (Steam API).
         """
-        self._set_source_entry_enabled("DayZ SALauncher", enabled)
+        self._set_source_entry_enabled("dayz_sa_launcher", enabled)
 
-    def _set_source_entry_enabled(self, entry_text: str, enabled: bool) -> None:
+    def _set_source_entry_enabled(self, entry_key: str, enabled: bool) -> None:
         """Grey out a server-source combo entry and reselect if needed."""
         combo = self.individual_source_combo
-        index = combo.findText(entry_text)
+        index = combo.findData(entry_key)
         if index < 0:
             return
 

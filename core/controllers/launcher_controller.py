@@ -16,6 +16,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+from core.i18n import _
 from core.interfaces.infrastructure_interfaces import (
     IPreferencesController,
     IServerManagerService,
@@ -276,8 +277,10 @@ class LauncherController(ILauncherController):
             logger.warning("Cannot verify ownership: ownership_verifier not injected")
             return GameLaunchResult(
                 success=False,
-                message="DayZ ownership verification failed: "
-                "ownership_verifier not available.",
+                message=_(
+                    "DayZ ownership verification failed: "
+                    "ownership_verifier not available."
+                ),
             )
         return None
 
@@ -442,7 +445,7 @@ class LauncherController(ILauncherController):
             True if the processes are confirmed stopped, False otherwise.
 
         """
-        for _ in range(cls._TERMINATE_CONFIRM_ATTEMPTS):
+        for _attempt in range(cls._TERMINATE_CONFIRM_ATTEMPTS):
             if not check():
                 return True
             time.sleep(cls._TERMINATE_CONFIRM_DELAY_SECONDS)

@@ -126,7 +126,9 @@ class EnvVarEditorWidget(QWidget):
             if current_error is not None:
                 combo.setToolTip(current_error)
                 combo.setStyleSheet(
-                    "NoAccidentalWheelComboBox { border: 1px solid #e05555; }"
+                    "NoAccidentalWheelComboBox {"
+                    f" border: 1px solid {current_palette().TEXT_COLOR_RED};"
+                    " }"
                 )
             else:
                 combo.setToolTip("")
