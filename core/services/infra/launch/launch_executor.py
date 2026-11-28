@@ -103,6 +103,7 @@ class LaunchExecutor:
         self._set_callbacks(status_callback, progress_callback)
         pipewire_settings_applied = False
         original_pipewire_settings: dict[str, str] = {}
+        dayz_launch_accepted = False
         try:
             self._status(
                 _("Launching DayZ on {}:{}...").format(
@@ -160,6 +161,7 @@ class LaunchExecutor:
                 if success:
                     self._status(_("Game launched successfully"))
                     self._progress(_("DayZ launched"), 100)
+                    dayz_launch_accepted = True
                     return GameLaunchResult(True, _("Game launched"))
                 else:
                     self._status(_("DayZ launch execution failed"))
@@ -171,7 +173,14 @@ class LaunchExecutor:
                 self._status(_("Launch error: {}").format(e))
                 return GameLaunchResult(False, str(e))
         finally:
-            self._cleanup_mods_file(launch_params.get("mods_file_path"))
+            mods_file_path = launch_params.get("mods_file_path")
+            if dayz_launch_accepted:
+                # DayZ reads the -mod file during startup, which can lag
+                # the launch command returning: defer removal until the
+                # game process exits instead of racing that read.
+                self._schedule_mods_file_cleanup(mods_file_path)
+            else:
+                self._cleanup_mods_file(mods_file_path)
             if pipewire_settings_applied:
                 self._schedule_pipewire_restoration(original_pipewire_settings)
             self._clear_callbacks()
@@ -391,34 +400,77 @@ class LaunchExecutor:
             logger.error(f"DayZ launch execution failed: {e}")
             return False
 
+    @staticmethod
+    def _dayz_process_running() -> bool:
+        """Return True while a DayZ_x64.exe process exists."""
+        try:
+            result = subprocess.run(
+                ["pgrep", "-f", DAYZ_PROCESS_PATTERN],
+                capture_output=True,
+                text=True,
+                timeout=TimeoutConfig.STEAM_PROCESS_CHECK_TIMEOUT,
+            )
+            return bool(result.stdout.strip())
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            return False
+
+    def _schedule_mods_file_cleanup(self, mods_file_path: str | None) -> None:
+        """Delete the temporary ``-mod`` file once DayZ has read it.
+
+        DayZ reads the mods file during startup, which can lag the launch
+        command returning, so removal is deferred until the game process
+        exits. If the process never appears within the appearance
+        timeout, the file is deleted anyway — it is only needed at
+        process start.
+        """
+        if not mods_file_path:
+            return
+
+        def cleanup_when_game_exits() -> None:
+            try:
+                deadline = time.monotonic() + self.GAME_APPEARANCE_TIMEOUT
+                while time.monotonic() < deadline and not self._dayz_process_running():
+                    time.sleep(self.GAME_MONITOR_INTERVAL)
+
+                while self._dayz_process_running():
+                    time.sleep(self.GAME_MONITOR_INTERVAL)
+
+                self._cleanup_mods_file(mods_file_path)
+            except (
+                AttributeError,
+                RuntimeError,
+                OSError,
+                ValueError,
+                TypeError,
+                subprocess.CalledProcessError,
+            ) as e:
+                logger.warning(f"Deferred mods file cleanup failed: {e}")
+                self._cleanup_mods_file(mods_file_path)
+
+        thread = threading.Thread(
+            target=cleanup_when_game_exits,
+            daemon=True,
+            name="mods-file-cleanup",
+        )
+        thread.start()
+        logger.debug(f"Scheduled deferred cleanup of mods file: {mods_file_path}")
+
     def _schedule_pipewire_restoration(self, original_settings: dict[str, str]) -> None:
         """Schedule PipeWire settings restoration when game process exits."""
 
         def restore_when_game_exits() -> None:
-            def dayz_process_running() -> bool:
-                try:
-                    result = subprocess.run(
-                        ["pgrep", "-f", DAYZ_PROCESS_PATTERN],
-                        capture_output=True,
-                        text=True,
-                        timeout=TimeoutConfig.STEAM_PROCESS_CHECK_TIMEOUT,
-                    )
-                    return bool(result.stdout.strip())
-                except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                    return False
-
             try:
                 appeared = False
                 deadline = time.monotonic() + self.GAME_APPEARANCE_TIMEOUT
                 while time.monotonic() < deadline:
-                    if dayz_process_running():
+                    if self._dayz_process_running():
                         appeared = True
                         break
                     time.sleep(self.GAME_MONITOR_INTERVAL)
 
                 if appeared:
                     logger.info("DayZ process detected; monitoring until it exits.")
-                    while dayz_process_running():
+                    while self._dayz_process_running():
                         time.sleep(self.GAME_MONITOR_INTERVAL)
                     logger.info("DayZ process ended, restoring PipeWire settings...")
                 else:
