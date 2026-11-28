@@ -1459,6 +1459,77 @@ class TestFetchCancellation:
         widget._table_builder.populate_fallback.assert_called_once()
 
 
+class TestAllModsCacheLifecycle:
+    """Regression: ``_all_mods`` must never retain another server's rows.
+
+    The search filter repopulates the table from ``_all_mods``. If it is
+    not cleared on server switch, deselection or fetch failure, typing in
+    the search box resurrects the previous server's mods and corrupts
+    ``_current_mods`` (which feeds ``get_mod_status`` and friends).
+    """
+
+    def _make_widget(self, qapp: QApplication) -> "ServerModsListWidget":
+        with patch("core.utils.cache_events.CacheEvents"):
+            return ServerModsListWidget(
+                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            )
+
+    def test_update_mods_without_details_clears_all_mods(
+        self, qapp: QApplication
+    ) -> None:
+        widget = self._make_widget(qapp)
+        widget._all_mods = [{"mod_id": "1", "mod_name": "Stale"}]
+
+        widget.update_mods({"name": "no details"})
+
+        assert widget._all_mods == []
+
+    def test_update_mods_empty_mods_clears_all_mods(self, qapp: QApplication) -> None:
+        widget = self._make_widget(qapp)
+        widget._all_mods = [{"mod_id": "1", "mod_name": "Stale"}]
+
+        widget.update_mods({"details": {"modIds": []}})
+
+        assert widget._all_mods == []
+
+    def test_update_mods_with_mods_clears_all_mods_until_refresh(
+        self, qapp: QApplication
+    ) -> None:
+        """New selection wipes the cache; the actor repopulates it."""
+        widget = self._make_widget(qapp)
+        widget._all_mods = [{"mod_id": "1", "mod_name": "Stale"}]
+        _stub_widget_actor(widget)
+
+        widget.update_mods({"details": {"modIds": ["9"]}})
+
+        assert widget._all_mods == []
+
+    def test_clear_clears_all_mods(self, qapp: QApplication) -> None:
+        widget = self._make_widget(qapp)
+        widget._all_mods = [{"mod_id": "1", "mod_name": "Stale"}]
+
+        widget.clear()
+
+        assert widget._all_mods == []
+
+    @pytest.mark.asyncio
+    async def test_do_refresh_fallback_mirrors_displayed_rows(
+        self, qapp: QApplication
+    ) -> None:
+        """On fetch failure the search filter must see the fallback rows."""
+        widget = self._make_widget(qapp)
+        widget.mod_info_manager = MagicMock()
+        widget.mod_info_manager.create_server_mods_data = AsyncMock(
+            side_effect=RuntimeError("boom")
+        )
+        widget._all_mods = [{"mod_id": "stale", "mod_name": "Other server"}]
+
+        await widget._do_refresh(["7"], force_refresh=True, reason="test")
+
+        assert widget._all_mods == widget._current_mods
+        assert [m["mod_id"] for m in widget._all_mods] == ["7"]
+
+
 class TestThemeChangeNoDuplication:
     """Regression tests for theme change crash/duplicate bug.
 

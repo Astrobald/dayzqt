@@ -448,6 +448,7 @@ class ModTableBuilder:
             parent.mod_table.setItem(row, 1, None)
         parent.mod_table.setRowCount(0)
         parent._current_mods = []
+        parent._all_mods = []
 
     def create_actions_widget(self, row: int, mod_id: str) -> None:
         """Delegate to parent widget action-widget factory."""

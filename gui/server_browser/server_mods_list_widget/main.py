@@ -317,6 +317,7 @@ class ServerModsListWidget(
             self._table_builder.clear_table()
             self._current_mod_ids = []
             self._current_mods = []
+            self._all_mods = []
             self.mod_count_updated.emit(0)
             return
 
@@ -350,6 +351,7 @@ class ServerModsListWidget(
             self._table_builder.clear_table()
             self._current_mod_ids = []
             self._current_mods = []
+            self._all_mods = []
             self.mod_count_updated.emit(0)
             return
 
@@ -463,6 +465,10 @@ class ServerModsListWidget(
         except (AttributeError, RuntimeError, OSError, KeyError, ValueError) as e:
             logger.warning("Failed to fetch mod data (%s): %s", reason, e)
             self._table_builder.populate_fallback(mod_ids)
+            # Mirror the fallback rows so the search filter operates on
+            # what is actually displayed instead of resurrecting the
+            # previous server's ``_all_mods``.
+            self._all_mods = list(self._current_mods)
             # Still need to switch from the "Loading..." placeholder
             # to the (now populated) table view.
             self._show_table_view()
@@ -559,6 +565,7 @@ class ServerModsListWidget(
         self._show_empty_state(_("No Server Selected"))
         self._current_mods = []
         self._current_mod_ids = []
+        self._all_mods = []
         self.mod_table.setRowCount(0)
         self.mod_count_updated.emit(0)
         self.mods_status_changed.emit()

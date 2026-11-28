@@ -561,7 +561,11 @@ class ServerModsPanel(QWidget):
         self._services_available = available
         self.widget.set_services_available(available)
         if self._state in self._STEAM_GATED_STATES:
-            self._update_action_button_state()
+            # Re-render the CURRENT state: _update_action_button_state()
+            # would recompute from mod status and silently downgrade
+            # CONNECT (or INSTALL/UPDATE) back to PLAY on a connectivity
+            # flap, forcing the user to redo the whole preparation.
+            self._set_state(self._state)
 
     @Slot()
     def _check_game_process(self) -> None:

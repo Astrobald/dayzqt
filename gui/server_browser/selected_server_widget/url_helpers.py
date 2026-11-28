@@ -22,6 +22,7 @@ from core.interfaces.infrastructure_interfaces import (
     IExternalLinkService,
     IPreferencesController,
 )
+from core.utils.safe_logging import get_safe_logger
 from gui.common.background_worker import Worker
 from gui.server_browser.input_validator import InputValidator
 
@@ -31,6 +32,8 @@ from gui.server_browser.input_validator import InputValidator
 _BM_IP_PORT_RE = re.compile(
     r"^https://www\.battlemetrics\.com/servers/dayz/(\d+(?:\.\d+){1,3}):(\d+)$"
 )
+
+logger = get_safe_logger(__name__)
 
 
 class URLHelpers:
@@ -174,9 +177,10 @@ class URLHelpers:
             error_tuple: Error tuple containing exception information
 
         """
-        _, _, _ = error_tuple
-        # In a real implementation, this would log the error
-        pass
+        exc_type, value, _tb = error_tuple
+        logger.warning(
+            "BattleMetrics URL resolution failed (%s): %s", exc_type.__name__, value
+        )
 
     def open_url_external(self, url: str) -> None:
         """Open URL in the system browser (_runs on main thread).
