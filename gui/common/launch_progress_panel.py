@@ -101,6 +101,10 @@ class LaunchProgressPanel(QWidget):
         self._mod_names: dict[str, str] = {}
         self._mod_log_phase: dict[str, str] = {}
         self._mod_side_flags: dict[str, set[str]] = {}
+        # Per-mod download timing: (perf_counter, percent) captured when the
+        # mod's first active progress event arrives. The ETA is computed from
+        # this window so earlier mods' elapsed time does not inflate it.
+        self._mod_download_start: dict[str, tuple[float, float]] = {}
         self._downloaded_size: int = 0
         self._downloaded_count: int = 0
         self._phase_start: float = time.perf_counter()
@@ -164,6 +168,7 @@ class LaunchProgressPanel(QWidget):
         self._mod_names = {}
         self._mod_log_phase = {}
         self._mod_side_flags = {}
+        self._mod_download_start = {}
         self._downloaded_size = 0
         self._downloaded_count = 0
         self._phase_start = time.perf_counter()
@@ -411,7 +416,12 @@ class LaunchProgressPanel(QWidget):
         return self._mod_side_flags.setdefault(mod_id, set())
 
     def _show_mod_download_progress(
-        self, mod_name: str, progress: int, current_size: int, total_size: int
+        self,
+        mod_id: str,
+        mod_name: str,
+        progress: int,
+        current_size: int,
+        total_size: int,
     ) -> None:
         """P4: reflect the active mod's live download progress in the bar."""
         value = max(0, min(progress, 100))
@@ -421,15 +431,23 @@ class LaunchProgressPanel(QWidget):
             downloaded = self.format_size(current_size)
             total = self.format_size(total_size)
             eta_str = ""
-            elapsed = time.perf_counter() - self._phase_start
-            if elapsed > 1.0 and progress > 0 and progress < 100:
-                remaining_secs = (elapsed / progress) * (100 - progress)
-                if remaining_secs < 60:
-                    eta_str = _(" · ~{}s left").format(int(remaining_secs))
-                else:
-                    eta_str = _(" · ~{}m {}s left").format(
-                        int(remaining_secs // 60), int(remaining_secs % 60)
-                    )
+            # Rate is measured over the current mod's own window: the first
+            # active event fixes the baseline percent, so time spent on
+            # previous mods or non-download phases does not skew the ETA.
+            start = self._mod_download_start.get(mod_id)
+            if start is not None:
+                start_time, start_percent = start
+                elapsed = time.perf_counter() - start_time
+                percent_delta = value - start_percent
+                if elapsed > 0.5 and percent_delta > 0 and value < 100:
+                    pct_per_sec = percent_delta / elapsed
+                    remaining_secs = (100 - value) / pct_per_sec
+                    if remaining_secs < 60:
+                        eta_str = _(" · ~{}s left").format(int(remaining_secs))
+                    else:
+                        eta_str = _(" · ~{}m {}s left").format(
+                            int(remaining_secs // 60), int(remaining_secs % 60)
+                        )
             self._set_progress_text(
                 _("\U0001f4e5 {} {}/{} · {}%{}").format(
                     mod_name, downloaded, total, value, eta_str
@@ -496,8 +514,26 @@ class LaunchProgressPanel(QWidget):
                 )
                 self._append_log(_("\u2b07\ufe0f {} ({})").format(mod_name, size_str))
                 self._mod_log_phase[progress.mod_id] = "started"
+                self._mod_download_start[progress.mod_id] = (
+                    time.perf_counter(),
+                    progress.percent,
+                )
+            else:
+                # PENDING/INITIALIZING events fix the baseline at 0% while
+                # the mod still waits in queue; rebase the window the first
+                # time real progress arrives so wait time is not counted.
+                start = self._mod_download_start.get(progress.mod_id)
+                if start is not None and start[1] == 0 and progress.percent > 0:
+                    self._mod_download_start[progress.mod_id] = (
+                        time.perf_counter(),
+                        progress.percent,
+                    )
             self._show_mod_download_progress(
-                mod_name, progress.percent, progress.downloaded, progress.total
+                progress.mod_id,
+                mod_name,
+                progress.percent,
+                progress.downloaded,
+                progress.total,
             )
 
     def show_launch_summary(

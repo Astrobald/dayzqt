@@ -290,8 +290,8 @@ def collect_cache_stats(cache_service: Any) -> dict[str, Any]:
     try:
         # ServersCacheService exposes get_cache_stats(); other cache
         # services may only implement get_stats().
-        method = getattr(cache_service, "get_stats", None) or getattr(
-            cache_service, "get_cache_stats", None
+        method = getattr(cache_service, "get_cache_stats", None) or getattr(
+            cache_service, "get_stats", None
         )
         if callable(method):
             result = method()

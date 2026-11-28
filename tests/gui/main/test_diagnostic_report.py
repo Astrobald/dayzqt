@@ -235,19 +235,26 @@ class TestCollectCacheStats:
         assert collect_cache_stats(MagicMock(spec=[])) == {}
 
     def test_returns_stats(self) -> None:
-        cache = MagicMock()
-        cache.get_stats.return_value = {"entries": 3}
+        cache = MagicMock(spec=["get_cache_stats"])
+        cache.get_cache_stats.return_value = {"entries": 3}
         assert collect_cache_stats(cache) == {"entries": 3}
 
-    def test_falls_back_to_get_cache_stats(self) -> None:
-        """ServersCacheService exposes get_cache_stats(), not get_stats()."""
-        cache = MagicMock(spec=["get_cache_stats"])
-        cache.get_cache_stats.return_value = {"total_entries": 42}
+    def test_falls_back_to_get_stats(self) -> None:
+        """Other cache services may only implement get_stats()."""
+        cache = MagicMock(spec=["get_stats"])
+        cache.get_stats.return_value = {"total_entries": 42}
         assert collect_cache_stats(cache) == {"total_entries": 42}
 
+    def test_prefers_get_cache_stats_over_get_stats(self) -> None:
+        """ServersCacheService exposes get_cache_stats(); it wins when both exist."""
+        cache = MagicMock(spec=["get_stats", "get_cache_stats"])
+        cache.get_stats.return_value = {"generic": True}
+        cache.get_cache_stats.return_value = {"servers": True}
+        assert collect_cache_stats(cache) == {"servers": True}
+
     def test_exception_returns_empty(self) -> None:
-        cache = MagicMock()
-        cache.get_stats.side_effect = OSError("disk")
+        cache = MagicMock(spec=["get_cache_stats"])
+        cache.get_cache_stats.side_effect = OSError("disk")
         assert collect_cache_stats(cache) == {}
 
 
@@ -283,7 +290,7 @@ class TestGenerateDiagnosticReport:
         steam.app_id = 221100
 
         cache = MagicMock()
-        cache.get_stats.return_value = {"size": 10}
+        cache.get_cache_stats.return_value = {"size": 10}
 
         main_window = MagicMock()
         main_window.tabs = tabs
@@ -309,7 +316,7 @@ class TestGenerateDiagnosticReport:
         steam.is_steam_connected.return_value = False
         steam.is_steam_running.return_value = False
         cache = MagicMock()
-        cache.get_stats.return_value = {"pub": 1}
+        cache.get_cache_stats.return_value = {"pub": 1}
 
         main_window = MagicMock(spec=[])
         main_window.a2s_orchestrator = a2s
@@ -328,7 +335,7 @@ class TestGenerateDiagnosticReport:
         a2s = MagicMock()
         a2s.get_query_stats.return_value = {"ctx_a2s": True}
         cache = MagicMock()
-        cache.get_stats.return_value = {"ctx_cache": 1}
+        cache.get_cache_stats.return_value = {"ctx_cache": 1}
 
         ctx = MagicMock()
         ctx.get.side_effect = lambda key: {

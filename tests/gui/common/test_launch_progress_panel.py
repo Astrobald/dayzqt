@@ -411,25 +411,56 @@ class TestShowModDownloadProgress:
         return _make_panel(qapp)
 
     def test_with_positive_total_size(self, panel: Any) -> None:
-        panel._show_mod_download_progress("Test Mod", 50, 512, 1024)
+        panel._show_mod_download_progress("mod1", "Test Mod", 50, 512, 1024)
         assert panel.progress_bar.value() == 50
         fmt = panel.progress_bar.format()
         assert "Test Mod" in fmt
         assert "50%" in fmt
 
     def test_with_zero_total_size(self, panel: Any) -> None:
-        panel._show_mod_download_progress("Test Mod", 50, 0, 0)
+        panel._show_mod_download_progress("mod1", "Test Mod", 50, 0, 0)
         assert panel.progress_bar.value() == 50
         fmt = panel.progress_bar.format()
         assert "Test Mod" in fmt
 
     def test_progress_clamped_to_100(self, panel: Any) -> None:
-        panel._show_mod_download_progress("Test Mod", 150, 512, 1024)
+        panel._show_mod_download_progress("mod1", "Test Mod", 150, 512, 1024)
         assert panel.progress_bar.value() == 100
 
     def test_progress_clamped_to_0(self, panel: Any) -> None:
-        panel._show_mod_download_progress("Test Mod", -10, 0, 1024)
+        panel._show_mod_download_progress("mod1", "Test Mod", -10, 0, 1024)
         assert panel.progress_bar.value() == 0
+
+    def test_eta_uses_per_mod_window(self, panel: Any) -> None:
+        """ETA must reflect the current mod's rate, not the panel lifetime.
+
+        A mod that started 100s into the launch (after earlier mods) must
+        not get an ETA inflated by that earlier elapsed time.
+        """
+        import time as time_module
+
+        # Baseline: 40% done 10s ago -> 1%/s -> 50% remaining -> ~50s.
+        panel._mod_download_start["mod1"] = (
+            time_module.perf_counter() - 10.0,
+            40,
+        )
+        panel._show_mod_download_progress("mod1", "Test Mod", 50, 512, 1024)
+        fmt = panel.progress_bar.format()
+        # 10%/10s = 1%/s -> 50% remaining -> ~50s, not the ~100s a
+        # panel-lifetime baseline would produce.
+        assert "~50s left" in fmt
+
+    def test_eta_hidden_without_progress_delta(self, panel: Any) -> None:
+        """No ETA while the mod's percent has not moved past its baseline."""
+        import time as time_module
+
+        panel._mod_download_start["mod1"] = (
+            time_module.perf_counter() - 10.0,
+            50,
+        )
+        panel._show_mod_download_progress("mod1", "Test Mod", 50, 512, 1024)
+        fmt = panel.progress_bar.format()
+        assert "left" not in fmt
 
 
 class TestUpdateModProgress:
