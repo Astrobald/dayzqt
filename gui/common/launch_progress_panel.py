@@ -523,7 +523,7 @@ class LaunchProgressPanel(QWidget):
                 # the mod still waits in queue; rebase the window the first
                 # time real progress arrives so wait time is not counted.
                 start = self._mod_download_start.get(progress.mod_id)
-                if start is not None and start[1] == 0 and progress.percent > 0:
+                if start is not None and not start[1] and progress.percent > 0:
                     self._mod_download_start[progress.mod_id] = (
                         time.perf_counter(),
                         progress.percent,
