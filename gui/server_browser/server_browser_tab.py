@@ -711,7 +711,10 @@ class ServerBrowserTab(
         self.selected_server_widget.update_selected_server(server, display_rank=None)
         self.mods_panel.update_mods(server)
         self.server_selected.emit(server)
-        self.selected_server_widget.request_launch_preparation()
+        # Route through the panel state machine: it arms the in-progress
+        # guards and emits launch_requested, which is wired to
+        # request_launch_preparation.
+        self.mods_panel.start_launch()
 
     @Slot()
     def _on_direct_connect_requested(self) -> None:

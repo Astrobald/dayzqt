@@ -229,6 +229,58 @@ class TestServerChangesDuringLaunch:
         assert panel.stack.currentWidget() is panel.widget
         assert panel._state == LaunchFlowState.PLAY
 
+    def _reach_connect_state(self, panel: ServerModsPanel) -> None:
+        """Drive the panel to CONNECT with the final launch in flight."""
+        panel.update_mods(SERVER_A)
+        panel.action_button.click()
+        panel.progress_panel.launch_ready.emit()
+        panel.action_button.click()  # Connect to Server
+        assert panel._connect_in_progress
+
+    def test_same_server_refresh_ignored_during_connect(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """A2S refresh of the same server must not degrade CONNECT to PLAY.
+
+        Regression: ``_launch_in_progress`` is cleared when the final
+        connect starts, so ``update_mods`` recomputed the action state from
+        the mod status — flipping CONNECT back to a clickable PLAY whose
+        new preparation would cancel the in-flight launch.
+        """
+        self._reach_connect_state(panel)
+        panel.update_mods(dict(SERVER_A))
+
+        assert panel._state == LaunchFlowState.CONNECT
+        assert not panel.action_button.isEnabled()
+        assert panel._connect_in_progress
+
+    def test_connect_flag_cleared_on_launch_error(self, panel: ServerModsPanel) -> None:
+        self._reach_connect_state(panel)
+        panel.progress_panel.launch_error.emit("boom")
+
+        assert not panel._connect_in_progress
+        assert panel._state == LaunchFlowState.PLAY
+        assert panel.action_button.isEnabled()
+
+    def test_connect_flag_cleared_on_game_launched(
+        self, panel: ServerModsPanel
+    ) -> None:
+        self._reach_connect_state(panel)
+        panel.progress_panel.game_launched.emit()
+
+        assert not panel._connect_in_progress
+        assert panel._state == LaunchFlowState.WAITING
+
+    def test_other_server_still_updates_during_connect(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """Selecting a different server is not blocked by the connect guard."""
+        self._reach_connect_state(panel)
+        panel.update_mods(SERVER_B)
+
+        assert panel._current_server == SERVER_B
+        assert panel._state == LaunchFlowState.PLAY
+
 
 class TestRunningState:
     """Tests for the RUNNING state when DayZ process is active."""

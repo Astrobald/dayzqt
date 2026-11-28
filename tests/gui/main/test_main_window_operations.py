@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 from typing import Any
-from unittest.mock import ANY, AsyncMock, MagicMock, patch
+from unittest.mock import ANY, DEFAULT, AsyncMock, MagicMock, patch
 
 import pytest
 from PyQt6.QtWidgets import QDialog, QMainWindow, QMessageBox
@@ -70,12 +70,43 @@ def mod_operations_handler() -> tuple[ModOperationsHandler, list[str], dict[str,
     return handler, messages, mocks
 
 
+def _make_stateful_lock() -> MagicMock:
+    """ModLockService mock backed by a real in-progress set.
+
+    ``is_operation_in_progress`` must reflect acquisitions so the global
+    "one mod operation at a time" guard and the per-type release behave
+    like the real service.
+    """
+    in_progress: set[str] = set()
+    lock = MagicMock()
+    lock.acquire_operation_lock.return_value = DEFAULT
+
+    def _acquire(op: str) -> bool:
+        override = lock.acquire_operation_lock.return_value
+        if override is not DEFAULT:
+            granted = bool(override)
+            if granted:
+                in_progress.add(op)
+            return granted
+        if op in in_progress:
+            return False
+        in_progress.add(op)
+        return True
+
+    lock.acquire_operation_lock.side_effect = _acquire
+    lock.release_operation_lock.side_effect = in_progress.discard
+    lock.is_operation_in_progress.side_effect = lambda op=None: (
+        (op in in_progress) if op else bool(in_progress)
+    )
+    return lock
+
+
 @pytest.fixture
 def acf_handler() -> tuple[AcfManagementHandler, list[str], dict[str, Any]]:
     mocks: dict[str, Any] = {}
     messages, append_log = _make_append_log()
     handler = AcfManagementHandler(
-        mod_lock_service=MagicMock(),
+        mod_lock_service=_make_stateful_lock(),
         append_log=append_log,
         gui_bridge_service=MagicMock(),
         async_runtime=MagicMock(),
@@ -375,6 +406,32 @@ class TestAcfManagementHandler:
             handler.on_remove_acf_entry_clicked(parent=MagicMock())
 
         handler._gui_bridge_service.show_information.assert_called_once()
+
+    def test_on_remove_acf_blocked_by_other_operation(self, acf_handler: Any) -> None:
+        """A different mod operation in progress must block ACF removal.
+
+        Regression: ``_remove_ensure_lock`` only acquired the per-type
+        ``remove_acf`` lock, so an ACF removal could run concurrently with
+        a cleanup or force-update (both delete mod files).
+        """
+        handler, _, _ = acf_handler
+        handler._mod_lock_service.acquire_operation_lock("clean_unused")
+        handler._gui_bridge_service = MagicMock()
+
+        with patch(
+            "gui.main.main_window_operations.acf_management_handler.TextInputDialog.get_text_value",
+            return_value=("1559212036", True),
+        ):
+            handler.on_remove_acf_entry_clicked(parent=MagicMock())
+
+        handler._gui_bridge_service.show_information.assert_called_once()
+        acquired_ops = [
+            call.args[0]
+            for call in handler._mod_lock_service.acquire_operation_lock.call_args_list
+        ]
+        assert "remove_acf" not in acquired_ops
+        # The other operation's lock is untouched.
+        assert handler._mod_lock_service.is_operation_in_progress("clean_unused")
 
     def test_on_remove_acf_user_declines_removal(self, acf_handler: Any) -> None:
         handler, messages, _ = acf_handler
@@ -2099,6 +2156,8 @@ class TestRemoveAcfEntrySafety:
         launcher.is_dayz_running.return_value = False
         handler._steam_integration_service = steam
         handler._launcher_controller = launcher
+        # Mirror production: the remove_acf lock is held while the state runs.
+        handler._mod_lock_service.acquire_operation_lock("remove_acf")
         state = AcfRemovalState(handler, MagicMock(), "1559212036")
 
         handler._async_runtime.submit_coroutine.return_value = _immediate_future(False)

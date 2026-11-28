@@ -1293,11 +1293,18 @@ class TestServerBrowserTabCoverage:
     def test_launch_requested_triggers_preparation(
         self, qapp: QApplication, left_panel_tab: ServerBrowserTab
     ) -> None:
+        """Double-click routes through the panel launch state machine."""
+        emitted: list[Any] = []
+        left_panel_tab.mods_panel.launch_requested.connect(lambda: emitted.append(1))
         with patch.object(
-            left_panel_tab.selected_server_widget, "request_launch_preparation"
-        ) as prep:
+            left_panel_tab.mods_panel,
+            "_start_launch_flow",
+            wraps=left_panel_tab.mods_panel._start_launch_flow,
+        ) as flow:
             left_panel_tab._on_server_launch_requested(dict(self.SERVER))
-        prep.assert_called_once()
+        flow.assert_called_once()
+        assert emitted == [1]
+        assert left_panel_tab.mods_panel._launch_in_progress
 
     def _direct_connect_dialog(self, **kwargs: Any) -> MagicMock:
         from gui.server_browser.direct_connect_dialog import DirectConnectDialog

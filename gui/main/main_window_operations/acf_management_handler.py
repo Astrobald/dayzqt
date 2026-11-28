@@ -636,6 +636,18 @@ class AcfManagementHandler:
             True if the lock was acquired, False otherwise.
 
         """
+        if self._mod_lock_service.is_operation_in_progress():
+            gui_bridge = self._gui_bridge_service
+            if gui_bridge:
+                gui_bridge.show_information(
+                    _("Operation in Progress"),
+                    _(
+                        "Another mod operation is currently running. "
+                        "Please wait for it to complete."
+                    ),
+                    parent,
+                )
+            return False
         if not self._mod_lock_service.acquire_operation_lock("remove_acf"):
             gui_bridge = self._gui_bridge_service
             if gui_bridge:

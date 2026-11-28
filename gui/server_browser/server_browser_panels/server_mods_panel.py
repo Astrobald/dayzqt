@@ -102,6 +102,7 @@ class ServerModsPanel(QWidget):
         self._state = LaunchFlowState.NO_SERVER
         self._services_available: bool = True
         self._launch_in_progress_flag = ThreadSafeFlag()
+        self._connect_in_progress = False
         self._process_check_in_flight = False
         self._launch_grace_until: float = 0.0
         self._LAUNCH_GRACE_SECONDS: float = 15.0
@@ -222,6 +223,12 @@ class ServerModsPanel(QWidget):
 
     def update_mods(self, server: dict[str, Any]) -> None:
         """Update mods for the selected server and reset the launch flow."""
+        if self._connect_in_progress and self._is_same_server(server):
+            # The final launch is in flight: a same-server refresh must not
+            # recompute the action state (CONNECT would degrade to PLAY and
+            # offer a duplicate launch that cancels the running one) nor swap
+            # the progress view back to the mods widget mid-connect.
+            return
         if self._launch_in_progress and self._is_same_server(server):
             # Ignore background refreshes of the same server while a launch
             # preparation is in progress (keep the progress view visible).
@@ -318,6 +325,15 @@ class ServerModsPanel(QWidget):
         self._set_state(LaunchFlowState.PREPARING)
         self.widget._mod_operations.update_all_outdated()
 
+    def start_launch(self) -> None:
+        """Begin the launch flow for the current server.
+
+        Public entry for triggers outside the action button (e.g. the
+        server table double-click): goes through the same state machine so
+        ``_launch_in_progress`` guards and the PREPARING state apply.
+        """
+        self._start_launch_flow()
+
     def _start_launch_flow(self) -> None:
         """Show the LaunchProgressPanel and start the launch flow."""
         if self._current_server is None:
@@ -336,6 +352,7 @@ class ServerModsPanel(QWidget):
         self.action_button.setEnabled(False)
         self.action_button.setText(_("\U0001f680 Connecting..."))
         self._launch_in_progress = False
+        self._connect_in_progress = True
         self.connect_requested.emit()
 
     @Slot()
@@ -360,6 +377,7 @@ class ServerModsPanel(QWidget):
         """Handle launch preparation or launch failure."""
         del error_message  # Details are shown in the progress panel log
         self._launch_in_progress = False
+        self._connect_in_progress = False
 
         # Restore all mod status cells and go back to mods widget
         self.widget._progress_handlers.restore_all_mod_statuses()
@@ -370,6 +388,7 @@ class ServerModsPanel(QWidget):
     @Slot()
     def _on_game_launched(self) -> None:
         """Game launched successfully: switch to waiting state."""
+        self._connect_in_progress = False
         self._launch_grace_until = time.monotonic() + self._LAUNCH_GRACE_SECONDS
         self._set_state(LaunchFlowState.WAITING)
 
