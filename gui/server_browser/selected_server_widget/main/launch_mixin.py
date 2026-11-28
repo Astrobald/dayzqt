@@ -55,7 +55,9 @@ class LaunchMixin(SelectedServerWidgetBase):
 
     def request_final_connect(self) -> None:
         """Execute the final game launch (user clicked 'Connect to Server')."""
-        self.launch_manager.execute_final_connect()
+        self.launch_manager.execute_final_connect(
+            self._current_selected_server_full_data
+        )
 
     def cancel_launch_preparation(self) -> None:
         """Cancel the launch preparation in progress, if any."""

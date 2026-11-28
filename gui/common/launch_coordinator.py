@@ -366,13 +366,15 @@ class LaunchCoordinator:
         task.add_done_callback(self._active_tasks.discard)
         return task
 
-    def execute_final_launch(self) -> None:
+    def execute_final_launch(self, server_data: dict[str, Any] | None = None) -> None:
         """Execute the final game launch using the prepared parameters.
 
         Called when the user clicks the 'Connect to Server' action button.
+        ``server_data`` carries the freshest known selection so the launch
+        can be refused when the server changed since preparation.
         """
         if self.launch_params:
-            self._execute_final_launch(self.launch_params)
+            self._execute_final_launch(self.launch_params, server_data)
         else:
             self.progress_view.show_error(_("Launch parameters not available."))
 
@@ -384,10 +386,15 @@ class LaunchCoordinator:
         self.launch_params = None
 
     def _execute_final_launch(
-        self, launch_params: Any
-    ) -> None:  # pylint: disable=unused-argument
+        self,
+        launch_params: Any,  # pylint: disable=unused-argument
+        server_data: dict[str, Any] | None = None,
+    ) -> None:
         """Execute the final launch using GameLaunchService (async)."""
         # Note: launch_params is used via self.launch_params in do_launch
+        # Prefer the freshest selection data over the prepare-time copy so
+        # the launch-time match check sees current server state.
+        effective_server_data = server_data or self._server_data or {}
 
         # Create thread-safe callbacks that emit signals instead of direct UI updates
         def progress_callback(message: str, percentage: int) -> None:
@@ -403,7 +410,7 @@ class LaunchCoordinator:
         async def do_launch() -> None:
             try:
                 result = await self.launcher_controller.launch_game(
-                    server_data=self._server_data or {},
+                    server_data=effective_server_data,
                     prepared_launch_params=self.launch_params,
                     progress_callback=progress_callback,
                     status_callback=status_callback,

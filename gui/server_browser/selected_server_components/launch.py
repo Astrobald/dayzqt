@@ -54,7 +54,7 @@ class ILaunchManager(ABC):
         """Prepare DayZ launch (validation only, no game launch)."""
 
     @abstractmethod
-    def execute_final_connect(self) -> None:
+    def execute_final_connect(self, server_data: dict[str, Any] | None = None) -> None:
         """Execute the final game launch on the current coordinator."""
 
     @abstractmethod
@@ -186,12 +186,12 @@ class LaunchManager(ILaunchManager):
             return None
         return text
 
-    def execute_final_connect(self) -> None:
+    def execute_final_connect(self, server_data: dict[str, Any] | None = None) -> None:
         """Execute the final game launch on the current coordinator."""
         if self._current_coordinator is None:
             logger.warning("LaunchManager: no coordinator, cannot connect to server")
             return
-        self._current_coordinator.execute_final_launch()
+        self._current_coordinator.execute_final_launch(server_data)
 
     def cancel_current_preparation(self) -> None:
         """Cancel the launch preparation in progress, if any."""

@@ -130,7 +130,14 @@ class TestExecuteFinalConnect:
         coordinator = MagicMock()
         manager._current_coordinator = coordinator
         manager.execute_final_connect()
-        coordinator.execute_final_launch.assert_called_once()
+        coordinator.execute_final_launch.assert_called_once_with(None)
+
+    def test_delegates_fresh_server_data(self, manager: LaunchManager) -> None:
+        coordinator = MagicMock()
+        manager._current_coordinator = coordinator
+        server_data = {"id": "1", "details": {"modIds": ["12345678"]}}
+        manager.execute_final_connect(server_data)
+        coordinator.execute_final_launch.assert_called_once_with(server_data)
 
 
 class TestCancelCurrentPreparation:

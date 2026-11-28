@@ -416,7 +416,9 @@ class GameLaunchService(BaseAsyncService):
     ) -> bool:
         """Return True when prepared params target the same server as server_data.
 
-        Only compares values present on both sides; missing keys cannot be
+        Compares ip/port and, when both sides carry a mod list, the mod
+        sets: a server whose mods changed since preparation must not be
+        launched with the stale ``-mod=`` string. Missing keys cannot be
         verified and do not block the launch.
         """
         params_ip = launch_params.get("ip") or launch_params.get("server_ip")
@@ -425,7 +427,14 @@ class GameLaunchService(BaseAsyncService):
         data_port = server_data.get("port") or server_data.get("server_port")
         if not (params_ip and params_port and data_ip and data_port):
             return True
-        return str(params_ip) == str(data_ip) and str(params_port) == str(data_port)
+        if str(params_ip) != str(data_ip) or str(params_port) != str(data_port):
+            return False
+
+        params_mods = launch_params.get("final_mod_ids") or launch_params.get("mod_ids")
+        data_mods = LaunchValidator.get_server_mod_list(server_data)
+        if params_mods and data_mods:
+            return {str(m) for m in params_mods} == {str(m) for m in data_mods}
+        return True
 
     async def _revalidate_for_final_launch(
         self,

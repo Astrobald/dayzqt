@@ -194,9 +194,21 @@ def test_request_launch_preparation_works_on_copy(
 
 
 def test_request_final_connect(widget: SelectedServerWidget) -> None:
+    widget._current_selected_server_full_data = {"id": "1", "name": "srv"}
     with patch.object(widget.launch_manager, "execute_final_connect") as m:
         widget.request_final_connect()
-    m.assert_called_once()
+    m.assert_called_once_with(widget._current_selected_server_full_data)
+
+
+def test_request_final_connect_passes_fresh_server_data(
+    widget: SelectedServerWidget,
+) -> None:
+    """The live selection (possibly refreshed since preparation) is forwarded."""
+    fresh = {"id": "1", "name": "srv", "details": {"modIds": ["12345678"]}}
+    widget._current_selected_server_full_data = fresh
+    with patch.object(widget.launch_manager, "execute_final_connect") as m:
+        widget.request_final_connect()
+    m.assert_called_once_with(fresh)
 
 
 def test_request_cancel_launch_preparation(widget: SelectedServerWidget) -> None:

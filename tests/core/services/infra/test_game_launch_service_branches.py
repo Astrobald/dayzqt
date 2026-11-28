@@ -349,3 +349,73 @@ def test_game_launch_result_bool() -> None:
 
     assert bool(GameLaunchResult(True, "ok")) is True
     assert bool(GameLaunchResult(False, "no")) is False
+
+
+# _launch_params_match_server
+
+
+class TestLaunchParamsMatchServer:
+    """Mod-list comparison added on top of the ip/port check."""
+
+    def test_same_mods_different_order_match(self) -> None:
+        server_data = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "details": {"modIds": ["12345678", "87654321"]},
+        }
+        params = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "final_mod_ids": ["87654321", "12345678"],
+        }
+        assert (
+            GameLaunchService._launch_params_match_server(server_data, params) is True
+        )
+
+    def test_changed_mod_list_rejected(self) -> None:
+        server_data = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "details": {"modIds": ["12345678", "87654321"]},
+        }
+        params = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "final_mod_ids": ["12345678"],
+        }
+        assert (
+            GameLaunchService._launch_params_match_server(server_data, params) is False
+        )
+
+    def test_missing_server_mods_not_blocking(self) -> None:
+        server_data = {"ip": "1.2.3.4", "port": 2302}
+        params = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "final_mod_ids": ["12345678"],
+        }
+        assert (
+            GameLaunchService._launch_params_match_server(server_data, params) is True
+        )
+
+    def test_missing_params_mods_not_blocking(self) -> None:
+        server_data = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "details": {"modIds": ["12345678"]},
+        }
+        params = {"ip": "1.2.3.4", "port": 2302}
+        assert (
+            GameLaunchService._launch_params_match_server(server_data, params) is True
+        )
+
+    def test_ip_mismatch_still_rejected(self) -> None:
+        server_data = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "details": {"modIds": ["12345678"]},
+        }
+        params = {"ip": "5.6.7.8", "port": 2302, "final_mod_ids": ["12345678"]}
+        assert (
+            GameLaunchService._launch_params_match_server(server_data, params) is False
+        )

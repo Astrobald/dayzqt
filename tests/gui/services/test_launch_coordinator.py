@@ -761,7 +761,17 @@ class TestExecuteFinalLaunch:
         coordinator.launch_params = {"mod_info": {}}
         with patch.object(coordinator, "_execute_final_launch") as mock_exec:
             coordinator.execute_final_launch()
-            mock_exec.assert_called_once_with({"mod_info": {}})
+            mock_exec.assert_called_once_with({"mod_info": {}}, None)
+
+    def test_fresh_server_data_forwarded_to_execute(
+        self, coordinator: LaunchCoordinator
+    ) -> None:
+        """The freshest selection is forwarded for the match check."""
+        coordinator.launch_params = {"mod_info": {}}
+        fresh = {"id": "1", "details": {"modIds": ["12345678"]}}
+        with patch.object(coordinator, "_execute_final_launch") as mock_exec:
+            coordinator.execute_final_launch(fresh)
+            mock_exec.assert_called_once_with({"mod_info": {}}, fresh)
 
     def test_no_running_loop_uses_async_runtime(
         self,
@@ -860,6 +870,42 @@ class TestExecuteFinalLaunch:
             await asyncio.sleep(0.01)
 
         coordinator.launcher_controller.launch_game.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_execute_final_launch_prefers_fresh_server_data(
+        self, coordinator: LaunchCoordinator
+    ) -> None:
+        """Fresh selection data wins over the prepare-time copy."""
+        coordinator.launch_params = {"mod_info": {}}
+        coordinator._server_data = {"id": "1", "details": {"modIds": ["11111111"]}}
+        fresh = {"id": "1", "details": {"modIds": ["22222222"]}}
+
+        received: dict[str, Any] = {}
+
+        async def fake_launch_game(**kwargs: Any) -> Any:
+            received.update(kwargs)
+            mock_result = MagicMock()
+            mock_result.success = True
+            return mock_result
+
+        coordinator.launcher_controller.launch_game = fake_launch_game  # type: ignore[method-assign,assignment]
+
+        def mock_safe_create_task(coro: Any) -> Any:
+            return asyncio.ensure_future(coro)
+
+        with (
+            patch(
+                "gui.common.launch_coordinator.asyncio.get_running_loop",
+            ),
+            patch(
+                "core.utils.async_helpers.safe_create_task",
+                side_effect=mock_safe_create_task,
+            ),
+        ):
+            coordinator._execute_final_launch({"mod_info": {}}, fresh)
+            await asyncio.sleep(0.01)
+
+        assert received["server_data"] is fresh
 
     @pytest.mark.asyncio
     async def test_execute_final_launch_callbacks_invoke_progress_view(
