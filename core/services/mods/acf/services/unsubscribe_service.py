@@ -424,6 +424,7 @@ class ACFUnsubscribeService:
             logger.error("Refusing to delete mod with unsafe ID: %r", mod_id)
             return False
 
+        deleted_any = False
         for library_path in library_paths:
             mod_path = (
                 library_path
@@ -438,12 +439,18 @@ class ACFUnsubscribeService:
                 continue
 
             if mod_path.is_dir():
-                deleted_ok = self.delete_mod_folder_with_retry(
+                if self.delete_mod_folder_with_retry(
                     mod_path, mod_id, self._max_delete_retries
-                )
-                return deleted_ok
+                ):
+                    deleted_any = True
+                else:
+                    logger.error(
+                        "Failed to delete mod folder %s in library %s",
+                        mod_path,
+                        library_path,
+                    )
 
-        return False
+        return deleted_any
 
     @staticmethod
     def _report_progress(

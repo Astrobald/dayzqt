@@ -405,6 +405,13 @@ class TestFacadeRepairServerMods:
             return_value=ModOperationResult()
         )
         facade._ops_lock = _FakeLock()
+        facade._mod_business_logic = MagicMock()
+        facade._mod_business_logic.estimate_mod_download_size = AsyncMock(
+            return_value=0
+        )
+        facade._mod_business_logic.check_disk_space = AsyncMock(
+            return_value={"has_sufficient_space": True}
+        )
         facade.repair_server_mods = ModManagementFacade.repair_server_mods.__get__(
             facade, ModManagementFacade
         )

@@ -535,6 +535,10 @@ async def test_repair_server_mods_empty() -> None:
 @pytest.mark.asyncio
 async def test_repair_server_mods_success() -> None:
     f = _facade_with_async()
+    f._mod_business_logic.estimate_mod_download_size = AsyncMock(return_value=0)
+    f._mod_business_logic.check_disk_space = AsyncMock(
+        return_value={"has_sufficient_space": True}
+    )
     with (
         patch.object(f, "delete_mod_folder", new=AsyncMock(return_value=(True, True))),
         patch.object(
@@ -776,6 +780,22 @@ async def test_delete_mod_folder_success(tmp_path: Any) -> None:
 
 
 @pytest.mark.asyncio
+async def test_delete_mod_folder_multiple_libraries(tmp_path: Any) -> None:
+    """All library copies of the mod must be deleted, not just the first."""
+    lib1 = tmp_path / "lib1"
+    lib2 = tmp_path / "lib2"
+    dir1 = _make_mod_dir(lib1, "12345678")
+    dir2 = _make_mod_dir(lib2, "12345678")
+    f = _facade_with_async()
+    f._steam_integration.get_steam_library_paths = AsyncMock(return_value=[lib1, lib2])
+    f._acf_manager = MagicMock()
+    f._acf_manager.remove_mods_from_acf_only.return_value = True
+    assert await f.delete_mod_folder("12345678") == (True, True)
+    assert not dir1.exists()
+    assert not dir2.exists()
+
+
+@pytest.mark.asyncio
 async def test_delete_mod_folder_retry_failure(tmp_path: Any) -> None:
     _make_mod_dir(tmp_path, "12345678")
     f = _facade_with_async()
@@ -832,8 +852,33 @@ async def test_update_server_mods_no_workshop_path() -> None:
 
 
 @pytest.mark.asyncio
+async def test_repair_server_mods_disk_full_skips_delete() -> None:
+    """Insufficient disk space must abort the repair before any deletion."""
+    f = _facade_with_async()
+    f._mod_business_logic.estimate_mod_download_size = AsyncMock(return_value=10)
+    f._mod_business_logic.check_disk_space = AsyncMock(
+        return_value={
+            "has_sufficient_space": False,
+            "free_space_gb": 0.1,
+            "required_space_gb": 9,
+        }
+    )
+    with patch.object(
+        f, "delete_mod_folder", new=AsyncMock(return_value=(True, True))
+    ) as delete_mock:
+        assert await f.repair_server_mods(["12345678"]) == ModOperationResult(
+            error_code=-1
+        )
+    delete_mock.assert_not_called()
+
+
+@pytest.mark.asyncio
 async def test_repair_server_mods_delete_failed() -> None:
     f = _facade_with_async()
+    f._mod_business_logic.estimate_mod_download_size = AsyncMock(return_value=0)
+    f._mod_business_logic.check_disk_space = AsyncMock(
+        return_value={"has_sufficient_space": True}
+    )
     with (
         patch.object(
             f, "delete_mod_folder", new=AsyncMock(return_value=(False, False))

@@ -133,12 +133,11 @@ class DownloadFreshnessMixin:
             )
             try:
                 if self._workshop_display_service:
+                    # update_local_timestamps also invalidates the installed
+                    # mods cache (including the Steam integration scan cache).
                     self._workshop_display_service.update_local_timestamps(
                         successfully_downloaded, mod_details
                     )
-                    # Invalidate installed mods cache to ensure fresh detection
-                    self._workshop_display_service._installed_mods_cache = None
-                    self._workshop_display_service._installed_mods_cache_time = 0
                     logger.info(
                         f"Successfully recorded timestamps for {len(successfully_downloaded)} mods"
                     )

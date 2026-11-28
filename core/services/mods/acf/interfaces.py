@@ -39,12 +39,23 @@ class IACFBackupService(Protocol):
 class IACFFileService(Protocol):
     """Interface for ACF file operations."""
 
-    def safe_update_acf(self, acf_path: Path, data: dict[str, Any]) -> bool:
-        """Safely update ACF file with atomic writes and backup."""
-        ...
+    def safe_update_acf(
+        self,
+        acf_path: Path,
+        data: dict[str, Any],
+        original_data: dict[str, Any],
+        operation: str,
+        expected_app_id: str | None = None,
+    ) -> bool:
+        """Safely update ACF file with atomic writes and backup.
 
-    def restore_from_backup(self, acf_path: Path) -> bool:
-        """Restore ACF file from most recent backup."""
+        Args:
+            acf_path: Path to the ACF file to update.
+            data: New ACF content to write.
+            original_data: Pre-modification content kept for logging.
+            operation: Name of the operation, used in log messages.
+            expected_app_id: Optional AppID the content must declare.
+        """
         ...
 
 

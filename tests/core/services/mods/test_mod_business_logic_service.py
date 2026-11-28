@@ -182,12 +182,6 @@ def test_on_unused_mods_cleaned_handles_no_workshop_service() -> None:
     assert service._cache_service.get_required_mods_cache() is None
 
 
-def test_emit_favorites_changed() -> None:
-    service = _make_service()
-    # Should emit without raising.
-    service._emit_favorites_changed()
-
-
 # _detect_mod_conflicts (static, pure)
 
 

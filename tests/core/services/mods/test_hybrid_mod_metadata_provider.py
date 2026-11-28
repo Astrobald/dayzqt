@@ -1049,9 +1049,9 @@ class TestHybridModMetadataProvider:
             assert result == {"123": {"title": "Valid"}}
 
     def test_get_cached_result_not_in_recent(self) -> None:
-        """Test _get_cached_result returns empty when not in recent results."""
+        """Test _get_cached_result returns None when not in recent results."""
         result = self.hybrid._get_cached_result(["123"])
-        assert result == {}
+        assert result is None
 
     def test_get_cached_result_expired(self) -> None:
         """Test _get_cached_result returns empty for expired entry."""
@@ -1063,7 +1063,7 @@ class TestHybridModMetadataProvider:
         )
 
         result = self.hybrid._get_cached_result(["123"])
-        assert result == {}
+        assert result is None
 
     def test_get_cached_result_success(self) -> None:
         """Test _get_cached_result returns cached result for fresh entry."""
@@ -1325,7 +1325,7 @@ class TestHybridModMetadataProvider:
             "recent_123": ("not_a_tuple",)
         }  # pyright: ignore[reportAttributeAccessIssue]
         result = self.hybrid._get_cached_result(["123"])
-        assert result == {}
+        assert result is None
 
     def test_cleanup_validation_cache_error_handler(self) -> None:
         """Test _cleanup_expired_cache handles RuntimeError (lines 798-799)."""

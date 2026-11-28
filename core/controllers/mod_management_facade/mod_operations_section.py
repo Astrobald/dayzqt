@@ -170,6 +170,8 @@ class ModOperationsSection:
                 return False, False
 
             app_id = get_game_app_id(parent._preferences_controller)
+            found = False
+            failed = False
             for library_path in library_paths:
                 workshop_base = (
                     library_path / "steamapps" / "workshop" / "content" / app_id
@@ -186,49 +188,62 @@ class ModOperationsSection:
                     )
                     continue
 
-                if workshop_content_path.exists() and workshop_content_path.is_dir():
-                    for attempt in range(3):
-                        try:
-                            shutil.rmtree(workshop_content_path)
-                            logger.info(f"Successfully deleted mod folder: {mod_id}")
+                if not (
+                    workshop_content_path.exists() and workshop_content_path.is_dir()
+                ):
+                    continue
+                found = True
 
-                            remove_ok = False
-                            if parent._acf_manager:
-                                # remove_mods_from_acf_only is synchronous and
-                                # waits on the AsyncRuntime: calling it inline
-                                # would block this very event loop and time out.
-                                remove_ok = await asyncio.to_thread(
-                                    parent._acf_manager.remove_mods_from_acf_only,
-                                    [mod_id],
-                                )
-                                logger.info(
-                                    f"Removed mod {mod_id} from ACF file: {remove_ok}"
-                                )
-
-                            parent._cache_section.invalidate_mod_caches(
-                                mod_ids=[mod_id]
-                            )
-
-                            return remove_ok, True
-                        except (
-                            AttributeError,
-                            RuntimeError,
-                            OSError,
-                            ValueError,
-                            TypeError,
-                        ) as e:
-                            logger.warning(
-                                f"Deletion attempt {attempt + 1} failed for {mod_id}: {e}"
-                            )
-                            if attempt < 2:
-                                await asyncio.sleep(1)
+                deleted = False
+                for attempt in range(3):
+                    try:
+                        shutil.rmtree(workshop_content_path)
+                        logger.info(
+                            f"Successfully deleted mod folder: {mod_id} "
+                            f"in {library_path}"
+                        )
+                        deleted = True
+                        break
+                    except (
+                        AttributeError,
+                        RuntimeError,
+                        OSError,
+                        ValueError,
+                        TypeError,
+                    ) as e:
+                        logger.warning(
+                            f"Deletion attempt {attempt + 1} failed for {mod_id}: {e}"
+                        )
+                        if attempt < 2:
+                            await asyncio.sleep(1)
+                if not deleted:
+                    failed = True
                     logger.error(
-                        f"Failed to delete mod folder after 3 attempts: {mod_id}"
+                        f"Failed to delete mod folder after 3 attempts: {mod_id} "
+                        f"in {library_path}"
                     )
-                    return False, False
 
-            logger.warning(f"Mod folder not found in any library for mod_id: {mod_id}")
-            return False, False
+            if not found:
+                logger.warning(
+                    f"Mod folder not found in any library for mod_id: {mod_id}"
+                )
+                return False, False
+            if failed:
+                return False, False
+
+            remove_ok = False
+            if parent._acf_manager:
+                # remove_mods_from_acf_only is synchronous and
+                # waits on the AsyncRuntime: calling it inline
+                # would block this very event loop and time out.
+                remove_ok = await asyncio.to_thread(
+                    parent._acf_manager.remove_mods_from_acf_only,
+                    [mod_id],
+                )
+                logger.info(f"Removed mod {mod_id} from ACF file: {remove_ok}")
+
+            parent._cache_section.invalidate_mod_caches(mod_ids=[mod_id])
+            return remove_ok, True
 
         except (OSError, RuntimeError, AttributeError):
             return False, False
@@ -430,6 +445,21 @@ class ModOperationsSection:
             return ModOperationResult()
 
         logger.info(f"Repairing {len(mod_ids)} mod(s): {mod_ids}")
+
+        # Check disk space before deleting anything: the download phase
+        # would refuse the batch on insufficient space, but the local files
+        # and ACF entries would already be gone.
+        estimated_size = await parent._mod_business_logic.estimate_mod_download_size(
+            mod_ids
+        )
+        disk_check = await parent._mod_business_logic.check_disk_space(estimated_size)
+        if not disk_check.get("has_sufficient_space", False):
+            logger.warning(
+                f"Insufficient disk space for repair: "
+                f"{disk_check.get('free_space_gb', 0.0):.2f} GB free, "
+                f"{disk_check.get('required_space_gb', 0.0):.2f} GB required"
+            )
+            return ModOperationResult(error_code=-1)
 
         for mod_id in mod_ids:
             if progress_callback is not None:

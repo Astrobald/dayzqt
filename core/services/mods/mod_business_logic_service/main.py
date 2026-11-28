@@ -8,7 +8,6 @@ and managing mod cleanup operations.
 from __future__ import annotations
 
 import shutil
-import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -54,7 +53,6 @@ logger = get_safe_logger(__name__)
 class ModBusinessLogicService(IModBusinessLogicService):
     """Service handling business logic for mod operations."""
 
-    _INVALIDATE_DEBOUNCE_INTERVAL: float = 0.5
     _cache_service: ModCacheService
 
     def __init__(
@@ -106,9 +104,6 @@ class ModBusinessLogicService(IModBusinessLogicService):
                 a2s_query_service=a2s_query_service,
             )
         )
-
-        self._invalidate_timer = None
-        self._invalidate_lock = threading.Lock()
 
         CacheEvents.unused_mods_cleaned.connect(self._on_unused_mods_cleaned)
         self._connect_favorite_signals()
@@ -260,10 +255,6 @@ class ModBusinessLogicService(IModBusinessLogicService):
     def set_required_ids_context(self, ctx: Any) -> None:
         """No-op: services are now injected at construction time."""
         logger.debug("Required IDs service context set.")
-
-    def _emit_favorites_changed(self) -> None:
-        """Emit the favorites_changed event (called by debounce timer)."""
-        self._cache_invalidator._emit_favorites_changed()
 
     async def _cleanup_mod_folders(
         self,

@@ -284,7 +284,13 @@ class HybridModMetadataProvider(IModMetadataProvider):
         validation_key = self._build_validation_key(mod_ids)
         if not force_refresh and self._is_validation_cached(validation_key):
             logger.debug("Using cached validation for %s", validation_key)
-            return self._get_cached_result(mod_ids)
+            cached_result = self._get_cached_result(mod_ids)
+            if cached_result is not None:
+                return cached_result
+            # The validation marker outlived its recent-results entry
+            # (LRU eviction): returning {} here would report every mod as
+            # missing, so fall through to a real fetch instead.
+            self._validation_cache.pop(validation_key, None)
 
         if not force_refresh:
             recent_key = f"recent_{'_'.join(sorted(mod_ids_str))}"
@@ -805,8 +811,12 @@ class HybridModMetadataProvider(IModMetadataProvider):
             time.time() - self._validation_cache[validation_key]
         ) < self._validation_ttl
 
-    def _get_cached_result(self, mod_ids: list[str]) -> dict[str, Any]:
-        """Get cached result for mod IDs."""
+    def _get_cached_result(self, mod_ids: list[str]) -> dict[str, Any] | None:
+        """Get cached result for mod IDs.
+
+        Returns ``None`` when no fresh recent-results entry exists, so the
+        caller can distinguish "cached empty result" from "entry evicted".
+        """
         try:
             mod_ids_str = [str(mod_id) for mod_id in mod_ids]
             recent_key = f"recent_{'_'.join(sorted(mod_ids_str))}"
@@ -818,7 +828,7 @@ class HybridModMetadataProvider(IModMetadataProvider):
                     return cached_result
         except (KeyError, ValueError, TypeError) as e:
             logger.error("Failed to get cached result: %s", e)
-        return {}
+        return None
 
     def _cache_validation(self, validation_key: str) -> None:
         """Cache validation timestamp."""
