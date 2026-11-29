@@ -426,9 +426,9 @@ QTextBrowser[class="console-themed"] {
 }
 
 QTextBrowser[class="console-native"] {
-    background-color: {console_bg_color};
-    color: {console_fg_color};
-    border: 1px solid {console_border_color};
+    background-color: {dialog_bg_color};
+    color: {text_color};
+    border: 1px solid {dialog_border_color};
     font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
     font-size: 12px;
     selection-background-color: {table_selection_color};
