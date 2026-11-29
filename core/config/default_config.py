@@ -184,7 +184,6 @@ class DefaultConfigDict(TypedDict, total=False):
     DIALOG_LICENSE_TEXT_MIN_HEIGHT: int
 
     # Theme Settings
-    THEME_NAME: str
     USE_CUSTOM_TITLE_BAR: bool
     SAVE_WINDOW_GEOMETRY: bool
 
@@ -657,7 +656,6 @@ class DefaultConfig:
     DIALOG_LICENSE_TEXT_MIN_HEIGHT: Final[int] = 300  # License text minimum height
 
     # Theme Settings
-    THEME_NAME: Final[str] = "dayzqt_dark"
     USE_CUSTOM_TITLE_BAR: Final[bool] = False  # Use custom title bar instead of native
     SAVE_WINDOW_GEOMETRY: Final[bool] = True  # Save window geometry and state on close
 

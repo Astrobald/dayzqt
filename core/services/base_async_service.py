@@ -248,11 +248,15 @@ class BaseAsyncService:
 
         retries = max_retries if max_retries is not None else self.max_retries
         last_error: Exception | None = None
+        # run_with_timeout clears the service callbacks in its finally block;
+        # snapshot them so every retry attempt keeps reporting progress.
+        status_cb = self._status_callback
+        progress_cb = self._progress_callback
 
         try:
             for attempt in range(retries + 1):
                 try:
-                    return await self.run_with_timeout(
+                    result = await self.run_with_timeout(
                         coro_factory(), timeout, quiet=quiet
                     )
                 except TimeoutError as e:
@@ -300,6 +304,11 @@ class BaseAsyncService:
                                 delay,
                             )
                         await asyncio.sleep(delay)
+                else:
+                    return result
+                finally:
+                    self._status_callback = status_cb
+                    self._progress_callback = progress_cb
 
             if not quiet:
                 logger.error("All %d attempts failed", retries + 1)

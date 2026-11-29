@@ -330,7 +330,6 @@ PATH_VAR_SUFFIXES: Final[tuple[str, ...]] = (
     "_DIR",
     "_HOME",
     "_PREFIX",
-    "_CACHE",
 )
 
 # Suggestions for the "Steam Client Wrapper" field (Settings > Steam Options).
