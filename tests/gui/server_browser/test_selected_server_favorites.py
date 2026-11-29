@@ -10,7 +10,7 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
-from PyQt6.QtWidgets import QApplication, QPushButton
+from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
 
 from core.interfaces.infrastructure_interfaces import IServerManagerService
 from gui.server_browser.selected_server_components.favorites import (
@@ -74,13 +74,57 @@ class TestToggleFavorite:
         mock_server_manager_service.is_favorite.return_value = True
         server = _server()
         with patch(DIALOG_MODULE) as dialog:
+            dialog.information_with_checkbox.return_value = (
+                int(QMessageBox.StandardButton.Ok),
+                False,
+            )
             manager.toggle_favorite(server)
         mock_server_manager_service.remove_favorite_server.assert_called_once_with(
             server
         )
         mock_server_manager_service.add_favorite_server.assert_not_called()
-        dialog.information.assert_called_once()
-        assert "Favorite Removed" in dialog.information.call_args[0]
+        dialog.information_with_checkbox.assert_called_once()
+        assert "Favorite Removed" in dialog.information_with_checkbox.call_args[0]
+
+    def test_remove_favorite_cleanup_offer_triggers_callback(
+        self,
+        mock_server_manager_service: MagicMock,
+        qapp: QApplication,
+    ) -> None:
+        mock_server_manager_service.is_favorite.return_value = True
+        callback = MagicMock()
+        manager = FavoritesManager(
+            server_manager_service=mock_server_manager_service,
+            launcher_controller=MagicMock(),
+            on_cleanup_requested=callback,
+        )
+        with patch(DIALOG_MODULE) as dialog:
+            dialog.information_with_checkbox.return_value = (
+                int(QMessageBox.StandardButton.Ok),
+                True,
+            )
+            manager.toggle_favorite(_server())
+        callback.assert_called_once()
+
+    def test_remove_favorite_cleanup_offer_respects_unchecked(
+        self,
+        mock_server_manager_service: MagicMock,
+        qapp: QApplication,
+    ) -> None:
+        mock_server_manager_service.is_favorite.return_value = True
+        callback = MagicMock()
+        manager = FavoritesManager(
+            server_manager_service=mock_server_manager_service,
+            launcher_controller=MagicMock(),
+            on_cleanup_requested=callback,
+        )
+        with patch(DIALOG_MODULE) as dialog:
+            dialog.information_with_checkbox.return_value = (
+                int(QMessageBox.StandardButton.Ok),
+                False,
+            )
+            manager.toggle_favorite(_server())
+        callback.assert_not_called()
 
     def test_service_error_shows_critical_dialog(
         self,

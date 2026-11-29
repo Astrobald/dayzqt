@@ -577,6 +577,7 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
         # Wire the status bar manager to the server browser tab for
         # live server-count and mod-count indicators.
         self._wire_status_bar_to_server_browser()
+        self._wire_server_browser_cleanup_request()
 
         # Install the resize event filter on all children AFTER the tab
         # widgets have been created. Installing it earlier (in _setup_ui)
@@ -658,6 +659,16 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
         )
         server_browser_tab.server_count_changed.connect(
             self.status_bar_manager.update_server_count
+        )
+
+    def _wire_server_browser_cleanup_request(self) -> None:
+        """Route the favorite-removal cleanup offer to the mod handler."""
+        assert self.tab_coordinator is not None
+        server_browser_tab = self.tab_coordinator.get_server_browser_tab()
+        if server_browser_tab is None:
+            return
+        server_browser_tab.cleanup_unused_mods_requested.connect(
+            self.on_clean_unused_mods_clicked
         )
 
     def _on_services_availability_changed(self, available: bool) -> None:

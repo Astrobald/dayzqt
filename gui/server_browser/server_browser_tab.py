@@ -74,6 +74,9 @@ class ServerBrowserTab(
 
     server_selected = Signal(dict)
     server_count_changed = Signal(int, int)  # filtered_count, total_count
+    cleanup_unused_mods_requested = (
+        Signal()
+    )  # forwarded from the selected server widget
 
     def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         self,
@@ -356,6 +359,9 @@ class ServerBrowserTab(
             services=self._services,
         )
         panel.widget.server_saved.connect(self._on_server_saved)
+        panel.widget.cleanup_unused_mods_requested.connect(
+            self.cleanup_unused_mods_requested.emit
+        )
         panel.widget.server_data_updated.connect(self.server_list_tab.update_server_row)
         panel.widget.server_data_updated.connect(self._on_server_data_updated)
         panel.widget.a2s_lock_state_changed.connect(self._on_a2s_lock_state_changed)

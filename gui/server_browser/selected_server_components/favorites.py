@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     pass
 
-from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QMessageBox, QPushButton
 
 from core.controllers.launcher_controller import ILauncherController
 from core.i18n import _
@@ -50,6 +51,7 @@ class FavoritesManager(IFavoritesManager):
         preferences_controller: Any | None = None,
         theme_manager: Any | None = None,
         parent: Any | None = None,
+        on_cleanup_requested: Callable[[], None] | None = None,
     ):
         """Initialize the FavoritesManager.
 
@@ -60,12 +62,15 @@ class FavoritesManager(IFavoritesManager):
                 (used to respect the custom title bar setting).
             theme_manager: Theme manager for styling custom dialogs.
             parent: Parent widget for modal dialogs.
+            on_cleanup_requested: Callback invoked when the user accepts the
+                post-removal dialog with "clean unused mods" checked.
         """
         self.server_manager_service = server_manager_service
         self.launcher_controller = launcher_controller
         self.preferences_controller = preferences_controller
         self.theme_manager = theme_manager
         self.parent_widget = parent
+        self._on_cleanup_requested = on_cleanup_requested
 
     def toggle_favorite(self, server_data: dict[str, Any] | None) -> None:
         """Toggle favorite status for the current server."""
@@ -82,7 +87,8 @@ class FavoritesManager(IFavoritesManager):
         server_name = server_data.get("name", _("Unknown"))
 
         try:
-            if self.is_server_favorited(server_data):
+            was_favorited = self.is_server_favorited(server_data)
+            if was_favorited:
                 # Remove from favorites
                 self.server_manager_service.remove_favorite_server(server_data)
                 message = _("Server '{}' has been removed from favorites.").format(
@@ -97,13 +103,39 @@ class FavoritesManager(IFavoritesManager):
                 )
                 title = _("Favorite Added")
 
-            DialogFactory.information(
-                self.parent_widget,
-                self.theme_manager,
-                self.preferences_controller,
-                title,
-                message,
-            )
+            cleanup_requested = False
+            if was_favorited:
+                result, cleanup_requested = DialogFactory.information_with_checkbox(
+                    self.parent_widget,
+                    self.theme_manager,
+                    self.preferences_controller,
+                    title,
+                    message,
+                    checkbox_text=_("Clean unused mods"),
+                    checkbox_tooltip=_(
+                        "Mods that were only required by the removed favorite "
+                        "server(s) become unused. The Clean Unused Mods dialog "
+                        "will list them so you can uninstall them from disk "
+                        "and Steam Workshop."
+                    ),
+                    checkbox_checked=True,
+                )
+            else:
+                DialogFactory.information(
+                    self.parent_widget,
+                    self.theme_manager,
+                    self.preferences_controller,
+                    title,
+                    message,
+                )
+                result = int(QMessageBox.StandardButton.Ok)
+
+            if (
+                cleanup_requested
+                and result == int(QMessageBox.StandardButton.Ok)
+                and self._on_cleanup_requested is not None
+            ):
+                self._on_cleanup_requested()
 
         except (AttributeError, RuntimeError, OSError, KeyError, ValueError) as e:
             logger.error(

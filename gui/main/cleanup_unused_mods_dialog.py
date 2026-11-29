@@ -213,8 +213,9 @@ class CleanupUnusedModsDialog(BaseDialog):
                 "then removes the ACF entries and folders, then restarts Steam."
             )
         )
-        self._steam_shutdown_checkbox.setChecked(False)
+        self._steam_shutdown_checkbox.setChecked(True)
         self._steam_shutdown_checkbox.setVisible(False)
+        self._steam_shutdown_offered = False
         main_layout.addWidget(self._steam_shutdown_checkbox)
 
         self._status_label = QLabel()
@@ -236,8 +237,9 @@ class CleanupUnusedModsDialog(BaseDialog):
         """Set the list of unused mods to display."""
         self._kept_label.clear()
         self._kept_label.setVisible(False)
-        self._steam_shutdown_checkbox.setChecked(False)
+        self._steam_shutdown_checkbox.setChecked(True)
         self._steam_shutdown_checkbox.setVisible(False)
+        self._steam_shutdown_offered = False
         self._is_loading = False
         self._progress_bar.setVisible(False)
         self._progress_bar.setRange(0, 100)
@@ -281,15 +283,20 @@ class CleanupUnusedModsDialog(BaseDialog):
         """Offer to close Steam so the local cleanup can run in one pass.
 
         Called when the Steam client is detected as running, which is the only
-        case where the local ACF edit has to be skipped.
+        case where the local ACF edit has to be skipped. The option is checked
+        by default: closing Steam is the recommended path to a complete
+        cleanup, and the user stays free to uncheck it.
         """
-        self._steam_shutdown_checkbox.setChecked(False)
+        self._steam_shutdown_checkbox.setChecked(True)
         self._steam_shutdown_checkbox.setVisible(True)
+        self._steam_shutdown_offered = True
 
     @property
     def steam_shutdown_requested(self) -> bool:
         """Report whether the user asked to close Steam before the cleanup."""
-        return self._steam_shutdown_checkbox.isChecked()
+        return (
+            self._steam_shutdown_offered and self._steam_shutdown_checkbox.isChecked()
+        )
 
     def set_kept_mods(self, mod_ids: set[str], mod_details: dict[str, Any]) -> None:
         """Show mods kept because a favorite server still requires them.

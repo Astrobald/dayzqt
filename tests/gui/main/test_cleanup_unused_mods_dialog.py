@@ -714,20 +714,23 @@ class TestCleanupSteamShutdownOption:
         assert dialog.steam_shutdown_requested is False
 
     def test_show_option_when_steam_running(self, qapp: Any) -> None:
-        """The option appears, unchecked, when Steam is running."""
+        """The option appears checked by default when Steam is running."""
         dialog = CleanupUnusedModsDialog(MagicMock(), preferences_controller=None)
         dialog.show()
 
         dialog.show_steam_shutdown_option()
 
         assert dialog._steam_shutdown_checkbox.isVisible() is True
-        assert dialog._steam_shutdown_checkbox.isChecked() is False
+        assert dialog._steam_shutdown_checkbox.isChecked() is True
 
     def test_requested_option(self, qapp: Any) -> None:
         """The property reports the user's choice."""
         dialog = CleanupUnusedModsDialog(MagicMock(), preferences_controller=None)
         dialog.show_steam_shutdown_option()
 
+        # Checked by default once the option is offered.
+        assert dialog.steam_shutdown_requested is True
+        dialog._steam_shutdown_checkbox.setChecked(False)
         assert dialog.steam_shutdown_requested is False
         dialog._steam_shutdown_checkbox.setChecked(True)
         assert dialog.steam_shutdown_requested is True

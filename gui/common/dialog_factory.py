@@ -11,6 +11,7 @@ from typing import Any, ClassVar
 
 from PyQt6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QMessageBox,
     QStyle,
 )
@@ -32,6 +33,9 @@ class CustomMessageDialog(BaseDialog):
         parent: Any | None = None,
         preferences_controller: Any | None = None,
         force_custom_title_bar: bool = True,
+        checkbox_text: str | None = None,
+        checkbox_tooltip: str | None = None,
+        checkbox_checked: bool = True,
     ) -> None:
         """Initialize the custom message dialog.
 
@@ -44,11 +48,18 @@ class CustomMessageDialog(BaseDialog):
             parent: Optional parent widget.
             preferences_controller: Optional preferences controller.
             force_custom_title_bar: Force custom title bar for this dialog.
+            checkbox_text: Optional checkbox label shown above the buttons.
+            checkbox_tooltip: Optional tooltip for the checkbox.
+            checkbox_checked: Initial checked state of the checkbox.
 
         """
         self._icon = icon
         self._text = text
         self._buttons = buttons
+        self._checkbox_text = checkbox_text
+        self._checkbox_tooltip = checkbox_tooltip
+        self._checkbox_checked = checkbox_checked
+        self._checkbox: QCheckBox | None = None
         self._result: QMessageBox.StandardButton | None = None
         self._button_box: Any = None
         super().__init__(
@@ -106,6 +117,14 @@ class CustomMessageDialog(BaseDialog):
             if self._buttons & QMessageBox.StandardButton.Close:
                 button_box.addButton(QDialogButtonBox.StandardButton.Close)
 
+        if self._checkbox_text:
+            from PyQt6.QtWidgets import QCheckBox
+
+            self._checkbox = QCheckBox(self._checkbox_text)
+            if self._checkbox_tooltip:
+                self._checkbox.setToolTip(self._checkbox_tooltip)
+            self._checkbox.setChecked(self._checkbox_checked)
+
         # Layout
         from PyQt6.QtWidgets import QHBoxLayout
 
@@ -116,6 +135,8 @@ class CustomMessageDialog(BaseDialog):
             hbox.addWidget(icon_label, 0)
             hbox.addWidget(text_label, 1)
             content_layout.addLayout(hbox)
+            if self._checkbox is not None:
+                content_layout.addWidget(self._checkbox)
             content_layout.addWidget(button_box)
             button_box.clicked.connect(self._on_button_clicked)
         else:
@@ -123,6 +144,8 @@ class CustomMessageDialog(BaseDialog):
             hbox.addWidget(icon_label, 0)
             hbox.addWidget(text_label, 1)
             content_layout.addLayout(hbox)
+            if self._checkbox is not None:
+                content_layout.addWidget(self._checkbox)
 
     def _on_button_clicked(self, button: Any) -> None:
         """Resolve the clicked button to its matching QMessageBox result.
@@ -145,6 +168,11 @@ class CustomMessageDialog(BaseDialog):
         else:
             self._result = QMessageBox.StandardButton.Cancel
         self.accept()
+
+    @property
+    def is_checkbox_checked(self) -> bool:
+        """Return the current checked state of the optional checkbox."""
+        return self._checkbox is not None and self._checkbox.isChecked()
 
     def exec(self) -> int:
         """Execute the dialog and return the result.
@@ -334,6 +362,73 @@ class DialogFactory:
         msg_box.setText(text)
         msg_box.setStandardButtons(buttons)
         return msg_box.exec()
+
+    @staticmethod
+    def information_with_checkbox(
+        parent: Any,
+        theme_manager: IThemeManager | None,
+        preferences_controller: Any | None,
+        title: str,
+        text: str,
+        checkbox_text: str,
+        checkbox_tooltip: str | None = None,
+        checkbox_checked: bool = True,
+        buttons: QMessageBox.StandardButton = QMessageBox.StandardButton.Ok,
+    ) -> tuple[int, bool]:
+        """Show an information dialog with an optional-action checkbox.
+
+        Args:
+            parent: Parent widget.
+            theme_manager: Theme manager for styling.
+            preferences_controller: Preferences controller for settings.
+            title: Dialog title.
+            text: Dialog text.
+            checkbox_text: Checkbox label.
+            checkbox_tooltip: Optional tooltip explaining the checkbox.
+            checkbox_checked: Initial checked state of the checkbox.
+            buttons: Standard buttons to show.
+
+        Returns:
+            Tuple of (dialog result, checkbox checked state). The checkbox
+            state is only meaningful when the dialog was accepted.
+        """
+        if DialogFactory.should_use_custom_dialogs(preferences_controller):
+            dialog = CustomMessageDialog(
+                theme_manager=theme_manager,
+                icon=QMessageBox.Icon.Information,
+                title=title,
+                text=text,
+                buttons=buttons,
+                parent=parent,
+                preferences_controller=preferences_controller,
+                checkbox_text=checkbox_text,
+                checkbox_tooltip=checkbox_tooltip,
+                checkbox_checked=checkbox_checked,
+            )
+            result = dialog.exec()
+            return result, dialog.is_checkbox_checked
+
+        try:
+            msg_box = QMessageBox(parent)
+        except TypeError:
+            msg_box = QMessageBox(None)
+        msg_box.setIcon(QMessageBox.Icon.Information)
+        msg_box.setWindowTitle(title)
+        msg_box.setText(text)
+        msg_box.setStandardButtons(buttons)
+
+        from PyQt6.QtWidgets import QCheckBox
+
+        checkbox = QCheckBox(checkbox_text)
+        if checkbox_tooltip:
+            checkbox.setToolTip(checkbox_tooltip)
+        checkbox.setChecked(checkbox_checked)
+        layout = msg_box.layout()
+        if layout is not None:
+            layout.addWidget(checkbox)
+
+        result = msg_box.exec()
+        return result, checkbox.isChecked()
 
     @staticmethod
     def critical(

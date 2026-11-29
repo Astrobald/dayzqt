@@ -96,6 +96,9 @@ class SelectedServerWidget(
         dict
     )  # Emitted when server data is refreshed (mods, players...)
     a2s_lock_state_changed = Signal(bool)  # Signal to notify A2S lock state changes
+    cleanup_unused_mods_requested = (
+        Signal()
+    )  # Emitted when the user asks to clean unused mods after a favorite removal
 
     # Access to the selected server state. All reads
     # and writes are delegated to the encapsulated CurrentServerData
@@ -202,6 +205,7 @@ class SelectedServerWidget(
             preferences_controller=preferences_controller,
             theme_manager=self.theme_manager,
             parent=self,
+            on_cleanup_requested=self.cleanup_unused_mods_requested.emit,
         )
 
         # Initialize mod info manager
