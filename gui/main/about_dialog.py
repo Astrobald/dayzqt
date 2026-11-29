@@ -111,8 +111,10 @@ class AboutDialog(BaseDialog):
         main_layout.setSpacing(15)
         # AboutDialog uses larger margins (25px) than the default (20px)
 
-        # Create tab widget
+        # Create tab widget (document mode: window background under any
+        # native Qt style, e.g. Breeze paints its own pane colour)
         tab_widget = QTabWidget()
+        tab_widget.setDocumentMode(True)
         tab_widget.addTab(self._create_about_tab(), _("About"))
         tab_widget.addTab(self._create_licenses_tab(), _("Third-Party Licenses"))
 

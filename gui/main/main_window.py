@@ -517,8 +517,11 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
             self._on_services_availability_changed
         )
 
-        # Create the content area (tabs)
+        # Create the content area (tabs). Document mode drops the styled
+        # pane so the tab content uses the window background under every
+        # Qt style (Breeze paints its own pane colour otherwise).
         self.tabs = QTabWidget()
+        self.tabs.setDocumentMode(True)
         main_layout.addWidget(self.tabs)
 
         # Show a loading message initially

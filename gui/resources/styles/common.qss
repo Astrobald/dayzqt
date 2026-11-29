@@ -14,6 +14,16 @@ QWidget#dialog-frame {
     border: 1px solid {frame_color};
 }
 
+/* Menu bar and tool bars: some native Qt styles (e.g. Breeze) paint these
+   widgets with their own fixed color regardless of the application palette,
+   which produces a light bar over a dark theme. Pin them to the theme base
+   and text colors; the native style keeps handling the rest. */
+QMenuBar,
+QToolBar {
+    background-color: {dialog_bg_color};
+    color: {text_color};
+}
+
 /* Button Styles */
 /* Primary action button. No border and no border-radius: declaring any of them
    hands the widget to QStyleSheetStyle, which paints it as a flat rounded rect
