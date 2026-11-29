@@ -22,7 +22,13 @@ import sys
 import time
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import QCoreApplication, QThread, QThreadPool, pyqtSignal
+from PyQt6.QtCore import (
+    QCoreApplication,
+    Qt,
+    QThread,
+    QThreadPool,
+    pyqtSignal,
+)
 from PyQt6.QtWidgets import (
     QApplication,
     QLabel,
@@ -33,7 +39,6 @@ from PyQt6.QtWidgets import (
 )
 
 from core.async_runtime import AsyncRuntime
-from core.config.default_config import DefaultConfig
 from core.i18n import _, ngettext
 from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.steam_interfaces import ISteamIntegrationService
@@ -41,6 +46,7 @@ from core.types.mod_progress import ModDownloadPhase, ModProgress
 from core.utils.launch_options import build_launch_options
 from core.utils.safe_logging import get_safe_logger, sanitize_error_message
 from gui.common.background_tasks import schedule_and_track
+from gui.common.progress_bar_style import apply_primary_progress_colors
 from gui.common.workers import GenericWorker
 from gui.theme.colors import current_palette
 
@@ -56,28 +62,6 @@ logger = get_safe_logger(__name__)
 
 # Maximum number of log lines retained in the panel
 _MAX_LOG_LINES = 1000
-
-# Tooltip + progress bar stylesheet: dark tooltip background with centered
-# text for good contrast regardless of the chunk color (green/orange/red).
-# ``QProgressBar`` text-align centers the format text inside the bar.
-_PROGRESS_BAR_TOOLTIP_STYLE = (
-    "QProgressBar {"
-    "  text-align: center;"
-    "  color: #ffffff;"
-    "}"
-    "QProgressBar::chunk {"
-    "  color: #ffffff;"
-    "}"
-    "QToolTip {"
-    "  background-color: #1e1e1e;"
-    "  color: #f0f0f0;"
-    "  border: 1px solid #3a3a3a;"
-    "  border-radius: 3px;"
-    "  padding: 4px 6px;"
-    "  text-align: center;"
-    "  qproperty-wordWrap: true;"
-    "}"
-)
 
 
 class LaunchProgressPanel(QWidget):
@@ -144,8 +128,8 @@ class LaunchProgressPanel(QWidget):
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(0)
         self.progress_bar.setTextVisible(True)
-        self.progress_bar.setFixedHeight(DefaultConfig.PROGRESS_BAR_HEIGHT)
-        self.progress_bar.setStyleSheet(_PROGRESS_BAR_TOOLTIP_STYLE)
+        self.progress_bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._apply_theme_colors()
         self._set_progress_text(_("\U0001f504 Initializing launch process..."))
         layout.addWidget(self.progress_bar)
 
@@ -174,6 +158,7 @@ class LaunchProgressPanel(QWidget):
         self._phase_start = time.perf_counter()
 
         self._update_header()
+        self._apply_theme_colors()
         self.progress_bar.setValue(0)
         self._set_progress_text(_("\U0001f504 Initializing launch process..."))
         self.log_text.setPlainText("")
@@ -194,19 +179,9 @@ class LaunchProgressPanel(QWidget):
         name = self.server_name or _("server")
         self.header_label.setText(_("\U0001f680 {}").format(name))
 
-    def _set_progress_color(self, color: str) -> None:
-        """Apply a color to the progress bar based on status.
-
-        Args:
-            color: CSS color name or hex value (e.g. "green", "#22c55e").
-
-        """
-        self.progress_bar.setStyleSheet(
-            _PROGRESS_BAR_TOOLTIP_STYLE + f"QProgressBar::chunk {{ "
-            f"background-color: {color}; "
-            f"color: #ffffff; "
-            f"}}"
-        )
+    def _apply_theme_colors(self) -> None:
+        """Match the action button: primary fill with contrast text."""
+        apply_primary_progress_colors(self.progress_bar, current_palette().PRIMARY)
 
     def _set_progress_text(self, text: str) -> None:
         """Set both the progress bar format and tooltip to the same text.
@@ -425,7 +400,6 @@ class LaunchProgressPanel(QWidget):
     ) -> None:
         """P4: reflect the active mod's live download progress in the bar."""
         value = max(0, min(progress, 100))
-        self._set_progress_color("#f59e0b")
         self.progress_bar.setValue(value)
         if total_size > 0:
             downloaded = self.format_size(current_size)
@@ -738,7 +712,6 @@ class LaunchProgressPanel(QWidget):
         # Log detailed mod status by category
         self._log_mod_status_summary()
 
-        self._set_progress_color("#22c55e")
         self.progress_bar.setValue(100)
         self._set_progress_text(_("\u2705 Ready to connect"))
         self._append_log(
@@ -789,7 +762,6 @@ class LaunchProgressPanel(QWidget):
 
     def show_error(self, error_message: str) -> None:
         """Show error message with step context and notify the container."""
-        self._set_progress_color("#ef4444")
         self.progress_bar.setValue(0)
         self._set_progress_text(_("\u274c Launch Failed"))
 

@@ -182,7 +182,6 @@ class DefaultConfigDict(TypedDict, total=False):
     DIALOG_BUTTON_MIN_HEIGHT: int
     DIALOG_LICENSE_BUTTON_MIN_HEIGHT: int
     DIALOG_LICENSE_TEXT_MIN_HEIGHT: int
-    PROGRESS_BAR_HEIGHT: int
 
     # Theme Settings
     THEME_NAME: str
@@ -656,7 +655,6 @@ class DefaultConfig:
     DIALOG_BUTTON_MIN_HEIGHT: Final[int] = 35  # Dialog button minimum height
     DIALOG_LICENSE_BUTTON_MIN_HEIGHT: Final[int] = 30  # License button minimum height
     DIALOG_LICENSE_TEXT_MIN_HEIGHT: Final[int] = 300  # License text minimum height
-    PROGRESS_BAR_HEIGHT: Final[int] = 25  # Progress bar fixed height
 
     # Theme Settings
     THEME_NAME: Final[str] = "dayzqt_dark"

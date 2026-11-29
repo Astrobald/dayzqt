@@ -33,6 +33,7 @@ from core.i18n import _
 from core.types.mod_status import ModStatus
 from core.utils.safe_logging import get_safe_logger
 from gui.common.font_utils import get_font_css, get_header_font_css
+from gui.common.progress_bar_style import apply_primary_progress_colors
 from gui.server_browser.server_mods_list_widget.helpers import (
     clean_mod_description,
     format_file_size,
@@ -206,11 +207,16 @@ class ModTableBuilder:
         if vertical_header is not None:
             vertical_header.setVisible(False)
 
-        layout.addWidget(parent.mod_table, 1)
-
+        # Global progress bar sits above the table so it cannot be
+        # confused with the action button below the panel, matching the
+        # position used by the embedded launch progress panel. It shares
+        # the action button colors: primary fill, contrast text.
         parent.progress_bar = QProgressBar()
         parent.progress_bar.setVisible(False)
+        apply_primary_progress_colors(parent.progress_bar, parent._palette.PRIMARY)
         layout.addWidget(parent.progress_bar)
+
+        layout.addWidget(parent.mod_table, 1)
 
         parent.top_stretch_index = layout.count()
         layout.addStretch()

@@ -52,6 +52,7 @@ from core.utils.mod_state import (
 from core.utils.safe_logging import get_safe_logger
 from gui.common.gui_thread_safe import single_shot
 from gui.common.mod_info_manager import ModInfoManager
+from gui.common.progress_bar_style import apply_primary_progress_colors
 from gui.common.progress_manager import ProgressManager
 from gui.common.theme_manager import ThemeManager
 from gui.server_browser.server_mods_list_widget.empty_state import EmptyStateMixin
@@ -504,6 +505,7 @@ class ServerModsListWidget(
         self.mod_info_manager._palette = self._palette
         self._init_theme_colors()
         self._update_empty_state_colors()
+        apply_primary_progress_colors(self.progress_bar, self._palette.PRIMARY)
         # If the table is already populated with full mod metadata, re-render
         # it with the new theme. Skip if using fallback data (different schema).
         if self._current_mods and "mod_name" in self._current_mods[0]:
