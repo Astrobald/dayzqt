@@ -97,8 +97,13 @@ def _detect_cinnamon_accent() -> str | None:
     return _normalize_accent_value(value)
 
 
-def _detect_kde_accent() -> str | None:
-    """Read the KDE accent color from ``kdeglobals`` via kreadconfig."""
+def read_kde_config(group: str, key: str) -> str | None:
+    """Read an effective ``kdeglobals`` value via kreadconfig.
+
+    ``kreadconfig6``/``kreadconfig5`` resolve the layered KConfig lookup,
+    including ``kdedefaults`` where Plasma Look-and-Feel packages write
+    their ``widgetStyle``/``ColorScheme`` defaults.
+    """
     for kreadconfig_cmd in ("kreadconfig6", "kreadconfig5"):
         value = _run_probe(
             [
@@ -106,23 +111,31 @@ def _detect_kde_accent() -> str | None:
                 "--file",
                 "kdeglobals",
                 "--group",
-                "ColorEffects:Accent",
+                group,
                 "--key",
-                "Color",
+                key,
             ]
         )
-        if value is None:
-            continue
-        if value.startswith("'") and value.endswith("'"):
-            value = value[1:-1]
-        value = value.strip()
-        if not value:
-            continue
-        normalized = value[1:] if value.startswith("#") else value
-        if len(normalized) == 8:
-            normalized = normalized[:6]
-        if re.match(r"^[0-9a-fA-F]{6}$", normalized):
-            return f"#{normalized}"
+        if value and value.strip():
+            return value.strip()
+    return None
+
+
+def _detect_kde_accent() -> str | None:
+    """Read the KDE accent color from ``kdeglobals`` via kreadconfig."""
+    value = read_kde_config("ColorEffects:Accent", "Color")
+    if value is None:
+        return None
+    if value.startswith("'") and value.endswith("'"):
+        value = value[1:-1]
+    value = value.strip()
+    if not value:
+        return None
+    normalized = value[1:] if value.startswith("#") else value
+    if len(normalized) == 8:
+        normalized = normalized[:6]
+    if re.match(r"^[0-9a-fA-F]{6}$", normalized):
+        return f"#{normalized}"
     return None
 
 
@@ -215,26 +228,42 @@ def _cinnamon_color_scheme_is_dark() -> bool | None:
     return None
 
 
-def _kde_color_scheme_is_dark() -> bool:
-    """Return True when KDE signals a dark color scheme."""
+def _kde_color_scheme_is_dark() -> bool | None:
+    """Return True/False when KDE reports a color scheme, None if unknown.
+
+    The effective ``kdeglobals`` is read through kreadconfig so Look-and-
+    Feel defaults (``kdedefaults``) are included. The resolved
+    ``[Colors:Window] BackgroundNormal`` luminance is preferred over the
+    scheme name, which misses schemes like ``BreezeTwilight`` (dark) and
+    ``OxygenCold`` (light).
+    """
     kde_theme = os.environ.get("KDE_FULL_SESSION", "")
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
+    is_kde = (
+        bool(kde_theme)
+        or "KDE" in desktop
+        or "PLASMA" in desktop
+        or os.environ.get("QT_QPA_PLATFORMTHEME", "").lower() == "kde"
+    )
+    if not is_kde:
+        return None
     if kde_theme and "dark" in kde_theme.lower():
         return True
 
-    if os.environ.get("QT_QPA_PLATFORMTHEME", "").lower() != "kde":
-        return False
-    value = _run_probe(
-        [
-            "kreadconfig5",
-            "--file",
-            "kdeglobals",
-            "--group",
-            "General",
-            "--key",
-            "ColorScheme",
-        ]
-    )
-    return value is not None and ("BreezeDark" in value or "Dark" in value)
+    rgb = read_kde_config("Colors:Window", "BackgroundNormal")
+    if rgb:
+        try:
+            r, g, b = (int(c) for c in rgb.split(",")[:3])
+        except ValueError:
+            pass
+        else:
+            luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+            return luminance < 0.5
+
+    scheme = read_kde_config("General", "ColorScheme")
+    if scheme is not None:
+        return "dark" in scheme.lower()
+    return None
 
 
 def _qt_color_scheme_is_dark(app: "QApplication") -> bool | None:
@@ -271,6 +300,21 @@ def probe_system_dark() -> bool | None:
     is safe to call from a worker thread. Returns None when the probes are
     inconclusive and Qt/palette fallbacks are required.
     """
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
+    kde_session = (
+        bool(os.environ.get("KDE_FULL_SESSION", "").strip())
+        or "KDE" in desktop
+        or "PLASMA" in desktop
+    )
+
+    if kde_session:
+        # Under Plasma, kdeglobals (including Look-and-Feel defaults) is
+        # authoritative; stale GNOME/GTK keys must not override it.
+        kde_dark = _kde_color_scheme_is_dark()
+        if kde_dark is not None:
+            return kde_dark
+        return None
+
     is_dark = _gnome_color_scheme_is_dark()
     if is_dark is not None:
         return is_dark
@@ -278,7 +322,6 @@ def probe_system_dark() -> bool | None:
     if _gtk_theme_is_dark():
         return True
 
-    desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
     if desktop == "XFCE" and _xfce_theme_is_dark():
         return True
 
@@ -287,8 +330,9 @@ def probe_system_dark() -> bool | None:
         if is_dark is not None:
             return is_dark
 
-    if _kde_color_scheme_is_dark():
-        return True
+    kde_dark = _kde_color_scheme_is_dark()
+    if kde_dark is not None:
+        return kde_dark
 
     return None
 

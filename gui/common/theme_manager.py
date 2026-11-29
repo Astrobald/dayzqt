@@ -35,11 +35,14 @@ Usage:
     button.setStyleSheet(theme_manager.get_button_stylesheet())
 """
 
+import configparser
 import contextlib
+import os
 import subprocess
 import threading
 from abc import ABC, abstractmethod
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any, Optional, cast
 
 from PyQt6.QtCore import QCoreApplication, QObject, Qt, pyqtSignal
@@ -65,12 +68,16 @@ from gui.theme.palette_factory import (
     build_light_palette,
     build_native_palette,
     input_surface,
+    theme_palette_from_qpalette,
 )
 from gui.theme.stylesheet_builder import ThemeStylesheetBuilder
 from gui.theme.system_theme_detector import (
+    _qt_color_scheme_is_dark,
+    _window_palette_is_dark,
     detect_system_accent_color,
     detect_system_dark,
     probe_system_dark,
+    read_kde_config,
 )
 
 logger = get_safe_logger(__name__)
@@ -353,6 +360,7 @@ class ThemeManager(IThemeManager):
         self._notify_theme_issues_once(theme_mode)
 
         if theme_mode == "Native":
+            self._apply_provisional_native_theme(app)
             self._probe_native_scheme_async()
             return
 
@@ -460,13 +468,195 @@ class ThemeManager(IThemeManager):
         logger.info("Light theme applied")
 
     def _apply_native_theme(self, app: QApplication) -> None:
-        """Apply the native theme using Qt's built-in style."""
+        """Apply the native theme using the Qt style of the environment.
+
+        The style is resolved by :meth:`_preferred_native_style_name`:
+        ``DAYZQT_QT_STYLE`` first, then ``QT_STYLE_OVERRIDE``, then the
+        ``widgetStyle`` configured in ``kdeglobals`` under KDE Plasma, and
+        finally ``Breeze``/``Fusion`` as fallbacks. When the style's own
+        palette matches the resolved scheme, the theme colors are derived
+        from it so the app follows the environment palette (e.g. Oxygen
+        brown); otherwise the fixed native palette is used.
+        """
         app.setStyleSheet("")
-        self._ensure_fusion_style(app)
-        app.setPalette(self._build_native_palette())
+        style_name = self._ensure_native_style(app)
+        logger.info("Native theme applied with Qt style %r", style_name)
+        if not self._apply_style_derived_palette(app):
+            app.setPalette(self._build_native_palette())
         for widget in QApplication.allWidgets():
             widget.update()
-        logger.info("Native theme applied")
+
+    @staticmethod
+    def _apply_style_derived_palette(app: QApplication) -> bool:
+        """Derive the theme palette from the active Qt style's own palette.
+
+        ``QStyle.standardPalette()`` exposes the colors the style paints
+        natively (brown for Oxygen dark, blue-grey for Breeze, ...). When its
+        luminance matches the resolved scheme, the :class:`ThemePalette` is
+        rebuilt from those colors so the QSS follows the style instead of the
+        fixed DayZQt grays, and the application palette keeps the style colors
+        with only the highlight swapped for the system accent.
+
+        Returns True when the derived palette was installed; False when the
+        style palette is unusable or contradicts the scheme (e.g. Fusion's
+        light standard palette under a dark scheme), in which case the caller
+        falls back to :meth:`_build_native_palette`.
+        """
+        style = app.style()
+        if style is None:
+            return False
+        style_palette = style.standardPalette()
+        window = style_palette.color(QPalette.ColorRole.Window)
+        if not window.isValid():
+            return False
+        window_hex = window.name()
+        red, green, blue = PaletteEngine.hex_to_rgb_tuple(window_hex)
+        luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255
+        colors = current_palette()
+        if (luminance < 0.5) != colors.is_dark:
+            return False
+
+        derived = theme_palette_from_qpalette(
+            style_palette, colors.is_dark, colors.accent_color
+        )
+        install_palette(derived)
+
+        app_palette = QPalette(style_palette)
+        highlight = QColor(derived.HIGHLIGHT)
+        app_palette.setColor(QPalette.ColorRole.Highlight, highlight)
+        app_palette.setColor(
+            QPalette.ColorRole.HighlightedText,
+            QColor(PaletteEngine.contrast_text(derived.HIGHLIGHT)),
+        )
+        app_palette.setColor(QPalette.ColorRole.Link, highlight)
+        app.setPalette(app_palette)
+        logger.debug("Native theme follows style palette (window=%s)", window_hex)
+        return True
+
+    #: Environment variable forcing a specific Qt style in Native mode
+    #: (e.g. ``DAYZQT_QT_STYLE=Breeze``). Useful when auto-detection misses
+    #: the KDE/Breeze Qt plugin.
+    _QT_STYLE_ENV = "DAYZQT_QT_STYLE"
+
+    @staticmethod
+    def _is_kde_environment() -> bool:
+        """Return True when running under a KDE Plasma session."""
+        desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
+        if "KDE" in desktop or "PLASMA" in desktop:
+            return True
+        if os.environ.get("KDE_FULL_SESSION", "").strip():
+            return True
+        return os.environ.get("QT_QPA_PLATFORMTHEME", "").lower() == "kde"
+
+    @staticmethod
+    def _registered_style_key(desired: str) -> str | None:
+        """Return the ``QStyleFactory`` key matching ``desired``, or None."""
+        try:
+            from PyQt6.QtWidgets import QStyleFactory
+
+            style_keys = QStyleFactory.keys()
+            for key in style_keys:
+                if key.lower() == desired.lower():
+                    return key
+        except (ImportError, RuntimeError):
+            pass
+        return None
+
+    @staticmethod
+    def _kde_widget_style() -> str | None:
+        """Return the Qt style configured by KDE Plasma, if any.
+
+        Plasma records the widget style as ``widgetStyle`` in the ``[KDE]``
+        group of ``kdeglobals`` (e.g. ``Breeze``, ``Oxygen``). Look-and-
+        Feel packages write it to ``kdedefaults``, so kreadconfig is
+        preferred; the INI files are parsed directly as a fallback.
+        """
+        value = read_kde_config("KDE", "widgetStyle")
+        if value:
+            return value.strip()
+        widget_style: str | None = None
+        for path in (
+            Path.home() / ".config" / "kdedefaults" / "kdeglobals",
+            Path.home() / ".config" / "kdeglobals",
+        ):
+            if not path.is_file():
+                continue
+            parser = configparser.ConfigParser()
+            try:
+                parser.read(path, encoding="utf-8")
+            except (OSError, configparser.Error):
+                continue
+            if parser.has_option("KDE", "widgetStyle"):
+                widget_style = parser.get("KDE", "widgetStyle").strip()
+        return widget_style or None
+
+    @staticmethod
+    def _preferred_native_style_name() -> str:
+        """Return the Qt style name to use in Native mode.
+
+        Native means "the style of the user's environment", resolved in
+        this order:
+
+        1. ``DAYZQT_QT_STYLE`` environment variable (manual override);
+        2. ``QT_STYLE_OVERRIDE`` environment variable (Qt-level override);
+        3. the ``widgetStyle`` recorded by KDE Plasma in kdeglobals;
+        4. ``Breeze`` under KDE Plasma when available;
+        5. ``Fusion`` everywhere else (Fusion-calibrated QSS).
+        """
+        for env_var in (ThemeManager._QT_STYLE_ENV, "QT_STYLE_OVERRIDE"):
+            desired = os.environ.get(env_var, "").strip()
+            if not desired:
+                continue
+            key = ThemeManager._registered_style_key(desired)
+            if key is not None:
+                return key
+            logger.warning(
+                "%s=%r does not match any registered Qt style; ignoring it",
+                env_var,
+                desired,
+            )
+        if ThemeManager._is_kde_environment():
+            kde_style = ThemeManager._kde_widget_style()
+            if kde_style is not None:
+                key = ThemeManager._registered_style_key(kde_style)
+                if key is not None:
+                    return key
+                logger.warning(
+                    "KDE widgetStyle %r is not available as a Qt style; "
+                    "falling back",
+                    kde_style,
+                )
+            breeze = ThemeManager._registered_style_key("breeze")
+            if breeze is not None:
+                return breeze
+            logger.warning(
+                "KDE Plasma detected but no usable Qt style plugin is "
+                "available; falling back to Fusion"
+            )
+        return "Fusion"
+
+    @staticmethod
+    def _ensure_native_style(app: QApplication) -> str:
+        """Switch to the preferred native style when not already active.
+
+        Returns the style name that was applied (or already active).
+
+        Recreating an identical style re-polishes every widget and has
+        triggered Qt segfaults when the application already holds many
+        widgets.
+        """
+        style_name = ThemeManager._preferred_native_style_name()
+        style = app.style()
+        if style is not None and style.objectName().lower() == style_name.lower():
+            return style_name
+        try:
+            app.setStyle(style_name)
+        except (AttributeError, RuntimeError):
+            logger.warning(
+                "Could not set Qt style %r; keeping current style", style_name
+            )
+        applied = app.style()
+        return applied.objectName() if applied is not None else style_name
 
     def _ensure_system_notifier(self) -> SystemThemeNotifier:
         """Return the cross-thread notifier, creating and wiring it once."""
@@ -479,6 +669,23 @@ class ThemeManager(IThemeManager):
                 self._on_native_scheme_probed
             )
         return self._system_notifier
+
+    def _apply_provisional_native_theme(self, app: QApplication) -> None:
+        """Paint an immediate Qt-only guess before the async probe resolves.
+
+        Without it the first frame uses the platform defaults (e.g. the
+        Oxygen browns) and the resolved palette lands a few hundred ms
+        later, producing a visible flash. The guess uses style hints and
+        the window palette only — no subprocesses — so it is instant; the
+        probe result overwrites it when it arrives.
+        """
+        qt_dark = _qt_color_scheme_is_dark(app)
+        is_dark = qt_dark if qt_dark is not None else _window_palette_is_dark(app)
+        self._apply_resolved_theme(
+            app,
+            palette=build_palette(is_dark, None),
+            theme_mode="Native",
+        )
 
     def _probe_native_scheme_async(self) -> None:
         """Probe the OS scheme on a worker thread, then apply on the GUI thread.

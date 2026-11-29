@@ -84,14 +84,23 @@ class TestAccentDetection:
         with patch.object(std, "_run_probe", return_value="'#112233'"):
             assert std._detect_kde_accent() == "#112233"
 
-    def test_kde_accent_invalid_then_fallback_cmd(self) -> None:
-        values = iter(["garbage", "#445566"])
-        with patch.object(std, "_run_probe", side_effect=lambda cmd: next(values)):
-            assert std._detect_kde_accent() == "#445566"
+    def test_kde_accent_invalid_value(self) -> None:
+        with patch.object(std, "_run_probe", return_value="garbage"):
+            assert std._detect_kde_accent() is None
 
     def test_kde_accent_all_fail(self) -> None:
         with patch.object(std, "_run_probe", return_value=None):
             assert std._detect_kde_accent() is None
+
+    def test_read_kde_config_falls_back_to_kreadconfig5(self) -> None:
+        values = iter([None, "oxygen"])
+        with patch.object(std, "_run_probe", side_effect=lambda cmd: next(values)):
+            assert std.read_kde_config("KDE", "widgetStyle") == "oxygen"
+
+    def test_read_kde_config_skips_blank_values(self) -> None:
+        values = iter(["   ", "Breeze"])
+        with patch.object(std, "_run_probe", side_effect=lambda cmd: next(values)):
+            assert std.read_kde_config("KDE", "widgetStyle") == "Breeze"
 
     def test_detect_accent_gnome_short_circuits(self) -> None:
         env = {"XDG_CURRENT_DESKTOP": "GNOME", "KDE_FULL_SESSION": "1"}
@@ -189,10 +198,14 @@ class TestDarkSchemeProbes:
         with patch.dict("os.environ", {"KDE_FULL_SESSION": "dark"}, clear=False):
             assert std._kde_color_scheme_is_dark() is True
 
-    def test_kde_non_kde_platformtheme_returns_false(self) -> None:
-        env = {"KDE_FULL_SESSION": "", "QT_QPA_PLATFORMTHEME": "gtk3"}
+    def test_kde_non_kde_platformtheme_returns_none(self) -> None:
+        env = {
+            "KDE_FULL_SESSION": "",
+            "XDG_CURRENT_DESKTOP": "",
+            "QT_QPA_PLATFORMTHEME": "gtk3",
+        }
         with patch.dict("os.environ", env, clear=False):
-            assert std._kde_color_scheme_is_dark() is False
+            assert std._kde_color_scheme_is_dark() is None
 
     def test_kde_kreadconfig_dark_and_light(self) -> None:
         env = {"KDE_FULL_SESSION": "", "QT_QPA_PLATFORMTHEME": "kde"}
@@ -206,6 +219,45 @@ class TestDarkSchemeProbes:
             patch.object(std, "_run_probe", return_value="Breeze"),
         ):
             assert std._kde_color_scheme_is_dark() is False
+
+    @pytest.mark.parametrize(
+        ("rgb", "expected"),
+        [("0,0,0", True), ("255,255,255", False), ("27,30,32", True)],
+    )
+    def test_kde_window_background_luminance(self, rgb: str, expected: bool) -> None:
+        """The resolved Window color decides, not the scheme name."""
+        env = {"KDE_FULL_SESSION": "", "QT_QPA_PLATFORMTHEME": "kde"}
+        with (
+            patch.dict("os.environ", env, clear=False),
+            patch.object(std, "read_kde_config", return_value=rgb),
+        ):
+            assert std._kde_color_scheme_is_dark() is expected
+
+    def test_kde_scheme_name_fallback(self) -> None:
+        """Without window colors, the ColorScheme name is the fallback."""
+        env = {"KDE_FULL_SESSION": "", "QT_QPA_PLATFORMTHEME": "kde"}
+
+        def fake_read(group: str, key: str) -> str | None:
+            return (
+                {"General": "BreezeTwilight"}.get(group)
+                if key == "ColorScheme"
+                else None
+            )
+
+        with (
+            patch.dict("os.environ", env, clear=False),
+            patch.object(std, "read_kde_config", side_effect=fake_read),
+        ):
+            # "BreezeTwilight" has no "dark" substring: name fallback says light
+            assert std._kde_color_scheme_is_dark() is False
+
+    def test_kde_unknown_returns_none(self) -> None:
+        env = {"KDE_FULL_SESSION": "", "QT_QPA_PLATFORMTHEME": "kde"}
+        with (
+            patch.dict("os.environ", env, clear=False),
+            patch.object(std, "read_kde_config", return_value=None),
+        ):
+            assert std._kde_color_scheme_is_dark() is None
 
 
 class TestQtAndPaletteFallbacks:
@@ -255,6 +307,15 @@ class TestQtAndPaletteFallbacks:
 
 
 class TestDetectSystemDark:
+    @pytest.fixture(autouse=True)
+    def _clean_session_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        for var in (
+            "KDE_FULL_SESSION",
+            "XDG_CURRENT_DESKTOP",
+            "QT_QPA_PLATFORMTHEME",
+        ):
+            monkeypatch.delenv(var, raising=False)
+
     def test_gnome_result_short_circuits(self) -> None:
         app = MagicMock()
         with patch.object(std, "_gnome_color_scheme_is_dark", return_value=True):
@@ -306,7 +367,7 @@ class TestDetectSystemDark:
         with (
             patch.object(std, "_gnome_color_scheme_is_dark", return_value=None),
             patch.object(std, "_gtk_theme_is_dark", return_value=False),
-            patch.object(std, "_kde_color_scheme_is_dark", return_value=False),
+            patch.object(std, "_kde_color_scheme_is_dark", return_value=None),
             patch.object(std, "_qt_color_scheme_is_dark", return_value=False),
             patch.object(std, "_window_palette_is_dark") as palette,
         ):
@@ -317,12 +378,23 @@ class TestDetectSystemDark:
         with (
             patch.object(std, "_gnome_color_scheme_is_dark", return_value=None),
             patch.object(std, "_gtk_theme_is_dark", return_value=False),
-            patch.object(std, "_kde_color_scheme_is_dark", return_value=False),
+            patch.object(std, "_kde_color_scheme_is_dark", return_value=None),
             patch.object(std, "_qt_color_scheme_is_dark", return_value=None),
         ):
             # Real qapp palette decides the result.
             result = std.detect_system_dark(qapp)
         assert isinstance(result, bool)
+
+    def test_kde_session_ignores_stale_gnome_keys(self) -> None:
+        """Under Plasma, kdeglobals wins over stale GNOME gsettings keys."""
+        app = MagicMock()
+        env = {"KDE_FULL_SESSION": "true", "XDG_CURRENT_DESKTOP": "KDE"}
+        with (
+            patch.dict("os.environ", env, clear=False),
+            patch.object(std, "_gnome_color_scheme_is_dark", return_value=True),
+            patch.object(std, "_kde_color_scheme_is_dark", return_value=False),
+        ):
+            assert std.detect_system_dark(app) is False
 
     def test_kde_accent_empty_value_continues(self) -> None:
         values = iter(["   ", "#a1b2c3"])

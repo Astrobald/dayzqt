@@ -276,9 +276,11 @@ class TestApplyThemeNative:
         ):
             tm.apply_theme()
             qtbot.waitUntil(
-                lambda: mock_native.called and mock_start.called, timeout=5000
+                lambda: mock_native.call_count >= 2 and mock_start.called,
+                timeout=5000,
             )
-            mock_native.assert_called_once()
+            # Provisional Qt-only guess, then the probed result.
+            assert mock_native.call_count == 2
             mock_start.assert_called_once()
 
     def test_native_theme_updates_colors_dark(
@@ -294,7 +296,7 @@ class TestApplyThemeNative:
             patch.object(tm, "_start_system_monitor"),
         ):
             tm.apply_theme()
-            qtbot.waitUntil(lambda: mock_native.called, timeout=5000)
+            qtbot.waitUntil(lambda: mock_native.call_count >= 2, timeout=5000)
         assert current_palette().TEXT_COLOR_GREEN == "#66bb6a"
 
     def test_native_theme_updates_colors_light(
@@ -310,8 +312,99 @@ class TestApplyThemeNative:
             patch.object(tm, "_start_system_monitor"),
         ):
             tm.apply_theme()
-            qtbot.waitUntil(lambda: mock_native.called, timeout=5000)
+            qtbot.waitUntil(lambda: mock_native.call_count >= 2, timeout=5000)
         assert current_palette().TEXT_COLOR_GREEN == "#2e7d32"
+
+
+class TestPreferredNativeStyleName:
+    """Tests for the Native-mode Qt style resolution chain."""
+
+    @staticmethod
+    def _patches(
+        monkeypatch: pytest.MonkeyPatch,
+        *,
+        kde: bool = False,
+        kde_style: str | None = None,
+        registered: dict[str, str] | None = None,
+    ) -> None:
+        monkeypatch.delenv("DAYZQT_QT_STYLE", raising=False)
+        monkeypatch.delenv("QT_STYLE_OVERRIDE", raising=False)
+        monkeypatch.setattr(ThemeManager, "_is_kde_environment", lambda: kde)
+        monkeypatch.setattr(ThemeManager, "_kde_widget_style", lambda: kde_style)
+        table = registered or {}
+        monkeypatch.setattr(
+            ThemeManager,
+            "_registered_style_key",
+            lambda desired: next(
+                (key for name, key in table.items() if name.lower() == desired.lower()),
+                None,
+            ),
+        )
+
+    def test_dayzqt_override_has_top_priority(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._patches(
+            monkeypatch,
+            kde=True,
+            kde_style="Oxygen",
+            registered={"kvantum": "Kvantum", "oxygen": "Oxygen"},
+        )
+        monkeypatch.setenv("DAYZQT_QT_STYLE", "kvantum")
+        monkeypatch.setenv("QT_STYLE_OVERRIDE", "oxygen")
+        assert ThemeManager._preferred_native_style_name() == "Kvantum"
+
+    def test_qt_style_override_respected(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._patches(
+            monkeypatch,
+            kde=True,
+            kde_style="Breeze",
+            registered={"oxygen": "Oxygen", "breeze": "Breeze"},
+        )
+        monkeypatch.setenv("QT_STYLE_OVERRIDE", "oxygen")
+        assert ThemeManager._preferred_native_style_name() == "Oxygen"
+
+    def test_kde_widget_style_from_kdeglobals(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._patches(
+            monkeypatch,
+            kde=True,
+            kde_style="Oxygen",
+            registered={"oxygen": "Oxygen", "breeze": "Breeze"},
+        )
+        assert ThemeManager._preferred_native_style_name() == "Oxygen"
+
+    def test_kde_falls_back_to_breeze(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._patches(
+            monkeypatch,
+            kde=True,
+            kde_style=None,
+            registered={"breeze": "Breeze"},
+        )
+        assert ThemeManager._preferred_native_style_name() == "Breeze"
+
+    def test_unregistered_kde_style_falls_back_to_breeze(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._patches(
+            monkeypatch,
+            kde=True,
+            kde_style="Air",
+            registered={"breeze": "Breeze"},
+        )
+        assert ThemeManager._preferred_native_style_name() == "Breeze"
+
+    def test_unknown_forced_style_falls_back(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._patches(monkeypatch, kde=False, registered={})
+        monkeypatch.setenv("DAYZQT_QT_STYLE", "nonexistent")
+        assert ThemeManager._preferred_native_style_name() == "Fusion"
+
+    def test_non_kde_defaults_to_fusion(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._patches(monkeypatch, kde=False)
+        assert ThemeManager._preferred_native_style_name() == "Fusion"
 
 
 class TestApplyThemeBrume:
@@ -941,19 +1034,13 @@ class TestDetectSystemDark:
     def test_detect_via_kde_theme(self, qapp: QApplication) -> None:
         tm = _make_theme_manager()
         result1 = MagicMock()
-        result1.stdout = "'unknown'\n"
+        result1.stdout = "27,30,32\n"
         result1.returncode = 0
-        result2 = MagicMock()
-        result2.stdout = "'Adwaita'\n"
-        result2.returncode = 0
-        result3 = MagicMock()
-        result3.stdout = "BreezeDark\n"
-        result3.returncode = 0
 
         env = {"KDE_FULL_SESSION": "true", "QT_QPA_PLATFORMTHEME": "kde"}
         with (
             patch.dict("os.environ", env),
-            patch("subprocess.run", side_effect=[result1, result2, result3]),
+            patch("subprocess.run", side_effect=[result1]),
         ):
             assert tm._detect_system_dark(qapp) is True
 

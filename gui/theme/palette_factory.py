@@ -7,10 +7,13 @@ is shared by the dark and light palettes so checkbox/radio indicators stay
 visible.
 """
 
+import dataclasses
+from typing import Any
+
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPalette
 
-from gui.theme.colors import ThemePalette, current_palette
+from gui.theme.colors import ThemePalette, build_palette, current_palette
 from gui.theme.palette_engine import PaletteEngine
 
 __all__ = [
@@ -18,6 +21,7 @@ __all__ = [
     "build_light_palette",
     "build_native_palette",
     "input_surface",
+    "theme_palette_from_qpalette",
 ]
 
 
@@ -188,6 +192,87 @@ def build_light_palette() -> QPalette:
     palette.setColor(QPalette.ColorRole.BrightText, Qt.GlobalColor.red)
 
     return palette
+
+
+def _role_color(qpalette: QPalette, role: QPalette.ColorRole) -> QColor | None:
+    """Return the active-group color for ``role``, or None when invalid."""
+    color = qpalette.color(role)
+    return color if color.isValid() else None
+
+
+def theme_palette_from_qpalette(
+    qpalette: QPalette, is_dark: bool, accent_color: str | None
+) -> ThemePalette:
+    """Derive a :class:`ThemePalette` from a style's own ``QPalette``.
+
+    Native mode samples ``QStyle.standardPalette()`` so the QSS follows the
+    colors of the Qt style in use (Breeze, Oxygen, ...) instead of the fixed
+    DayZQt grays. Semantic colors (status, logging, text accents) keep the
+    values of :func:`build_palette`; only the neutral surface/text ramp is
+    sampled. When no system accent is provided, the style's own highlight
+    becomes the accent so buttons and selections stay coherent.
+    """
+    base = build_palette(is_dark, accent_color)
+    window_color = _role_color(qpalette, QPalette.ColorRole.Window)
+    if window_color is None:
+        window_color = QColor(base.BASE)
+    window = window_color.name()
+
+    text_color = _role_color(qpalette, QPalette.ColorRole.WindowText)
+    text = (
+        text_color.name()
+        if text_color is not None
+        else PaletteEngine.contrast_text(window)
+    )
+
+    highlight_color = _role_color(qpalette, QPalette.ColorRole.Highlight)
+    sampled_highlight = (
+        highlight_color.name() if highlight_color is not None else base.HIGHLIGHT
+    )
+    placeholder = _role_color(qpalette, QPalette.ColorRole.PlaceholderText)
+    subtext0 = (
+        placeholder.name()
+        if placeholder is not None
+        else PaletteEngine.mix_hex(text, window, 0.55)
+    )
+
+    def lifted(ratio: float) -> str:
+        return PaletteEngine.mix_hex(window, text, ratio)
+
+    def darkened(ratio: float) -> str:
+        return PaletteEngine.mix_hex(window, "#000000", ratio)
+
+    overrides: dict[str, Any] = {
+        "BASE": window,
+        "TEXT": text,
+        "HIGHLIGHT": accent_color or sampled_highlight,
+        "accent_color": accent_color or sampled_highlight,
+        "MANTLE": lifted(0.03),
+        "CRUST": darkened(0.12) if is_dark else window,
+        "SURFACE0": lifted(0.10),
+        "SURFACE1": lifted(0.16),
+        "SURFACE2": lifted(0.22),
+        "OVERLAY0": lifted(0.05),
+        "OVERLAY1": lifted(0.10),
+        "OVERLAY2": lifted(0.16),
+        "DISABLED_FILL": lifted(0.12),
+        "SETTINGS_SURFACE": lifted(0.05),
+        "FRAME_COLOR": darkened(0.35) if is_dark else lifted(0.35),
+        "GRAY": PaletteEngine.mix_hex(text, window, 0.5),
+        "GRAY_DARK": PaletteEngine.mix_hex(text, window, 0.7),
+        "SUBTEXT0": subtext0,
+        "SUBTEXT1": PaletteEngine.mix_hex(text, window, 0.3),
+        "PLACEHOLDER_FG": subtext0,
+        "LIST_BACKGROUND": window,
+        "LIST_ALTERNATE_BACKGROUND": lifted(0.04),
+        "LIST_GRID_COLOR": lifted(0.07),
+        "TOOLTIP_BACKGROUND": lifted(0.08),
+        "TOOLTIP_FOREGROUND": text,
+        "CONSOLE_BG": darkened(0.30) if is_dark else "#ffffff",
+        "CONSOLE_FG": text,
+        "CONSOLE_BORDER": lifted(0.30),
+    }
+    return dataclasses.replace(base, **overrides)
 
 
 def build_native_palette() -> QPalette:
