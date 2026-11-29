@@ -572,6 +572,33 @@ class TestServerModQueryServiceA2SBranches:
         assert "mods" not in result  # stale DZSA cleared
         assert result["details"]["modIds"] == []  # vanilla sentinel
 
+    def test_both_succeeded_syncs_mod_status_with_a2s_truth(
+        self, mod_query_service: ServerModQueryService, mock_a2s_service: MagicMock
+    ) -> None:
+        """A2S result must overwrite a stale API-declared mod_status."""
+        mock_server_info = _mock_server_info()
+        mock_a2s_service.get_full_server_data.return_value = (
+            [],
+            mock_server_info,
+            "A2S",
+        )
+
+        server = _make_server(mod_status="MODDED", mods=["111"])
+        result = mod_query_service.query_and_store_server_mods(server)
+        assert result["mod_status"] == "VANILLA"
+
+        mock_mod = MagicMock(spec=DayzMod)
+        mock_mod.workshop_id = 222
+        mock_a2s_service.get_full_server_data.return_value = (
+            [mock_mod],
+            mock_server_info,
+            "A2S",
+        )
+
+        server = _make_server(mod_status="UNKNOWN", mods=[])
+        result = mod_query_service.query_and_store_server_mods(server)
+        assert result["mod_status"] == "MODDED"
+
     def test_dzsa_stale_mods_replaced_by_a2s_mods(
         self, mod_query_service: ServerModQueryService, mock_a2s_service: MagicMock
     ) -> None:

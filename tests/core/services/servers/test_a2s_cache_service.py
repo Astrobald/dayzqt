@@ -169,6 +169,54 @@ class TestA2SCacheServiceOfflineCache:
         assert svc.get_cached_result("key") == ["mod1"]
         assert svc.is_server_cached_offline("key") is True
 
+    def test_offline_ttl_exponential_backoff(self) -> None:
+        """Each consecutive offline marking doubles the effective TTL."""
+        svc = A2SCacheService(offline_cache_ttl=1)
+        svc.cache_server_offline("key")  # failures=1 -> ttl 1s
+        time.sleep(1.1)
+        assert svc.is_server_cached_offline("key") is False
+
+        svc.cache_server_offline("key")  # failures=2 -> ttl 2s
+        time.sleep(1.1)
+        # Past the base TTL but within the backed-off TTL: still offline.
+        assert svc.is_server_cached_offline("key") is True
+        time.sleep(1.1)
+        assert svc.is_server_cached_offline("key") is False
+
+    def test_offline_backoff_counter_survives_expiry(self) -> None:
+        """The failure counter is kept after entry expiry so backoff grows."""
+        svc = A2SCacheService(offline_cache_ttl=1)
+        svc.cache_server_offline("key")
+        time.sleep(1.1)
+        svc.is_server_cached_offline("key")  # expires the entry
+        svc.cache_server_offline("key")  # failures=2 -> ttl 2s
+        assert svc._offline_failures["key"] == 2
+        time.sleep(1.1)
+        assert svc.is_server_cached_offline("key") is True
+
+    def test_successful_info_resets_offline_backoff(self) -> None:
+        """A fresh INFO response clears the offline entry and counter."""
+        from core.types.a2s_data_classes import ServerInfo
+
+        svc = A2SCacheService(offline_cache_ttl=60)
+        svc.cache_server_offline("key")
+        svc.cache_server_offline("key")
+        assert svc._offline_failures["key"] == 2
+
+        svc.cache_info("key", ServerInfo(protocol=17, name="T", map_name="M"))
+        assert svc.is_server_cached_offline("key") is False
+        assert "key" not in svc._offline_failures
+
+        # Next offline marking restarts the backoff at the base TTL.
+        svc.cache_server_offline("key")
+        assert svc._offline_failures["key"] == 1
+
+    def test_clear_cache_resets_offline_failures(self) -> None:
+        svc = A2SCacheService()
+        svc.cache_server_offline("key")
+        svc.clear_cache()
+        assert "key" not in svc._offline_failures
+
 
 class TestA2SCacheServiceInfoCache:
     """Tests for cached A2S_INFO results."""

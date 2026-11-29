@@ -174,6 +174,14 @@ class ServerModQueryService(QObject):
                 )
                 if mod_ids and not workshop_ids:
                     server["details"]["modMetadataUnavailable"] = True
+                # Keep mod_status in sync with the A2S truth: an empty mod
+                # list is a confirmed vanilla server, a non-empty one is
+                # modded. Without this, a stale API-declared status would
+                # keep hiding the server from "hide modded" filters and
+                # bypass the vanilla fast-path on the next selection.
+                server["mod_status"] = (
+                    ModStatus.MODDED.name if mod_ids else ModStatus.VANILLA.name
+                )
                 # Always keep server["mods"] in sync with A2S truth so
                 # stale API/launcher mods (e.g. 19 mods in the DZSA mapping)
                 # do not override the A2S result in the display formula.

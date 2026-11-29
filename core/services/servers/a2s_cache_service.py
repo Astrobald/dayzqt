@@ -29,7 +29,9 @@ class A2SCacheService:
 
     Features:
     - TTL-based expiration for regular cache (default 300s)
-    - TTL-based expiration for offline cache (default 60s)
+    - TTL-based expiration for offline cache (default 60s) with
+      exponential backoff per server, capped at
+      OFFLINE_CACHE_TTL_MAX_SECONDS
     - LRU eviction when max_size is reached (default 1000 entries)
     - Separate caches for regular queries and offline servers
     - Thread-safe operations using threading.Lock for sync methods
@@ -41,10 +43,14 @@ class A2SCacheService:
         offline_cache_ttl: TTL in seconds for offline cache entries.
         _query_cache: OrderedDict storing cache_key -> (timestamp, result).
         _offline_cache: Dict storing cache_key -> timestamp.
+        _offline_failures: Dict storing cache_key -> consecutive offline
+            marking count, driving the exponential TTL backoff.
         _lock: threading.Lock for thread-safe cache operations.
         _async_lock: asyncio.Lock for async-safe cache operations.
 
     """
+
+    OFFLINE_CACHE_TTL_MAX_SECONDS = 3600
 
     def __init__(
         self,
@@ -66,6 +72,7 @@ class A2SCacheService:
         self._query_cache: OrderedDict[str, tuple[float, list[str]]] = OrderedDict()
         self._info_cache: OrderedDict[str, tuple[float, ServerInfo]] = OrderedDict()
         self._offline_cache: dict[str, float] = {}
+        self._offline_failures: dict[str, int] = {}
         self._lock = threading.Lock()
         self._async_lock = asyncio.Lock()
         logger.debug(
@@ -189,11 +196,36 @@ class A2SCacheService:
                     del self._info_cache[oldest_key]
 
                 self._info_cache[cache_key] = (time.time(), info)
+                # A fresh INFO response proves the server is reachable:
+                # reset its offline state and backoff counter.
+                self._offline_cache.pop(cache_key, None)
+                self._offline_failures.pop(cache_key, None)
             except EXPECTED_ERRORS:
                 pass
 
+    def _offline_ttl_for(self, cache_key: str) -> float:
+        """Effective offline TTL for a server, with exponential backoff.
+
+        Each consecutive offline marking doubles the base TTL, capped at
+        OFFLINE_CACHE_TTL_MAX_SECONDS, so chronically dead servers are
+        re-probed less and less often while transient failures keep the
+        short base TTL.
+        """
+        failures = self._offline_failures.get(cache_key, 1)
+        return float(
+            min(
+                self.offline_cache_ttl * (2 ** max(0, failures - 1)),
+                self.OFFLINE_CACHE_TTL_MAX_SECONDS,
+            )
+        )
+
     def is_server_cached_offline(self, cache_key: str) -> bool:
         """Check if a server is cached as offline (failed to respond).
+
+        The entry stays valid for ``offline_cache_ttl`` multiplied by two
+        per consecutive offline marking, up to
+        ``OFFLINE_CACHE_TTL_MAX_SECONDS``. The failure counter survives
+        entry expiration so the backoff keeps growing across cycles.
 
         Args:
             cache_key: Server identifier (e.g., "ip:port").
@@ -208,8 +240,9 @@ class A2SCacheService:
                     return False
 
                 timestamp = self._offline_cache[cache_key]
-                if time.time() - timestamp > self.offline_cache_ttl:
-                    # Expired - remove
+                if time.time() - timestamp > self._offline_ttl_for(cache_key):
+                    # Expired - remove the entry but keep the failure
+                    # counter so the next marking continues the backoff.
                     del self._offline_cache[cache_key]
                     return False
 
@@ -220,8 +253,9 @@ class A2SCacheService:
     def cache_server_offline(self, cache_key: str) -> None:
         """Mark a server as offline in the cache (failed A2S query).
 
-        Overwrites any existing offline entry with fresh timestamp.
-        Does not affect regular query cache.
+        Overwrites any existing offline entry with fresh timestamp and
+        increments the consecutive failure counter driving the TTL
+        backoff. Does not affect regular query cache.
 
         Args:
             cache_key: Server identifier (e.g., "ip:port").
@@ -229,6 +263,9 @@ class A2SCacheService:
         """
         with self._lock:
             try:
+                self._offline_failures[cache_key] = (
+                    self._offline_failures.get(cache_key, 0) + 1
+                )
                 self._offline_cache[cache_key] = time.time()
                 logger.debug("Server %s marked as offline in cache", cache_key)
             except (
@@ -247,6 +284,7 @@ class A2SCacheService:
                 self._query_cache.clear()
                 self._info_cache.clear()
                 self._offline_cache.clear()
+                self._offline_failures.clear()
                 logger.debug("A2S cache cleared")
             except (
                 AttributeError,
