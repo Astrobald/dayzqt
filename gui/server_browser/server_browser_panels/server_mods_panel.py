@@ -37,7 +37,8 @@ from core.utils.thread_safe_flag import ThreadSafeFlag
 from gui.common.launch_progress_panel import LaunchProgressPanel
 from gui.common.theme_manager import ThemeManager
 from gui.server_browser.server_mods_list_widget import ServerModsListWidget
-from gui.theme.colors import current_palette
+from gui.theme.colors import action_button_color, current_palette
+from gui.theme.palette_engine import PaletteEngine
 
 if TYPE_CHECKING:
     from core.interfaces.mod_interfaces import IModLockService
@@ -135,6 +136,10 @@ class ServerModsPanel(QWidget):
             parent=self,
         )
         self.stack.addWidget(self.progress_panel)
+        if theme_manager is not None:
+            theme_manager.register_theme_change_callback(
+                self.progress_panel._apply_theme_colors
+            )
 
         layout.addWidget(self.stack, 1)
 
@@ -198,18 +203,15 @@ class ServerModsPanel(QWidget):
         self._set_state(LaunchFlowState.NO_SERVER)
 
     def update_theme(self) -> None:
-        """Sync the action button fill with the installed theme.
+        """Re-apply the action-button colors on theme change.
 
-        The button declares no background in the stylesheet, so its fill is the
-        Button role of its palette, painted by the native style. Reading the
-        palette on every theme change keeps the color current.
+        Re-running ``_set_state`` keeps the status colours (red/yellow) for the
+        Stop/Waiting states while refreshing the default fill (accent on Native)
+        for the Play/Connect states. The launch progress panel is refreshed too.
         """
-        colors = current_palette()
-        palette = self.action_button.palette()
-        palette.setColor(QPalette.ColorRole.Button, QColor(colors.PRIMARY))
-        text_color = ThemeManager._contrast_text(colors.PRIMARY)
-        palette.setColor(QPalette.ColorRole.ButtonText, QColor(text_color))
-        self.action_button.setPalette(palette)
+        self._set_state(self._state)
+        with contextlib.suppress(Exception):
+            self.progress_panel._apply_theme_colors()
 
     @property
     def _launch_in_progress(self) -> bool:
@@ -402,13 +404,16 @@ class ServerModsPanel(QWidget):
         """Apply text/tooltip/enabled state to the action button."""
         self._state = state
         button = self.action_button
-        # Reset palette to default theme colors
-        colors = current_palette()
+        # Reset palette to the action-button color (Native follows the accent)
+        color = action_button_color()
         palette = button.palette()
-        palette.setColor(QPalette.ColorRole.Button, QColor(colors.PRIMARY))
-        text_color = ThemeManager._contrast_text(colors.PRIMARY)
+        palette.setColor(QPalette.ColorRole.Button, QColor(color))
+        text_color = ThemeManager._contrast_text(color)
         palette.setColor(QPalette.ColorRole.ButtonText, QColor(text_color))
         button.setPalette(palette)
+        # Paint the default (Play/Connect) fill explicitly so the accent colour
+        # is visible even after a status state cleared the inline stylesheet.
+        button.setStyleSheet(f"background-color: {color}; color: {text_color};")
 
         if state == LaunchFlowState.NO_SERVER:
             button.setText(_("\U0001f3ae Play DayZ"))
@@ -527,9 +532,12 @@ class ServerModsPanel(QWidget):
             stop_color = current_palette().RED
             palette = button.palette()
             palette.setColor(QPalette.ColorRole.Button, QColor(stop_color))
-            text_color = ThemeManager._contrast_text(stop_color)
+            text_color = PaletteEngine.get_contrasting_text_color(QColor(stop_color))
             palette.setColor(QPalette.ColorRole.ButtonText, QColor(text_color))
             button.setPalette(palette)
+            button.setStyleSheet(
+                f"background-color: {stop_color}; color: {text_color};"
+            )
 
         elif state == LaunchFlowState.WAITING:
             button.setText(_("\U000023f3 Waiting DayZ"))
@@ -550,9 +558,12 @@ class ServerModsPanel(QWidget):
             waiting_color = current_palette().YELLOW
             palette = button.palette()
             palette.setColor(QPalette.ColorRole.Button, QColor(waiting_color))
-            text_color = ThemeManager._contrast_text(waiting_color)
+            text_color = PaletteEngine.get_contrasting_text_color(QColor(waiting_color))
             palette.setColor(QPalette.ColorRole.ButtonText, QColor(text_color))
             button.setPalette(palette)
+            button.setStyleSheet(
+                f"background-color: {waiting_color}; color: {text_color};"
+            )
 
         # Degraded mode: Steam-dependent actions are disabled while services
         # are unreachable. The logical state is preserved so the normal
@@ -656,9 +667,14 @@ class ServerModsPanel(QWidget):
                 error_color = current_palette().RED
                 palette = self.action_button.palette()
                 palette.setColor(QPalette.ColorRole.Button, QColor(error_color))
-                text_color = ThemeManager._contrast_text(error_color)
+                text_color = PaletteEngine.get_contrasting_text_color(
+                    QColor(error_color)
+                )
                 palette.setColor(QPalette.ColorRole.ButtonText, QColor(text_color))
                 self.action_button.setPalette(palette)
+                self.action_button.setStyleSheet(
+                    f"background-color: {error_color}; color: {text_color};"
+                )
                 if self.show_launch_progress_checkbox.isChecked():
                     self.stack.setCurrentWidget(self.progress_panel)
         elif self._state == LaunchFlowState.RUNNING and not is_running:

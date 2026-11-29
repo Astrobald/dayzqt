@@ -319,7 +319,7 @@ class TestApplyThemeBrume:
 
     def test_brume_theme_installs_the_brume_palette(self, qapp: QApplication) -> None:
         """Brume resolves to its own blue-grey scheme and fixed accent."""
-        from gui.theme.colors import BRUME_ACCENT, current_palette
+        from gui.theme.colors import current_palette
 
         tm = _make_theme_manager("Brume")
         with (
@@ -330,8 +330,8 @@ class TestApplyThemeBrume:
 
         palette = current_palette()
         assert palette.is_dark is True
-        assert palette.accent_color == BRUME_ACCENT
-        assert palette.HIGHLIGHT == BRUME_ACCENT
+        assert palette.accent_color == FLASH_GREEN
+        assert palette.HIGHLIGHT == FLASH_GREEN
         assert palette.BASE == "#171a21"
 
     def test_brume_theme_paints_the_app_palette(self, qapp: QApplication) -> None:

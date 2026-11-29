@@ -10,7 +10,6 @@ from __future__ import annotations
 import pytest
 
 from gui.theme.colors import (
-    BRUME_ACCENT,
     build_palette,
     current_palette,
     install_palette,
@@ -59,8 +58,8 @@ class TestBrumePalette:
     def test_brume_is_a_dark_blue_grey_scheme(self) -> None:
         palette = build_theme_palette("Brume")
         assert palette.is_dark is True
-        assert palette.accent_color == BRUME_ACCENT
-        assert palette.HIGHLIGHT == BRUME_ACCENT
+        assert palette.accent_color == FLASH_GREEN
+        assert palette.HIGHLIGHT == FLASH_GREEN
         # Steam-anchored surfaces, distinct from the standard dark scheme.
         assert palette.BASE == "#171a21"
         assert palette.BASE != build_palette(True).BASE

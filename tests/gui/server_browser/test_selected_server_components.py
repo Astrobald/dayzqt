@@ -137,7 +137,7 @@ class TestServerDisplayManager:
         display_manager.update_server_display(server_data)
 
         mock_labels["server_name"].setText.assert_called_with(
-            '<a href="https://www.battlemetrics.com/servers/dayz/12345">Test Server</a>'
+            '<a href="https://www.battlemetrics.com/servers/dayz/12345" style="color: #007acc;">Test Server</a>'
         )
         mock_labels["rank"].setText.assert_called_with("#10")
         mock_labels["player_count"].setText.assert_called_with("20/60")

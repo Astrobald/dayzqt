@@ -31,6 +31,10 @@ class ThemePalette:
     SURFACE2 → table item hover background
     OVERLAY0 → OVERLAY0 dark / dialog border
     TEXT     → primary text throughout
+
+    Some fields (``MOD_STATUS_*``, ``MOD_UNUSED_*``, ``PLAYER_*``) have no
+    internal consumer today; they are kept as extension slots so JSON themes
+    can still define them without being rejected by the registry.
     """
 
     is_dark: bool = True
@@ -179,7 +183,7 @@ def build_palette(is_dark: bool, accent_color: str | None = None) -> ThemePalett
         overrides["TEXT"] = "#333333"
         overrides["TEXT_COLOR_GREEN"] = "#2e7d32"
         overrides["TEXT_COLOR_RED"] = "#c62828"
-        overrides["TEXT_COLOR_ORANGE"] = "#ef6c00"
+        overrides["TEXT_COLOR_ORANGE"] = "#e65100"
         overrides["MOD_STATUS_RELIC"] = "#ce93d8"
         overrides["MOD_STATUS_INSTALLED"] = "#66bb6a"
         overrides["MOD_UNUSED_BG"] = None
@@ -190,7 +194,7 @@ def build_palette(is_dark: bool, accent_color: str | None = None) -> ThemePalett
         overrides["TOOLTIP_FOREGROUND"] = "#000000"
         overrides["SURFACE0"] = "#dbdbdb"
         overrides["DISABLED_FILL"] = "#f5f5f5"
-        overrides["SURFACE1"] = "#f8f8f8"
+        overrides["SURFACE1"] = "#e0e0e0"
         overrides["SURFACE2"] = "#f2f2f4"
         overrides["OVERLAY0"] = "#f5f5f5"
         overrides["OVERLAY1"] = "#eeeeee"
@@ -217,32 +221,8 @@ def build_palette(is_dark: bool, accent_color: str | None = None) -> ThemePalett
         overrides["PLAYER_HIDDEN_NAME_COLOR"] = None
     if accent_color:
         overrides["HIGHLIGHT"] = accent_color
-        color_hex = accent_color.lstrip("#")
-        r = int(color_hex[0:2], 16) / 255.0
-        g = int(color_hex[2:4], 16) / 255.0
-        b = int(color_hex[4:6], 16) / 255.0
-        luminance = 0.299 * r + 0.587 * g + 0.114 * b
-        if is_dark and luminance > 0.6:
-            overrides["TEXT_COLOR_ORANGE"] = accent_color
-        else:
-            if not is_dark and luminance < 0.4:
-                overrides["GRAY_DARK"] = accent_color
-                overrides["TEXT_COLOR_ORANGE"] = accent_color
-    else:
-        if is_dark:
-            overrides["PRIMARY"] = "#007acc"
-        else:
-            overrides["PRIMARY"] = "#8bb158"
     return ThemePalette(is_dark=is_dark, accent_color=accent_color, **overrides)
 
-
-#: Accent colour of the Brume theme, taken from the Steam client. The Brume
-#: palette itself is data-driven: it lives in
-#: ``gui/resources/themes/brume.json`` and is resolved through
-#: :mod:`gui.theme.theme_registry`. This constant marks the one theme whose
-#: ``PRIMARY`` button colour differs from its accent, so the stylesheet
-#: builder keeps its primary button on ``PRIMARY``.
-BRUME_ACCENT: str = "#2b6cb0"
 
 _current: ThemePalette = ThemePalette()
 
@@ -275,3 +255,19 @@ def install_highlight(color: str) -> None:
     """Install the accent colour used for selections and focus rings."""
     global _current
     _current = replace(_current, HIGHLIGHT=color)
+
+
+#: Fixed fill colour shared by the right-panel action button and global progress bars.
+ACTION_BUTTON_COLOR: str = "#007acc"
+
+
+def action_button_color() -> str:
+    """Return the fill colour for the right-panel action button and progress bars.
+
+    Palettes declaring an ``accent_color`` use it; every other theme uses
+    the fixed :data:`ACTION_BUTTON_COLOR`.
+    """
+    palette = current_palette()
+    if palette.accent_color is not None:
+        return palette.accent_color
+    return ACTION_BUTTON_COLOR

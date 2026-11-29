@@ -77,11 +77,15 @@ class ServerDisplayManager(IServerDisplayManager):
         self.time_label = time_label
         self.preferences_controller = preferences_controller
         self.a2s_query_service = a2s_query_service
+        self._current_server: dict[str, Any] | None = None
+        self._current_rank: int | None = None
 
     def update_server_display(
         self, server: dict[str, Any], display_rank: int | None = None
     ) -> None:
         """Update all display elements with server information."""
+        self._current_server = server
+        self._current_rank = display_rank
         ServerDisplayFormatter.update_server_name(self.server_name_label, server)
         ServerDisplayFormatter.update_rank(self.rank_label, server, display_rank)
         ServerDisplayFormatter.update_player_count(self.player_count_label, server)
@@ -135,22 +139,32 @@ class ServerDisplayManager(IServerDisplayManager):
 
     def update_theme(self) -> None:
         """Update colors when theme changes."""
-        # Get current server data from preferences
-        current_server_id = self.preferences_controller.get("server_id")
-        current_server_name = self.preferences_controller.get("server_name")
+        if self._current_server is not None:
+            # Regenerate the server name label so the link picks up the new
+            # accent colour (rich-text links do not react to a stylesheet alone).
+            ServerDisplayFormatter.update_server_name(
+                self.server_name_label, self._current_server
+            )
+            server_data = self._current_server
+        else:
+            current_server_id = self.preferences_controller.get("server_id")
+            current_server_name = self.preferences_controller.get("server_name")
 
-        if not (current_server_id and current_server_name):
-            return
+            if not (current_server_id and current_server_name):
+                return
 
-        # Create minimal server data for color update
-        server_data = {
-            "id": current_server_id,
-            "name": current_server_name,
-            "vac": self.preferences_controller.get("server_vac"),
-            "password": self.preferences_controller.get("server_passworded"),
-            "ping": self.preferences_controller.get("server_ping"),
-            "status": self.preferences_controller.get("server_status"),
-        }
+            server_data = {
+                "id": current_server_id,
+                "name": current_server_name,
+                "vac": self.preferences_controller.get("server_vac"),
+                "password": self.preferences_controller.get("server_passworded"),
+                "ping": self.preferences_controller.get("server_ping"),
+                "status": self.preferences_controller.get("server_status"),
+            }
+
+            ServerDisplayFormatter.update_server_name(
+                self.server_name_label, server_data
+            )
 
         palette = current_palette()
         ServerThemeColorManager.update_vac_color(

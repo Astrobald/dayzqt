@@ -20,7 +20,6 @@ from gui.server_browser.server_browser_panels import (
 )
 from gui.theme.colors import (
     build_palette,
-    current_palette,
     install_palette,
 )
 from gui.theme.theme_registry import build_theme_palette
@@ -90,13 +89,13 @@ class TestInitialState:
 class TestActionButtonPalette:
     """The action button fill follows the installed theme."""
 
-    def test_button_fill_uses_theme_primary(
+    def test_button_fill_uses_fixed_action_color(
         self, panel: ServerModsPanel, qapp: QApplication
     ) -> None:
         qapp.setStyleSheet("")
         role = QPalette.ColorRole.Button
         actual = panel.action_button.palette().color(role).name()
-        assert actual == QColor(current_palette().PRIMARY).name()
+        assert actual == QColor("#007acc").name()
 
     def test_button_fill_resyncs_on_theme_change(self, panel: ServerModsPanel) -> None:
         install_palette(build_theme_palette("Brume"))
@@ -104,7 +103,7 @@ class TestActionButtonPalette:
             panel.update_theme()
             role = QPalette.ColorRole.Button
             actual = panel.action_button.palette().color(role).name()
-            assert actual == QColor(current_palette().PRIMARY).name()
+            assert actual == QColor("#7cb342").name()
         finally:
             install_palette(build_palette(True, None))
 

@@ -14,7 +14,7 @@ from pathlib import Path
 from PyQt6.QtGui import QColor
 
 from core.utils.safe_logging import get_safe_logger
-from gui.theme.colors import BRUME_ACCENT, current_palette
+from gui.theme.colors import action_button_color, current_palette
 from gui.theme.palette_engine import PaletteEngine
 from gui.theme.palette_factory import input_surface
 
@@ -197,7 +197,7 @@ class ThemeStylesheetBuilder:
             # Buttons
             # The primary button has no QSS background: its fill is the Button
             # role of the widget palette, painted by the native style.
-            "{primary_text_color}": PaletteEngine.contrast_text(primary),
+            "{primary_text_color}": PaletteEngine.contrast_text(action_button_color()),
             "{secondary_color}": secondary,
             "{secondary_hover_color}": PaletteEngine.mix_hex(secondary, text, 0.25),
             "{secondary_hover_border}": PaletteEngine.mix_hex(secondary, text, 0.45),
@@ -317,11 +317,6 @@ class ThemeStylesheetBuilder:
         primary = (
             colors.HIGHLIGHT if colors.accent_color is not None else colors.PRIMARY
         )
-        # Brume uses PRIMARY (flash green) for the primary button, not HIGHLIGHT
-        # (Steam blue). This keeps the "Play DayZ" button green while preserving
-        # the blue accent for selection/focus rings via the Qt palette.
-        if colors.accent_color == BRUME_ACCENT:
-            primary = colors.PRIMARY
         return {
             "primary": primary,
             "secondary": colors.SECONDARY,

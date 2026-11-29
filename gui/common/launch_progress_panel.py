@@ -181,7 +181,7 @@ class LaunchProgressPanel(QWidget):
 
     def _apply_theme_colors(self) -> None:
         """Match the action button: primary fill with contrast text."""
-        apply_primary_progress_colors(self.progress_bar, current_palette().PRIMARY)
+        apply_primary_progress_colors(self.progress_bar)
 
     def _set_progress_text(self, text: str) -> None:
         """Set both the progress bar format and tooltip to the same text.

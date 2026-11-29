@@ -213,7 +213,7 @@ class ModTableBuilder:
         # the action button colors: primary fill, contrast text.
         parent.progress_bar = QProgressBar()
         parent.progress_bar.setVisible(False)
-        apply_primary_progress_colors(parent.progress_bar, parent._palette.PRIMARY)
+        apply_primary_progress_colors(parent.progress_bar)
         layout.addWidget(parent.progress_bar)
 
         layout.addWidget(parent.mod_table, 1)

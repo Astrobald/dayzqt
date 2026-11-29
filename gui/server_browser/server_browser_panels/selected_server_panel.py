@@ -56,6 +56,11 @@ class SelectedServerPanel(QWidget):
         )
         layout.addWidget(self.widget)
 
+        # Keep the Battlemetrics link colour in sync with theme changes.
+        display_manager = getattr(self.widget, "display_manager", None)
+        if display_manager is not None:
+            theme_manager.register_theme_change_callback(display_manager.update_theme)
+
     def update_selected_server(self, server: dict[str, Any], display_rank: Any) -> None:
         """Update the selected server."""
         self.widget.update_selected_server(server, display_rank)

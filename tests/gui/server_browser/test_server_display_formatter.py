@@ -20,7 +20,7 @@ class TestUpdateServerName:
         }
         ServerDisplayFormatter.update_server_name(label, server)
         label.setText.assert_called_once_with(
-            '<a href="https://www.battlemetrics.com/servers/dayz/12345">Test Server</a>'
+            '<a href="https://www.battlemetrics.com/servers/dayz/12345" style="color: #007acc;">Test Server</a>'
         )
 
     def test_with_steam_id_and_ip_port(self) -> None:
@@ -34,7 +34,7 @@ class TestUpdateServerName:
         }
         ServerDisplayFormatter.update_server_name(label, server)
         label.setText.assert_called_once_with(
-            '<a href="https://www.battlemetrics.com/servers/dayz/192.168.1.1:2302">Test Server</a>'
+            '<a href="https://www.battlemetrics.com/servers/dayz/192.168.1.1:2302" style="color: #007acc;">Test Server</a>'
         )
 
     def test_with_steam_id_no_ip_port(self) -> None:
@@ -56,7 +56,7 @@ class TestUpdateServerName:
         }
         ServerDisplayFormatter.update_server_name(label, server)
         label.setText.assert_called_once_with(
-            '<a href="https://www.battlemetrics.com/servers/dayz/12345">Test Server</a>'
+            '<a href="https://www.battlemetrics.com/servers/dayz/12345" style="color: #007acc;">Test Server</a>'
         )
 
     def test_with_no_id(self) -> None:
@@ -78,7 +78,7 @@ class TestUpdateServerName:
         ServerDisplayFormatter.update_server_name(label, server)
         label.setText.assert_called_once_with(
             '<a href="https://www.battlemetrics.com/servers/dayz/'
-            '1&quot;&gt;&lt;img src=x onerror=alert(1)&gt;">Test Server</a>'
+            '1&quot;&gt;&lt;img src=x onerror=alert(1)&gt;" style="color: #007acc;">Test Server</a>'
         )
 
     def test_ip_port_url_fields_are_html_escaped(self) -> None:
@@ -93,7 +93,7 @@ class TestUpdateServerName:
         ServerDisplayFormatter.update_server_name(label, server)
         label.setText.assert_called_once_with(
             '<a href="https://www.battlemetrics.com/servers/dayz/'
-            '1.2.3.4&quot;&gt;&lt;svg onload=alert(1)&gt;:2302">'
+            '1.2.3.4&quot;&gt;&lt;svg onload=alert(1)&gt;:2302" style="color: #007acc;">'
             "Test Server</a>"
         )
 

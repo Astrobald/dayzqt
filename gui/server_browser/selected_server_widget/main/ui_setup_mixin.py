@@ -99,6 +99,10 @@ class UISetupMixin(SelectedServerWidgetBase):
         if self.actions_frame:
             self.actions_frame.setStyleSheet("")
 
+        # Refresh the Battlemetrics link colour (and other theme-driven labels).
+        if self.display_manager is not None:
+            self.display_manager.update_theme()
+
     def update_theme(self) -> None:
         """Update widget appearance when theme changes."""
         logger.info(
@@ -108,6 +112,10 @@ class UISetupMixin(SelectedServerWidgetBase):
         # Clear any custom stylesheet - use native Qt styling for buttons
         if self.actions_frame:
             self.actions_frame.setStyleSheet("")
+
+        # Refresh the Battlemetrics link colour (and other theme-driven labels).
+        if self.display_manager is not None:
+            self.display_manager.update_theme()
 
     def _display_initial_server_data(
         self, server: dict[str, Any], display_rank: int | None

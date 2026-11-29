@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import QLabel
 from core.i18n import _
 from core.interfaces.infrastructure_interfaces import IPreferencesController
 from core.utils.server_perspective import resolve_perspective
-from gui.theme.colors import ThemePalette, current_palette
+from gui.theme.colors import ThemePalette, action_button_color, current_palette
 
 from .input_validator import InputValidator
 from .server_flags import is_server_passworded
@@ -41,7 +41,7 @@ class ServerDisplayFormatter:
                 f"https://www.battlemetrics.com/servers/dayz/{battlemetrics_id}",
                 quote=True,
             )
-            link_text = f'<a href="{url}">{server_name}</a>'
+            link_text = f'<a href="{url}" style="color: {action_button_color()};">{server_name}</a>'
         elif server_id:
             if str(server_id).startswith("steam_") or str(server_id).startswith(
                 "dzsa_"
@@ -55,7 +55,7 @@ class ServerDisplayFormatter:
                         f"{server_ip}:{server_port}",
                         quote=True,
                     )
-                    link_text = f'<a href="{url}">{server_name}</a>'
+                    link_text = f'<a href="{url}" style="color: {action_button_color()};">{server_name}</a>'
                 else:
                     link_text = server_name
             else:
@@ -63,7 +63,7 @@ class ServerDisplayFormatter:
                     f"https://www.battlemetrics.com/servers/dayz/{server_id}",
                     quote=True,
                 )
-                link_text = f'<a href="{url}">{server_name}</a>'
+                link_text = f'<a href="{url}" style="color: {action_button_color()};">{server_name}</a>'
         else:
             link_text = server_name
 

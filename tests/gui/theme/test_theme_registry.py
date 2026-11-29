@@ -234,7 +234,7 @@ class TestThemeRegistry:
         assert definition.is_dark is True
         palette = definition.build_palette()
         assert palette.BASE == "#171a21"
-        assert palette.HIGHLIGHT == "#2b6cb0"
+        assert palette.HIGHLIGHT == "#7cb342"
         assert palette.PRIMARY == "#7cb342"
 
     def test_build_theme_palette_raises_on_unknown(self, theme_dir: Path) -> None:
