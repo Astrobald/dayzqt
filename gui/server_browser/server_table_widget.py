@@ -5,10 +5,10 @@ from __future__ import annotations
 import contextlib
 from typing import Any
 
-from PyQt6.QtCore import QCoreApplication, QModelIndex, Qt
+from PyQt6.QtCore import QModelIndex, Qt
 from PyQt6.QtCore import pyqtSignal as Signal
 from PyQt6.QtCore import pyqtSlot as Slot
-from PyQt6.QtGui import QBrush, QCloseEvent, QColor, QPalette
+from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import (
     QApplication,
     QHeaderView,
@@ -26,7 +26,7 @@ from core.interfaces.infrastructure_interfaces import (
     IPreferencesController,
     IServerManagerService,
 )
-from gui.theme.colors import ThemePalette, current_palette
+from gui.common.theme_manager import IThemeManager
 
 from .selected_server_cache import ISelectedServerCache, SelectedServerCache
 from .server_table_model import ServerTableModel
@@ -47,19 +47,17 @@ class ServerTableWidget(QWidget):  # pylint: disable=too-many-instance-attribute
         self,
         preferences_controller: IPreferencesController,
         server_manager_service: IServerManagerService,
-        theme_manager: Any = None,
+        theme_manager: IThemeManager,
         parent: QWidget | None = None,
         headers: list[str] | None = None,
         mods_cache: ISelectedServerCache | None = None,
-        palette: ThemePalette | None = None,
         country_resolver: ICountryResolver | None = None,
     ) -> None:
         """Initialize the ServerTableWidget."""
-        self._palette = palette if palette is not None else current_palette()
         super().__init__(parent)
         self.preferences_controller = preferences_controller
         self.server_manager_service = server_manager_service
-        self._theme_manager = theme_manager or self._resolve_theme_manager()
+        self._theme_manager = theme_manager
         self._mods_cache: ISelectedServerCache = mods_cache or SelectedServerCache()
         self._country_resolver = country_resolver
         self._servers: list[dict[str, Any]] = []
@@ -78,79 +76,13 @@ class ServerTableWidget(QWidget):  # pylint: disable=too-many-instance-attribute
         self._sort_column = -1
         self._sort_ascending = True
 
-        # Pre-calculate styles
-        self._init_styles()
-
         # Register for theme changes
         self._theme_manager.register_theme_change_callback(self.refresh_styles)
 
         self._setup_ui()
 
-    def _resolve_theme_manager(self) -> Any:
-        """Resolve the theme manager from preferences or create local instance."""
-        from gui.common.theme_manager import ThemeManager
-
-        return ThemeManager(self.preferences_controller)
-
-    def _init_styles(self) -> None:
-        """Initialize and cache style objects to avoid recreation."""
-        # Get theme colors for highlighting
-        theme_manager = self._theme_manager
-
-        # Get primary color from theme
-        primary_color = theme_manager.get_primary_color()
-
-        # Use theme's primary color with transparency for favorites
-        if primary_color:
-            self._fav_bg_brush = QBrush(
-                QColor(
-                    primary_color.red(), primary_color.green(), primary_color.blue(), 50
-                )
-            )
-            self._fav_fg_brush = None
-        else:
-            # Use semantic colors for native theme or fallback
-            if (fav_bg := self._palette.SERVER_LIST_FAVORITE_BG) is not None:
-                self._fav_bg_brush = QBrush(
-                    QColor(
-                        int(fav_bg[0]), int(fav_bg[1]), int(fav_bg[2]), int(fav_bg[3])
-                    )
-                )
-            else:
-                # Use system "selected" color for native theme
-                app: QCoreApplication | None = QApplication.instance()
-                if app and isinstance(app, QApplication):
-                    # Use a lighter version of the system highlight color
-                    highlight_color = app.palette().color(QPalette.ColorRole.Highlight)
-                    self._fav_bg_brush = QBrush(
-                        QColor(
-                            highlight_color.red(),
-                            highlight_color.green(),
-                            highlight_color.blue(),
-                            50,  # Low opacity for subtle highlighting
-                        )
-                    )
-                else:
-                    # Fallback to a light blue
-                    self._fav_bg_brush = QBrush(QColor("#6cabcd66"))
-
-            if (fav_fg := self._palette.SERVER_LIST_FAVORITE_FG) is not None:
-                self._fav_fg_brush = QBrush(
-                    QColor(int(fav_fg[0]), int(fav_fg[1]), int(fav_fg[2]))
-                )
-            else:
-                # Use system default text color for native theme
-                self._fav_fg_brush = QBrush(QColor("#ffffff"))
-
-        self._default_bg_brush = QBrush()
-        self._default_fg_brush = QBrush()
-
     def refresh_styles(self) -> None:
         """Refresh styles when theme changes in real-time."""
-        self._palette = current_palette()
-        # Re-initialize styles with current theme
-        self._init_styles()
-
         # Update model's theme colors
         if hasattr(self, "server_model"):
             self.server_model.refresh_theme_colors()

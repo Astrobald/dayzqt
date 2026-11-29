@@ -175,7 +175,7 @@ class TestPopulateWithDataAppliesSort:
     def _make_widget(self, qapp: QApplication) -> ServerModsListWidget:
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_populate_with_data_sorts_mods(self, qapp: QApplication) -> None:
@@ -248,7 +248,7 @@ class TestSortIsAppliedEvenWithEmptyGroups:
     def _make_widget(self, qapp: QApplication) -> ServerModsListWidget:
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_only_installed(self, qapp: QApplication) -> None:
@@ -469,7 +469,7 @@ class TestClearTableOnServerSwitch:
     def _make_widget(self, qapp: QApplication) -> ServerModsListWidget:
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_clear_table_empties_rows(self, qapp: QApplication) -> None:
@@ -681,7 +681,7 @@ class TestPopulateWithDataTooltips:
     def _make_widget(self, qapp: QApplication) -> ServerModsListWidget:
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_populate_with_file_size_and_time(self, qapp: QApplication) -> None:
@@ -820,7 +820,7 @@ class TestPopulateFallbackSchema:
     def _make_widget(self, qapp: QApplication) -> ServerModsListWidget:
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_current_mods_matches_displayed_schema(self, qapp: QApplication) -> None:
@@ -873,7 +873,7 @@ class TestFetchSingleImageErrors:
     def _builder(self, qapp: QApplication) -> Any:
         with patch("core.utils.cache_events.CacheEvents"):
             widget = ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
         return widget._table_builder
 
@@ -926,7 +926,7 @@ class TestVerticalHeaderHidden:
         on empty tables, so row numbers stayed visible."""
         with patch("core.utils.cache_events.CacheEvents"):
             widget = ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
         header = widget.mod_table.verticalHeader()
         assert header is not None

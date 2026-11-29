@@ -63,14 +63,14 @@ class TestFetchPreviewImages:
     @pytest.mark.asyncio
     async def test_empty_mod_data(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         await widget._fetch_preview_images([])
 
     @pytest.mark.asyncio
     async def test_mods_without_preview_url(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         mod_data = [
             {"mod_id": "123", "mod_name": "Test Mod 1"},
@@ -103,7 +103,7 @@ class TestFetchPreviewImages:
             return fake_response
 
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         mod_data = [
             {
@@ -121,7 +121,7 @@ class TestFetchPreviewImages:
     @pytest.mark.asyncio
     async def test_network_error_handling(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         mod_data = [
             {
@@ -146,7 +146,7 @@ class TestFetchSingleImageWithSession:
     @pytest.mark.asyncio
     async def test_missing_preview_url(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         mod = {"mod_id": "123", "mod_name": "Test Mod"}
         session = MagicMock()
@@ -160,7 +160,7 @@ class TestFetchSingleImageWithSession:
         import base64
 
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
 
         mod = {
@@ -199,7 +199,7 @@ class TestFetchSingleImageWithSession:
     @pytest.mark.asyncio
     async def test_network_error(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
 
         mod = {
@@ -221,7 +221,7 @@ class TestFetchSingleImageWithSession:
     async def test_non_200_status_skips_image(self, qapp: QApplication) -> None:
         """HTTP error bodies must not be embedded as preview data URIs."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
 
         mod = {
@@ -256,7 +256,7 @@ class TestCreateMessageBox:
 
     def test_create_message_box(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
 
         msg_box = widget._create_message_box(
@@ -273,7 +273,7 @@ class TestCreateMessageBox:
 
     def test_create_message_box_with_custom_buttons(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
 
         msg_box = widget._create_message_box(
@@ -295,13 +295,13 @@ class TestIsValidPreviewUrl:
 
     def test_valid_http_url(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         assert widget._is_valid_preview_url("http://steamcommunity.com/file") is True
 
     def test_valid_https_url(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         assert (
             widget._is_valid_preview_url(
@@ -312,7 +312,7 @@ class TestIsValidPreviewUrl:
 
     def test_valid_cdn_url(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         assert (
             widget._is_valid_preview_url(
@@ -323,13 +323,13 @@ class TestIsValidPreviewUrl:
 
     def test_invalid_scheme_ftp(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         assert widget._is_valid_preview_url("ftp://steamcommunity.com/file") is False
 
     def test_invalid_scheme_javascript(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         assert widget._is_valid_preview_url("javascript:alert('xss')") is False
 
@@ -340,7 +340,7 @@ class TestIsValidPreviewUrl:
         pass validation or tool-tip images silently disappear.
         """
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         for url in (
             "https://shared.cloudflare.steamstatic.com/store_item_assets/x.jpg",
@@ -353,7 +353,7 @@ class TestIsValidPreviewUrl:
     def test_lookalike_domain_rejected(self, qapp: QApplication) -> None:
         """Suffix matching must not accept foreign TLDs / inject hosts."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         assert (
             widget._is_valid_preview_url(
@@ -368,13 +368,13 @@ class TestIsValidPreviewUrl:
 
     def test_invalid_domain(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         assert widget._is_valid_preview_url("https://malicious.com/image.jpg") is False
 
     def test_ssrf_attack_attempt(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         assert (
             widget._is_valid_preview_url("http://169.254.169.254/latest/meta-data")
@@ -383,7 +383,7 @@ class TestIsValidPreviewUrl:
 
     def test_malformed_url(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         assert widget._is_valid_preview_url("not-a-valid-url") is False
 
@@ -393,7 +393,7 @@ class TestAutoRefresh:
 
     def test_refresh_after_external_install_callback(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123", "456"]
 
@@ -407,7 +407,7 @@ class TestAutoRefresh:
 
     def test_refresh_after_external_delete_callback(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123", "456"]
 
@@ -421,7 +421,7 @@ class TestAutoRefresh:
 
     def test_refresh_mod_list_after_operation(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123", "456"]
         widget.mod_info_manager = MagicMock()
@@ -440,7 +440,7 @@ class TestAutoRefresh:
         self, qapp: QApplication
     ) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = []
         widget.mod_info_manager = MagicMock()
@@ -460,7 +460,7 @@ class TestDeleteModRefresh:
         self, qapp: QApplication
     ) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123", "456"]
         widget.mod_info_manager = MagicMock()
@@ -488,7 +488,7 @@ class TestDeleteModRefresh:
         "\u2713 Installed" for a mod that is no longer on disk (stale indicator).
         """
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123", "456"]
         widget.mod_info_manager = MagicMock()
@@ -512,7 +512,7 @@ class TestDeleteModRefresh:
         self, mock_single_shot: MagicMock, qapp: QApplication
     ) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123"]
         external = MagicMock()
@@ -537,7 +537,7 @@ class TestInstallModRefresh:
         """Regression: per-row install button must not AttributeError on
         parent.setup_install_progress (it lives on ModOperations)."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123"]
         widget.on_install_update_mod = None
@@ -568,7 +568,7 @@ class TestInstallModRefresh:
         self, qapp: QApplication
     ) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123", "456"]
         mod_controller = MagicMock()
@@ -592,7 +592,7 @@ class TestInstallModRefresh:
         self, qapp: QApplication
     ) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123", "456"]
         widget.mod_info_manager = MagicMock()
@@ -616,7 +616,7 @@ class TestInstallModRefresh:
         self, qapp: QApplication
     ) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123", "456"]
         widget.mod_info_manager = MagicMock()
@@ -636,7 +636,7 @@ class TestInstallModRefresh:
         self, qapp: QApplication
     ) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = []
         widget.mod_info_manager = MagicMock()
@@ -661,7 +661,7 @@ class TestInstallModRefresh:
         self, mock_single_shot: MagicMock, qapp: QApplication
     ) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["123"]
         external = MagicMock()
@@ -683,7 +683,7 @@ class TestCompletionMessageAccuracy:
 
     def _make_widget(self) -> ServerModsListWidget:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["1", "2", "3", "4", "5"]
         widget._current_mods = [
@@ -893,7 +893,7 @@ class TestRepairRecentMods:
     @staticmethod
     def _make_widget(mods: list[dict[str, Any]]) -> ServerModsListWidget:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mods = mods
         return widget
@@ -1118,7 +1118,7 @@ class TestRepairRecentMods:
         self, qapp: QApplication
     ) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         controller = MagicMock()
         controller.repair_server_mods = AsyncMock(
@@ -1142,7 +1142,7 @@ class TestRepairRecentMods:
     @pytest.mark.asyncio
     async def test_async_repair_mods_error_path(self, qapp: QApplication) -> None:
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         controller = MagicMock()
         controller.repair_server_mods = AsyncMock(side_effect=RuntimeError("boom"))
@@ -1167,7 +1167,7 @@ class TestActionsWidgetParenting:
     def _make_widget(self, qapp: QApplication) -> "ServerModsListWidget":
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_action_containers_are_not_top_level_windows(
@@ -1243,7 +1243,7 @@ class TestRefreshCancellation:
     def _make_widget(self, qapp: QApplication) -> "ServerModsListWidget":
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_refresh_enqueues_event(self, qapp: QApplication) -> None:
@@ -1316,7 +1316,7 @@ class TestActorExclusion:
     def _make_widget(self, qapp: QApplication) -> "ServerModsListWidget":
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     @pytest.mark.asyncio
@@ -1424,7 +1424,7 @@ class TestFetchCancellation:
     def _make_widget(self, qapp: QApplication) -> "ServerModsListWidget":
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     @pytest.mark.asyncio
@@ -1471,7 +1471,7 @@ class TestAllModsCacheLifecycle:
     def _make_widget(self, qapp: QApplication) -> "ServerModsListWidget":
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_update_mods_without_details_clears_all_mods(
@@ -1542,7 +1542,7 @@ class TestThemeChangeNoDuplication:
     def _make_widget(self, qapp: QApplication) -> ServerModsListWidget:
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_theme_change_does_not_duplicate_current_mods(
@@ -1723,7 +1723,7 @@ class TestModCountSignal:
     def _make_widget(self, qapp: QApplication) -> "ServerModsListWidget":
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     def test_update_mods_emits_count(self, qapp: QApplication) -> None:
@@ -1793,7 +1793,7 @@ class TestFallbackAndClearSignals:
     def _make_widget(self, qapp: QApplication) -> ServerModsListWidget:
         with patch("core.utils.cache_events.CacheEvents"):
             return ServerModsListWidget(
-                MagicMock(), MagicMock(), MagicMock(), MagicMock()
+                MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
             )
 
     @pytest.mark.asyncio
@@ -1896,7 +1896,9 @@ class TestServicesAvailability:
     """Degraded mode disables per-mod install/update buttons."""
 
     def _make_widget(self, qapp: QApplication) -> ServerModsListWidget:
-        return ServerModsListWidget(MagicMock(), MagicMock(), MagicMock(), MagicMock())
+        return ServerModsListWidget(
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
+        )
 
     def test_install_buttons_disabled_and_restored(self, qapp: QApplication) -> None:
         widget = self._make_widget(qapp)
@@ -1949,7 +1951,7 @@ class TestUpdateModsEmptyStates:
     def test_metadata_unavailable_with_missing_ids(self, qapp: QApplication) -> None:
         """A2S without workshop IDs shows the metadata-unavailable state."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         server = {
             "details": {
@@ -1965,7 +1967,7 @@ class TestUpdateModsEmptyStates:
     def test_metadata_unavailable_without_missing_ids(self, qapp: QApplication) -> None:
         """Same state without the missing-IDs note."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         server = {
             "details": {
@@ -1991,7 +1993,7 @@ class TestActorLoop:
         )
 
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget.mod_info_manager = MagicMock()
         widget._table_builder = MagicMock()
@@ -2019,7 +2021,7 @@ class TestActorLoop:
     async def test_actor_crash_reraises(self, qapp: QApplication) -> None:
         """Unexpected actor errors are logged and re-raised."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._event_queue.put_nowait(RefreshEvent.from_list(["m1"], False, "x"))
         cast(Any, widget)._do_refresh = AsyncMock(side_effect=ValueError("boom"))
@@ -2030,7 +2032,7 @@ class TestActorLoop:
     async def test_actor_crash_rearms_actor(self, qapp: QApplication) -> None:
         """A crashed actor resets _actor_started so a later request restarts it."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._actor_started = True
         widget._event_queue.put_nowait(RefreshEvent.from_list(["m1"], False, "x"))
@@ -2045,7 +2047,7 @@ class TestActorLoop:
     ) -> None:
         """Failed task creation must not latch _actor_started."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         with patch(
             "gui.server_browser.server_mods_list_widget.main.safe_create_task",
@@ -2064,7 +2066,7 @@ class TestActorLoop:
     async def test_do_refresh_cancelled_reraises(self, qapp: QApplication) -> None:
         """CancelledError inside _do_refresh propagates."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget.mod_info_manager = MagicMock()
         widget.mod_info_manager.create_server_mods_data = AsyncMock(
@@ -2078,7 +2080,7 @@ class TestSearchAndTheme:
     def test_search_changed_filters_mods(self, qapp: QApplication) -> None:
         """Typing in the search box filters the populated table."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._all_mods = [
             {"mod_name": "Alpha Mod"},
@@ -2093,7 +2095,7 @@ class TestSearchAndTheme:
     def test_search_changed_empty_restores_all(self, qapp: QApplication) -> None:
         """Clearing the search restores the full list."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._all_mods = [{"mod_name": "Alpha Mod"}]
         widget._table_builder = MagicMock()
@@ -2105,7 +2107,7 @@ class TestSearchAndTheme:
     def test_search_changed_no_mods_noop(self, qapp: QApplication) -> None:
         """Search with no loaded mods does nothing."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._all_mods = []
         widget._table_builder = MagicMock()
@@ -2115,7 +2117,7 @@ class TestSearchAndTheme:
     def test_update_empty_state_colors(self, qapp: QApplication) -> None:
         """Theme refresh restyles the empty-state labels."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._update_empty_state_colors()
         assert widget.empty_description.styleSheet()
@@ -2123,7 +2125,7 @@ class TestSearchAndTheme:
     def test_update_theme_delegates(self, qapp: QApplication) -> None:
         """update_theme runs the theme-change handler."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         theme_mock = MagicMock()
         cast(Any, widget)._on_theme_changed = theme_mock
@@ -2137,7 +2139,7 @@ class TestLifecycleAndDelegates:
         from PyQt6.QtGui import QCloseEvent
 
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         actor = MagicMock()
         actor.done.return_value = False
@@ -2148,7 +2150,7 @@ class TestLifecycleAndDelegates:
     def test_stop_spinner_timer_active(self, qapp: QApplication) -> None:
         """An active spinner timer is stopped."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         timer = MagicMock()
         timer.isActive.return_value = True
@@ -2159,7 +2161,7 @@ class TestLifecycleAndDelegates:
     def test_advance_spinner_frame_without_icon(self, qapp: QApplication) -> None:
         """Missing empty_icon makes the spinner advance a no-op."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         object.__delattr__(widget, "empty_icon")
         widget._advance_spinner_frame()  # must not raise
@@ -2167,7 +2169,7 @@ class TestLifecycleAndDelegates:
     def test_advance_spinner_frame_cycles(self, qapp: QApplication) -> None:
         """The spinner icon cycles through its frames."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._advance_spinner_frame()
         assert widget.empty_icon.text() == widget._SPINNER_FRAMES[1]
@@ -2175,7 +2177,7 @@ class TestLifecycleAndDelegates:
     def test_show_no_updates_message(self, qapp: QApplication) -> None:
         """Delegates to the progress handlers."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._progress_handlers = MagicMock()
         widget._show_no_updates_message()
@@ -2184,7 +2186,7 @@ class TestLifecycleAndDelegates:
     def test_populate_table_fallback(self, qapp: QApplication) -> None:
         """_populate_table delegates to the table builder fallback."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._table_builder = MagicMock()
         widget._populate_table(["m1", "m2"])
@@ -2193,7 +2195,7 @@ class TestLifecycleAndDelegates:
     def test_on_refresh_mods_with_mods(self, qapp: QApplication) -> None:
         """Manual refresh enqueues a forced refresh for current mods."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["m1"]
         _stub_widget_actor(widget)
@@ -2208,7 +2210,7 @@ class TestLifecycleAndDelegates:
     ) -> None:
         """A manual refresh during an in-flight refresh is dropped."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mod_ids = ["m1"]
         widget._refresh_in_progress = True
@@ -2220,7 +2222,7 @@ class TestLifecycleAndDelegates:
     def test_setup_repair_progress_delegates(self, qapp: QApplication) -> None:
         """setup_repair_progress forwards to mod operations."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._mod_operations = MagicMock()
         widget.setup_repair_progress(["m1"], None)
@@ -2229,7 +2231,7 @@ class TestLifecycleAndDelegates:
     def test_services_available_no_viewport(self, qapp: QApplication) -> None:
         """A missing viewport is tolerated when toggling availability."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._services_available = True
         widget.mod_table = MagicMock()
@@ -2241,7 +2243,7 @@ class TestCustomDialogs:
     def test_create_message_box_custom_dialogs(self, qapp: QApplication) -> None:
         """Custom dialog preference routes through DialogFactory."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         dialog = MagicMock()
         with (
@@ -2261,7 +2263,7 @@ class TestCustomDialogs:
     def test_show_message_box_custom_dialogs(self, qapp: QApplication) -> None:
         """_show_message_box uses the non-modal custom dialog path."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         dialog = MagicMock()
         with (
@@ -2283,6 +2285,7 @@ class TestOpenServerModWorkshop:
 
     def _widget(self, qapp: QApplication, runtime: Any = None) -> ServerModsListWidget:
         return ServerModsListWidget(
+            MagicMock(),
             MagicMock(),
             MagicMock(),
             MagicMock(),
@@ -2377,7 +2380,7 @@ class TestRemainingBranches:
     ) -> None:
         """Server without 'details' shows the loading placeholder."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         emitted: list[int] = []
         widget.mod_count_updated.connect(emitted.append)
@@ -2389,7 +2392,7 @@ class TestRemainingBranches:
     def test_init_theme_colors_app_palette_fallback(self, qapp: QApplication) -> None:
         """No primary color falls back to the application palette."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget.theme_manager.get_primary_color = MagicMock(return_value=None)
         widget._init_theme_colors()
@@ -2398,7 +2401,7 @@ class TestRemainingBranches:
     def test_on_worker_error(self, qapp: QApplication) -> None:
         """Worker errors hide the progress bar and show a message."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget.progress_bar.setVisible(True)
         widget._on_worker_error("something failed")
@@ -2407,7 +2410,7 @@ class TestRemainingBranches:
     def test_add_actions_widget_tooltip_variants(self, qapp: QApplication) -> None:
         """All status/file_size tooltip branches are exercised."""
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mods = [
             {
@@ -2448,7 +2451,7 @@ class TestRemainingBranches:
         from core.types.mod_status import ModStatus
 
         widget = ServerModsListWidget(
-            MagicMock(), MagicMock(), MagicMock(), MagicMock()
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._current_mods = [
             {"mod_id": "m1", "status": ModStatus.NEEDS_UPDATE.value},

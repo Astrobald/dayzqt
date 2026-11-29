@@ -273,6 +273,8 @@ class TestDataRoles:
     def test_foreground_role_favorited_non_fav_col(
         self, model: ServerTableModel
     ) -> None:
+        install_favorite_colors((10, 20, 30, 40), (200, 201, 202))
+        model.refresh_theme_colors()
         cast(Any, model._server_manager_service).is_favorite.return_value = True
         model.set_servers([{"id": "1", "name": "srv"}])
         idx = _make_index(model, 0, 2)  # Name column, not Fav
@@ -399,46 +401,23 @@ class TestRefreshThemeColors:
 class TestThemeColors:
     """Cover the _init_theme_colors fallback paths."""
 
-    def test_theme_manager_returns_color(
+    def test_primary_color_fallback_sets_fav_bg(
         self,
         mock_server_manager: MagicMock,
         mock_prefs: MagicMock,
         qapp: Any,
     ) -> None:
-        """ThemeManager path: get_primary_color returns a QColor (early return)."""
+        """Without favorite tints, fav_bg comes from the theme primary color."""
         from PyQt6.QtGui import QColor
 
-        from gui.common.theme_manager import ThemeManager
-
-        fake_primary = QColor(255, 0, 0)
-
-        with patch.object(ThemeManager, "get_primary_color", return_value=fake_primary):
-            m = ServerTableModel(
-                server_manager_service=mock_server_manager,
-                preferences_controller=mock_prefs,
-            )
-            assert m._theme_colors["fav_bg"] is not None
-
-    def test_theme_manager_raises_exception(
-        self,
-        mock_server_manager: MagicMock,
-        mock_prefs: MagicMock,
-        qapp: Any,
-    ) -> None:
-        """ThemeManager path: exception caught, falls back to the injected palette."""
-        from gui.common.theme_manager import ThemeManager
-
-        with patch.object(
-            ThemeManager,
-            "get_primary_color",
-            side_effect=ValueError("theme error"),
-        ):
-            m = ServerTableModel(
-                server_manager_service=mock_server_manager,
-                preferences_controller=mock_prefs,
-            )
-            # Should have fallen back to the injected palette
-            assert m._theme_colors["fav_bg"] is not None
+        install_favorite_colors(None, None)
+        m = ServerTableModel(
+            server_manager_service=mock_server_manager,
+            preferences_controller=mock_prefs,
+        )
+        bg = m._theme_colors["fav_bg"]
+        assert bg is not None
+        assert bg.color() == QColor(0, 122, 204, 50)
 
     def test_theme_colors_fallback_tuple_uses_rgba(
         self,
@@ -453,19 +432,16 @@ class TestThemeColors:
         """
         from PyQt6.QtGui import QColor
 
-        from gui.common.theme_manager import ThemeManager
-
         install_favorite_colors((10, 20, 30, 50), (255, 255, 255))
-        with patch.object(ThemeManager, "get_primary_color", return_value=None):
-            m = ServerTableModel(
-                server_manager_service=mock_server_manager,
-            )
-            bg = m._theme_colors["fav_bg"]
-            fg = m._theme_colors["fav_fg"]
-            assert bg is not None
-            assert fg is not None
-            assert bg.color() == QColor(10, 20, 30, 50)
-            assert fg.color() == QColor(255, 255, 255)
+        m = ServerTableModel(
+            server_manager_service=mock_server_manager,
+        )
+        bg = m._theme_colors["fav_bg"]
+        fg = m._theme_colors["fav_fg"]
+        assert bg is not None
+        assert fg is not None
+        assert bg.color() == QColor(10, 20, 30, 50)
+        assert fg.color() == QColor(255, 255, 255)
 
     def test_no_qapplication_fallback(
         self,

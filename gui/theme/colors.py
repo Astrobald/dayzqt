@@ -257,6 +257,23 @@ def install_highlight(color: str) -> None:
     _current = replace(_current, HIGHLIGHT=color)
 
 
+def theme_primary_color() -> str:
+    """Return the theme's primary accent as a ``#rrggbb`` string.
+
+    Palettes declaring an ``accent_color`` (Native, or a JSON theme with an
+    explicit accent) use ``HIGHLIGHT``; every other theme uses ``PRIMARY``.
+    """
+    palette = current_palette()
+    if palette.accent_color is not None:
+        return palette.HIGHLIGHT
+    return palette.PRIMARY
+
+
+def theme_text_color() -> str:
+    """Return the theme's primary text color as a ``#rrggbb`` string."""
+    return current_palette().TEXT
+
+
 #: Fixed fill colour shared by the right-panel action button and global progress bars.
 ACTION_BUTTON_COLOR: str = "#007acc"
 

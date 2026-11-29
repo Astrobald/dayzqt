@@ -15,6 +15,12 @@ from PyQt6.QtGui import QColor
 
 __all__ = ["PaletteEngine"]
 
+#: Luminance below which a color counts as dark for theme detection.
+DARK_LUMINANCE_THRESHOLD = 0.5
+
+#: Luminance threshold used by :meth:`PaletteEngine.contrast_text`.
+CONTRAST_LUMINANCE_THRESHOLD = 0.55
+
 
 class PaletteEngine:
     """Pure color-calculation utilities for palette and stylesheet generation.
@@ -42,6 +48,19 @@ class PaletteEngine:
         return (r, g, b, round(alpha * 255))
 
     @staticmethod
+    def relative_luminance(red: int, green: int, blue: int) -> float:
+        """Return the perceived luminance of an RGB color in ``[0.0, 1.0]``."""
+        return (0.299 * red + 0.587 * green + 0.114 * blue) / 255.0
+
+    @staticmethod
+    def is_dark_rgb(red: int, green: int, blue: int) -> bool:
+        """Return True when the RGB color counts as dark for theming."""
+        return (
+            PaletteEngine.relative_luminance(red, green, blue)
+            < DARK_LUMINANCE_THRESHOLD
+        )
+
+    @staticmethod
     def shade_hex(hex_color: str, factor: float) -> str:
         """Scale a ``#rrggbb`` color by ``factor`` for hover/press shades."""
         hex_color = hex_color.lstrip("#")
@@ -61,8 +80,8 @@ class PaletteEngine:
         red = int(hex_color[0:2], 16)
         green = int(hex_color[2:4], 16)
         blue = int(hex_color[4:6], 16)
-        luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255
-        return "#ffffff" if luminance < 0.55 else "#000000"
+        luminance = PaletteEngine.relative_luminance(red, green, blue)
+        return "#ffffff" if luminance < CONTRAST_LUMINANCE_THRESHOLD else "#000000"
 
     @staticmethod
     def mix_hex(hex_color: str, other_hex: str, ratio: float) -> str:

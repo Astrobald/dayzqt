@@ -15,6 +15,8 @@ from typing import TYPE_CHECKING
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPalette
 
+from gui.theme.palette_engine import PaletteEngine
+
 if TYPE_CHECKING:
     from PyQt6.QtWidgets import QApplication
 
@@ -23,6 +25,11 @@ __all__ = [
     "GNOME_ACCENT_COLORS",
     "detect_system_accent_color",
     "detect_system_dark",
+    "is_kde_session",
+    "kde_color_value_to_hex",
+    "qt_color_scheme_is_dark",
+    "read_kde_config",
+    "window_palette_is_dark",
 ]
 
 GNOME_ACCENT_COLORS: dict[str, str] = {
@@ -121,26 +128,106 @@ def read_kde_config(group: str, key: str) -> str | None:
     return None
 
 
-def _detect_kde_accent() -> str | None:
-    """Read the KDE accent color from ``kdeglobals`` via kreadconfig."""
-    value = read_kde_config("ColorEffects:Accent", "Color")
-    if value is None:
-        return None
-    if value.startswith("'") and value.endswith("'"):
-        value = value[1:-1]
-    value = value.strip()
+def kde_color_value_to_hex(value: str) -> str | None:
+    """Convert a kdeglobals color value to ``#rrggbb``.
+
+    Accepts comma-separated channels (``61,133,232`` integers or
+    ``0.2,0.5,0.9`` floats) and ``#rrggbb``/``rrggbb`` hex forms.
+    """
+    value = value.strip().strip("'").strip('"')
     if not value:
         return None
-    normalized = value[1:] if value.startswith("#") else value
-    if len(normalized) == 8:
-        normalized = normalized[:6]
-    if re.match(r"^[0-9a-fA-F]{6}$", normalized):
-        return f"#{normalized}"
+    if value.startswith("#"):
+        hexpart = value[1:]
+        if len(hexpart) == 8:
+            hexpart = hexpart[2:]
+        if len(hexpart) == 6 and all(c in "0123456789abcdefABCDEF" for c in hexpart):
+            return f"#{hexpart.lower()}"
+        return None
+    parts = [part.strip() for part in value.split(",")]
+    if len(parts) != 3:
+        return None
+    channels: list[int] = []
+    for part in parts:
+        try:
+            number = float(part)
+        except ValueError:
+            return None
+        if "." in part or "e" in part.lower():
+            if not 0.0 <= number <= 1.0:
+                return None
+            channels.append(round(number * 255))
+        else:
+            ivalue = int(number)
+            if not 0 <= ivalue <= 255:
+                return None
+            channels.append(ivalue)
+    return f"#{channels[0]:02x}{channels[1]:02x}{channels[2]:02x}"
+
+
+def _detect_kde_accent() -> str | None:
+    """Read the KDE accent color from ``kdeglobals`` via kreadconfig."""
+    # Plasma 6 stores the custom accent in [General] AccentColor; the
+    # legacy [ColorEffects:Accent] Color key is kept as a fallback.
+    for group, key in (
+        ("General", "AccentColor"),
+        ("ColorEffects:Accent", "Color"),
+    ):
+        value = read_kde_config(group, key)
+        if value is None:
+            continue
+        hexcolor = kde_color_value_to_hex(value)
+        if hexcolor is not None:
+            return hexcolor
     return None
 
 
+def _detect_kde_scheme_accent() -> str | None:
+    """Return the accent baked into the active KDE color scheme.
+
+    With "accent color: from current color scheme" (the Plasma default),
+    no global accent is stored and highlighted elements use the scheme's
+    own ``[Colors:Selection]`` background.
+    """
+    value = read_kde_config("Colors:Selection", "BackgroundNormal")
+    if value is None:
+        return None
+    return kde_color_value_to_hex(value)
+
+
+def is_kde_session() -> bool:
+    """Return True when running under a KDE Plasma session.
+
+    Checks ``KDE_FULL_SESSION``, ``XDG_CURRENT_DESKTOP`` and
+    ``QT_QPA_PLATFORMTHEME`` so every caller shares the same definition of
+    a Plasma session.
+    """
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
+    if "KDE" in desktop or "PLASMA" in desktop:
+        return True
+    if os.environ.get("KDE_FULL_SESSION", "").strip():
+        return True
+    return os.environ.get("QT_QPA_PLATFORMTHEME", "").lower() == "kde"
+
+
 def detect_system_accent_color() -> str | None:
-    """Detect the system accent color via gsettings or KDE config."""
+    """Detect the system accent color via KDE config or gsettings.
+
+    Under a KDE Plasma session ``kdeglobals`` is authoritative: the custom
+    accent ([General] AccentColor), then the scheme accent
+    ([Colors:Selection]), then the documented default. GNOME/Cinnamon
+    probes are skipped so stale keys from another desktop cannot override
+    the Plasma accent.
+    """
+    if is_kde_session():
+        accent = _detect_kde_accent()
+        if accent is not None:
+            return accent
+        accent = _detect_kde_scheme_accent()
+        if accent is not None:
+            return accent
+        return DEFAULT_SYSTEM_ACCENT_COLOR
+
     accent = _detect_gnome_accent()
     if accent is not None:
         return accent
@@ -148,12 +235,6 @@ def detect_system_accent_color() -> str | None:
     # XFCE has no dedicated accent-color key; nothing to probe.
     if "CINNAMON" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper():
         accent = _detect_cinnamon_accent()
-        if accent is not None:
-            return accent
-
-    kde_theme = os.environ.get("KDE_FULL_SESSION", "")
-    if kde_theme and os.environ.get("QT_QPA_PLATFORMTHEME", "").lower() == "kde":
-        accent = _detect_kde_accent()
         if accent is not None:
             return accent
 
@@ -237,28 +318,15 @@ def _kde_color_scheme_is_dark() -> bool | None:
     scheme name, which misses schemes like ``BreezeTwilight`` (dark) and
     ``OxygenCold`` (light).
     """
-    kde_theme = os.environ.get("KDE_FULL_SESSION", "")
-    desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
-    is_kde = (
-        bool(kde_theme)
-        or "KDE" in desktop
-        or "PLASMA" in desktop
-        or os.environ.get("QT_QPA_PLATFORMTHEME", "").lower() == "kde"
-    )
-    if not is_kde:
+    if not is_kde_session():
         return None
-    if kde_theme and "dark" in kde_theme.lower():
-        return True
 
     rgb = read_kde_config("Colors:Window", "BackgroundNormal")
     if rgb:
-        try:
-            r, g, b = (int(c) for c in rgb.split(",")[:3])
-        except ValueError:
-            pass
-        else:
-            luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
-            return luminance < 0.5
+        hexcolor = kde_color_value_to_hex(rgb)
+        if hexcolor is not None:
+            red, green, blue = PaletteEngine.hex_to_rgb_tuple(hexcolor)
+            return PaletteEngine.is_dark_rgb(red, green, blue)
 
     scheme = read_kde_config("General", "ColorScheme")
     if scheme is not None:
@@ -266,8 +334,11 @@ def _kde_color_scheme_is_dark() -> bool | None:
     return None
 
 
-def _qt_color_scheme_is_dark(app: "QApplication") -> bool | None:
-    """Return the scheme reported by Qt style hints, if available."""
+def qt_color_scheme_is_dark(app: "QApplication") -> bool | None:
+    """Return the scheme reported by Qt style hints, if available.
+
+    Requires a ``QApplication``; call from the GUI thread only.
+    """
     style_hints = app.styleHints()
     if style_hints is None:
         return None
@@ -282,15 +353,15 @@ def _qt_color_scheme_is_dark(app: "QApplication") -> bool | None:
     return None
 
 
-def _window_palette_is_dark(app: "QApplication") -> bool:
-    """Fall back to the window background luminance."""
+def window_palette_is_dark(app: "QApplication") -> bool:
+    """Fall back to the window background luminance.
+
+    Requires a ``QApplication``; call from the GUI thread only.
+    """
     window_color = app.palette().color(QPalette.ColorRole.Window)
-    luminance = (
-        0.299 * window_color.red()
-        + 0.587 * window_color.green()
-        + 0.114 * window_color.blue()
-    ) / 255.0
-    return luminance < 0.5
+    return PaletteEngine.is_dark_rgb(
+        window_color.red(), window_color.green(), window_color.blue()
+    )
 
 
 def probe_system_dark() -> bool | None:
@@ -301,11 +372,7 @@ def probe_system_dark() -> bool | None:
     inconclusive and Qt/palette fallbacks are required.
     """
     desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
-    kde_session = (
-        bool(os.environ.get("KDE_FULL_SESSION", "").strip())
-        or "KDE" in desktop
-        or "PLASMA" in desktop
-    )
+    kde_session = is_kde_session()
 
     if kde_session:
         # Under Plasma, kdeglobals (including Look-and-Feel defaults) is
@@ -343,8 +410,8 @@ def detect_system_dark(app: "QApplication") -> bool:
     if probed is not None:
         return probed
 
-    qt_dark = _qt_color_scheme_is_dark(app)
+    qt_dark = qt_color_scheme_is_dark(app)
     if qt_dark is not None:
         return qt_dark
 
-    return _window_palette_is_dark(app)
+    return window_palette_is_dark(app)

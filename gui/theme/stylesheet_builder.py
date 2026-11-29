@@ -27,36 +27,6 @@ class ThemeStylesheetBuilder:
     """Compose QSS stylesheets from the installed theme palette."""
 
     @staticmethod
-    def button_stylesheet() -> str:
-        """Get CSS stylesheet for buttons."""
-        return """
-            QPushButton {
-                min-height: 24px;
-                padding: 4px 12px;
-                margin: 2px;
-            }
-            QPushButton:hover {
-                /* Native hover effect from Qt style */
-            }
-            QPushButton:pressed {
-                /* Native pressed effect from Qt style */
-            }
-        """
-
-    @staticmethod
-    def dialog_button_box_stylesheet() -> str:
-        """Get CSS stylesheet for dialog button boxes."""
-        return """
-            QDialogButtonBox {
-                spacing: 8px;
-            }
-            QDialogButtonBox QPushButton {
-                min-width: 80px;
-                padding: 6px 12px;
-            }
-        """
-
-    @staticmethod
     def tooltip_stylesheet() -> str:
         """Get CSS stylesheet for tooltips.
 
@@ -83,19 +53,6 @@ class ThemeStylesheetBuilder:
                 border-radius: 3px;
             }}
         """
-
-    @staticmethod
-    def actions_widget_stylesheet(favorite_bg_color: str) -> str:
-        """Get CSS stylesheet for the actions widget."""
-        if favorite_bg_color:
-            return f"""
-            QWidget#ActionsWidget {{
-                background-color: {favorite_bg_color};
-                border-radius: 5px;
-                padding: 5px;
-            }}
-            """
-        return ""
 
     @staticmethod
     def compose_stylesheet() -> str:

@@ -46,7 +46,6 @@ def build_dark_palette() -> QPalette:
     disabled_bg = QColor(colors.SURFACE0)
     disabled_button_fill = QColor(colors.DISABLED_FILL)
     disabled_text = QColor(colors.SUBTEXT0)
-    light = QColor(colors.PURE_WHITE)
     dark = QColor("#000000")
     # Fusion paints checkbox/radio indicators with Base. Keeping Base equal
     # to Window makes unchecked indicators vanish into the background, so
@@ -68,6 +67,10 @@ def build_dark_palette() -> QPalette:
         QColor(PaletteEngine.contrast_text(colors.HIGHLIGHT)),
     )
     palette.setColor(QPalette.ColorRole.Link, accent)
+    palette.setColor(QPalette.ColorRole.LinkVisited, accent)
+    # Qt's default PlaceholderText is black, which is invisible on dark
+    # surfaces; SUBTEXT0 keeps hints readable without competing with input.
+    palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(colors.SUBTEXT0))
 
     palette.setColor(
         QPalette.ColorGroup.Disabled, QPalette.ColorRole.Window, disabled_bg
@@ -106,8 +109,16 @@ def build_dark_palette() -> QPalette:
         QPalette.ColorRole.HighlightedText,
         disabled_text,
     )
+    palette.setColor(
+        QPalette.ColorGroup.Disabled,
+        QPalette.ColorRole.PlaceholderText,
+        disabled_text,
+    )
 
-    palette.setColor(QPalette.ColorRole.Light, light)
+    # The Light role paints bevel highlights (e.g. the bottom edge of
+    # document-mode tabs); pure white would draw a glaring line on dark
+    # themes, so a subtle raised surface is used instead.
+    palette.setColor(QPalette.ColorRole.Light, QColor(colors.SURFACE0))
     palette.setColor(QPalette.ColorRole.Midlight, QColor("#353535"))
     palette.setColor(QPalette.ColorRole.Dark, dark)
     palette.setColor(QPalette.ColorRole.Mid, QColor("#333333"))
@@ -148,6 +159,8 @@ def build_light_palette() -> QPalette:
         QColor(PaletteEngine.contrast_text(colors.HIGHLIGHT)),
     )
     palette.setColor(QPalette.ColorRole.Link, accent)
+    palette.setColor(QPalette.ColorRole.LinkVisited, accent)
+    palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(colors.SUBTEXT0))
 
     palette.setColor(
         QPalette.ColorGroup.Disabled, QPalette.ColorRole.Window, disabled_bg
@@ -182,6 +195,11 @@ def build_light_palette() -> QPalette:
     palette.setColor(
         QPalette.ColorGroup.Disabled,
         QPalette.ColorRole.HighlightedText,
+        disabled_text,
+    )
+    palette.setColor(
+        QPalette.ColorGroup.Disabled,
+        QPalette.ColorRole.PlaceholderText,
         disabled_text,
     )
 

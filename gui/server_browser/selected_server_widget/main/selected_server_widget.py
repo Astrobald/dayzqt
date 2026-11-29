@@ -23,7 +23,7 @@ from core.interfaces.mod_interfaces import (
 )
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from gui.common.mod_info_manager import ModInfoManager
-from gui.common.theme_manager import IThemeManager, ThemeManager
+from gui.common.theme_manager import IThemeManager
 from gui.server_browser.components import SelectedServerController
 from gui.server_browser.components.current_server_data import CurrentServerData
 from gui.server_browser.selected_server_cache import (
@@ -150,14 +150,17 @@ class SelectedServerWidget(
             services.mod_list_api_service if services is not None else None
         )
 
-        # theme_manager: constructor param, context-resolved service, or a
-        # local instance
+        # theme_manager: constructor param or context-resolved service;
+        # a local instance would never receive apply_theme() calls.
         if theme_manager:
             self.theme_manager = theme_manager
         elif services is not None and services.theme_manager is not None:
             self.theme_manager = services.theme_manager
         else:
-            self.theme_manager = ThemeManager(preferences_controller)
+            raise ValueError(
+                "SelectedServerWidget requires a theme_manager "
+                "(constructor argument or services.theme_manager)"
+            )
 
         # Register self to receive theme updates
         self.theme_manager.register_themeable_widget(self)

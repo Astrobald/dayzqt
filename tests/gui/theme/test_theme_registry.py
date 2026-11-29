@@ -153,7 +153,8 @@ class TestThemeRegistry:
         assert light is not None and light.overrides["BASE"] == "#fdfdfd"
         # Custom redefinitions keep their built-in menu slots: no duplicates.
         assert get_available_themes(dirs) == ["Native", "Light", "Dark"]
-        # JSON themes never sync HIGHLIGHT with PRIMARY.
+        # JSON themes keep sync_highlight=False; HIGHLIGHT still follows
+        # PRIMARY at palette build time unless explicitly overridden.
         assert dark.sync_highlight is False
 
     def test_builtin_names_rejected_outside_user_dir(
@@ -226,6 +227,36 @@ class TestThemeRegistry:
             "Apple",
             "Zebra",
         ]
+
+    def test_json_theme_highlight_follows_primary(self, theme_dir: Path) -> None:
+        """A JSON theme overriding PRIMARY without HIGHLIGHT/accent stays
+        coherent: widget highlights match the QSS selection color."""
+        _write_theme(
+            theme_dir,
+            "coherent.json",
+            {
+                "name": "Coherent",
+                "is_dark": True,
+                "overrides": {"PRIMARY": "#ff0000"},
+            },
+        )
+        palette = build_theme_palette("Coherent", [theme_dir])
+        assert palette.HIGHLIGHT == "#ff0000"
+
+    def test_json_theme_explicit_highlight_wins(self, theme_dir: Path) -> None:
+        """An explicit HIGHLIGHT override is never overwritten by PRIMARY."""
+        _write_theme(
+            theme_dir,
+            "explicit.json",
+            {
+                "name": "Explicit",
+                "is_dark": True,
+                "overrides": {"PRIMARY": "#ff0000", "HIGHLIGHT": "#00ff00"},
+            },
+        )
+        palette = build_theme_palette("Explicit", [theme_dir])
+        assert palette.HIGHLIGHT == "#00ff00"
+        assert palette.PRIMARY == "#ff0000"
 
     def test_brume_theme_is_shipped_as_json(self) -> None:
         """The bundled Brume theme resolves through the registry."""

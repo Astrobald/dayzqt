@@ -76,6 +76,7 @@ def widget(
             server_manager_service=mock_server_mgr,
             workshop_display_service=MagicMock(),
             a2s_query_lock_manager=MagicMock(),
+            theme_manager=MagicMock(),
         )
         qtbot.addWidget(w)
         return w
@@ -582,10 +583,10 @@ def test_init_with_services_theme_manager(qapp: QApplication) -> None:
     assert w.theme_manager is mock_theme
 
 
-def test_init_services_without_theme_manager_falls_back_to_local(
+def test_init_services_without_theme_manager_raises(
     qapp: QApplication,
 ) -> None:
-    """When services carry no theme_manager, fall back to a local instance."""
+    """Without any theme_manager source, construction fails fast."""
     mock_prefs = MagicMock()
     mock_launcher = MagicMock()
     mock_a2s = MagicMock()
@@ -593,11 +594,8 @@ def test_init_services_without_theme_manager_falls_back_to_local(
     mock_steam = MagicMock()
     mock_server_mgr = MagicMock()
 
-    with patch(
-        "gui.server_browser.selected_server_widget.main.selected_server_widget.ThemeManager"
-    ) as theme_cls:
-        theme_cls.return_value = MagicMock()
-        w = SelectedServerWidget(
+    with pytest.raises(ValueError, match="theme_manager"):
+        SelectedServerWidget(
             preferences_controller=mock_prefs,
             launcher_controller=mock_launcher,
             a2s_query_service=mock_a2s,
@@ -609,11 +607,10 @@ def test_init_services_without_theme_manager_falls_back_to_local(
                 a2s_query_lock_manager=MagicMock(),
             ),
         )
-    assert w.theme_manager is theme_cls.return_value
 
 
-def test_init_no_ctx_creates_local_theme(qapp: QApplication) -> None:
-    """Without ctx, create a local ThemeManager."""
+def test_init_no_theme_manager_anywhere_raises(qapp: QApplication) -> None:
+    """No constructor arg, no services entry -> ValueError."""
     mock_prefs = MagicMock()
     mock_launcher = MagicMock()
     mock_a2s = MagicMock()
@@ -621,25 +618,17 @@ def test_init_no_ctx_creates_local_theme(qapp: QApplication) -> None:
     mock_steam = MagicMock()
     mock_server_mgr = MagicMock()
 
-    with patch("gui.composition_root.create_application_context") as ctx_factory:
-        mock_ctx = MagicMock()
-        ctx_factory.return_value = mock_ctx
-        mock_ctx.get.return_value = MagicMock()
-        with patch(
-            "gui.server_browser.selected_server_widget.main.selected_server_widget.ThemeManager"
-        ) as theme_cls:
-            theme_cls.return_value = MagicMock()
-            w = SelectedServerWidget(
-                preferences_controller=mock_prefs,
-                launcher_controller=mock_launcher,
-                a2s_query_service=mock_a2s,
-                mod_metadata_provider=mock_mod_meta,
-                steam_integration_service=mock_steam,
-                server_manager_service=mock_server_mgr,
-                workshop_display_service=MagicMock(),
-                a2s_query_lock_manager=MagicMock(),
-            )
-    assert w.theme_manager is theme_cls.return_value
+    with pytest.raises(ValueError, match="theme_manager"):
+        SelectedServerWidget(
+            preferences_controller=mock_prefs,
+            launcher_controller=mock_launcher,
+            a2s_query_service=mock_a2s,
+            mod_metadata_provider=mock_mod_meta,
+            steam_integration_service=mock_steam,
+            server_manager_service=mock_server_mgr,
+            workshop_display_service=MagicMock(),
+            a2s_query_lock_manager=MagicMock(),
+        )
 
 
 def test_init_services_workshop_display_service(
@@ -690,6 +679,7 @@ def test_init_missing_workshop_display_service_raises(
             steam_integration_service=mock_steam,
             server_manager_service=mock_server_mgr,
             a2s_query_lock_manager=MagicMock(),
+            theme_manager=MagicMock(),
         )
 
 
@@ -745,6 +735,7 @@ def test_init_no_ctx_no_business_logic(qapp: QApplication) -> None:
             server_manager_service=mock_server_mgr,
             workshop_display_service=MagicMock(),
             a2s_query_lock_manager=MagicMock(),
+            theme_manager=MagicMock(),
         )
     assert w.mod_business_logic is None
     assert w._external_link_service is None

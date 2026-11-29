@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from PyQt6.QtCore import QAbstractTableModel, QCoreApplication, QModelIndex, Qt
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt
 from PyQt6.QtGui import QBrush, QColor
 
 from core.i18n import _
@@ -17,7 +17,11 @@ from core.interfaces.infrastructure_interfaces import (
     IPreferencesController,
     IServerManagerService,
 )
-from gui.theme.colors import ThemePalette, current_palette
+from gui.theme.colors import (
+    ThemePalette,
+    current_palette,
+    theme_primary_color,
+)
 
 from .selected_server_cache import ISelectedServerCache
 from .server_flags import is_server_passworded
@@ -67,57 +71,26 @@ class ServerTableModel(QAbstractTableModel):
             "default_fg": None,  # Don't override default text color
         }
 
-        # Try theme's primary color first
-        if self._preferences_controller:
-            from gui.common.theme_manager import ThemeManager
-
-            try:
-                theme_manager = ThemeManager(self._preferences_controller)
-                primary_color = theme_manager.get_primary_color()
-
-                if primary_color:
-                    colors["fav_bg"] = QBrush(
-                        QColor(
-                            primary_color.red(),
-                            primary_color.green(),
-                            primary_color.blue(),
-                            50,
-                        )
-                    )
-                    return colors
-            except (AttributeError, RuntimeError, OSError, ValueError, TypeError):
-                pass
-
-        # Fallback to semantic colors
+        # Favorite tints installed by the theme (accent-derived) win; the
+        # generic primary color is the fallback for the background only.
         if (fav_bg := self._palette.SERVER_LIST_FAVORITE_BG) is not None:
             colors["fav_bg"] = QBrush(
                 QColor(int(fav_bg[0]), int(fav_bg[1]), int(fav_bg[2]), int(fav_bg[3]))
             )
-        else:
-            # Use system highlight color
-            from PyQt6.QtGui import QPalette
-            from PyQt6.QtWidgets import QApplication
-
-            app: QCoreApplication | None = QApplication.instance()
-            if app and isinstance(app, QApplication):
-                highlight_color = app.palette().color(QPalette.ColorRole.Highlight)
-                colors["fav_bg"] = QBrush(
-                    QColor(
-                        highlight_color.red(),
-                        highlight_color.green(),
-                        highlight_color.blue(),
-                        50,
-                    )
-                )
-            else:
-                colors["fav_bg"] = QBrush(QColor("#6cabcd66"))
-
         if (fav_fg := self._palette.SERVER_LIST_FAVORITE_FG) is not None:
             colors["fav_fg"] = QBrush(
                 QColor(int(fav_fg[0]), int(fav_fg[1]), int(fav_fg[2]))
             )
-        else:
-            colors["fav_fg"] = QBrush(QColor("#ffffff"))
+
+        if colors["fav_bg"] is None:
+            try:
+                primary = QColor(theme_primary_color())
+            except (ValueError, TypeError):
+                primary = QColor()
+            if primary.isValid():
+                colors["fav_bg"] = QBrush(
+                    QColor(primary.red(), primary.green(), primary.blue(), 50)
+                )
 
         return colors
 

@@ -22,7 +22,6 @@ from core.interfaces.infrastructure_interfaces import (
     IServerManagerService,
 )
 from gui.server_browser.server_table_widget import ServerTableWidget
-from gui.theme.colors import ThemePalette
 from tests.mock_factories import make_service_mock
 
 
@@ -104,70 +103,6 @@ class TestInitialization:
             headers=["Custom"],
         )
         assert w.server_table.columnWidth(0) == 100
-
-    def test_theme_manager_resolved_from_preferences_when_not_given(
-        self,
-        mock_server_manager: MagicMock,
-        mock_prefs: MagicMock,
-        qapp: QApplication,
-    ) -> None:
-        with patch("gui.common.theme_manager.ThemeManager") as tm_cls:
-            tm_cls.return_value = MagicMock()
-            w = ServerTableWidget(
-                preferences_controller=mock_prefs,
-                server_manager_service=mock_server_manager,
-            )
-        assert tm_cls.called
-        assert w._theme_manager is tm_cls.return_value
-
-    def test_favorite_brush_uses_theme_primary_color(
-        self,
-        mock_server_manager: MagicMock,
-        mock_prefs: MagicMock,
-        mock_theme_manager: MagicMock,
-        qapp: QApplication,
-    ) -> None:
-        w = _make_widget(mock_server_manager, mock_prefs, mock_theme_manager)
-        assert w._fav_fg_brush is None
-        assert w._fav_bg_brush is not None
-
-    def test_favorite_brush_uses_palette_colors_when_no_primary(
-        self,
-        mock_server_manager: MagicMock,
-        mock_prefs: MagicMock,
-        mock_theme_manager: MagicMock,
-        qapp: QApplication,
-    ) -> None:
-        mock_theme_manager.get_primary_color.return_value = None
-        palette = ThemePalette(
-            SERVER_LIST_FAVORITE_BG=(10, 20, 30, 40),
-            SERVER_LIST_FAVORITE_FG=(200, 201, 202),
-        )
-        w = _make_widget(
-            mock_server_manager,
-            mock_prefs,
-            mock_theme_manager,
-            palette=palette,
-        )
-        assert w._fav_bg_brush is not None
-        assert w._fav_fg_brush is not None
-
-    def test_favorite_brush_falls_back_to_system_highlight(
-        self,
-        mock_server_manager: MagicMock,
-        mock_prefs: MagicMock,
-        mock_theme_manager: MagicMock,
-        qapp: QApplication,
-    ) -> None:
-        mock_theme_manager.get_primary_color.return_value = None
-        w = _make_widget(
-            mock_server_manager,
-            mock_prefs,
-            mock_theme_manager,
-            palette=ThemePalette(),
-        )
-        assert w._fav_bg_brush is not None
-        assert w._fav_fg_brush is not None
 
     def test_close_event_unregisters_theme_callback(
         self,
@@ -593,32 +528,6 @@ class TestContextMenu:
 
 class TestRemainingBranches:
     """Coverage for defensive branches in styles/sort/context menu."""
-
-    def test_fav_bg_fallback_brush_without_app(
-        self,
-        mock_server_manager: MagicMock,
-        mock_prefs: MagicMock,
-        qapp: QApplication,
-    ) -> None:
-        """No primary color, no palette color, no QApplication → fallback."""
-        tm = MagicMock()
-        tm.get_primary_color.return_value = None
-        fake_palette = MagicMock()
-        fake_palette.SERVER_LIST_FAVORITE_BG = None
-        fake_palette.SERVER_LIST_FAVORITE_FG = None
-        with (
-            patch(
-                "gui.server_browser.server_table_widget.current_palette",
-                return_value=fake_palette,
-            ),
-            patch(
-                "gui.server_browser.server_table_widget.QApplication.instance",
-                return_value=None,
-            ),
-        ):
-            w = _make_widget(mock_server_manager, mock_prefs, tm)
-        assert w._fav_bg_brush is not None
-        assert w._fav_bg_brush.color() == QColor("#6cabcd66")
 
     def test_update_sort_indicator_null_header(self, widget: ServerTableWidget) -> None:
         """horizontalHeader() returning None is a no-op (line 412)."""

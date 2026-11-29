@@ -28,7 +28,9 @@ from gui.server_browser.server_mods_list_widget.mod_operations import (
 
 
 def _make_widget(qapp: QApplication) -> ServerModsListWidget:
-    return ServerModsListWidget(MagicMock(), MagicMock(), MagicMock(), MagicMock())
+    return ServerModsListWidget(
+        MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
+    )
 
 
 def _attach_lock(widget: ServerModsListWidget) -> ModLockService:

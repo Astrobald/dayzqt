@@ -14,9 +14,9 @@ import contextlib
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import QCoreApplication, QTimer
+from PyQt6.QtCore import QTimer
 from PyQt6.QtCore import pyqtSignal as Signal
-from PyQt6.QtGui import QCloseEvent, QPalette
+from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -54,7 +54,7 @@ from gui.common.gui_thread_safe import single_shot
 from gui.common.mod_info_manager import ModInfoManager
 from gui.common.progress_bar_style import apply_primary_progress_colors
 from gui.common.progress_manager import ProgressManager
-from gui.common.theme_manager import ThemeManager
+from gui.common.theme_manager import IThemeManager
 from gui.server_browser.server_mods_list_widget.empty_state import EmptyStateMixin
 from gui.server_browser.server_mods_list_widget.events import (
     InvalidateEvent,
@@ -74,7 +74,7 @@ from gui.server_browser.server_mods_list_widget.row_actions import RowActionsMix
 from gui.server_browser.server_mods_list_widget.workshop_flow import (
     WorkshopFlowMixin,
 )
-from gui.theme.colors import ThemePalette, current_palette
+from gui.theme.colors import ThemePalette, current_palette, theme_primary_color
 
 if TYPE_CHECKING:
     from core.interfaces.mod_interfaces import (
@@ -131,13 +131,13 @@ class ServerModsListWidget(
         steam_integration_service: ISteamIntegrationService,
         workshop_display_service: IWorkshopModDisplayService,
         preferences_controller: IPreferencesController,
+        theme_manager: IThemeManager,
         mod_management_controller: IModManagementController | None = None,
         mod_lock_service: IModLockService | None = None,
         async_runtime: IAsyncRuntime | None = None,
         on_open_workshop: Callable[[str], None] | None = None,
         on_install_update_mod: Callable[[str], None] | None = None,
         on_delete_mod: Callable[[str], None] | None = None,
-        theme_manager: Any = None,
         parent: QWidget | None = None,
         palette: ThemePalette | None = None,
     ) -> None:
@@ -148,13 +148,13 @@ class ServerModsListWidget(
             steam_integration_service: Steam integration for workshop actions.
             workshop_display_service: Workshop mod listing service.
             preferences_controller: Source of user preferences.
+            theme_manager: Theme manager for styling integration.
             mod_management_controller: Optional mod install/remove backend.
             mod_lock_service: Optional service serializing mod operations.
             async_runtime: Optional async runtime for background tasks.
             on_open_workshop: Optional callback opening a workshop page.
             on_install_update_mod: Optional callback installing/updating a mod.
             on_delete_mod: Optional callback deleting a mod.
-            theme_manager: Theme manager for styling integration.
             parent: Parent widget.
             palette: Theme used to colour mod statuses. Defaults to the
                 installed one; refreshed on theme change.
@@ -166,7 +166,7 @@ class ServerModsListWidget(
         self.steam_integration_service = steam_integration_service
         self.workshop_display_service = workshop_display_service
         self.preferences_controller = preferences_controller
-        self.theme_manager = theme_manager or self._resolve_theme_manager()
+        self.theme_manager = theme_manager
         self._mod_controller = mod_management_controller
         self._mod_lock_service = mod_lock_service
         self._async_runtime = async_runtime
@@ -215,26 +215,10 @@ class ServerModsListWidget(
         self.theme_manager.register_theme_change_callback(self._on_theme_changed)
         CacheEvents.unused_mods_cleaned.connect(self._on_unused_mods_cleaned)
 
-    def _resolve_theme_manager(self) -> Any:
-        """Resolve the theme manager from preferences or create local instance."""
-        return ThemeManager(self.preferences_controller)
-
     def _init_theme_colors(self) -> None:
-        """Initialize theme colors from theme manager."""
-        primary_color = self.theme_manager.get_primary_color()
-        if primary_color:
-            self._text_color = primary_color.name()
-            self._hint_color = primary_color.name()
-        else:
-            from PyQt6.QtWidgets import QApplication
-
-            app: QCoreApplication | None = QApplication.instance()
-            if app and isinstance(app, QApplication):
-                palette = app.palette()
-                text_color = palette.color(QPalette.ColorRole.Text)
-                self._text_color = text_color.name()
-                hint_color = palette.color(QPalette.ColorRole.PlaceholderText)
-                self._hint_color = hint_color.name()
+        """Initialize theme colors from the installed palette."""
+        self._text_color = theme_primary_color()
+        self._hint_color = theme_primary_color()
 
     def _setup_ui(self) -> None:
         """Initialize the UI components."""

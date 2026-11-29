@@ -40,6 +40,7 @@ def selected_server_widget(qapp: QApplication, qtbot: Any) -> SelectedServerWidg
             server_manager_service=mock_server_mgr,
             workshop_display_service=MagicMock(),
             a2s_query_lock_manager=MagicMock(),
+            theme_manager=MagicMock(),
         )
         qtbot.addWidget(widget)
         return widget

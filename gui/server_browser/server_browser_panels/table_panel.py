@@ -47,6 +47,8 @@ class ServerBrowserTablePanel(QWidget):
         country_resolver: Any | None = None,
     ) -> None:
         """Initialize the ServerBrowserTablePanel."""
+        if theme_manager is None:
+            raise ValueError("ServerBrowserTablePanel requires a theme_manager")
         super().__init__(parent)
         self.preferences_controller = preferences_controller
         self.server_manager_service = server_manager_service

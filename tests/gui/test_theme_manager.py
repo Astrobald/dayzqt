@@ -13,29 +13,6 @@ from PyQt6.QtWidgets import QApplication
 from gui.common.theme_manager import ThemeManager
 
 
-class TestThemeManagerStylesheets:
-    """Test stylesheet methods return valid CSS."""
-
-    @pytest.fixture
-    def preferences_controller(self) -> MagicMock:
-        """Create a mock preferences controller."""
-        mock = MagicMock()
-        mock.get.return_value = "Dark"
-        return mock
-
-    @pytest.fixture
-    def theme_manager(self, preferences_controller: MagicMock) -> ThemeManager:
-        """Create a ThemeManager instance."""
-        return ThemeManager(preferences_controller)
-
-    def test_get_button_stylesheet_returns_valid_css(
-        self, theme_manager: ThemeManager
-    ) -> None:
-        """Test that button stylesheet returns valid CSS (empty for native styling)."""
-        stylesheet = theme_manager.get_button_stylesheet()
-        assert isinstance(stylesheet, str)
-
-
 class TestAvailableThemes:
     """Test get_available_themes function."""
 
@@ -92,6 +69,7 @@ class TestSystemThemeMonitor:
         fake_proc.stdout = _BlockingStream()
         with (
             patch("subprocess.Popen", return_value=fake_proc),
+            patch("gui.common.theme_manager.is_kde_session", return_value=False),
             patch.object(theme_manager, "_detect_system_dark", return_value=False),
             patch.object(
                 theme_manager, "_detect_system_accent_color", return_value=None
@@ -135,6 +113,7 @@ class TestSystemThemeMonitor:
         fake_proc.stdout = _BlockingStream()
         with (
             patch("subprocess.Popen", return_value=fake_proc),
+            patch("gui.common.theme_manager.is_kde_session", return_value=False),
             patch.object(theme_manager, "_detect_system_dark", return_value=False),
             patch.object(
                 theme_manager, "_detect_system_accent_color", return_value=None
@@ -151,6 +130,7 @@ class TestSystemThemeMonitor:
         """Re-applying the same brightness does not re-apply the palette."""
         theme_manager._current_theme_mode = "Native"
         theme_manager._last_system_dark = False
+        theme_manager._native_style_name = theme_manager._native_style_candidate()
         with patch.object(theme_manager, "_apply_native_theme") as mock_apply:
             theme_manager._apply_system_theme_if_changed(False)
             mock_apply.assert_not_called()

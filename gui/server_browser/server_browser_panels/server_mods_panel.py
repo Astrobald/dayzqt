@@ -35,7 +35,6 @@ from core.utils.async_helpers import FutureCancelledError, unwrap_future_result
 from core.utils.safe_logging import get_safe_logger
 from core.utils.thread_safe_flag import ThreadSafeFlag
 from gui.common.launch_progress_panel import LaunchProgressPanel
-from gui.common.theme_manager import ThemeManager
 from gui.server_browser.server_mods_list_widget import ServerModsListWidget
 from gui.theme.colors import action_button_color, current_palette
 from gui.theme.palette_engine import PaletteEngine
@@ -97,6 +96,8 @@ class ServerModsPanel(QWidget):
         parent: QWidget | None = None,
     ) -> None:
         """Initialize the ServerModsPanel."""
+        if theme_manager is None:
+            raise ValueError("ServerModsPanel requires a theme_manager")
         super().__init__(parent)
         self._preferences_controller = preferences_controller
         self._async_runtime = async_runtime
@@ -136,10 +137,9 @@ class ServerModsPanel(QWidget):
             parent=self,
         )
         self.stack.addWidget(self.progress_panel)
-        if theme_manager is not None:
-            theme_manager.register_theme_change_callback(
-                self.progress_panel._apply_theme_colors
-            )
+        theme_manager.register_theme_change_callback(
+            self.progress_panel._apply_theme_colors
+        )
 
         layout.addWidget(self.stack, 1)
 
@@ -183,8 +183,7 @@ class ServerModsPanel(QWidget):
         button_layout.addWidget(self.action_button)
         layout.addWidget(button_container)
 
-        if self._theme_manager is not None:
-            self._theme_manager.register_theme_change_callback(self.update_theme)
+        self._theme_manager.register_theme_change_callback(self.update_theme)
         self.update_theme()
 
         self.progress_panel.launch_ready.connect(self._on_launch_ready)
@@ -408,7 +407,7 @@ class ServerModsPanel(QWidget):
         color = action_button_color()
         palette = button.palette()
         palette.setColor(QPalette.ColorRole.Button, QColor(color))
-        text_color = ThemeManager._contrast_text(color)
+        text_color = PaletteEngine.contrast_text(color)
         palette.setColor(QPalette.ColorRole.ButtonText, QColor(text_color))
         button.setPalette(palette)
         # Paint the default (Play/Connect) fill explicitly so the accent colour

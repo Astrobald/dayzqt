@@ -108,6 +108,10 @@ class ThemeDefinition:
         palette = build_palette(self.is_dark, self.accent_color)
         if self.overrides:
             palette = _replace_fields(palette, self.overrides)
+        if self.accent_color is None and "HIGHLIGHT" not in self.overrides:
+            # Without an accent or an explicit HIGHLIGHT, selections and
+            # widget highlights follow PRIMARY so the theme stays coherent.
+            palette = replace(palette, HIGHLIGHT=palette.PRIMARY)
         return palette
 
 

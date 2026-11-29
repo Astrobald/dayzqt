@@ -110,6 +110,7 @@ def selected_server_widget(
             ip_geolocation_service=mock_ip_geolocation_service,
             workshop_display_service=MagicMock(),
             a2s_query_lock_manager=MagicMock(),
+            theme_manager=MagicMock(),
         )
         # Register the widget with qtbot. This is important for cleanup.
         qtbot.addWidget(widget)

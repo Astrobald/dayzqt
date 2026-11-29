@@ -78,7 +78,8 @@ class TestAccentDetection:
     def test_kde_accent_from_kreadconfig6(self) -> None:
         values = iter(["#aabbccdd", None])
         with patch.object(std, "_run_probe", side_effect=lambda cmd: next(values)):
-            assert std._detect_kde_accent() == "#aabbcc"
+            # 8-digit hex is AARRGGBB: the leading alpha byte is dropped.
+            assert std._detect_kde_accent() == "#bbccdd"
 
     def test_kde_accent_strips_quotes_and_hash(self) -> None:
         with patch.object(std, "_run_probe", return_value="'#112233'"):
@@ -194,9 +195,15 @@ class TestDarkSchemeProbes:
         with patch.object(std, "_run_probe", return_value=value):
             assert std._cinnamon_color_scheme_is_dark() is expected
 
-    def test_kde_env_dark(self) -> None:
-        with patch.dict("os.environ", {"KDE_FULL_SESSION": "dark"}, clear=False):
-            assert std._kde_color_scheme_is_dark() is True
+    def test_kde_full_session_alone_does_not_decide(self) -> None:
+        """KDE_FULL_SESSION marks the session, not the scheme: without
+        kdeglobals data the probe stays inconclusive."""
+        env = {"KDE_FULL_SESSION": "1", "QT_QPA_PLATFORMTHEME": "kde"}
+        with (
+            patch.dict("os.environ", env, clear=False),
+            patch.object(std, "read_kde_config", return_value=None),
+        ):
+            assert std._kde_color_scheme_is_dark() is None
 
     def test_kde_non_kde_platformtheme_returns_none(self) -> None:
         env = {
@@ -270,26 +277,26 @@ class TestQtAndPaletteFallbacks:
 
     def test_qt_dark_and_light(self) -> None:
         assert (
-            std._qt_color_scheme_is_dark(self._app_with_scheme(Qt.ColorScheme.Dark))
+            std.qt_color_scheme_is_dark(self._app_with_scheme(Qt.ColorScheme.Dark))
             is True
         )
         assert (
-            std._qt_color_scheme_is_dark(self._app_with_scheme(Qt.ColorScheme.Light))
+            std.qt_color_scheme_is_dark(self._app_with_scheme(Qt.ColorScheme.Light))
             is False
         )
-        assert std._qt_color_scheme_is_dark(self._app_with_scheme(None)) is None
+        assert std.qt_color_scheme_is_dark(self._app_with_scheme(None)) is None
 
     def test_qt_no_style_hints(self) -> None:
         app = MagicMock()
         app.styleHints.return_value = None
-        assert std._qt_color_scheme_is_dark(app) is None
+        assert std.qt_color_scheme_is_dark(app) is None
 
     def test_qt_color_scheme_exception(self) -> None:
         app = MagicMock()
         hints = MagicMock()
         hints.colorScheme.side_effect = AttributeError("old qt")
         app.styleHints.return_value = hints
-        assert std._qt_color_scheme_is_dark(app) is None
+        assert std.qt_color_scheme_is_dark(app) is None
 
     def test_window_palette_dark_and_light(self, qapp: QApplication) -> None:
         dark = QColor(0, 0, 0)
@@ -302,8 +309,8 @@ class TestQtAndPaletteFallbacks:
         app_dark.palette.return_value = pal_dark
         app_light = MagicMock()
         app_light.palette.return_value = pal_light
-        assert std._window_palette_is_dark(app_dark) is True
-        assert std._window_palette_is_dark(app_light) is False
+        assert std.window_palette_is_dark(app_dark) is True
+        assert std.window_palette_is_dark(app_light) is False
 
 
 class TestDetectSystemDark:
@@ -368,8 +375,8 @@ class TestDetectSystemDark:
             patch.object(std, "_gnome_color_scheme_is_dark", return_value=None),
             patch.object(std, "_gtk_theme_is_dark", return_value=False),
             patch.object(std, "_kde_color_scheme_is_dark", return_value=None),
-            patch.object(std, "_qt_color_scheme_is_dark", return_value=False),
-            patch.object(std, "_window_palette_is_dark") as palette,
+            patch.object(std, "qt_color_scheme_is_dark", return_value=False),
+            patch.object(std, "window_palette_is_dark") as palette,
         ):
             assert std.detect_system_dark(app) is False
         palette.assert_not_called()
@@ -379,7 +386,7 @@ class TestDetectSystemDark:
             patch.object(std, "_gnome_color_scheme_is_dark", return_value=None),
             patch.object(std, "_gtk_theme_is_dark", return_value=False),
             patch.object(std, "_kde_color_scheme_is_dark", return_value=None),
-            patch.object(std, "_qt_color_scheme_is_dark", return_value=None),
+            patch.object(std, "qt_color_scheme_is_dark", return_value=None),
         ):
             # Real qapp palette decides the result.
             result = std.detect_system_dark(qapp)

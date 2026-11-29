@@ -45,9 +45,7 @@ class ThemeController(IThemeController):
     def apply_initial_theme(self) -> None:
         """Apply the initial theme based on preferences."""
         self.theme_manager.apply_theme()
-        self.theme_manager.update_button_style()
 
     def _on_config_saved(self) -> None:
         """Handle configuration saved signal to apply theme changes in real-time."""
         self.theme_manager.apply_theme()
-        self.theme_manager.update_button_style()

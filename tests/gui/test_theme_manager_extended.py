@@ -40,6 +40,8 @@ from gui.common.theme_manager import (
     ThemeManager,
 )
 from gui.theme.colors import build_palette, current_palette, install_palette
+from gui.theme.palette_engine import PaletteEngine
+from gui.theme.stylesheet_builder import ThemeStylesheetBuilder
 
 FLASH_GREEN = "#7cb342"
 
@@ -329,7 +331,7 @@ class TestPreferredNativeStyleName:
     ) -> None:
         monkeypatch.delenv("DAYZQT_QT_STYLE", raising=False)
         monkeypatch.delenv("QT_STYLE_OVERRIDE", raising=False)
-        monkeypatch.setattr(ThemeManager, "_is_kde_environment", lambda: kde)
+        monkeypatch.setattr("gui.common.theme_manager.is_kde_session", lambda: kde)
         monkeypatch.setattr(ThemeManager, "_kde_widget_style", lambda: kde_style)
         table = registered or {}
         monkeypatch.setattr(
@@ -479,7 +481,7 @@ class TestApplyThemeBrume:
         ):
             tm.apply_theme()
 
-        stylesheet = tm.get_common_stylesheet()
+        stylesheet = ThemeStylesheetBuilder.common_stylesheet()
         assert f"selection-background-color: {FLASH_GREEN}" in stylesheet
         assert "selection-color: #000000" in stylesheet
 
@@ -499,7 +501,9 @@ class TestApplyThemeBrume:
         palette = current_palette()
         assert palette.DISABLED_FILL != palette.SURFACE0
 
-        replacements = tm._build_placeholder_replacements(tm._build_css_color_map())
+        replacements = ThemeStylesheetBuilder.placeholder_replacements(
+            ThemeStylesheetBuilder.css_color_map()
+        )
         assert replacements["{light_disabled_button_fill}"] == palette.DISABLED_FILL
         assert replacements["{input_bg_color}"] == QColor(palette.SURFACE0).name()
 
@@ -524,15 +528,15 @@ class TestContrastText:
     """Tests for the _contrast_text helper."""
 
     def test_dark_background_returns_white(self) -> None:
-        assert ThemeManager._contrast_text("#000000") == "#ffffff"
-        assert ThemeManager._contrast_text("#1b5e20") == "#ffffff"
+        assert PaletteEngine.contrast_text("#000000") == "#ffffff"
+        assert PaletteEngine.contrast_text("#1b5e20") == "#ffffff"
 
     def test_light_background_returns_black(self) -> None:
-        assert ThemeManager._contrast_text("#ffffff") == "#000000"
-        assert ThemeManager._contrast_text("#7cb342") == "#000000"
+        assert PaletteEngine.contrast_text("#ffffff") == "#000000"
+        assert PaletteEngine.contrast_text("#7cb342") == "#000000"
 
     def test_midtones_favor_white(self) -> None:
-        assert ThemeManager._contrast_text("#808080") == "#ffffff"
+        assert PaletteEngine.contrast_text("#808080") == "#ffffff"
 
     """Test apply_theme when colored_logging import fails."""
 
@@ -609,14 +613,26 @@ class TestDetectSystemAccentColor:
         mock_result = MagicMock()
         mock_result.stdout = "'#ff0000'\n"
         mock_result.returncode = 0
-        with patch("subprocess.run", return_value=mock_result):
+        with (
+            patch("subprocess.run", return_value=mock_result),
+            patch(
+                "gui.theme.system_theme_detector.is_kde_session",
+                return_value=False,
+            ),
+        ):
             assert ThemeManager._detect_system_accent_color() == "#ff0000"
 
     def test_gnome_accent_color_name(self, qapp: QApplication) -> None:
         mock_result = MagicMock()
         mock_result.stdout = "'blue'\n"
         mock_result.returncode = 0
-        with patch("subprocess.run", return_value=mock_result):
+        with (
+            patch("subprocess.run", return_value=mock_result),
+            patch(
+                "gui.theme.system_theme_detector.is_kde_session",
+                return_value=False,
+            ),
+        ):
             assert ThemeManager._detect_system_accent_color() == "#3584e4"
 
     @pytest.mark.parametrize(
@@ -639,14 +655,26 @@ class TestDetectSystemAccentColor:
         mock_result = MagicMock()
         mock_result.stdout = f"'{name}'\n"
         mock_result.returncode = 0
-        with patch("subprocess.run", return_value=mock_result):
+        with (
+            patch("subprocess.run", return_value=mock_result),
+            patch(
+                "gui.theme.system_theme_detector.is_kde_session",
+                return_value=False,
+            ),
+        ):
             assert ThemeManager._detect_system_accent_color() == hex_value
 
     def test_no_accent_color_available(self, qapp: QApplication) -> None:
         mock_result = MagicMock()
         mock_result.stdout = "''\n"
         mock_result.returncode = 1
-        with patch("subprocess.run", return_value=mock_result):
+        with (
+            patch("subprocess.run", return_value=mock_result),
+            patch(
+                "gui.theme.system_theme_detector.is_kde_session",
+                return_value=False,
+            ),
+        ):
             assert ThemeManager._detect_system_accent_color() == "#3584e4"
 
     @pytest.mark.parametrize(
@@ -668,7 +696,24 @@ class TestDetectSystemAccentColor:
             patch("shutil.which", return_value="/usr/bin/kreadconfig6"),
         ):
             result = ThemeManager._detect_system_accent_color()
-            assert result == "#28a745"
+            # 8-digit hex is AARRGGBB: the alpha byte is dropped.
+            assert result == ("#a745ff" if hex_value.endswith("ff") else "#28a745")
+
+    def test_kde_accent_comma_rgb(self, qapp: QApplication) -> None:
+        """kdeglobals stores colors as ``r,g,b`` channel triples."""
+        mock_result = MagicMock()
+        mock_result.stdout = "61,133,232"
+        mock_result.returncode = 0
+        with (
+            patch.dict(
+                "os.environ",
+                {"KDE_FULL_SESSION": "1", "QT_QPA_PLATFORMTHEME": "kde"},
+                clear=False,
+            ),
+            patch("subprocess.run", return_value=mock_result),
+            patch("shutil.which", return_value="/usr/bin/kreadconfig6"),
+        ):
+            assert ThemeManager._detect_system_accent_color() == "#3d85e8"
 
     def test_kde_accent_empty_uses_fallback(self, qapp: QApplication) -> None:
         mock_result = MagicMock()
@@ -793,7 +838,7 @@ class TestListSurfaceColors:
     def test_list_tokens_reach_the_stylesheet(self) -> None:
         """Every list placeholder of common.qss resolves to its token."""
         install_palette(build_palette(True, None))
-        stylesheet = _make_theme_manager("Dark").get_common_stylesheet()
+        stylesheet = ThemeStylesheetBuilder.common_stylesheet()
         assert not re.findall(r"\{list_[a-z_]+\}", stylesheet)
         assert current_palette().LIST_BACKGROUND in stylesheet
         assert current_palette().LIST_ALTERNATE_BACKGROUND in stylesheet
@@ -847,14 +892,14 @@ class TestLightButtonFlatStylesheet:
 
     def test_contains_flat_class_overrides(self) -> None:
         """Verify that common.qss now contains flat button overrides."""
-        qss = ThemeManager._load_common_qss()
+        qss = ThemeStylesheetBuilder.load_common_qss()
         assert 'QPushButton[class="primary"] {' in qss
         assert "QPushButton.secondary {" in qss
         assert "QPushButton.danger {" in qss
 
     def test_flat_overrides_remove_border_radius(self) -> None:
         """The secondary/danger flat overrides still drop the border radius."""
-        qss = ThemeManager._load_common_qss()
+        qss = ThemeStylesheetBuilder.load_common_qss()
         assert "border: none;" in qss
         assert "border-radius: 0px;" in qss
 
@@ -865,14 +910,14 @@ class TestLightButtonFlatStylesheet:
         rounded rect and drops the native style gradient/bevel. The fill comes
         from the palette Button role instead.
         """
-        qss = ThemeManager._load_common_qss()
+        qss = ThemeStylesheetBuilder.load_common_qss()
         primary_rule = qss.split('QPushButton[class="primary"] {')[1].split("}")[0]
         assert "border" not in primary_rule
         assert "color:" in primary_rule
 
     def test_disabled_selectors_present_in_common_qss(self) -> None:
         """Disabled selectors live in common.qss, not in a separate sheet."""
-        qss = ThemeManager._load_common_qss()
+        qss = ThemeStylesheetBuilder.load_common_qss()
         assert 'QPushButton[class="primary"]:disabled' in qss
         assert "QPushButton.secondary:disabled" in qss
         assert "QPushButton.danger:disabled" in qss
@@ -886,9 +931,9 @@ class TestLightButtonFlatStylesheet:
         paints one flat color over the whole height. The sample column stays in
         the left padding, clear of the glyphs, so only the fill can vary.
         """
-        tm = _make_theme_manager("Light")
+        _make_theme_manager("Light")
         qapp.setStyle("Fusion")
-        qapp.setStyleSheet(tm.get_common_stylesheet())
+        qapp.setStyleSheet(ThemeStylesheetBuilder.common_stylesheet())
         button = QPushButton("Previous Page")
         button.setProperty("class", "primary")
         palette = button.palette()
@@ -920,8 +965,8 @@ class TestLightButtonFlatStylesheet:
     ) -> None:
         """A disabled button must not change size: the 1px border is
         compensated by the padding of each :disabled rule."""
-        tm = _make_theme_manager("Light")
-        full_qss = tm.get_common_stylesheet() + tm.get_tooltip_stylesheet()
+        _make_theme_manager("Light")
+        full_qss = ThemeStylesheetBuilder.compose_stylesheet()
         sizes = []
         for enabled in (True, False):
             button = QPushButton("Previous Page")
@@ -944,8 +989,8 @@ class TestLightButtonFlatStylesheet:
         Comparing the painted corner against the parent background makes a
         mismatch in border-radius visible as a different pixel pattern.
         """
-        tm = _make_theme_manager("Light")
-        full_qss = tm.get_common_stylesheet() + tm.get_tooltip_stylesheet()
+        _make_theme_manager("Light")
+        full_qss = ThemeStylesheetBuilder.compose_stylesheet()
         parent = QWidget()
         layout = QVBoxLayout(parent)
         button = QPushButton("Previous Page")
@@ -984,10 +1029,10 @@ class TestLightButtonFlatStylesheet:
         )
 
     def test_stylesheet_is_valid_qss(self, qapp: QApplication) -> None:
-        tm = _make_theme_manager("Light")
+        _make_theme_manager("Light")
         button = QPushButton("disabled")
         button.setEnabled(False)
-        button.setStyleSheet(tm.get_tooltip_stylesheet())
+        button.setStyleSheet(ThemeStylesheetBuilder.tooltip_stylesheet())
         assert button.styleSheet() != ""
 
 
@@ -1179,6 +1224,35 @@ class TestOnSystemThemeChanged:
             tm._on_system_theme_changed()
             mock_apply.assert_called_once()
 
+    def test_style_change_reapplies_with_same_scheme(self, qapp: QApplication) -> None:
+        """A widgetStyle switch (Breeze Dark -> Oxygen Dark) re-applies even
+        when dark/light and accent are unchanged."""
+        tm = _make_theme_manager("Native")
+        tm._current_theme_mode = "Native"
+        tm._last_system_dark = True
+        tm._last_accent_color = "#112233"
+        tm._native_style_name = "Breeze"
+        with (
+            patch.object(tm, "_native_style_candidate", return_value="Oxygen"),
+            patch.object(tm, "_apply_native_theme") as mock_apply,
+        ):
+            tm._on_system_theme_changed(True, "#112233")
+            mock_apply.assert_called_once()
+
+    def test_same_style_scheme_accent_skips(self, qapp: QApplication) -> None:
+        """Identical scheme, accent and style stay deduplicated."""
+        tm = _make_theme_manager("Native")
+        tm._current_theme_mode = "Native"
+        tm._last_system_dark = True
+        tm._last_accent_color = "#112233"
+        tm._native_style_name = "Breeze"
+        with (
+            patch.object(tm, "_native_style_candidate", return_value="Breeze"),
+            patch.object(tm, "_apply_native_theme") as mock_apply,
+        ):
+            tm._on_system_theme_changed(True, "#112233")
+            mock_apply.assert_not_called()
+
 
 class TestApplySystemThemeIfChanged:
     """Tests for _apply_system_theme_if_changed."""
@@ -1237,8 +1311,10 @@ class TestColorMethods:
             )
 
         install_palette(build_palette(True, "#3584e4"))
-        tm = _make_theme_manager("Dark")
-        replacements = tm._build_placeholder_replacements(tm._build_css_color_map())
+        _make_theme_manager("Dark")
+        replacements = ThemeStylesheetBuilder.placeholder_replacements(
+            ThemeStylesheetBuilder.css_color_map()
+        )
         frame = replacements["{light_disabled_button_frame}"]
         fill = replacements["{light_disabled_button_fill}"]
         assert replacements["{light_disabled_button_frame_light}"] == frame
@@ -1250,8 +1326,10 @@ class TestColorMethods:
     def test_disabled_button_frame_keeps_bevel_in_light_theme(self) -> None:
         """Light themes keep the subtle top/bottom shading on disabled buttons."""
         install_palette(build_palette(False, "#92b372"))
-        tm = _make_theme_manager("Light")
-        replacements = tm._build_placeholder_replacements(tm._build_css_color_map())
+        _make_theme_manager("Light")
+        replacements = ThemeStylesheetBuilder.placeholder_replacements(
+            ThemeStylesheetBuilder.css_color_map()
+        )
         frame = replacements["{light_disabled_button_frame}"]
         assert replacements["{light_disabled_button_frame_light}"] != frame
         assert replacements["{light_disabled_button_frame_dark}"] != frame
@@ -1261,86 +1339,86 @@ class TestStylesheetMethods:
     """Tests for stylesheet-related methods."""
 
     def test_get_tooltip_stylesheet(self, qapp: QApplication) -> None:
-        tm = _make_theme_manager()
-        ss = tm.get_tooltip_stylesheet()
+        _make_theme_manager()
+        ss = ThemeStylesheetBuilder.tooltip_stylesheet()
         assert isinstance(ss, str)
         assert "QToolTip" in ss
 
     def test_get_common_stylesheet(self, qapp: QApplication) -> None:
-        tm = _make_theme_manager()
-        ss = tm.get_common_stylesheet()
+        _make_theme_manager()
+        ss = ThemeStylesheetBuilder.common_stylesheet()
         assert isinstance(ss, str)
         assert len(ss) > 0
 
     def test_get_common_stylesheet_missing_file_fallback(
         self, qapp: QApplication, tmp_path: Any
     ) -> None:
-        tm = _make_theme_manager()
+        _make_theme_manager()
         with patch("pathlib.Path.exists", return_value=False):
-            ss = tm.get_common_stylesheet()
+            ss = ThemeStylesheetBuilder.common_stylesheet()
             assert 'QPushButton[class="primary"]' in ss
 
     def test_get_common_stylesheet_exception_fallback(self, qapp: QApplication) -> None:
-        tm = _make_theme_manager()
+        _make_theme_manager()
         with (
             patch("pathlib.Path.exists", return_value=True),
             patch("builtins.open", side_effect=OSError("read error")),
         ):
-            ss = tm.get_common_stylesheet()
+            ss = ThemeStylesheetBuilder.common_stylesheet()
             assert 'QPushButton[class="primary"]' in ss
 
     def test_get_fallback_stylesheet(self) -> None:
-        tm = _make_theme_manager()
-        ss = tm._get_fallback_stylesheet()
+        _make_theme_manager()
+        ss = ThemeStylesheetBuilder.fallback_stylesheet()
         assert 'QPushButton[class="primary"]' in ss
 
     def test_build_css_color_map(self) -> None:
-        tm = _make_theme_manager()
-        colors = tm._build_css_color_map()
+        _make_theme_manager()
+        colors = ThemeStylesheetBuilder.css_color_map()
         assert "primary" in colors
         assert "text" in colors
         assert "base" in colors
         assert colors["frame_color"] == current_palette().FRAME_COLOR
 
     def test_shade_hex_normal(self) -> None:
-        result = ThemeManager._shade_hex("#3584e4", 0.85)
+        result = PaletteEngine.shade_hex("#3584e4", 0.85)
         assert result.startswith("#")
         assert len(result) == 7
 
     def test_shade_hex_short_color(self) -> None:
-        result = ThemeManager._shade_hex("#fff", 0.85)
+        result = PaletteEngine.shade_hex("#fff", 0.85)
         assert "fff" in result
 
     def test_shade_hex_clamped(self) -> None:
-        result = ThemeManager._shade_hex("#ff0000", 5.0)
+        result = PaletteEngine.shade_hex("#ff0000", 5.0)
         assert result == "#ff0000"
 
     def test_mix_hex_blends_toward_target(self) -> None:
-        assert ThemeManager._mix_hex("#000000", "#ffffff", 0.5) == "#808080"
-        assert ThemeManager._mix_hex("#000000", "#ffffff", 0.0) == "#000000"
-        assert ThemeManager._mix_hex("#000000", "#ffffff", 1.0) == "#ffffff"
+        assert PaletteEngine.mix_hex("#000000", "#ffffff", 0.5) == "#808080"
+        assert PaletteEngine.mix_hex("#000000", "#ffffff", 0.0) == "#000000"
+        assert PaletteEngine.mix_hex("#000000", "#ffffff", 1.0) == "#ffffff"
 
     def test_mix_hex_clamps_ratio(self) -> None:
-        assert ThemeManager._mix_hex("#000000", "#ffffff", 5.0) == "#ffffff"
-        assert ThemeManager._mix_hex("#000000", "#ffffff", -1.0) == "#000000"
+        assert PaletteEngine.mix_hex("#000000", "#ffffff", 5.0) == "#ffffff"
+        assert PaletteEngine.mix_hex("#000000", "#ffffff", -1.0) == "#000000"
 
     def test_mix_hex_invalid_color_unchanged(self) -> None:
-        assert ThemeManager._mix_hex("#fff", "#ffffff", 0.5) == "#fff"
+        assert PaletteEngine.mix_hex("#fff", "#ffffff", 0.5) == "#fff"
 
     def test_rgba_builds_css_color(self) -> None:
-        assert ThemeManager._rgba("#3584e4", 0.5) == "rgba(53, 132, 228, 0.5)"
+        assert PaletteEngine.rgba("#3584e4", 0.5) == "rgba(53, 132, 228, 0.5)"
 
     def test_rgba_invalid_color_unchanged(self) -> None:
-        assert ThemeManager._rgba("#fff", 0.5) == "#fff"
+        assert PaletteEngine.rgba("#fff", 0.5) == "#fff"
 
     def test_find_unresolved_placeholders_detects_tokens(self) -> None:
-        found = ThemeManager._find_unresolved_placeholders(
+        found = PaletteEngine.find_unresolved_placeholders(
             "QProgressBar { border: 1px solid {border_color}; }"
         )
         assert found == ["{border_color}"]
 
     def test_find_unresolved_placeholders_empty(self) -> None:
-        assert ThemeManager._find_unresolved_placeholders("QPushButton {}") == []
+        assert PaletteEngine.find_unresolved_placeholders("QPushButton {}") == []
 
     def test_common_stylesheet_has_no_unresolved_placeholder(
         self, qapp: QApplication
@@ -1350,8 +1428,13 @@ class TestStylesheetMethods:
         Qt discards the whole stylesheet when one token stays unresolved, which
         silently drops every theme rule and falls back to the default style.
         """
-        tm = _make_theme_manager()
-        assert tm._find_unresolved_placeholders(tm.get_common_stylesheet()) == []
+        _make_theme_manager()
+        assert (
+            PaletteEngine.find_unresolved_placeholders(
+                ThemeStylesheetBuilder.common_stylesheet()
+            )
+            == []
+        )
 
     def test_build_placeholder_replacements_cover_qss_tokens(self) -> None:
         """The replacement table must cover every token used by common.qss."""
@@ -1362,8 +1445,10 @@ class TestStylesheetMethods:
         qss = (
             Path(gui.__file__).resolve().parent / "resources" / "styles" / "common.qss"
         ).read_text(encoding="utf-8")
-        tm = _make_theme_manager()
-        replacements = tm._build_placeholder_replacements(tm._build_css_color_map())
+        _make_theme_manager()
+        replacements = ThemeStylesheetBuilder.placeholder_replacements(
+            ThemeStylesheetBuilder.css_color_map()
+        )
         used = set(re.findall(r"\{[a-z0-9_]+\}", qss))
         assert used <= set(replacements), f"missing: {used - set(replacements)}"
 
@@ -1378,7 +1463,7 @@ class TestInputFieldStylesheet:
         to QStyleSheetStyle, which drops the Fusion bevel and separator of
         the up/down buttons. Spin boxes stay palette-driven.
         """
-        qss = ThemeManager._load_common_qss()
+        qss = ThemeStylesheetBuilder.load_common_qss()
         rules_only = re.sub(r"/\*.*?\*/", "", qss, flags=re.DOTALL)
         assert "QAbstractSpinBox" not in rules_only
         assert "QSpinBox" not in rules_only
@@ -1428,31 +1513,6 @@ class TestInputFieldStylesheet:
         )
 
 
-class TestActionsWidgetStylesheet:
-    """Tests for get_actions_widget_stylesheet."""
-
-    def test_with_color(self) -> None:
-        tm = _make_theme_manager()
-        ss = tm.get_actions_widget_stylesheet("#333333")
-        assert "ActionsWidget" in ss
-        assert "#333333" in ss
-
-    def test_empty_color(self) -> None:
-        tm = _make_theme_manager()
-        ss = tm.get_actions_widget_stylesheet("")
-        assert ss == ""
-
-
-class TestUpdateTheme:
-    """Tests for ThemeManager.update_theme."""
-
-    def test_update_theme_calls_apply_theme(self, qapp: QApplication) -> None:
-        tm = _make_theme_manager("Dark")
-        with patch.object(tm, "apply_theme") as mock_apply:
-            tm.update_theme()
-            mock_apply.assert_called_once()
-
-
 class TestFavoriteColors:
     """Tests for _update_server_list_favorite_colors."""
 
@@ -1483,3 +1543,51 @@ class TestFavoriteColors:
     def test_hex_to_rgba_tuple(self) -> None:
         result = ThemeManager._hex_to_rgba_tuple("#3584e4", 0.5)
         assert result == (0x35, 0x84, 0xE4, 128)
+
+
+class TestApplyResolvedThemeOrdering:
+    """Regression tests for the _apply_resolved_theme step ordering."""
+
+    def test_favorite_colors_follow_derived_native_palette(
+        self, qapp: QApplication
+    ) -> None:
+        """Native mode may swap the palette during apply; the favorite tints
+        must be computed from the palette that is actually installed."""
+        tm = _make_theme_manager("Native")
+        derived = build_palette(True, "#112233")
+
+        def fake_native(app: QApplication) -> None:
+            install_palette(derived)
+
+        with patch.object(tm, "_apply_native_theme", side_effect=fake_native):
+            tm._apply_resolved_theme(
+                qapp,
+                palette=build_palette(True, "#3584e4"),
+                theme_mode="Native",
+            )
+
+        palette = current_palette()
+        assert palette.BASE == derived.BASE
+        assert palette.SERVER_LIST_FAVORITE_BG == (0x11, 0x22, 0x33, 64)
+        assert palette.SERVER_LIST_FAVORITE_FG == (0x22, 0x22, 0x26)
+
+    def test_fusion_style_forgets_cached_native_style(self, qapp: QApplication) -> None:
+        """Switching to a non-Native theme enforces Fusion; the cached native
+        style name must be dropped so returning to Native re-applies the
+        environment style instead of keeping Fusion."""
+        tm = _make_theme_manager("Dark")
+        tm._native_style_name = "Breeze"
+
+        tm._apply_dark_theme(qapp)
+        assert tm._native_style_name is None
+
+        with (
+            patch.object(
+                ThemeManager,
+                "_preferred_native_style_name",
+                return_value="Breeze",
+            ),
+            patch.object(qapp, "setStyle") as mock_set_style,
+        ):
+            tm._ensure_native_style(qapp)
+            mock_set_style.assert_called_once_with("Breeze")

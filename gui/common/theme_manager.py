@@ -3,9 +3,7 @@
 This module provides comprehensive theming support for the DayZQt application,
 enabling dynamic visual appearance changes based on user preferences. The system
 supports multiple themes (Dark, Light, Native, plus JSON-defined themes such
-as Brume) and provides consistent styling
-styling
-across all UI components.
+as Brume) and provides consistent styling across all UI components.
 
 The theme manager integrates with Qt's stylesheet system and provides:
 - Dynamic theme switching without application restart
@@ -32,7 +30,7 @@ Key Features:
 Usage:
     theme_manager = ThemeManager(preferences_controller)
     theme_manager.apply_theme()  # Apply current theme
-    button.setStyleSheet(theme_manager.get_button_stylesheet())
+    color = theme_manager.get_primary_color()
 """
 
 import configparser
@@ -45,7 +43,13 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Optional, cast
 
-from PyQt6.QtCore import QCoreApplication, QObject, Qt, pyqtSignal
+from PyQt6.QtCore import (
+    QCoreApplication,
+    QFileSystemWatcher,
+    QObject,
+    Qt,
+    pyqtSignal,
+)
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication
 
@@ -61,6 +65,8 @@ from gui.theme.colors import (
     install_favorite_colors,
     install_highlight,
     install_palette,
+    theme_primary_color,
+    theme_text_color,
 )
 from gui.theme.palette_engine import PaletteEngine
 from gui.theme.palette_factory import (
@@ -72,12 +78,14 @@ from gui.theme.palette_factory import (
 )
 from gui.theme.stylesheet_builder import ThemeStylesheetBuilder
 from gui.theme.system_theme_detector import (
-    _qt_color_scheme_is_dark,
-    _window_palette_is_dark,
     detect_system_accent_color,
     detect_system_dark,
+    is_kde_session,
+    kde_color_value_to_hex,
     probe_system_dark,
+    qt_color_scheme_is_dark,
     read_kde_config,
+    window_palette_is_dark,
 )
 
 logger = get_safe_logger(__name__)
@@ -141,22 +149,6 @@ class IThemeManager(ABC):
         """Unregister a theme change callback."""
 
     @abstractmethod
-    def get_button_stylesheet(self) -> str:
-        """Get CSS stylesheet for buttons."""
-
-    @abstractmethod
-    def get_dialog_button_box_stylesheet(self) -> str:
-        """Get CSS stylesheet for dialog button boxes."""
-
-    @abstractmethod
-    def get_tooltip_stylesheet(self) -> str:
-        """Get CSS stylesheet for tooltips."""
-
-    @abstractmethod
-    def get_actions_widget_stylesheet(self, favorite_bg_color: str) -> str:
-        """Get CSS stylesheet for actions widget."""
-
-    @abstractmethod
     def get_primary_color(self) -> QColor | None:
         """Get the primary color from the currently active theme."""
 
@@ -181,14 +173,6 @@ class IThemeManager(ABC):
             widget: The widget to unregister from theme updates.
 
         """
-
-    @abstractmethod
-    def update_theme(self) -> None:
-        """Triggers a theme update for all registered widgets."""
-
-    @abstractmethod
-    def update_button_style(self) -> None:
-        """Update button styles based on current theme."""
 
 
 class SystemThemeNotifier(QObject):
@@ -222,10 +206,12 @@ class ThemeManager(IThemeManager):
         self._gsettings_thread: threading.Thread | None = None
         self._gsettings_proc: subprocess.Popen[str] | None = None
         self._gsettings_stop: bool = False
+        self._kde_watcher: QFileSystemWatcher | None = None
         self._last_system_dark: bool | None = None
         self._last_accent_color: str | None = None
         self._current_theme_mode: str = "Dark"
         self._native_probe_id: int = 0
+        self._native_style_name: str | None = None
         self._theme_issue_notified: bool = False
 
     @property
@@ -395,8 +381,10 @@ class ThemeManager(IThemeManager):
 
         1. ``install_palette`` installs the new palette, which every later
            step reads;
-        2. the favorite-row tints are derived from ``HIGHLIGHT``/``BASE``;
-        3. the Qt palette is installed, which re-polishes the widgets;
+        2. the Qt palette is installed, which re-polishes the widgets;
+        3. the favorite-row tints are derived from ``HIGHLIGHT``/``BASE`` —
+           after the theme apply, because Native mode may replace the
+           palette with one derived from the Qt style;
         4. the stylesheet is installed, which re-polishes them again;
         5. widgets are notified last, so their repaint runs against the final
            palette and stylesheet instead of the previous ones.
@@ -411,8 +399,6 @@ class ThemeManager(IThemeManager):
         if sync_highlight:
             install_highlight(current_palette().PRIMARY)
 
-        self._update_server_list_favorite_colors()
-
         if theme_mode == "Native":
             self._apply_native_theme(app)
         elif palette.is_dark:
@@ -420,6 +406,7 @@ class ThemeManager(IThemeManager):
         else:
             self._apply_light_theme(app)
 
+        self._update_server_list_favorite_colors()
         app.setStyleSheet(self._compose_stylesheet())
         # The console formatter resolves the log colours when a record is
         # formatted, so it must follow the fully resolved palette; without
@@ -433,8 +420,7 @@ class ThemeManager(IThemeManager):
         """Return the full stylesheet for the current palette."""
         return ThemeStylesheetBuilder.compose_stylesheet()
 
-    @staticmethod
-    def _ensure_fusion_style(app: QApplication) -> None:
+    def _ensure_fusion_style(self, app: QApplication) -> None:
         """Switch to the Fusion style only when it is not already active.
 
         Recreating an identical style re-polishes every widget and has
@@ -443,11 +429,17 @@ class ThemeManager(IThemeManager):
         """
         style = app.style()
         if style is not None and style.objectName() == "fusion":
+            self._native_style_name = None
             return
         try:
             app.setStyle("Fusion")
         except (AttributeError, RuntimeError):
             logger.debug("Could not set Fusion style")
+        # Fusion replaced whatever style was active, so the cached native
+        # style name no longer describes app.style() and must be forgotten;
+        # otherwise a later return to Native mode would skip setStyle and
+        # keep painting with Fusion.
+        self._native_style_name = None
 
     def _apply_dark_theme(self, app: QApplication) -> None:
         """Apply the dark theme."""
@@ -502,18 +494,24 @@ class ThemeManager(IThemeManager):
         light standard palette under a dark scheme), in which case the caller
         falls back to :meth:`_build_native_palette`.
         """
-        style = app.style()
-        if style is None:
-            return False
-        style_palette = style.standardPalette()
+        style_palette: QPalette | None = None
+        if is_kde_session():
+            # Under Plasma the authoritative colors live in kdeglobals;
+            # QStyle.standardPalette() caches them and never tracks
+            # Look-and-Feel switches while the app runs.
+            style_palette = ThemeManager._kde_color_scheme_palette()
+        if style_palette is None:
+            style = app.style()
+            if style is None:
+                return False
+            style_palette = style.standardPalette()
         window = style_palette.color(QPalette.ColorRole.Window)
         if not window.isValid():
             return False
         window_hex = window.name()
         red, green, blue = PaletteEngine.hex_to_rgb_tuple(window_hex)
-        luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255
         colors = current_palette()
-        if (luminance < 0.5) != colors.is_dark:
+        if PaletteEngine.is_dark_rgb(red, green, blue) != colors.is_dark:
             return False
 
         derived = theme_palette_from_qpalette(
@@ -538,15 +536,12 @@ class ThemeManager(IThemeManager):
     #: the KDE/Breeze Qt plugin.
     _QT_STYLE_ENV = "DAYZQT_QT_STYLE"
 
-    @staticmethod
-    def _is_kde_environment() -> bool:
-        """Return True when running under a KDE Plasma session."""
-        desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
-        if "KDE" in desktop or "PLASMA" in desktop:
-            return True
-        if os.environ.get("KDE_FULL_SESSION", "").strip():
-            return True
-        return os.environ.get("QT_QPA_PLATFORMTHEME", "").lower() == "kde"
+    #: ``kdeglobals`` files watched for live Plasma theme changes: the user
+    #: config first, then the Look-and-Feel defaults directory.
+    _KDE_GLOBALS_PATHS = (
+        Path.home() / ".config" / "kdeglobals",
+        Path.home() / ".config" / "kdedefaults" / "kdeglobals",
+    )
 
     @staticmethod
     def _registered_style_key(desired: str) -> str | None:
@@ -574,21 +569,135 @@ class ThemeManager(IThemeManager):
         value = read_kde_config("KDE", "widgetStyle")
         if value:
             return value.strip()
-        widget_style: str | None = None
-        for path in (
-            Path.home() / ".config" / "kdedefaults" / "kdeglobals",
-            Path.home() / ".config" / "kdeglobals",
+        return ThemeManager._kde_widget_style_from_ini()
+
+    @staticmethod
+    def _kde_globals_ini_paths() -> list[Path]:
+        """Return kdeglobals files in KConfig cascade order for INI parsing.
+
+        Mirrors what ``kreadconfig`` resolves: every ``XDG_CONFIG_DIRS``
+        entry contributes a ``kdedefaults`` file and a regular one, then
+        ``XDG_CONFIG_HOME`` (default ``~/.config``) contributes its pair
+        last so user settings win. All ``kdedefaults`` are read before all
+        regular files, matching KConfig's defaults-below-config rule.
+        """
+        config_dirs = [
+            Path(directory)
+            for directory in os.environ.get("XDG_CONFIG_DIRS", "/etc/xdg").split(":")
+            if directory
+        ]
+        config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+        dirs = list(dict.fromkeys([*config_dirs, config_home]))
+        return [d / "kdedefaults" / "kdeglobals" for d in dirs] + [
+            d / "kdeglobals" for d in dirs
+        ]
+
+    @classmethod
+    def _kdeglobals_parser(cls) -> configparser.ConfigParser | None:
+        """Return the merged kdeglobals INI, or None when unreadable."""
+        paths = [p for p in cls._kde_globals_ini_paths() if p.is_file()]
+        if not paths:
+            return None
+        parser = configparser.ConfigParser()
+        try:
+            parser.read(paths, encoding="utf-8")
+        except configparser.Error:
+            return None
+        return parser
+
+    @staticmethod
+    def _kde_color_scheme_palette() -> QPalette | None:
+        """Build a QPalette from the live kdeglobals ``[Colors:*]`` scheme.
+
+        ``QStyle.standardPalette()`` caches the KDE color scheme and never
+        reflects Look-and-Feel switches while the app runs, which leaves the
+        derived palette stuck on the previous scheme. Parsing kdeglobals
+        directly is cheap (a few hundred lines of INI) and always current.
+        """
+        parser = ThemeManager._kdeglobals_parser()
+        if parser is None:
+            return None
+
+        def color(group: str, key: str) -> str | None:
+            section = f"Colors:{group}"
+            if not parser.has_option(section, key):
+                return None
+            return kde_color_value_to_hex(parser.get(section, key))
+
+        def required(group: str, key: str) -> QColor | None:
+            hexcolor = color(group, key)
+            return QColor(hexcolor) if hexcolor else None
+
+        window = required("Window", "BackgroundNormal")
+        if window is None:
+            return None
+
+        palette = QPalette()
+        palette.setColor(QPalette.ColorRole.Window, window)
+        explicit: dict[QPalette.ColorRole, QColor] = {}
+        for role, group, key in (
+            (QPalette.ColorRole.WindowText, "Window", "ForegroundNormal"),
+            (QPalette.ColorRole.Text, "Window", "ForegroundNormal"),
+            (QPalette.ColorRole.Base, "View", "BackgroundNormal"),
+            (QPalette.ColorRole.AlternateBase, "View", "BackgroundAlternate"),
+            (QPalette.ColorRole.Button, "Button", "BackgroundNormal"),
+            (QPalette.ColorRole.ButtonText, "Button", "ForegroundNormal"),
+            (QPalette.ColorRole.Highlight, "Selection", "BackgroundNormal"),
+            (
+                QPalette.ColorRole.HighlightedText,
+                "Selection",
+                "ForegroundNormal",
+            ),
+            (QPalette.ColorRole.ToolTipBase, "Tooltip", "BackgroundNormal"),
+            (QPalette.ColorRole.ToolTipText, "Tooltip", "ForegroundNormal"),
+            (QPalette.ColorRole.PlaceholderText, "Window", "ForegroundInactive"),
+            (QPalette.ColorRole.Link, "Window", "ForegroundLink"),
         ):
-            if not path.is_file():
-                continue
-            parser = configparser.ConfigParser()
-            try:
-                parser.read(path, encoding="utf-8")
-            except (OSError, configparser.Error):
-                continue
-            if parser.has_option("KDE", "widgetStyle"):
-                widget_style = parser.get("KDE", "widgetStyle").strip()
-        return widget_style or None
+            qcolor = required(group, key)
+            if qcolor is not None:
+                explicit[role] = qcolor
+                palette.setColor(role, qcolor)
+
+        # QPalette() defaults are valid colors, so a missing kdeglobals
+        # entry would silently yield dark text on a dark window; guarantee
+        # readable text roles from the sampled window/highlight instead.
+        window_hex = window.name()
+        text = explicit.get(QPalette.ColorRole.WindowText) or QColor(
+            PaletteEngine.contrast_text(window_hex)
+        )
+        palette.setColor(QPalette.ColorRole.WindowText, text)
+        palette.setColor(QPalette.ColorRole.Text, text)
+        highlight = explicit.get(QPalette.ColorRole.Highlight)
+        if highlight is not None:
+            palette.setColor(
+                QPalette.ColorRole.HighlightedText,
+                explicit.get(QPalette.ColorRole.HighlightedText)
+                or QColor(PaletteEngine.contrast_text(highlight.name())),
+            )
+        if QPalette.ColorRole.PlaceholderText not in explicit:
+            palette.setColor(
+                QPalette.ColorRole.PlaceholderText,
+                QColor(PaletteEngine.mix_hex(text.name(), window_hex, 0.5)),
+            )
+        if QPalette.ColorRole.Link not in explicit:
+            palette.setColor(
+                QPalette.ColorRole.Link,
+                highlight or QColor(PaletteEngine.contrast_text(window_hex)),
+            )
+        return palette
+
+    @staticmethod
+    def _kde_widget_style_from_ini() -> str | None:
+        """Parse the kdeglobals INI files directly, without subprocesses.
+
+        Used on the GUI thread where spawning ``kreadconfig`` would block.
+        Paths follow the KConfig cascade (system defaults first, user
+        config last) so the result matches what ``kreadconfig`` reports.
+        """
+        parser = ThemeManager._kdeglobals_parser()
+        if parser is None or not parser.has_option("KDE", "widgetStyle"):
+            return None
+        return parser.get("KDE", "widgetStyle").strip() or None
 
     @staticmethod
     def _preferred_native_style_name() -> str:
@@ -615,7 +724,7 @@ class ThemeManager(IThemeManager):
                 env_var,
                 desired,
             )
-        if ThemeManager._is_kde_environment():
+        if is_kde_session():
             kde_style = ThemeManager._kde_widget_style()
             if kde_style is not None:
                 key = ThemeManager._registered_style_key(kde_style)
@@ -635,19 +744,50 @@ class ThemeManager(IThemeManager):
             )
         return "Fusion"
 
-    @staticmethod
-    def _ensure_native_style(app: QApplication) -> str:
+    def _native_style_candidate(self) -> str:
+        """Return the style key Native mode would select right now.
+
+        Mirrors :meth:`_preferred_native_style_name` but reads kdeglobals
+        INI files only — no ``kreadconfig`` subprocess — so it is cheap
+        enough to run on the GUI thread for change detection. Used to
+        notice Look-and-Feel switches that keep the same dark/light
+        scheme and accent (e.g. Breeze Dark -> Oxygen Dark).
+        """
+        for env_var in (ThemeManager._QT_STYLE_ENV, "QT_STYLE_OVERRIDE"):
+            desired = os.environ.get(env_var, "").strip()
+            if not desired:
+                continue
+            key = ThemeManager._registered_style_key(desired)
+            if key is not None:
+                return key
+        if is_kde_session():
+            kde_style = ThemeManager._kde_widget_style_from_ini()
+            if kde_style is not None:
+                key = ThemeManager._registered_style_key(kde_style)
+                if key is not None:
+                    return key
+            breeze = ThemeManager._registered_style_key("breeze")
+            if breeze is not None:
+                return breeze
+        return "Fusion"
+
+    def _ensure_native_style(self, app: QApplication) -> str:
         """Switch to the preferred native style when not already active.
 
         Returns the style name that was applied (or already active).
 
         Recreating an identical style re-polishes every widget and has
         triggered Qt segfaults when the application already holds many
-        widgets.
+        widgets. Third-party styles (e.g. KVantum) can report an
+        ``objectName()`` that differs from their ``QStyleFactory`` key, so
+        the last requested style name is remembered as well.
         """
         style_name = ThemeManager._preferred_native_style_name()
         style = app.style()
         if style is not None and style.objectName().lower() == style_name.lower():
+            self._native_style_name = style_name
+            return style_name
+        if self._native_style_name == style_name:
             return style_name
         try:
             app.setStyle(style_name)
@@ -655,6 +795,9 @@ class ThemeManager(IThemeManager):
             logger.warning(
                 "Could not set Qt style %r; keeping current style", style_name
             )
+            applied = app.style()
+            return applied.objectName() if applied is not None else style_name
+        self._native_style_name = style_name
         applied = app.style()
         return applied.objectName() if applied is not None else style_name
 
@@ -679,8 +822,8 @@ class ThemeManager(IThemeManager):
         the window palette only — no subprocesses — so it is instant; the
         probe result overwrites it when it arrives.
         """
-        qt_dark = _qt_color_scheme_is_dark(app)
-        is_dark = qt_dark if qt_dark is not None else _window_palette_is_dark(app)
+        qt_dark = qt_color_scheme_is_dark(app)
+        is_dark = qt_dark if qt_dark is not None else window_palette_is_dark(app)
         self._apply_resolved_theme(
             app,
             palette=build_palette(is_dark, None),
@@ -706,14 +849,18 @@ class ThemeManager(IThemeManager):
         logger.debug("Native theme probe started")
 
     @staticmethod
-    def _native_probe_worker(notifier: SystemThemeNotifier, probe_id: int) -> None:
-        """Worker-thread body: subprocess-only probes, no Qt access."""
+    def _probe_subprocesses() -> tuple[bool | None, str | None]:
+        """Run the subprocess-only OS probes; safe on a worker thread."""
         try:
-            is_dark = probe_system_dark()
-            accent_color = detect_system_accent_color()
+            return probe_system_dark(), detect_system_accent_color()
         except Exception:  # pylint: disable=broad-exception-caught
             logger.exception("Native theme probe failed")
-            is_dark, accent_color = None, None
+            return None, None
+
+    @staticmethod
+    def _native_probe_worker(notifier: SystemThemeNotifier, probe_id: int) -> None:
+        """Worker-thread body: subprocess-only probes, no Qt access."""
+        is_dark, accent_color = ThemeManager._probe_subprocesses()
         notifier.nativeSchemeProbed.emit(probe_id, is_dark, accent_color)
 
     def _on_native_scheme_probed(
@@ -772,7 +919,9 @@ class ThemeManager(IThemeManager):
                     Qt.ConnectionType.UniqueConnection,  # type: ignore[call-arg]
                 )
 
-        if self._gsettings_thread is None or not self._gsettings_thread.is_alive():
+        if is_kde_session():
+            self._start_kde_watcher()
+        elif self._gsettings_thread is None or not self._gsettings_thread.is_alive():
             self._gsettings_stop = False
             self._gsettings_thread = threading.Thread(
                 target=self._gsettings_monitor_loop,
@@ -809,6 +958,12 @@ class ThemeManager(IThemeManager):
         self._gsettings_proc = None
         if thread is not None and thread.is_alive():
             thread.join(timeout=1.0)
+        watcher = self._kde_watcher
+        self._kde_watcher = None
+        if watcher is not None:
+            with contextlib.suppress(TypeError, RuntimeError):
+                watcher.fileChanged.disconnect(self._on_kde_config_changed)
+            watcher.deleteLater()
         if isinstance(app, QApplication):
             with contextlib.suppress(TypeError, RuntimeError):
                 app.aboutToQuit.disconnect(self.cleanup)
@@ -852,9 +1007,15 @@ class ThemeManager(IThemeManager):
         """Re-apply the native theme if brightness or accent changed."""
         if self._current_theme_mode != "Native":
             return
+        # The style is part of the change key: a Look-and-Feel switch can
+        # keep the same dark/light scheme and accent (Breeze Dark ->
+        # Oxygen Dark) while widgetStyle — and therefore the derived
+        # palette — must still be re-applied.
+        style_candidate = self._native_style_candidate()
         if (
             self._last_system_dark == is_dark
             and self._last_accent_color == accent_color
+            and self._native_style_name == style_candidate
         ):
             return
         self._last_system_dark = is_dark
@@ -914,6 +1075,52 @@ class ThemeManager(IThemeManager):
             except subprocess.TimeoutExpired:
                 proc.kill()
 
+    def _start_kde_watcher(self) -> None:
+        """Watch kdeglobals files so Plasma theme switches are caught live.
+
+        KConfig rewrites ``kdeglobals`` in place on every Look-and-Feel or
+        color-scheme change; ``QFileSystemWatcher`` reports each write on
+        the GUI thread, and the actual probes run on a short-lived worker
+        thread so the UI never blocks on ``kreadconfig``.
+        """
+        if self._kde_watcher is not None:
+            return
+        watcher = QFileSystemWatcher()
+        for path in self._KDE_GLOBALS_PATHS:
+            if path.is_file():
+                watcher.addPath(str(path))
+        if not watcher.files():
+            logger.debug("No kdeglobals file to watch; KDE live updates off")
+            watcher.deleteLater()
+            return
+        watcher.fileChanged.connect(self._on_kde_config_changed)
+        self._kde_watcher = watcher
+        logger.debug("KDE theme monitor started (watching %s)", watcher.files())
+
+    def _on_kde_config_changed(self, path: str) -> None:
+        """React to a kdeglobals write: re-probe off the GUI thread."""
+        watcher = self._kde_watcher
+        # QFileSystemWatcher drops paths that were deleted or replaced;
+        # re-add so subsequent writes keep being reported.
+        if watcher is not None and Path(path).is_file() and path not in watcher.files():
+            watcher.addPath(path)
+        notifier = self._system_notifier
+        if notifier is None:
+            return
+        thread = threading.Thread(
+            target=self._kde_probe_worker,
+            args=(notifier,),
+            name="dayzqt-kde-theme-probe",
+            daemon=True,
+        )
+        thread.start()
+
+    @staticmethod
+    def _kde_probe_worker(notifier: SystemThemeNotifier) -> None:
+        """Worker-thread body for kdeglobals change events."""
+        is_dark, accent_color = ThemeManager._probe_subprocesses()
+        notifier.systemThemeChanged.emit(is_dark, accent_color)
+
     @staticmethod
     def _detect_system_dark(app: QApplication) -> bool:
         """Detect whether the OS uses a dark color scheme."""
@@ -952,93 +1159,19 @@ class ThemeManager(IThemeManager):
         """
         return build_native_palette()
 
-    def get_button_stylesheet(self) -> str:
-        """Get CSS stylesheet for buttons."""
-        return ThemeStylesheetBuilder.button_stylesheet()
-
-    def get_dialog_button_box_stylesheet(self) -> str:
-        """Get CSS stylesheet for dialog button boxes."""
-        return ThemeStylesheetBuilder.dialog_button_box_stylesheet()
-
-    def get_tooltip_stylesheet(self) -> str:
-        """Get CSS stylesheet for tooltips."""
-        return ThemeStylesheetBuilder.tooltip_stylesheet()
-
-    @staticmethod
-    def _load_common_qss() -> str:
-        """Load the raw common.qss file content without placeholder replacement."""
-        return ThemeStylesheetBuilder.load_common_qss()
-
-    def get_common_stylesheet(self) -> str:
-        """Get the unified common stylesheet with theme variables replaced."""
-        return ThemeStylesheetBuilder.common_stylesheet()
-
-    def _build_placeholder_replacements(
-        self, theme_colors: dict[str, str]
-    ) -> dict[str, str]:
-        """Map every ``{placeholder}`` of common.qss to a concrete color."""
-        return ThemeStylesheetBuilder.placeholder_replacements(theme_colors)
-
-    def _get_fallback_stylesheet(self) -> str:
-        """Get a minimal fallback stylesheet when common.qss is not available."""
-        return ThemeStylesheetBuilder.fallback_stylesheet()
-
-    def _build_css_color_map(self) -> dict[str, str]:
-        """Build a color map from the installed palette for CSS substitution."""
-        return ThemeStylesheetBuilder.css_color_map()
-
-    @staticmethod
-    def _shade_hex(hex_color: str, factor: float) -> str:
-        """Scale a #rrggbb color by factor for hover/press shades."""
-        return PaletteEngine.shade_hex(hex_color, factor)
-
-    @staticmethod
-    def _contrast_text(hex_color: str) -> str:
-        """Return white or black text depending on background luminance."""
-        return PaletteEngine.contrast_text(hex_color)
-
-    @staticmethod
-    def _mix_hex(hex_color: str, other_hex: str, ratio: float) -> str:
-        """Blend ``hex_color`` toward ``other_hex`` by ``ratio`` (0.0 to 1.0)."""
-        return PaletteEngine.mix_hex(hex_color, other_hex, ratio)
-
-    @staticmethod
-    def _rgba(hex_color: str, alpha: float) -> str:
-        """Build a CSS ``rgba()`` string from a #rrggbb color."""
-        return PaletteEngine.rgba(hex_color, alpha)
-
-    @staticmethod
-    def _find_unresolved_placeholders(stylesheet: str) -> list[str]:
-        """Return the ``{placeholder}`` tokens left in a stylesheet."""
-        return PaletteEngine.find_unresolved_placeholders(stylesheet)
-
     def get_primary_color(self) -> QColor | None:
         """Get the primary color from the currently active theme.
 
         In Native mode, returns the system accent color (HIGHLIGHT).
         In Light/Dark modes, returns the fixed PRIMARY color.
         """
-        colors = current_palette()
-        if colors.accent_color is not None:
-            return QColor(colors.HIGHLIGHT)
-        return QColor(colors.PRIMARY)
+        return QColor(theme_primary_color())
 
     def get_text_color(self) -> QColor | None:
         """Get the text color from the currently active theme."""
-        return QColor(current_palette().TEXT)
-
-    def update_button_style(self) -> None:
-        """Update button styles based on current theme."""
-
-    def get_actions_widget_stylesheet(self, favorite_bg_color: str) -> str:
-        """Get CSS stylesheet for actions widget."""
-        return ThemeStylesheetBuilder.actions_widget_stylesheet(favorite_bg_color)
+        return QColor(theme_text_color())
 
     def unregister_themeable_widget(self, widget: Any) -> None:
         """Unregister a widget from theme updates."""
         with contextlib.suppress(TypeError, RuntimeError):
             self._signals.theme_changed.disconnect(widget.update_theme)
-
-    def update_theme(self) -> None:
-        """Triggers a theme update for all registered widgets."""
-        self.apply_theme()

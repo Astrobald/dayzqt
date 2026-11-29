@@ -44,11 +44,10 @@ class TestThemeController:
         preferences_controller.config_saved.connect.assert_called_once()
 
     def test_apply_initial_theme(self) -> None:
-        """apply_initial_theme calls apply_theme and update_button_style."""
+        """apply_initial_theme calls apply_theme."""
         controller, theme_manager, _ = self._make_controller()
         controller.apply_initial_theme()
         theme_manager.apply_theme.assert_called_once()
-        theme_manager.update_button_style.assert_called_once()
 
     def test_on_config_saved_applies_theme(self) -> None:
         """_on_config_saved (lines 51-52) applies theme on config save."""
@@ -60,4 +59,3 @@ class TestThemeController:
         callback()
 
         theme_manager.apply_theme.assert_called_once()
-        theme_manager.update_button_style.assert_called_once()
