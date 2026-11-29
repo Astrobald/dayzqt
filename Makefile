@@ -97,7 +97,7 @@ i18n: check-python-version
 	done
 	@echo "Compiling .mo catalogs..."
 	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
-		msgfmt -o "$${po%.po}.mo" "$$po"; \
+		msgfmt --use-fuzzy -o "$${po%.po}.mo" "$$po" || exit 1; \
 	done
 	@echo "Done. Edit the .po files under core/i18n/locales/, then re-run 'make i18n'."
 
@@ -111,7 +111,7 @@ i18n-apply:
 	$(ENV_PYTHON) scripts/i18n/i18n_exchange.py import --dir i18n-work $(if $(I18N_LANG),--lang $(I18N_LANG),)
 	@echo "Compiling .mo catalogs..."
 	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
-		msgfmt -o "$${po%.po}.mo" "$$po" || exit 1; \
+		msgfmt --use-fuzzy -o "$${po%.po}.mo" "$$po" || exit 1; \
 	done
 	@echo "Done. Verify coverage with 'make i18n-status'."
 

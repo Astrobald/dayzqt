@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 21:32+0100\n"
+"POT-Creation-Date: 2026-11-29 07:35+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -610,7 +610,7 @@ msgid "Maximize"
 msgstr "最大化"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
-#: gui/main/about_dialog.py:122 gui/main/cleanup_unused_mods_dialog.py:477
+#: gui/main/about_dialog.py:122 gui/main/cleanup_unused_mods_dialog.py:484
 #: gui/main/main_window.py:356 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "关闭"
@@ -670,10 +670,10 @@ msgstr "选择目录"
 
 #: gui/common/launch_coordinator.py:84 gui/common/launch_coordinator.py:92
 #: gui/common/launch_coordinator.py:93 gui/common/mod_info_manager.py:623
-#: gui/main/cleanup_unused_mods_dialog.py:495
+#: gui/main/cleanup_unused_mods_dialog.py:502
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:164
-#: gui/server_browser/selected_server_components/favorites.py:82
+#: gui/server_browser/selected_server_components/favorites.py:87
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:342
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
@@ -1306,17 +1306,17 @@ msgstr ""
 "Steam 会在退出时覆盖 ACF 文件，因此本地清理只能在 Steam 关闭时运行。\n"
 "勾选此项会先请求 Steam 退出，然后移除 ACF 条目和文件夹，最后重新启动 Steam。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:317
+#: gui/main/cleanup_unused_mods_dialog.py:324
 #, python-brace-format
 msgid "Kept: {} mod(s) required by your favorite servers — "
 msgstr "已保留：{} 个模组为您收藏的服务器所需 — "
 
-#: gui/main/cleanup_unused_mods_dialog.py:339
+#: gui/main/cleanup_unused_mods_dialog.py:346
 #, python-brace-format
 msgid "{}: {} ({:.0f} KB)"
 msgstr "{}：{}（{:.0f} KB）"
 
-#: gui/main/cleanup_unused_mods_dialog.py:347
+#: gui/main/cleanup_unused_mods_dialog.py:354
 #, python-brace-format
 msgid ""
 "Workshop link: {}\n"
@@ -1325,88 +1325,88 @@ msgstr ""
 "Workshop 链接：{}\n"
 "拖动选择 ID，然后 Ctrl+C（或右键）复制。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:383
+#: gui/main/cleanup_unused_mods_dialog.py:390
 #, python-brace-format
 msgid "Copied {} to clipboard"
 msgstr "已复制 {} 到剪贴板"
 
-#: gui/main/cleanup_unused_mods_dialog.py:395
+#: gui/main/cleanup_unused_mods_dialog.py:402
 msgid "selection"
 msgstr "所选内容"
 
-#: gui/main/cleanup_unused_mods_dialog.py:408
+#: gui/main/cleanup_unused_mods_dialog.py:415
 #, python-brace-format
 msgid "mod ID {}"
 msgstr "模组 ID {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:418
+#: gui/main/cleanup_unused_mods_dialog.py:425
 #, python-brace-format
 msgid "{} mod ID"
 msgid_plural "{} mod IDs"
 msgstr[0] "{} 个模组 ID"
 
-#: gui/main/cleanup_unused_mods_dialog.py:434
+#: gui/main/cleanup_unused_mods_dialog.py:441
 msgid "Copy mod ID"
 msgstr "复制模组 ID"
 
-#: gui/main/cleanup_unused_mods_dialog.py:437
+#: gui/main/cleanup_unused_mods_dialog.py:444
 msgid "Copy selection"
 msgstr "复制所选内容"
 
-#: gui/main/cleanup_unused_mods_dialog.py:439
+#: gui/main/cleanup_unused_mods_dialog.py:446
 #, python-brace-format
 msgid "Copy all {} IDs"
 msgstr "复制全部 {} 个 ID"
 
-#: gui/main/cleanup_unused_mods_dialog.py:462
+#: gui/main/cleanup_unused_mods_dialog.py:469
 #, python-brace-format
 msgid "{} mod not used ({} MB) by your favorite servers."
 msgid_plural "{} mods not used ({} MB) by your favorite servers."
 msgstr[0] "{} 个模组未被您收藏的服务器使用（{} MB）。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:480
+#: gui/main/cleanup_unused_mods_dialog.py:487
 msgid ""
 "No unused mods found - all installed mods are required by your favorite "
 "servers."
 msgstr "未找到未使用的模组——所有已安装模组均为您收藏的服务器所需。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:506
+#: gui/main/cleanup_unused_mods_dialog.py:513
 msgid "Warning: Unused mods found but details are unavailable."
 msgstr "警告：发现未使用的模组，但详细信息不可用。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:532
+#: gui/main/cleanup_unused_mods_dialog.py:539
 msgid "Fetching mod data..."
 msgstr "正在获取模组数据……"
 
-#: gui/main/cleanup_unused_mods_dialog.py:544
+#: gui/main/cleanup_unused_mods_dialog.py:551
 #, python-brace-format
 msgid "Failed to fetch mod data: {}"
 msgstr "获取模组数据失败：{}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:560
+#: gui/main/cleanup_unused_mods_dialog.py:567
 msgid "Cleaning up mods..."
 msgstr "正在清理模组……"
 
-#: gui/main/cleanup_unused_mods_dialog.py:608
+#: gui/main/cleanup_unused_mods_dialog.py:615
 msgid "Operation cancelled"
 msgstr "操作已取消"
 
-#: gui/main/cleanup_unused_mods_dialog.py:642
+#: gui/main/cleanup_unused_mods_dialog.py:649
 msgid "Cleanup failed: AsyncRuntime not available"
 msgstr "清理失败：AsyncRuntime 不可用"
 
-#: gui/main/cleanup_unused_mods_dialog.py:668
+#: gui/main/cleanup_unused_mods_dialog.py:675
 #, python-brace-format
 msgid "Cleanup failed: {}"
 msgstr "清理失败：{}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:676
+#: gui/main/cleanup_unused_mods_dialog.py:683
 #, python-brace-format
 msgid "Cleanup incomplete. {} mod cleaned, {} failed."
 msgid_plural "Cleanup incomplete. {} mods cleaned, {} failed."
 msgstr[0] "清理未完成。已清理 {} 个模组，{} 个失败。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:688
+#: gui/main/cleanup_unused_mods_dialog.py:695
 #, python-brace-format
 msgid ""
 "Steam is running, so only the Steam-side unsubscription was applied ({} "
@@ -1414,29 +1414,29 @@ msgid ""
 "cleanup."
 msgstr "Steam 正在运行，因此仅应用了 Steam 端的退订（{} 个模组）。请关闭 Steam 并再次运行“清理未使用的模组”以完成本地清理。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:697
+#: gui/main/cleanup_unused_mods_dialog.py:704
 #, python-brace-format
 msgid "Cleanup complete. {} mod removed."
 msgid_plural "Cleanup complete. {} mods removed."
 msgstr[0] "清理完成。已移除 {} 个模组。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:703
+#: gui/main/cleanup_unused_mods_dialog.py:710
 #, python-brace-format
 msgid "{} mod unsubscribed from Steam (no download on next verification)."
 msgid_plural "{} mods unsubscribed from Steam (no download on next verification)."
 msgstr[0] "{} 个模组已从 Steam 退订（下次验证时不会下载）。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:711
+#: gui/main/cleanup_unused_mods_dialog.py:718
 #, python-brace-format
 msgid "{} mod could not be unsubscribed: configure a Steam Web API key."
 msgid_plural "{} mods could not be unsubscribed: configure a Steam Web API key."
 msgstr[0] "{} 个模组无法退订：请配置 Steam Web API 密钥。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:718
+#: gui/main/cleanup_unused_mods_dialog.py:725
 msgid "Steam was closed for the cleanup and restarted."
 msgstr "已为清理关闭 Steam 并重新启动。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:743
+#: gui/main/cleanup_unused_mods_dialog.py:750
 msgid "Done"
 msgstr "完成"
 
@@ -1510,11 +1510,11 @@ msgstr "正在加载服务器浏览器……"
 msgid "Server Browser"
 msgstr "服务器浏览器"
 
-#: gui/main/main_window.py:604
+#: gui/main/main_window.py:605
 msgid "Refreshing servers..."
 msgstr "正在刷新服务器……"
 
-#: gui/main/main_window.py:866
+#: gui/main/main_window.py:877
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1524,23 +1524,23 @@ msgid ""
 "server</td></tr></table>"
 msgstr "<b>键盘快捷键</b><br><br><table><tr><td><b>F11</b></td><td>全屏切换</td></tr><tr><td><b>Ctrl+M</b></td><td>最小化窗口</td></tr><tr><td><b>Esc</b></td><td>退出全屏</td></tr><tr><td><b>Ctrl+Q</b></td><td>退出应用</td></tr><tr><td><b>双击</b></td><td>启动服务器</td></tr></table>"
 
-#: gui/main/main_window.py:879
+#: gui/main/main_window.py:890
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: gui/main/main_window.py:895 gui/main/main_window_components/menu_bar.py:344
+#: gui/main/main_window.py:906 gui/main/main_window_components/menu_bar.py:344
 msgid "Save Diagnostic Report"
 msgstr "保存诊断报告"
 
-#: gui/main/main_window.py:900
+#: gui/main/main_window.py:911
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON 文件 (*.json);;所有文件 (*)"
 
-#: gui/main/main_window.py:913
+#: gui/main/main_window.py:924
 msgid "Diagnostic Report Saved"
 msgstr "诊断报告已保存"
 
-#: gui/main/main_window.py:914
+#: gui/main/main_window.py:925
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1549,11 +1549,11 @@ msgstr ""
 "诊断报告已保存到：\n"
 "{}"
 
-#: gui/main/main_window.py:921
+#: gui/main/main_window.py:932
 msgid "Diagnostic Report Failed"
 msgstr "诊断报告失败"
 
-#: gui/main/main_window.py:922
+#: gui/main/main_window.py:933
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "生成诊断报告失败。详情请查看日志。"
 
@@ -4350,11 +4350,11 @@ msgstr "原版"
 msgid "N/A"
 msgstr "不适用"
 
-#: gui/server_browser/server_browser_tab.py:574
+#: gui/server_browser/server_browser_tab.py:580
 msgid "BattleMetrics API Unavailable"
 msgstr "BattleMetrics API 不可用"
 
-#: gui/server_browser/server_browser_tab.py:576
+#: gui/server_browser/server_browser_tab.py:582
 msgid ""
 "Your BattleMetrics API key was rejected (HTTP 403).\n"
 "\n"
@@ -4370,32 +4370,32 @@ msgstr ""
 "\n"
 "要继续浏览服务器，请在设置中将服务器列表源切换为 Steam 或 DayZSA，或订阅 BattleMetrics API 套餐。"
 
-#: gui/server_browser/server_browser_tab.py:591
+#: gui/server_browser/server_browser_tab.py:597
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ A2S 查询进行中……"
 
-#: gui/server_browser/server_browser_tab.py:648
+#: gui/server_browser/server_browser_tab.py:654
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
 "immediately."
 msgstr "绕过缓存重新从 {} 获取服务器列表，以立即获得最新数据。"
 
-#: gui/server_browser/server_browser_tab.py:736
-#: gui/server_browser/server_browser_tab.py:747
-#: gui/server_browser/server_browser_tab.py:768
+#: gui/server_browser/server_browser_tab.py:742
+#: gui/server_browser/server_browser_tab.py:753
+#: gui/server_browser/server_browser_tab.py:774
 msgid "Direct Connect"
 msgstr "直接连接"
 
-#: gui/server_browser/server_browser_tab.py:737
+#: gui/server_browser/server_browser_tab.py:743
 msgid "Address cannot be empty."
 msgstr "地址不能为空。"
 
-#: gui/server_browser/server_browser_tab.py:749
+#: gui/server_browser/server_browser_tab.py:755
 msgid "Invalid address format. Please use IP:Port (e.g., 127.0.0.1:2302)."
 msgstr "地址格式无效。请使用 IP:Port（例如 127.0.0.1:2302）。"
 
-#: gui/server_browser/server_browser_tab.py:769
+#: gui/server_browser/server_browser_tab.py:775
 msgid "Invalid port number."
 msgstr "端口号无效。"
 
@@ -5044,50 +5044,62 @@ msgstr "加载服务器和备用缓存均失败。"
 msgid "No server selected"
 msgstr "未选择服务器"
 
-#: gui/server_browser/selected_server_components/favorites.py:77
+#: gui/server_browser/selected_server_components/favorites.py:82
 #: gui/server_browser/selected_server_components/launch.py:117
 msgid "No Server"
 msgstr "无服务器"
 
-#: gui/server_browser/selected_server_components/favorites.py:78
+#: gui/server_browser/selected_server_components/favorites.py:83
 msgid "No server is currently selected."
 msgstr "当前未选择服务器。"
 
-#: gui/server_browser/selected_server_components/favorites.py:88
+#: gui/server_browser/selected_server_components/favorites.py:94
 #, python-brace-format
 msgid "Server '{}' has been removed from favorites."
 msgstr "服务器“{}”已从收藏中移除。"
 
-#: gui/server_browser/selected_server_components/favorites.py:91
+#: gui/server_browser/selected_server_components/favorites.py:97
 msgid "Favorite Removed"
 msgstr "已移除收藏"
 
-#: gui/server_browser/selected_server_components/favorites.py:95
+#: gui/server_browser/selected_server_components/favorites.py:101
 #, python-brace-format
 msgid "Server '{}' has been added to favorites."
 msgstr "服务器“{}”已添加到收藏。"
 
-#: gui/server_browser/selected_server_components/favorites.py:98
+#: gui/server_browser/selected_server_components/favorites.py:104
 msgid "Favorite Added"
 msgstr "已添加收藏"
 
-#: gui/server_browser/selected_server_components/favorites.py:118
+#: gui/server_browser/selected_server_components/favorites.py:114
+#, fuzzy
+msgid "Clean unused mods"
+msgstr "清理未使用的模组"
+
+#: gui/server_browser/selected_server_components/favorites.py:116
+msgid ""
+"Mods that were only required by the removed favorite server(s) become "
+"unused. The Clean Unused Mods dialog will list them so you can uninstall "
+"them from disk and Steam Workshop."
+msgstr ""
+
+#: gui/server_browser/selected_server_components/favorites.py:150
 msgid "Operation Failed"
 msgstr "操作失败"
 
-#: gui/server_browser/selected_server_components/favorites.py:119
+#: gui/server_browser/selected_server_components/favorites.py:151
 #, python-brace-format
 msgid "Failed to update favorite status for '{}'."
 msgstr "更新“{}”的收藏状态失败。"
 
-#: gui/server_browser/selected_server_components/favorites.py:133
-#: gui/server_browser/selected_server_components/favorites.py:156
+#: gui/server_browser/selected_server_components/favorites.py:165
+#: gui/server_browser/selected_server_components/favorites.py:188
 #: gui/server_browser/selected_server_widget/actions_section.py:83
 msgid "Add to Favorite"
 msgstr "添加到收藏"
 
-#: gui/server_browser/selected_server_components/favorites.py:136
-#: gui/server_browser/selected_server_components/favorites.py:159
+#: gui/server_browser/selected_server_components/favorites.py:168
+#: gui/server_browser/selected_server_components/favorites.py:191
 #: gui/server_browser/selected_server_widget/actions_section.py:85
 msgid ""
 "<div><b>Add to favorites</b><br>Pins this server in the list and includes"
@@ -5095,11 +5107,11 @@ msgid ""
 "downloads.</div>"
 msgstr "<div><b>添加到收藏</b><br>将此服务器固定在列表中，并将其模组列表计入用于启动和下载的必需模组计算。</div>"
 
-#: gui/server_browser/selected_server_components/favorites.py:147
+#: gui/server_browser/selected_server_components/favorites.py:179
 msgid "Remove Favorite"
 msgstr "移除收藏"
 
-#: gui/server_browser/selected_server_components/favorites.py:150
+#: gui/server_browser/selected_server_components/favorites.py:182
 msgid ""
 "<div><b>Remove from favorites</b><br>The server will no longer be pinned,"
 " and its mods will not count as required for launches and "
@@ -5149,31 +5161,31 @@ msgstr "正在通过 A2S 查询……"
 msgid "A2S query failed, trying BattleMetrics API fallback..."
 msgstr "A2S 查询失败，正在尝试 BattleMetrics API 备用方案……"
 
-#: gui/server_browser/selected_server_components/mod_query.py:221
+#: gui/server_browser/selected_server_components/mod_query.py:229
 #, python-format
 msgid "Retrieved %d mod via cached data (server offline)"
 msgid_plural "Retrieved %d mods via cached data (server offline)"
 msgstr[0] "已通过缓存数据获取 %d 个模组（服务器离线）"
 
-#: gui/server_browser/selected_server_components/mod_query.py:419
+#: gui/server_browser/selected_server_components/mod_query.py:427
 #, python-brace-format
 msgid "The server {} did not respond to A2S queries after {} attempt(s)."
 msgstr "服务器 {} 在 {} 次尝试后未响应 A2S 查询。"
 
-#: gui/server_browser/selected_server_components/mod_query.py:423
+#: gui/server_browser/selected_server_components/mod_query.py:431
 msgid "This likely means the server is offline or experiencing technical issues."
 msgstr "这可能意味着服务器离线或出现技术问题。"
 
-#: gui/server_browser/selected_server_components/mod_query.py:426
+#: gui/server_browser/selected_server_components/mod_query.py:434
 msgid "The server status has been updated to 'Offline'."
 msgstr "服务器状态已更新为“离线”。"
 
-#: gui/server_browser/selected_server_components/mod_query.py:428
+#: gui/server_browser/selected_server_components/mod_query.py:436
 msgid "Server Status"
 msgstr "服务器状态"
 
-#: gui/server_browser/selected_server_components/mod_query.py:429
-#: gui/server_browser/selected_server_components/mod_query.py:449
+#: gui/server_browser/selected_server_components/mod_query.py:437
+#: gui/server_browser/selected_server_components/mod_query.py:457
 msgid "Server appears to be offline"
 msgstr "服务器似乎已离线"
 

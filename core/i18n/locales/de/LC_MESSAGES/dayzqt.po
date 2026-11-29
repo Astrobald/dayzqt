@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 21:32+0100\n"
+"POT-Creation-Date: 2026-11-29 07:35+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -645,7 +645,7 @@ msgid "Maximize"
 msgstr "Maximieren"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
-#: gui/main/about_dialog.py:122 gui/main/cleanup_unused_mods_dialog.py:477
+#: gui/main/about_dialog.py:122 gui/main/cleanup_unused_mods_dialog.py:484
 #: gui/main/main_window.py:356 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "Schließen"
@@ -705,10 +705,10 @@ msgstr "Verzeichnis auswählen"
 
 #: gui/common/launch_coordinator.py:84 gui/common/launch_coordinator.py:92
 #: gui/common/launch_coordinator.py:93 gui/common/mod_info_manager.py:623
-#: gui/main/cleanup_unused_mods_dialog.py:495
+#: gui/main/cleanup_unused_mods_dialog.py:502
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:164
-#: gui/server_browser/selected_server_components/favorites.py:82
+#: gui/server_browser/selected_server_components/favorites.py:87
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:342
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
@@ -1361,17 +1361,17 @@ msgstr ""
 "bittet Steam zuerst zu beenden, entfernt dann die ACF-Einträge und\n"
 "Ordner und startet Steam anschließend neu."
 
-#: gui/main/cleanup_unused_mods_dialog.py:317
+#: gui/main/cleanup_unused_mods_dialog.py:324
 #, python-brace-format
 msgid "Kept: {} mod(s) required by your favorite servers — "
 msgstr "Behalten: {} Mod(s), die von Ihren Lieblingsservern benötigt werden — "
 
-#: gui/main/cleanup_unused_mods_dialog.py:339
+#: gui/main/cleanup_unused_mods_dialog.py:346
 #, python-brace-format
 msgid "{}: {} ({:.0f} KB)"
 msgstr "{}: {} ({:.0f} KB)"
 
-#: gui/main/cleanup_unused_mods_dialog.py:347
+#: gui/main/cleanup_unused_mods_dialog.py:354
 #, python-brace-format
 msgid ""
 "Workshop link: {}\n"
@@ -1381,48 +1381,48 @@ msgstr ""
 "Ziehen Sie über die ID, um sie auszuwählen, dann Strg+C (oder "
 "Rechtsklick) zum Kopieren."
 
-#: gui/main/cleanup_unused_mods_dialog.py:383
+#: gui/main/cleanup_unused_mods_dialog.py:390
 #, python-brace-format
 msgid "Copied {} to clipboard"
 msgstr "{} in die Zwischenablage kopiert"
 
-#: gui/main/cleanup_unused_mods_dialog.py:395
+#: gui/main/cleanup_unused_mods_dialog.py:402
 msgid "selection"
 msgstr "Auswahl"
 
-#: gui/main/cleanup_unused_mods_dialog.py:408
+#: gui/main/cleanup_unused_mods_dialog.py:415
 #, python-brace-format
 msgid "mod ID {}"
 msgstr "Mod-ID {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:418
+#: gui/main/cleanup_unused_mods_dialog.py:425
 #, python-brace-format
 msgid "{} mod ID"
 msgid_plural "{} mod IDs"
 msgstr[0] "{} Mod-ID"
 msgstr[1] "{} Mod-IDs"
 
-#: gui/main/cleanup_unused_mods_dialog.py:434
+#: gui/main/cleanup_unused_mods_dialog.py:441
 msgid "Copy mod ID"
 msgstr "Mod-ID kopieren"
 
-#: gui/main/cleanup_unused_mods_dialog.py:437
+#: gui/main/cleanup_unused_mods_dialog.py:444
 msgid "Copy selection"
 msgstr "Auswahl kopieren"
 
-#: gui/main/cleanup_unused_mods_dialog.py:439
+#: gui/main/cleanup_unused_mods_dialog.py:446
 #, python-brace-format
 msgid "Copy all {} IDs"
 msgstr "Alle {} IDs kopieren"
 
-#: gui/main/cleanup_unused_mods_dialog.py:462
+#: gui/main/cleanup_unused_mods_dialog.py:469
 #, python-brace-format
 msgid "{} mod not used ({} MB) by your favorite servers."
 msgid_plural "{} mods not used ({} MB) by your favorite servers."
 msgstr[0] "{} Mod wird von Ihren Lieblingsservern nicht verwendet ({} MB)."
 msgstr[1] "{} Mods werden von Ihren Lieblingsservern nicht verwendet ({} MB)."
 
-#: gui/main/cleanup_unused_mods_dialog.py:480
+#: gui/main/cleanup_unused_mods_dialog.py:487
 msgid ""
 "No unused mods found - all installed mods are required by your favorite "
 "servers."
@@ -1430,44 +1430,44 @@ msgstr ""
 "Keine ungenutzten Mods gefunden – alle installierten Mods werden von "
 "Ihren Lieblingsservern benötigt."
 
-#: gui/main/cleanup_unused_mods_dialog.py:506
+#: gui/main/cleanup_unused_mods_dialog.py:513
 msgid "Warning: Unused mods found but details are unavailable."
 msgstr "Warnung: Ungenutzte Mods gefunden, aber Details nicht verfügbar."
 
-#: gui/main/cleanup_unused_mods_dialog.py:532
+#: gui/main/cleanup_unused_mods_dialog.py:539
 msgid "Fetching mod data..."
 msgstr "Mod-Daten werden abgerufen..."
 
-#: gui/main/cleanup_unused_mods_dialog.py:544
+#: gui/main/cleanup_unused_mods_dialog.py:551
 #, python-brace-format
 msgid "Failed to fetch mod data: {}"
 msgstr "Mod-Daten konnten nicht abgerufen werden: {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:560
+#: gui/main/cleanup_unused_mods_dialog.py:567
 msgid "Cleaning up mods..."
 msgstr "Mods werden bereinigt..."
 
-#: gui/main/cleanup_unused_mods_dialog.py:608
+#: gui/main/cleanup_unused_mods_dialog.py:615
 msgid "Operation cancelled"
 msgstr "Vorgang abgebrochen"
 
-#: gui/main/cleanup_unused_mods_dialog.py:642
+#: gui/main/cleanup_unused_mods_dialog.py:649
 msgid "Cleanup failed: AsyncRuntime not available"
 msgstr "Bereinigung fehlgeschlagen: AsyncRuntime nicht verfügbar"
 
-#: gui/main/cleanup_unused_mods_dialog.py:668
+#: gui/main/cleanup_unused_mods_dialog.py:675
 #, python-brace-format
 msgid "Cleanup failed: {}"
 msgstr "Bereinigung fehlgeschlagen: {}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:676
+#: gui/main/cleanup_unused_mods_dialog.py:683
 #, python-brace-format
 msgid "Cleanup incomplete. {} mod cleaned, {} failed."
 msgid_plural "Cleanup incomplete. {} mods cleaned, {} failed."
 msgstr[0] "Bereinigung unvollständig. {} Mod bereinigt, {} fehlgeschlagen."
 msgstr[1] "Bereinigung unvollständig. {} Mods bereinigt, {} fehlgeschlagen."
 
-#: gui/main/cleanup_unused_mods_dialog.py:688
+#: gui/main/cleanup_unused_mods_dialog.py:695
 #, python-brace-format
 msgid ""
 "Steam is running, so only the Steam-side unsubscription was applied ({} "
@@ -1478,14 +1478,14 @@ msgstr ""
 " Mod(s)). Schließen Sie Steam und führen Sie „Ungenutzte Mods bereinigen“"
 " erneut aus, um die lokale Bereinigung abzuschließen."
 
-#: gui/main/cleanup_unused_mods_dialog.py:697
+#: gui/main/cleanup_unused_mods_dialog.py:704
 #, python-brace-format
 msgid "Cleanup complete. {} mod removed."
 msgid_plural "Cleanup complete. {} mods removed."
 msgstr[0] "Bereinigung abgeschlossen. {} Mod entfernt."
 msgstr[1] "Bereinigung abgeschlossen. {} Mods entfernt."
 
-#: gui/main/cleanup_unused_mods_dialog.py:703
+#: gui/main/cleanup_unused_mods_dialog.py:710
 #, python-brace-format
 msgid "{} mod unsubscribed from Steam (no download on next verification)."
 msgid_plural "{} mods unsubscribed from Steam (no download on next verification)."
@@ -1496,7 +1496,7 @@ msgstr[1] ""
 "{} Mods wurden von Steam abgemeldet (kein Download bei nächster "
 "Überprüfung)."
 
-#: gui/main/cleanup_unused_mods_dialog.py:711
+#: gui/main/cleanup_unused_mods_dialog.py:718
 #, python-brace-format
 msgid "{} mod could not be unsubscribed: configure a Steam Web API key."
 msgid_plural "{} mods could not be unsubscribed: configure a Steam Web API key."
@@ -1507,11 +1507,11 @@ msgstr[1] ""
 "{} Mods konnten nicht abgemeldet werden: Konfigurieren Sie einen Steam-"
 "Web-API-Schlüssel."
 
-#: gui/main/cleanup_unused_mods_dialog.py:718
+#: gui/main/cleanup_unused_mods_dialog.py:725
 msgid "Steam was closed for the cleanup and restarted."
 msgstr "Steam wurde für die Bereinigung geschlossen und neu gestartet."
 
-#: gui/main/cleanup_unused_mods_dialog.py:743
+#: gui/main/cleanup_unused_mods_dialog.py:750
 msgid "Done"
 msgstr "Fertig"
 
@@ -1587,11 +1587,11 @@ msgstr "Server-Browser wird geladen..."
 msgid "Server Browser"
 msgstr "Server-Browser"
 
-#: gui/main/main_window.py:604
+#: gui/main/main_window.py:605
 msgid "Refreshing servers..."
 msgstr "Server werden aktualisiert..."
 
-#: gui/main/main_window.py:866
+#: gui/main/main_window.py:877
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1607,23 +1607,23 @@ msgstr ""
 "beenden</td></tr><tr><td><b>Doppelklick</b></td><td>Server "
 "starten</td></tr></table>"
 
-#: gui/main/main_window.py:879
+#: gui/main/main_window.py:890
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: gui/main/main_window.py:895 gui/main/main_window_components/menu_bar.py:344
+#: gui/main/main_window.py:906 gui/main/main_window_components/menu_bar.py:344
 msgid "Save Diagnostic Report"
 msgstr "Diagnosebericht speichern"
 
-#: gui/main/main_window.py:900
+#: gui/main/main_window.py:911
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON-Dateien (*.json);;Alle Dateien (*)"
 
-#: gui/main/main_window.py:913
+#: gui/main/main_window.py:924
 msgid "Diagnostic Report Saved"
 msgstr "Diagnosebericht gespeichert"
 
-#: gui/main/main_window.py:914
+#: gui/main/main_window.py:925
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1632,11 +1632,11 @@ msgstr ""
 "Diagnosebericht gespeichert unter:\n"
 "{}"
 
-#: gui/main/main_window.py:921
+#: gui/main/main_window.py:932
 msgid "Diagnostic Report Failed"
 msgstr "Diagnosebericht fehlgeschlagen"
 
-#: gui/main/main_window.py:922
+#: gui/main/main_window.py:933
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr ""
 "Diagnosebericht konnte nicht erstellt werden. Details finden Sie in den "
@@ -4742,11 +4742,11 @@ msgstr "Vanilla"
 msgid "N/A"
 msgstr "k. A."
 
-#: gui/server_browser/server_browser_tab.py:574
+#: gui/server_browser/server_browser_tab.py:580
 msgid "BattleMetrics API Unavailable"
 msgstr "BattleMetrics-API nicht verfügbar"
 
-#: gui/server_browser/server_browser_tab.py:576
+#: gui/server_browser/server_browser_tab.py:582
 msgid ""
 "Your BattleMetrics API key was rejected (HTTP 403).\n"
 "\n"
@@ -4766,11 +4766,11 @@ msgstr ""
 "in den Einstellungen auf Steam oder DayZSA, oder abonnieren Sie einen "
 "BattleMetrics-API-Plan."
 
-#: gui/server_browser/server_browser_tab.py:591
+#: gui/server_browser/server_browser_tab.py:597
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ A2S-Abfrage läuft..."
 
-#: gui/server_browser/server_browser_tab.py:648
+#: gui/server_browser/server_browser_tab.py:654
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
@@ -4779,21 +4779,21 @@ msgstr ""
 "Serverliste von {} neu abrufen, Cache wird umgangen, um sofort frische "
 "Daten zu erhalten."
 
-#: gui/server_browser/server_browser_tab.py:736
-#: gui/server_browser/server_browser_tab.py:747
-#: gui/server_browser/server_browser_tab.py:768
+#: gui/server_browser/server_browser_tab.py:742
+#: gui/server_browser/server_browser_tab.py:753
+#: gui/server_browser/server_browser_tab.py:774
 msgid "Direct Connect"
 msgstr "Direktverbindung"
 
-#: gui/server_browser/server_browser_tab.py:737
+#: gui/server_browser/server_browser_tab.py:743
 msgid "Address cannot be empty."
 msgstr "Adresse darf nicht leer sein."
 
-#: gui/server_browser/server_browser_tab.py:749
+#: gui/server_browser/server_browser_tab.py:755
 msgid "Invalid address format. Please use IP:Port (e.g., 127.0.0.1:2302)."
 msgstr "Ungültiges Adressformat. Bitte IP:Port verwenden (z. B. 127.0.0.1:2302)."
 
-#: gui/server_browser/server_browser_tab.py:769
+#: gui/server_browser/server_browser_tab.py:775
 msgid "Invalid port number."
 msgstr "Ungültige Portnummer."
 
@@ -5468,50 +5468,62 @@ msgstr "Server und der Fallback-Cache konnten nicht geladen werden."
 msgid "No server selected"
 msgstr "Kein Server ausgewählt"
 
-#: gui/server_browser/selected_server_components/favorites.py:77
+#: gui/server_browser/selected_server_components/favorites.py:82
 #: gui/server_browser/selected_server_components/launch.py:117
 msgid "No Server"
 msgstr "Kein Server"
 
-#: gui/server_browser/selected_server_components/favorites.py:78
+#: gui/server_browser/selected_server_components/favorites.py:83
 msgid "No server is currently selected."
 msgstr "Derzeit ist kein Server ausgewählt."
 
-#: gui/server_browser/selected_server_components/favorites.py:88
+#: gui/server_browser/selected_server_components/favorites.py:94
 #, python-brace-format
 msgid "Server '{}' has been removed from favorites."
 msgstr "Server '{}' wurde aus den Favoriten entfernt."
 
-#: gui/server_browser/selected_server_components/favorites.py:91
+#: gui/server_browser/selected_server_components/favorites.py:97
 msgid "Favorite Removed"
 msgstr "Favorit entfernt"
 
-#: gui/server_browser/selected_server_components/favorites.py:95
+#: gui/server_browser/selected_server_components/favorites.py:101
 #, python-brace-format
 msgid "Server '{}' has been added to favorites."
 msgstr "Server '{}' wurde zu den Favoriten hinzugefügt."
 
-#: gui/server_browser/selected_server_components/favorites.py:98
+#: gui/server_browser/selected_server_components/favorites.py:104
 msgid "Favorite Added"
 msgstr "Favorit hinzugefügt"
 
-#: gui/server_browser/selected_server_components/favorites.py:118
+#: gui/server_browser/selected_server_components/favorites.py:114
+#, fuzzy
+msgid "Clean unused mods"
+msgstr "Ungenutzte Mods bereinigen"
+
+#: gui/server_browser/selected_server_components/favorites.py:116
+msgid ""
+"Mods that were only required by the removed favorite server(s) become "
+"unused. The Clean Unused Mods dialog will list them so you can uninstall "
+"them from disk and Steam Workshop."
+msgstr ""
+
+#: gui/server_browser/selected_server_components/favorites.py:150
 msgid "Operation Failed"
 msgstr "Vorgang fehlgeschlagen"
 
-#: gui/server_browser/selected_server_components/favorites.py:119
+#: gui/server_browser/selected_server_components/favorites.py:151
 #, python-brace-format
 msgid "Failed to update favorite status for '{}'."
 msgstr "Favoritenstatus für '{}' konnte nicht aktualisiert werden."
 
-#: gui/server_browser/selected_server_components/favorites.py:133
-#: gui/server_browser/selected_server_components/favorites.py:156
+#: gui/server_browser/selected_server_components/favorites.py:165
+#: gui/server_browser/selected_server_components/favorites.py:188
 #: gui/server_browser/selected_server_widget/actions_section.py:83
 msgid "Add to Favorite"
 msgstr "Zu Favoriten hinzufügen"
 
-#: gui/server_browser/selected_server_components/favorites.py:136
-#: gui/server_browser/selected_server_components/favorites.py:159
+#: gui/server_browser/selected_server_components/favorites.py:168
+#: gui/server_browser/selected_server_components/favorites.py:191
 #: gui/server_browser/selected_server_widget/actions_section.py:85
 msgid ""
 "<div><b>Add to favorites</b><br>Pins this server in the list and includes"
@@ -5522,11 +5534,11 @@ msgstr ""
 "und berücksichtigt seine Mod-Liste bei der Berechnung der benötigten Mods"
 " für Starts und Downloads.</div>"
 
-#: gui/server_browser/selected_server_components/favorites.py:147
+#: gui/server_browser/selected_server_components/favorites.py:179
 msgid "Remove Favorite"
 msgstr "Favorit entfernen"
 
-#: gui/server_browser/selected_server_components/favorites.py:150
+#: gui/server_browser/selected_server_components/favorites.py:182
 msgid ""
 "<div><b>Remove from favorites</b><br>The server will no longer be pinned,"
 " and its mods will not count as required for launches and "
@@ -5579,34 +5591,34 @@ msgstr "Abfrage über A2S..."
 msgid "A2S query failed, trying BattleMetrics API fallback..."
 msgstr "A2S-Abfrage fehlgeschlagen, BattleMetrics-API-Fallback wird versucht..."
 
-#: gui/server_browser/selected_server_components/mod_query.py:221
+#: gui/server_browser/selected_server_components/mod_query.py:229
 #, python-format
 msgid "Retrieved %d mod via cached data (server offline)"
 msgid_plural "Retrieved %d mods via cached data (server offline)"
 msgstr[0] "%d Mod über gecachte Daten abgerufen (Server offline)"
 msgstr[1] "%d Mods über gecachte Daten abgerufen (Server offline)"
 
-#: gui/server_browser/selected_server_components/mod_query.py:419
+#: gui/server_browser/selected_server_components/mod_query.py:427
 #, python-brace-format
 msgid "The server {} did not respond to A2S queries after {} attempt(s)."
 msgstr "Der Server {} hat nach {} Versuch(en) nicht auf A2S-Abfragen geantwortet."
 
-#: gui/server_browser/selected_server_components/mod_query.py:423
+#: gui/server_browser/selected_server_components/mod_query.py:431
 msgid "This likely means the server is offline or experiencing technical issues."
 msgstr ""
 "Dies bedeutet wahrscheinlich, dass der Server offline ist oder technische"
 " Probleme hat."
 
-#: gui/server_browser/selected_server_components/mod_query.py:426
+#: gui/server_browser/selected_server_components/mod_query.py:434
 msgid "The server status has been updated to 'Offline'."
 msgstr "Der Serverstatus wurde auf 'Offline' aktualisiert."
 
-#: gui/server_browser/selected_server_components/mod_query.py:428
+#: gui/server_browser/selected_server_components/mod_query.py:436
 msgid "Server Status"
 msgstr "Serverstatus"
 
-#: gui/server_browser/selected_server_components/mod_query.py:429
-#: gui/server_browser/selected_server_components/mod_query.py:449
+#: gui/server_browser/selected_server_components/mod_query.py:437
+#: gui/server_browser/selected_server_components/mod_query.py:457
 msgid "Server appears to be offline"
 msgstr "Server scheint offline zu sein"
 
