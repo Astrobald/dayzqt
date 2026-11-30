@@ -338,11 +338,14 @@ class A2SCacheService:
                     for key in expired_info:
                         del self._info_cache[key]
 
-                    # Clean offline cache
+                    # Clean offline cache. Entries stay valid for the
+                    # per-server backoff TTL used by is_server_cached_offline;
+                    # purging them at the base TTL would silently disable
+                    # the exponential backoff.
                     expired_offline = [
                         key
                         for key, timestamp in self._offline_cache.items()
-                        if now - timestamp > self.offline_cache_ttl
+                        if now - timestamp > self._offline_ttl_for(key)
                     ]
                     for key in expired_offline:
                         del self._offline_cache[key]
@@ -376,7 +379,7 @@ class A2SCacheService:
                     expired = [
                         key
                         for key, timestamp in self._offline_cache.items()
-                        if now - timestamp > self.offline_cache_ttl
+                        if now - timestamp > self._offline_ttl_for(key)
                     ]
                     for key in expired:
                         del self._offline_cache[key]

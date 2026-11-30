@@ -386,6 +386,24 @@ class TestA2SCacheServiceCleanup:
         assert "valid" in svc._offline_cache
 
     @pytest.mark.asyncio
+    async def test_cleanup_offline_cache_respects_backoff_ttl(self) -> None:
+        """cleanup must keep offline entries inside their backoff TTL.
+
+        is_server_cached_offline honours the exponential backoff (up to
+        OFFLINE_CACHE_TTL_MAX_SECONDS); purging at the base TTL would
+        silently disable it.
+        """
+        svc = A2SCacheService(offline_cache_ttl=1)
+        # Two consecutive offline markings -> effective TTL = 2s.
+        svc.cache_server_offline("key")
+        svc.cache_server_offline("key")
+        # Age the entry past the base TTL but inside the backoff TTL.
+        svc._offline_cache["key"] = time.time() - 1.5
+        await svc.cleanup_offline_cache()
+        assert "key" in svc._offline_cache
+        assert svc.is_server_cached_offline("key") is True
+
+    @pytest.mark.asyncio
     async def test_cleanup_cache_empty(self) -> None:
         svc = A2SCacheService()
         await svc.cleanup_cache()  # Should not raise
