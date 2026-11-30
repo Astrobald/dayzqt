@@ -218,7 +218,7 @@ class ServerModsListWidget(
     def _init_theme_colors(self) -> None:
         """Initialize theme colors from the installed palette."""
         self._text_color = theme_primary_color()
-        self._hint_color = theme_primary_color()
+        self._hint_color = current_palette().SUBTEXT0
 
     def _setup_ui(self) -> None:
         """Initialize the UI components."""
