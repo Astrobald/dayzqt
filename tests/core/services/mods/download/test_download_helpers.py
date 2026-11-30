@@ -13,6 +13,45 @@ from core.services.mods.download.download_helpers import (
 )
 
 
+class TestModExistenceCheckerGuards:
+    """Path-traversal and filesystem-error guards in ModExistenceChecker."""
+
+    @pytest.mark.parametrize("mod_id", ["", "../etc", "12a3", "-1"])
+    def test_resolve_mod_path_rejects_non_digit_mod_id(self, mod_id: str) -> None:
+        """Only non-empty digit strings are accepted as workshop IDs."""
+        checker = ModExistenceChecker()
+        assert checker._resolve_mod_path(mod_id, [Path("/tmp/lib")]) is None
+
+    @pytest.mark.asyncio
+    async def test_check_mod_exists_rejects_non_digit_mod_id(self) -> None:
+        """check_mod_exists short-circuits on invalid IDs."""
+        checker = ModExistenceChecker()
+        assert await checker.check_mod_exists("../etc", [Path("/tmp/lib")]) is False
+
+    def test_resolve_mod_path_survives_resolve_error(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A ValueError/OSError from Path.resolve yields None, not a crash."""
+
+        def _raise(self: Path, *args: object, **kwargs: object) -> object:
+            raise ValueError("bad")
+
+        monkeypatch.setattr(Path, "resolve", _raise)
+        checker = ModExistenceChecker()
+        assert checker._resolve_mod_path("123", [Path("/tmp/lib")]) is None
+
+    def test_directory_has_content_oserror_returns_false(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """An unreadable directory is treated as empty."""
+
+        def _raise(self: Path, *args: object, **kwargs: object) -> object:
+            raise OSError("denied")
+
+        monkeypatch.setattr(Path, "rglob", _raise)
+        assert ModExistenceChecker._directory_has_content(Path("/tmp/x")) is False
+
+
 class TestModExistenceChecker:
     """Tests for ModExistenceChecker."""
 
@@ -201,4 +240,32 @@ class TestSteamPathResolver:
         resolver = SteamPathResolver(steam)
 
         result = await resolver.resolve_mod_path("999", [])
+        assert result is None
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("mod_id", ["", "../etc", "12a3"])
+    async def test_resolve_mod_path_rejects_invalid_mod_id(self, mod_id: str) -> None:
+        """Invalid workshop IDs are rejected before touching the filesystem."""
+        steam = MagicMock()
+        steam.find_steam_path = AsyncMock(return_value=None)
+        resolver = SteamPathResolver(steam)
+
+        result = await resolver.resolve_mod_path(mod_id, [Path("/tmp/lib")])
+        assert result is None
+
+    @pytest.mark.asyncio
+    async def test_resolve_mod_path_survives_resolve_error(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A resolve() failure inside the loop returns None."""
+
+        def _raise(self: Path, *args: object, **kwargs: object) -> object:
+            raise ValueError("bad path")
+
+        monkeypatch.setattr(Path, "resolve", _raise)
+        steam = MagicMock()
+        steam.find_steam_path = AsyncMock(return_value=None)
+        resolver = SteamPathResolver(steam)
+
+        result = await resolver.resolve_mod_path("123", [Path("/tmp/lib")])
         assert result is None

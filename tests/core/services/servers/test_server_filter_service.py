@@ -825,3 +825,45 @@ class TestSqlPrefilterPerformance:
         finally:
             writer.shutdown()
             reader.shutdown()
+
+
+class TestServerFilterServiceInvalidFilterTypes:
+    """Filters with wrong value types are dropped instead of crashing."""
+
+    def setup_method(self) -> None:
+        """Set up test fixtures."""
+        self.filter_service = ServerFilterService()
+        self.sample_servers: list[dict[str, Any]] = [
+            {"name": "US 1", "country": "US", "players": 20},
+            {"name": "DE 1", "country": "DE", "players": 50},
+            {"name": "FR 1", "country": "FR", "players": 10},
+        ]
+
+    def test_non_string_country_is_ignored(self) -> None:
+        """A numeric country filter is dropped; every server is kept."""
+        result = self.filter_service.filter_servers(
+            self.sample_servers, {"country": 123}
+        )
+        assert len(result) == 3
+
+    @pytest.mark.parametrize("bad_value", ["high", {"min": 1}, [1]])
+    def test_non_numeric_min_players_is_ignored(self, bad_value: Any) -> None:
+        """A non-numeric min_players filter is dropped."""
+        result = self.filter_service.filter_servers(
+            self.sample_servers, {"min_players": bad_value}
+        )
+        assert len(result) == 3
+
+    def test_non_numeric_max_players_is_ignored(self) -> None:
+        """A non-numeric max_players filter is dropped."""
+        result = self.filter_service.filter_servers(
+            self.sample_servers, {"max_players": "many"}
+        )
+        assert len(result) == 3
+
+    def test_invalid_type_does_not_disable_valid_filters(self) -> None:
+        """A valid country filter still applies when another is invalid."""
+        result = self.filter_service.filter_servers(
+            self.sample_servers, {"country": "US", "min_players": "high"}
+        )
+        assert [s["name"] for s in result] == ["US 1"]

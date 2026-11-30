@@ -166,6 +166,25 @@ class TestStoreSecureValue:
         data = svc._load_encrypted_data()
         assert data.get("my_key") == "secret-value-123"
 
+    def test_keyring_cleanup_failure_is_only_a_warning(self, tmp_path: Path) -> None:
+        """A failing file cleanup after a keyring store does not raise."""
+        fake = MagicMock()
+        with (
+            patch.object(scs, "keyring_available", True),
+            patch.object(scs, "_keyring", fake),
+            patch.object(
+                SecureConfigStorage, "_check_keyring_available", return_value=True
+            ),
+            patch.object(
+                SecureConfigStorage,
+                "_remove_from_file",
+                side_effect=OSError("cannot unlink"),
+            ),
+        ):
+            svc = SecureConfigStorage(tmp_path)
+            svc.store_secure_value("my_key", "secret-value-123")
+        fake.set_password.assert_any_call("dayzqt", "dayzqt.my_key", "secret-value-123")
+
 
 class TestGetSecureValue:
     """get_secure_value branches."""

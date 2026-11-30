@@ -568,3 +568,83 @@ class TestDeleteModData:
     def test_rejects_an_empty_id(self, service: ModsCacheService) -> None:
         """An empty workshop ID is rejected."""
         assert service.delete_mod_data("") is False
+
+    def test_sqlite_error_returns_false(self, service: ModsCacheService) -> None:
+        """A sqlite failure while deleting is reported as False."""
+        with patch.object(service, "connection", side_effect=sqlite3.Error("boom")):
+            assert service.delete_mod_data("12345") is False
+
+    def test_unexpected_error_returns_false(self, service: ModsCacheService) -> None:
+        """A non-sqlite failure while deleting is reported as False."""
+        with patch.object(service, "connection", side_effect=OSError("boom")):
+            assert service.delete_mod_data("12345") is False
+
+
+class TestVerifyIntegrity:
+    """Tests for ModsCacheService._verify_integrity."""
+
+    def test_corrupt_database_is_recreated(self, service: ModsCacheService) -> None:
+        """A failed integrity check recreates the DB and stays usable."""
+        conn = MagicMock()
+        conn.execute.return_value.fetchone.return_value = ("corrupt",)
+
+        service._verify_integrity(conn)
+
+        conn.close.assert_called_once()
+        # The recreated database still accepts writes and reads.
+        service.set_mod_data("12345", {"name": "Mod"})
+        assert service.get_mod_data("12345") == {"name": "Mod"}
+
+    def test_sqlite_error_does_not_recreate(self, service: ModsCacheService) -> None:
+        """An unverifiable database logs a warning and keeps the file."""
+        conn = MagicMock()
+        conn.execute.side_effect = sqlite3.Error("boom")
+
+        with patch.object(service, "_recreate_database") as recreate:
+            service._verify_integrity(conn)
+
+        recreate.assert_not_called()
+
+
+class TestRecreateDatabase:
+    """Tests for ModsCacheService._recreate_database."""
+
+    def test_recreates_file_and_sidecars(self, service: ModsCacheService) -> None:
+        """Corrupt files (db, wal, shm) are replaced by a working database."""
+        db_path = service.db_path
+        for suffix in ("", "-wal", "-shm"):
+            Path(str(db_path) + suffix).write_bytes(b"garbage")
+
+        service._recreate_database()
+
+        assert db_path.exists()
+        service.set_mod_data("12345", {"name": "Mod"})
+        assert service.get_mod_data("12345") == {"name": "Mod"}
+
+
+class TestDecompressDataGuards:
+    """Tests for the decompression size/stream guards in _decompress_data."""
+
+    def test_truncated_stream_raises_value_error(self) -> None:
+        """A gzip payload cut before its end is rejected."""
+        compressed, size = ModsCacheService._compress_data({"key": "value"})
+
+        with pytest.raises(ValueError, match="maximum size"):
+            ModsCacheService._decompress_data(compressed[:-5], size)
+
+    def test_oversized_payload_raises_value_error(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A payload decompressing past the cap is rejected."""
+        monkeypatch.setattr(ModsCacheService, "MAX_DECOMPRESSED_SIZE", 10)
+        compressed, size = ModsCacheService._compress_data({"key": "a" * 100})
+
+        with pytest.raises(ValueError, match="maximum size"):
+            ModsCacheService._decompress_data(compressed, size)
+
+    def test_trailing_bytes_after_stream_are_rejected(self) -> None:
+        """Extra bytes appended after a valid gzip stream are rejected."""
+        compressed, size = ModsCacheService._compress_data({"key": "value"})
+
+        with pytest.raises(ValueError, match="maximum size"):
+            ModsCacheService._decompress_data(compressed + b"junk", size)

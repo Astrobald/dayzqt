@@ -153,6 +153,63 @@ class TestTokenBucketRateLimiter:
         # Not testing thread-safety; document that external sync may be needed
         assert limiter.consume("key1", 1)
 
+    def test_try_acquire_async_alias_consumes(self) -> None:
+        """try_acquire_async delegates to consume with the same result."""
+        limiter = TokenBucketRateLimiter(default_rate=1.0, default_burst=2)
+        assert limiter.try_acquire_async("key1", 2) is True
+        assert limiter.try_acquire_async("key1", 1) is False
+
+    def test_get_wait_time_unknown_key_is_zero(self) -> None:
+        """Wait time for an unknown key is 0 (bucket created on demand)."""
+        limiter = TokenBucketRateLimiter()
+        assert limiter.get_wait_time("missing") == 0.0
+
+    def test_get_wait_time_with_full_bucket_is_zero(self) -> None:
+        """A bucket with enough tokens reports no wait."""
+        limiter = TokenBucketRateLimiter(default_rate=1.0, default_burst=10)
+        limiter.consume("key1", 1)
+        assert limiter.get_wait_time("key1", 1) == 0.0
+
+    def test_adjust_rate_noop_when_not_adaptive(self) -> None:
+        """adjust_rate is a no-op unless adaptive mode is enabled."""
+        limiter = TokenBucketRateLimiter(adaptive=False)
+        limiter.consume("key1", 1)
+        rate_before = limiter.buckets["key1"].rate
+        limiter.adjust_rate("key1", success=False)
+        assert limiter.buckets["key1"].rate == rate_before
+
+    def test_adjust_rate_unknown_key_is_noop(self) -> None:
+        """adjust_rate on a key with no bucket does nothing."""
+        limiter = TokenBucketRateLimiter(adaptive=True)
+        limiter.adjust_rate("missing", success=False)
+        assert "missing" not in limiter.buckets
+
+    def test_adjust_rate_initializes_missing_bucket_rate(self) -> None:
+        """A bucket without a rate gets default_rate before adjusting."""
+        limiter = TokenBucketRateLimiter(
+            default_rate=1.0, default_burst=10, adaptive=True
+        )
+        bucket = TokenBucket(tokens=0.0, rate=None)
+        limiter.buckets["key1"] = bucket
+
+        limiter.adjust_rate("key1", success=False)
+
+        assert bucket.rate == pytest.approx(1.0 * 0.75, abs=0.01)
+        assert bucket.burst_count == 0
+
+    def test_adjust_rate_reduces_on_high_latency(self) -> None:
+        """Successful calls slower than 2s reduce the rate by 10%."""
+        limiter = TokenBucketRateLimiter(
+            default_rate=1.0, default_burst=10, adaptive=True
+        )
+        limiter.consume("key1", 1)
+        initial = limiter.buckets["key1"].rate
+        assert initial is not None
+
+        limiter.adjust_rate("key1", success=True, latency=3.0)
+
+        assert limiter.buckets["key1"].rate == pytest.approx(initial * 0.9, abs=0.01)
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-xvs"])
