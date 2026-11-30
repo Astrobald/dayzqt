@@ -183,8 +183,6 @@ class ServersReadService(ServersCacheBase):
         if servers is None:
             return None
 
-        import sqlite3
-
         conn: sqlite3.Connection | None = None
         try:
             conn = sqlite3.connect(":memory:")

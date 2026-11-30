@@ -66,6 +66,7 @@ class ConsoleWidget(QWidget):
         self._paused_logs: list[str] = []
         self._resume_timer: QTimer | None = None
         self._selection_timer: QTimer | None = None
+        self._filter_timer: QTimer | None = None
         # Palette the stored HTML was painted with, as ``level -> hex``. Kept
         # so a theme switch can recolor the lines already on screen.
         self._rendered_level_colors = self._current_level_colors()
@@ -98,7 +99,7 @@ class ConsoleWidget(QWidget):
                 "Show only lines containing the entered text.</div>"
             )
         )
-        self.filter_input.textChanged.connect(self._on_filter_changed)
+        self.filter_input.textChanged.connect(self._on_filter_input_changed)
         toolbar.addWidget(self.filter_input)
 
         copy_action = toolbar.addAction(_("Copy"))
@@ -267,18 +268,22 @@ class ConsoleWidget(QWidget):
         """Append a small batch of buffered logs to keep the UI responsive."""
         batch_size = 20
         logs = getattr(self, "_pending_resume_logs", [])
-        for _i in range(batch_size):
-            if not logs:
-                if self._resume_timer is not None:
-                    self._resume_timer.stop()
-                return
-            msg = logs.pop(0)
-            filter_text = ""
-            if getattr(self, "filter_input", None) is not None:
-                filter_text = self.filter_input.text().strip().lower()
+        if not logs:
+            if self._resume_timer is not None:
+                self._resume_timer.stop()
+            return
+        filter_text = ""
+        if getattr(self, "filter_input", None) is not None:
+            filter_text = self.filter_input.text().strip().lower()
+        for msg in logs[:batch_size]:
             if filter_text and not self._line_matches(msg, filter_text):
                 continue
             self.terminal.append(msg)
+        del logs[:batch_size]
+        if not logs:
+            if self._resume_timer is not None:
+                self._resume_timer.stop()
+            return
         scrollbar = self.terminal.verticalScrollBar()
         if (
             scrollbar
@@ -286,6 +291,16 @@ class ConsoleWidget(QWidget):
             and self.autoscroll_checkbox.isChecked()
         ):
             scrollbar.setValue(scrollbar.maximum())
+
+    def _on_filter_input_changed(self, text: str) -> None:
+        """Debounce keystrokes before rebuilding the whole console."""
+        if self._filter_timer is None:
+            self._filter_timer = QTimer(self)
+            self._filter_timer.setSingleShot(True)
+            self._filter_timer.timeout.connect(
+                lambda: self._rebuild_visible_logs(self.filter_input.text())
+            )
+        self._filter_timer.start(200)
 
     def _on_filter_changed(self, text: str) -> None:
         """Filter console lines by substring."""
