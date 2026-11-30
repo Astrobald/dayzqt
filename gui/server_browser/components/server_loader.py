@@ -454,6 +454,20 @@ class ServerLoader:
         controller = self._controller
         if not controller._all_servers:
             return
+        # Dedup only concerns favorite-sourced entries: with no favorites
+        # stored there is nothing to remove, so skip the per-page O(n)
+        # catalogue rescan entirely.
+        if not controller.server_manager_service.get_favorite_server_ids():
+            return
+
+        # Allocation-free probe first: most pages contain no duplicate, so
+        # avoid rebuilding the whole catalogue (and invalidating the
+        # filter cache) unless a favorite entry actually matches.
+        if not any(
+            self._is_duplicate_favorite(s, new_server_ids, new_server_ip_ports)
+            for s in controller._all_servers
+        ):
+            return
 
         controller.server_filter_service.invalidate_cache()
         controller._all_servers = [
