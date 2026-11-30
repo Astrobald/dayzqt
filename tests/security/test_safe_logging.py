@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 import pytest
 
 from core.utils.safe_logging import (
+    SafeLogger,
     SanitizingLogFilter,
     add_sanitizing_filter_to_handlers,
     is_debug_mode,
@@ -692,3 +693,118 @@ class TestSafeLogging:
         sanitized = sanitize_error_message(flatpak_steamapps_msg)
         assert "steamapps" in sanitized, "Should preserve Flatpak steamapps path"
         assert "[REDACTED_PATH]" not in sanitized, "Should not redact Flatpak steamapps"
+
+
+class TestSanitizingLogFilterBranches:
+    """Edge branches of SanitizingLogFilter.filter."""
+
+    def test_getmessage_failure_falls_back_to_raw_msg(self) -> None:
+        """A record whose getMessage() raises keeps its raw message."""
+        log_filter = SanitizingLogFilter()
+        record = logging.LogRecord(
+            "test", logging.INFO, __file__, 1, "%z unsupported", (), None
+        )
+
+        assert log_filter.filter(record) is True
+        assert record.args == ()
+        assert record.msg == "%z unsupported"
+
+    def test_exc_info_format_failure_is_ignored(self) -> None:
+        """A traceback that cannot be formatted does not break filtering."""
+        log_filter = SanitizingLogFilter()
+        record = logging.LogRecord(
+            "test",
+            logging.ERROR,
+            __file__,
+            1,
+            "boom",
+            (),
+            (ValueError, ValueError("x"), None),
+        )
+
+        with patch(
+            "core.utils.safe_logging.traceback.format_exception",
+            side_effect=ValueError("cannot format"),
+        ):
+            assert log_filter.filter(record) is True
+        assert record.exc_text is None
+
+    def test_stack_info_is_sanitized(self) -> None:
+        """record.stack_info is sanitized like the message."""
+        log_filter = SanitizingLogFilter()
+        stack = "Traceback at /home/secretuser/proj/app.py line 1"
+        record = logging.LogRecord("test", logging.INFO, __file__, 1, "msg", (), None)
+        record.stack_info = stack
+
+        assert log_filter.filter(record) is True
+        assert record.stack_info == sanitize_error_message(stack)
+        assert "secretuser" not in record.stack_info
+
+
+class TestSafeLogger:
+    """Tests for the SafeLogger sanitizing wrapper."""
+
+    def test_log_method_sanitizes_message(self) -> None:
+        """logger.log() routes through _prepare_log and sanitizes."""
+        wrapped = Mock()
+        safe = SafeLogger(wrapped)
+
+        safe.log(logging.ERROR, "failed for /home/secretuser/x")
+
+        wrapped.log.assert_called_once()
+        emitted = wrapped.log.call_args.args[1]
+        assert "secretuser" not in emitted
+
+    def test_named_method_sanitizes_message(self) -> None:
+        """logger.info() routes through the _LOG_METHODS wrapper."""
+        wrapped = Mock()
+        safe = SafeLogger(wrapped)
+
+        safe.info("token abcdef at /home/secretuser/y")
+
+        wrapped.info.assert_called_once()
+        emitted = wrapped.info.call_args.args[0]
+        assert "secretuser" not in emitted
+
+    def test_args_are_preformatted_then_sanitized(self) -> None:
+        """Format args are folded into the message before sanitizing."""
+        wrapped = Mock()
+        safe = SafeLogger(wrapped)
+
+        safe.info("user %s home %s", "alice", "/home/secretuser")
+
+        emitted = wrapped.info.call_args.args[0]
+        assert "alice" in emitted
+        assert "secretuser" not in emitted
+
+    def test_format_failure_drops_args_and_keeps_message(self) -> None:
+        """When msg % args raises, the raw msg is sanitized alone."""
+        wrapped = Mock()
+        safe = SafeLogger(wrapped)
+
+        safe.info("plain message", "extra", "args")
+
+        wrapped.info.assert_called_once_with("plain message")
+
+    def test_trace_logs_at_level_five_sanitized(self) -> None:
+        """trace() emits a level-5 record with a sanitized message."""
+        logger = logging.getLogger("test_safe_logger_trace")
+        logger.setLevel(5)
+        logger.propagate = False
+        records: list[logging.LogRecord] = []
+
+        class _Collector(logging.Handler):
+            def emit(self, record: logging.LogRecord) -> None:
+                records.append(record)
+
+        collector = _Collector()
+        logger.addHandler(collector)
+        try:
+            safe = SafeLogger(logger)
+            safe.trace("deep trace /home/secretuser/z")
+        finally:
+            logger.removeHandler(collector)
+
+        assert len(records) == 1
+        assert records[0].levelno == 5
+        assert "secretuser" not in records[0].getMessage()
