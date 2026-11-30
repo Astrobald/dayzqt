@@ -46,48 +46,33 @@ def is_mod_content_valid(mod_dir: Path) -> bool:
 
 
 # Mod String Building Utilities
-def encode_mod_id(mod_id: str, mod_file_system: Any, logger: Any) -> str:
-    """Encode mod ID to short format (e.g., 12345678 -> 12345-78)."""
-    if not mod_file_system:
-        logger.error("Mod file system not available for encoding %s", mod_id)
-        return mod_id
-    try:
-        encoded = mod_file_system.encode_mod_id(mod_id)
-        return str(encoded)
-    except (OSError, ValueError, TypeError, AttributeError) as e:
-        logger.error("Failed to encode mod ID %s: %s", mod_id, e)
-        return mod_id
-
-
-def build_mod_string(
-    mod_ids: list[str],
-    mod_file_system: Any,
+def build_mod_parameter(
+    mod_list: str,
+    mod_count: int,
     logger: Any,
     threshold: int = 999,
 ) -> tuple[str, str | None]:
-    """Build mod string with fallback to file for large mod lists.
+    """Wrap an encoded mod list into the ``-mod=`` launch parameter.
+
+    Args:
+        mod_list: Semicolon-separated ``@<hash>`` mod names as produced by
+            ``IModFileSystem.build_mod_string``. The names must match the
+            symlink names created by ``create_mod_symlinks``.
+        mod_count: Number of requested mods; decides the file fallback.
+        logger: Logger used by the mods-file fallback.
+        threshold: Mod count above which a temporary mods file is used.
 
     Returns:
-        Tuple of (mod_parameter, mods_file_path)
+        Tuple of (mod_parameter, mods_file_path). The path is None when
+        the inline parameter is used.
 
     """
-    if not mod_ids:
-        return "", None
-
-    mod_parts: list[str] = []
-    for mod_id in mod_ids:
-        encoded_id = encode_mod_id(mod_id, mod_file_system, logger)
-        mod_parts.append(f"@{encoded_id}")
-
-    mod_string = ";".join(mod_parts)
-
-    if len(mod_ids) > threshold:
-        mods_file_path = create_mods_file(mod_string, logger)
+    if mod_count > threshold:
+        mods_file_path = create_mods_file(mod_list, logger)
         if mods_file_path is not None:
             return f"-mod={mods_file_path}", mods_file_path
 
-    mod_parameter = f"-mod={mod_string}"
-    return mod_parameter, None
+    return f"-mod={mod_list}", None
 
 
 def create_mods_file(mod_string: str, logger: Any) -> str | None:

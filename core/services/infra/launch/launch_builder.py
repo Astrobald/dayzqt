@@ -71,11 +71,14 @@ class LaunchBuilder:
 
                     logger.info("Building mod string...")
                     from core.services.infra.launch.launch_components import (
-                        build_mod_string,
+                        build_mod_parameter,
                     )
 
-                    mod_string, mods_file_path = build_mod_string(
-                        mod_ids, self.mod_file_system, logger, threshold=999
+                    mod_list = self.mod_file_system.build_mod_string(
+                        mod_ids, dayz_game_path, workshop_base_path
+                    )
+                    mod_string, mods_file_path = build_mod_parameter(
+                        mod_list, len(mod_ids), logger
                     )
 
                     logger.info(

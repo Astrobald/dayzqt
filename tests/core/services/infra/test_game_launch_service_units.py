@@ -451,7 +451,7 @@ def test_build_launch_command_with_mods() -> None:
 
     mfs = MagicMock()
     mfs.create_mod_symlinks.return_value = {"success": True}
-    mfs.encode_mod_id.side_effect = lambda x: x
+    mfs.build_mod_string.return_value = "@123;@456"
     builder = LaunchBuilder(mfs, FakePrefs({}))
     server_data: dict[str, Any] = {
         "server_ip": "1.2.3.4",
@@ -497,50 +497,35 @@ def test_build_launch_command_missing_paths() -> None:
     assert params["mod_string"] == ""
 
 
-# _build_mod_string / _create_mods_file / _encode_mod_id
+# build_mod_parameter / create_mods_file
 
 
-def test_build_mod_string_empty() -> None:
-    from core.services.infra.launch.launch_components import build_mod_string
+def test_build_mod_parameter_normal() -> None:
+    from core.services.infra.launch.launch_components import build_mod_parameter
 
-    mod_string, path = build_mod_string([], MagicMock(), MagicMock())
-    assert mod_string == ""
-    assert path is None
-
-
-def test_build_mod_string_normal() -> None:
-    from core.services.infra.launch.launch_components import build_mod_string
-
-    mfs = MagicMock()
-    mfs.encode_mod_id.side_effect = lambda x: x
-    mod_string, path = build_mod_string(["123", "456"], mfs, MagicMock())
+    mod_string, path = build_mod_parameter("@123;@456", 2, MagicMock())
     assert mod_string == "-mod=@123;@456"
     assert path is None
 
 
-def test_build_mod_string_over_threshold(tmp_path: Path) -> None:
-    from core.services.infra.launch.launch_components import build_mod_string
+def test_build_mod_parameter_over_threshold(tmp_path: Path) -> None:
+    from core.services.infra.launch.launch_components import build_mod_parameter
 
-    mfs = MagicMock()
-    mfs.encode_mod_id.side_effect = lambda x: x
-    mod_string, path = build_mod_string(["123", "456"], mfs, MagicMock(), threshold=1)
+    mod_string, path = build_mod_parameter("@123;@456", 2, MagicMock(), threshold=1)
     assert path is not None
-    assert mod_string.startswith("-mod=")
+    assert mod_string == f"-mod={path}"
+    assert Path(path).read_text(encoding="utf-8") == "@123;@456"
     Path(path).unlink(missing_ok=True)
 
 
-def test_build_mod_string_over_threshold_file_failure() -> None:
-    from core.services.infra.launch.launch_components import build_mod_string
+def test_build_mod_parameter_over_threshold_file_failure() -> None:
+    from core.services.infra.launch.launch_components import build_mod_parameter
 
-    mfs = MagicMock()
-    mfs.encode_mod_id.side_effect = lambda x: x
     with patch(
         "core.services.infra.launch.launch_components.create_mods_file",
         return_value=None,
     ):
-        mod_string, path = build_mod_string(
-            ["123", "456"], mfs, MagicMock(), threshold=1
-        )
+        mod_string, path = build_mod_parameter("@123;@456", 2, MagicMock(), threshold=1)
     assert mod_string == "-mod=@123;@456"
     assert path is None
 
@@ -560,28 +545,6 @@ def test_create_mods_file_oserror_fallback() -> None:
     with patch("builtins.open", side_effect=OSError("denied")):
         result = create_mods_file("-mod=@1", MagicMock())
     assert result is None
-
-
-def test_encode_mod_id_no_fs() -> None:
-    from core.services.infra.launch.launch_components import encode_mod_id
-
-    assert encode_mod_id("123", None, MagicMock()) == "123"
-
-
-def test_encode_mod_id_with_fs() -> None:
-    from core.services.infra.launch.launch_components import encode_mod_id
-
-    mfs = MagicMock()
-    mfs.encode_mod_id.return_value = "enc"
-    assert encode_mod_id("123", mfs, MagicMock()) == "enc"
-
-
-def test_encode_mod_id_exception() -> None:
-    from core.services.infra.launch.launch_components import encode_mod_id
-
-    mfs = MagicMock()
-    mfs.encode_mod_id.side_effect = ValueError("bad")
-    assert encode_mod_id("123", mfs, MagicMock()) == "123"
 
 
 # _validate_and_prepare_mods (direct)
@@ -709,7 +672,7 @@ async def test_prepare_launch_with_mods(tmp_path: Path) -> None:
     steam.validate_dayz_prerequisites.return_value = {"valid": True}
     mfs = MagicMock()
     mfs.create_mod_symlinks.return_value = {"success": True}
-    mfs.encode_mod_id.side_effect = lambda x: x
+    mfs.build_mod_string.return_value = "@12345678;@12345679"
     svc = _service(steam_service=steam, preferences=FakePrefs({}), mod_file_system=mfs)
     content = tmp_path / "content" / "221100"
     for mid in ["12345678", "12345679"]:
@@ -1195,7 +1158,7 @@ def test_build_launch_command_stores_mods_file_path() -> None:
 
     mfs = MagicMock()
     mfs.create_mod_symlinks.return_value = {"success": True}
-    mfs.encode_mod_id.side_effect = lambda x: x
+    mfs.build_mod_string.return_value = "@123;@456"
     builder = LaunchBuilder(mfs, FakePrefs({}))
     server_data: dict[str, Any] = {
         "server_ip": "1.2.3.4",
@@ -1205,7 +1168,7 @@ def test_build_launch_command_stores_mods_file_path() -> None:
         "final_mod_ids": ["123", "456"],
     }
     with patch(
-        "core.services.infra.launch.launch_components.build_mod_string",
+        "core.services.infra.launch.launch_components.build_mod_parameter",
         return_value=("-mod=/tmp/dayzqt_mods.txt", "/tmp/dayzqt_mods.txt"),
     ):
         params = builder.build_launch_command(server_data, ["123", "456"])
@@ -1815,7 +1778,7 @@ async def test_prepare_launch_with_callbacks(tmp_path: Path) -> None:
     steam.validate_dayz_prerequisites.return_value = {"valid": True}
     mfs = MagicMock()
     mfs.create_mod_symlinks.return_value = {"success": True}
-    mfs.encode_mod_id.side_effect = lambda x: x
+    mfs.build_mod_string.return_value = "@12345678;@12345679"
     svc = _service(steam_service=steam, preferences=FakePrefs({}), mod_file_system=mfs)
     content = tmp_path / "content" / "221100"
     for mid in ["12345678", "12345679"]:
