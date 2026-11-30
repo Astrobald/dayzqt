@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 19:27+0100\n"
+"POT-Creation-Date: 2026-11-30 22:19+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -576,11 +576,11 @@ msgstr "Steam n'a pas démarré à temps."
 msgid "Filters"
 msgstr "Filtres"
 
-#: gui/common/console_widget.py:82 gui/common/console_widget.py:251
+#: gui/common/console_widget.py:87 gui/common/console_widget.py:303
 msgid "Pause"
 msgstr "Pause"
 
-#: gui/common/console_widget.py:86
+#: gui/common/console_widget.py:91
 msgid ""
 "<div><b>Pause / Resume</b><br>Toggle automatic scrolling of the console "
 "output.</div>"
@@ -588,11 +588,11 @@ msgstr ""
 "<div><b>Pause / Reprise</b><br>Activer/désactiver le défilement "
 "automatique de la sortie de la console.</div>"
 
-#: gui/common/console_widget.py:94
+#: gui/common/console_widget.py:99
 msgid "Filter logs..."
 msgstr "Filtrer les journaux..."
 
-#: gui/common/console_widget.py:97
+#: gui/common/console_widget.py:102
 msgid ""
 "<div><b>Filter logs</b><br>Show only lines containing the entered "
 "text.</div>"
@@ -600,29 +600,29 @@ msgstr ""
 "<div><b>Filtrer les journaux</b><br>N'afficher que les lignes contenant "
 "le texte saisi.</div>"
 
-#: gui/common/console_widget.py:104
+#: gui/common/console_widget.py:109
 msgid "Copy"
 msgstr "Copier"
 
-#: gui/common/console_widget.py:107
+#: gui/common/console_widget.py:112
 msgid "<div><b>Copy</b><br>Copy selected text to the clipboard.</div>"
 msgstr ""
 "<div><b>Copier</b><br>Copier le texte sélectionné dans le presse-"
 "papiers.</div>"
 
-#: gui/common/console_widget.py:111
+#: gui/common/console_widget.py:116
 msgid "Clear"
 msgstr "Effacer"
 
-#: gui/common/console_widget.py:114
+#: gui/common/console_widget.py:119
 msgid "<div><b>Clear</b><br>Clear the console output.</div>"
 msgstr "<div><b>Effacer</b><br>Effacer la sortie de la console.</div>"
 
-#: gui/common/console_widget.py:118
+#: gui/common/console_widget.py:123
 msgid "Auto-scroll"
 msgstr "Défilement automatique"
 
-#: gui/common/console_widget.py:122
+#: gui/common/console_widget.py:127
 msgid ""
 "<div><b>Auto-scroll</b><br>Automatically scroll to the bottom when new "
 "logs arrive.</div>"
@@ -630,7 +630,7 @@ msgstr ""
 "<div><b>Défilement automatique</b><br>Faire défiler automatiquement vers "
 "le bas à l'arrivée de nouveaux journaux.</div>"
 
-#: gui/common/console_widget.py:251
+#: gui/common/console_widget.py:303
 msgid "Resume"
 msgstr "Reprendre"
 
@@ -713,8 +713,8 @@ msgstr "Sélectionner un dossier"
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:343
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
-#: gui/server_browser/server_display_formatter.py:211
-#: gui/server_browser/server_display_formatter.py:244
+#: gui/server_browser/server_display_formatter.py:212
+#: gui/server_browser/server_display_formatter.py:250
 #: gui/server_browser/server_mods_list_widget/helpers.py:47
 #: gui/server_browser/server_mods_list_widget/helpers.py:50
 #: gui/server_browser/server_mods_list_widget/helpers.py:55
@@ -2242,7 +2242,7 @@ msgstr ""
 "• Certaines fonctionnalités peuvent être indisponibles"
 
 #: gui/main/main_window_components/status_bar.py:675
-#: gui/server_browser/server_display_formatter.py:207
+#: gui/server_browser/server_display_formatter.py:208
 #: gui/server_browser/server_tooltip.py:180
 msgid "Online"
 msgstr "En ligne"
@@ -2260,8 +2260,8 @@ msgstr ""
 "• Navigation dans les serveurs fonctionnelle"
 
 #: gui/main/main_window_components/status_bar.py:692
-#: gui/server_browser/server_display_formatter.py:209
-#: gui/server_browser/server_display_formatter.py:317
+#: gui/server_browser/server_display_formatter.py:210
+#: gui/server_browser/server_display_formatter.py:323
 #: gui/server_browser/server_table_model.py:293
 #: gui/server_browser/server_tooltip.py:182
 #: gui/server_browser/server_tooltip.py:226
@@ -4814,31 +4814,39 @@ msgstr "Format d'adresse invalide. Utilisez IP:Port (ex. 127.0.0.1:2302)."
 msgid "Invalid port number."
 msgstr "Numéro de port invalide."
 
-#: gui/server_browser/server_display_formatter.py:240
+#: gui/server_browser/server_display_formatter.py:210
+msgid "Offline (stale)"
+msgstr "Hors ligne (données périmées)"
+
+#: gui/server_browser/server_display_formatter.py:217
+msgid "Server unreachable — showing last known data"
+msgstr "Serveur injoignable — affichage des dernières données connues"
+
+#: gui/server_browser/server_display_formatter.py:246
 msgid "Secure (VAC)"
 msgstr "Sécurisé (VAC)"
 
-#: gui/server_browser/server_display_formatter.py:242
+#: gui/server_browser/server_display_formatter.py:248
 #: gui/server_browser/server_tooltip.py:103
 msgid "Insecure"
 msgstr "Non sécurisé"
 
-#: gui/server_browser/server_display_formatter.py:272
+#: gui/server_browser/server_display_formatter.py:278
 msgid "🔒 Passworded"
 msgstr "🔒 Avec mot de passe"
 
-#: gui/server_browser/server_display_formatter.py:275
+#: gui/server_browser/server_display_formatter.py:281
 #: gui/server_browser/server_tooltip.py:96
 msgid "No"
 msgstr "Non"
 
-#: gui/server_browser/server_display_formatter.py:321
+#: gui/server_browser/server_display_formatter.py:327
 #: gui/server_browser/server_tooltip.py:227
 #, python-brace-format
 msgid "{} ms"
 msgstr "{} ms"
 
-#: gui/server_browser/server_display_formatter.py:324
+#: gui/server_browser/server_display_formatter.py:330
 #, python-brace-format
 msgid "{} | 🕒 {}"
 msgstr "{} | 🕒 {}"
@@ -5423,16 +5431,16 @@ msgstr "Géolocalisation terminée."
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "Le filtrage des serveurs a échoué ; affichage de la liste non filtrée."
 
-#: gui/server_browser/components/server_loader.py:658
+#: gui/server_browser/components/server_loader.py:693
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "Erreur lors de l'actualisation des serveurs : {}"
 
-#: gui/server_browser/components/server_loader.py:703
+#: gui/server_browser/components/server_loader.py:738
 msgid "Critical error loading servers."
 msgstr "Erreur critique lors du chargement des serveurs."
 
-#: gui/server_browser/components/server_loader.py:723
+#: gui/server_browser/components/server_loader.py:758
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -5440,14 +5448,14 @@ msgstr ""
 "Connexion réseau indisponible. Les données en cache sont affichées "
 "(lecture seule). Les connexions et téléchargements ne fonctionneront pas."
 
-#: gui/server_browser/components/server_loader.py:732
+#: gui/server_browser/components/server_loader.py:767
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr ""
 "Connexion réseau indisponible. Les données en cache sont affichées "
 "(lecture seule)."
 
-#: gui/server_browser/components/server_loader.py:740
-#: gui/server_browser/components/server_loader.py:750
+#: gui/server_browser/components/server_loader.py:775
+#: gui/server_browser/components/server_loader.py:785
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
@@ -5455,15 +5463,15 @@ msgstr ""
 "Connexion réseau indisponible et aucun cache disponible. Impossible "
 "d'afficher les serveurs."
 
-#: gui/server_browser/components/server_loader.py:756
+#: gui/server_browser/components/server_loader.py:791
 msgid "No cache available"
 msgstr "Aucun cache disponible"
 
-#: gui/server_browser/components/server_loader.py:762
+#: gui/server_browser/components/server_loader.py:797
 msgid "Server List Load Failed"
 msgstr "Échec du chargement de la liste des serveurs"
 
-#: gui/server_browser/components/server_loader.py:764
+#: gui/server_browser/components/server_loader.py:799
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5473,12 +5481,12 @@ msgstr ""
 "Veuillez vérifier votre connexion et vos paramètres de sources de "
 "serveurs."
 
-#: gui/server_browser/components/server_loader.py:778
+#: gui/server_browser/components/server_loader.py:813
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "Échec du chargement des serveurs : {}"
 
-#: gui/server_browser/components/server_loader.py:786
+#: gui/server_browser/components/server_loader.py:821
 msgid "Failed to load servers and the fallback cache."
 msgstr "Échec du chargement des serveurs et du cache de secours."
 
@@ -5515,7 +5523,6 @@ msgid "Favorite Added"
 msgstr "Favori ajouté"
 
 #: gui/server_browser/selected_server_components/favorites.py:114
-#, fuzzy
 msgid "Clean unused mods"
 msgstr "Nettoyer les mods inutilisés"
 
@@ -5525,6 +5532,10 @@ msgid ""
 "unused. The Clean Unused Mods dialog will list them so you can uninstall "
 "them from disk and Steam Workshop."
 msgstr ""
+"Les mods qui n'étaient requis que par les serveurs favoris supprimés "
+"deviennent inutilisés. La boîte de dialogue Nettoyer les mods inutilisés "
+"les listera pour que vous puissiez les désinstaller du disque et du Steam"
+" Workshop."
 
 #: gui/server_browser/selected_server_components/favorites.py:150
 msgid "Operation Failed"
@@ -5809,12 +5820,12 @@ msgid "Failed to query server mods."
 msgstr "Échec de la requête des mods du serveur."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:183
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:362
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:366
 msgid "Please try again."
 msgstr "Veuillez réessayer."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:185
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:363
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:367
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:529
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:91
 #, python-brace-format
@@ -5865,11 +5876,11 @@ msgstr "{} indique que ce serveur est vanilla (sans mods)."
 msgid "An error occurred while querying mods:"
 msgstr "Une erreur s'est produite lors de la requête des mods :"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:359
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:363
 msgid "Server Update Failed"
 msgstr "Échec de la mise à jour du serveur"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:360
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:364
 msgid "Failed to update server information."
 msgstr "Échec de la mise à jour des informations du serveur."
 
@@ -6393,7 +6404,7 @@ msgstr "... ({} lignes de plus)"
 #: gui/server_browser/server_mods_list_widget/mod_table.py:419
 #, python-brace-format
 msgid "<b>{}</b><br><b>Workshop ID: {}</b>"
-msgstr ""
+msgstr "<b>{}</b><br><b>ID Workshop : {}</b>"
 
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:116
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:113

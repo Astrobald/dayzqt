@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 19:27+0100\n"
+"POT-Creation-Date: 2026-11-30 22:19+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -560,11 +560,11 @@ msgstr "Steam не запустился вовремя."
 msgid "Filters"
 msgstr "Фильтры"
 
-#: gui/common/console_widget.py:82 gui/common/console_widget.py:251
+#: gui/common/console_widget.py:87 gui/common/console_widget.py:303
 msgid "Pause"
 msgstr "Пауза"
 
-#: gui/common/console_widget.py:86
+#: gui/common/console_widget.py:91
 msgid ""
 "<div><b>Pause / Resume</b><br>Toggle automatic scrolling of the console "
 "output.</div>"
@@ -572,11 +572,11 @@ msgstr ""
 "<div><b>Пауза / Продолжить</b><br>Переключить автоматическую прокрутку "
 "вывода консоли.</div>"
 
-#: gui/common/console_widget.py:94
+#: gui/common/console_widget.py:99
 msgid "Filter logs..."
 msgstr "Фильтр журналов..."
 
-#: gui/common/console_widget.py:97
+#: gui/common/console_widget.py:102
 msgid ""
 "<div><b>Filter logs</b><br>Show only lines containing the entered "
 "text.</div>"
@@ -584,29 +584,29 @@ msgstr ""
 "<div><b>Фильтр журналов</b><br>Показывать только строки, содержащие "
 "введённый текст.</div>"
 
-#: gui/common/console_widget.py:104
+#: gui/common/console_widget.py:109
 msgid "Copy"
 msgstr "Копировать"
 
-#: gui/common/console_widget.py:107
+#: gui/common/console_widget.py:112
 msgid "<div><b>Copy</b><br>Copy selected text to the clipboard.</div>"
 msgstr ""
 "<div><b>Копировать</b><br>Копировать выделенный текст в буфер "
 "обмена.</div>"
 
-#: gui/common/console_widget.py:111
+#: gui/common/console_widget.py:116
 msgid "Clear"
 msgstr "Очистить"
 
-#: gui/common/console_widget.py:114
+#: gui/common/console_widget.py:119
 msgid "<div><b>Clear</b><br>Clear the console output.</div>"
 msgstr "<div><b>Очистить</b><br>Очистить вывод консоли.</div>"
 
-#: gui/common/console_widget.py:118
+#: gui/common/console_widget.py:123
 msgid "Auto-scroll"
 msgstr "Автопрокрутка"
 
-#: gui/common/console_widget.py:122
+#: gui/common/console_widget.py:127
 msgid ""
 "<div><b>Auto-scroll</b><br>Automatically scroll to the bottom when new "
 "logs arrive.</div>"
@@ -614,7 +614,7 @@ msgstr ""
 "<div><b>Автопрокрутка</b><br>Автоматически прокручивать вниз при "
 "появлении новых записей.</div>"
 
-#: gui/common/console_widget.py:251
+#: gui/common/console_widget.py:303
 msgid "Resume"
 msgstr "Продолжить"
 
@@ -697,8 +697,8 @@ msgstr "Выбрать каталог"
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:343
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
-#: gui/server_browser/server_display_formatter.py:211
-#: gui/server_browser/server_display_formatter.py:244
+#: gui/server_browser/server_display_formatter.py:212
+#: gui/server_browser/server_display_formatter.py:250
 #: gui/server_browser/server_mods_list_widget/helpers.py:47
 #: gui/server_browser/server_mods_list_widget/helpers.py:50
 #: gui/server_browser/server_mods_list_widget/helpers.py:55
@@ -2210,7 +2210,7 @@ msgstr ""
 "• Некоторые функции могут быть недоступны"
 
 #: gui/main/main_window_components/status_bar.py:675
-#: gui/server_browser/server_display_formatter.py:207
+#: gui/server_browser/server_display_formatter.py:208
 #: gui/server_browser/server_tooltip.py:180
 msgid "Online"
 msgstr "В сети"
@@ -2228,8 +2228,8 @@ msgstr ""
 "• Просмотр серверов работает"
 
 #: gui/main/main_window_components/status_bar.py:692
-#: gui/server_browser/server_display_formatter.py:209
-#: gui/server_browser/server_display_formatter.py:317
+#: gui/server_browser/server_display_formatter.py:210
+#: gui/server_browser/server_display_formatter.py:323
 #: gui/server_browser/server_table_model.py:293
 #: gui/server_browser/server_tooltip.py:182
 #: gui/server_browser/server_tooltip.py:226
@@ -4727,31 +4727,39 @@ msgstr "Недопустимый формат адреса. Используйт
 msgid "Invalid port number."
 msgstr "Недопустимый номер порта."
 
-#: gui/server_browser/server_display_formatter.py:240
+#: gui/server_browser/server_display_formatter.py:210
+msgid "Offline (stale)"
+msgstr "Не в сети (устарело)"
+
+#: gui/server_browser/server_display_formatter.py:217
+msgid "Server unreachable — showing last known data"
+msgstr "Сервер недоступен — отображаются последние известные данные"
+
+#: gui/server_browser/server_display_formatter.py:246
 msgid "Secure (VAC)"
 msgstr "Защищённый (VAC)"
 
-#: gui/server_browser/server_display_formatter.py:242
+#: gui/server_browser/server_display_formatter.py:248
 #: gui/server_browser/server_tooltip.py:103
 msgid "Insecure"
 msgstr "Незащищённый"
 
-#: gui/server_browser/server_display_formatter.py:272
+#: gui/server_browser/server_display_formatter.py:278
 msgid "🔒 Passworded"
 msgstr "🔒 С паролем"
 
-#: gui/server_browser/server_display_formatter.py:275
+#: gui/server_browser/server_display_formatter.py:281
 #: gui/server_browser/server_tooltip.py:96
 msgid "No"
 msgstr "Нет"
 
-#: gui/server_browser/server_display_formatter.py:321
+#: gui/server_browser/server_display_formatter.py:327
 #: gui/server_browser/server_tooltip.py:227
 #, python-brace-format
 msgid "{} ms"
 msgstr "{} мс"
 
-#: gui/server_browser/server_display_formatter.py:324
+#: gui/server_browser/server_display_formatter.py:330
 #, python-brace-format
 msgid "{} | 🕒 {}"
 msgstr "{} | 🕒 {}"
@@ -5332,16 +5340,16 @@ msgstr "Геолокация завершена."
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "Фильтрация серверов не удалась; показан нефильтрованный список."
 
-#: gui/server_browser/components/server_loader.py:658
+#: gui/server_browser/components/server_loader.py:693
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "Ошибка обновления серверов: {}"
 
-#: gui/server_browser/components/server_loader.py:703
+#: gui/server_browser/components/server_loader.py:738
 msgid "Critical error loading servers."
 msgstr "Критическая ошибка загрузки серверов."
 
-#: gui/server_browser/components/server_loader.py:723
+#: gui/server_browser/components/server_loader.py:758
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -5349,14 +5357,14 @@ msgstr ""
 "Сетевое подключение недоступно. Показаны кэшированные данные (только "
 "чтение). Подключения и загрузки не будут работать."
 
-#: gui/server_browser/components/server_loader.py:732
+#: gui/server_browser/components/server_loader.py:767
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr ""
 "Сетевое подключение недоступно. Показаны кэшированные данные (только "
 "чтение)."
 
-#: gui/server_browser/components/server_loader.py:740
-#: gui/server_browser/components/server_loader.py:750
+#: gui/server_browser/components/server_loader.py:775
+#: gui/server_browser/components/server_loader.py:785
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
@@ -5364,15 +5372,15 @@ msgstr ""
 "Сетевое подключение недоступно и кэш отсутствует. Не удаётся отобразить "
 "серверы."
 
-#: gui/server_browser/components/server_loader.py:756
+#: gui/server_browser/components/server_loader.py:791
 msgid "No cache available"
 msgstr "Кэш недоступен"
 
-#: gui/server_browser/components/server_loader.py:762
+#: gui/server_browser/components/server_loader.py:797
 msgid "Server List Load Failed"
 msgstr "Загрузка списка серверов не удалась"
 
-#: gui/server_browser/components/server_loader.py:764
+#: gui/server_browser/components/server_loader.py:799
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5380,12 +5388,12 @@ msgstr ""
 "Не удалось загрузить список серверов и кэшированные данные недоступны.\n"
 "Проверьте подключение и настройки источника серверов."
 
-#: gui/server_browser/components/server_loader.py:778
+#: gui/server_browser/components/server_loader.py:813
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "Не удалось загрузить серверы: {}"
 
-#: gui/server_browser/components/server_loader.py:786
+#: gui/server_browser/components/server_loader.py:821
 msgid "Failed to load servers and the fallback cache."
 msgstr "Не удалось загрузить серверы и резервный кэш."
 
@@ -5422,7 +5430,6 @@ msgid "Favorite Added"
 msgstr "Избранное добавлено"
 
 #: gui/server_browser/selected_server_components/favorites.py:114
-#, fuzzy
 msgid "Clean unused mods"
 msgstr "Очистка неиспользуемых модов"
 
@@ -5431,7 +5438,7 @@ msgid ""
 "Mods that were only required by the removed favorite server(s) become "
 "unused. The Clean Unused Mods dialog will list them so you can uninstall "
 "them from disk and Steam Workshop."
-msgstr ""
+msgstr "Моды, которые требовались только удаленным серверам из избранного, больше не используются. Диалог «Очистка неиспользуемых модов» перечислит их, чтобы вы могли удалить их с диска и из Steam Workshop."
 
 #: gui/server_browser/selected_server_components/favorites.py:150
 msgid "Operation Failed"
@@ -5711,12 +5718,12 @@ msgid "Failed to query server mods."
 msgstr "Не удалось запросить моды сервера."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:183
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:362
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:366
 msgid "Please try again."
 msgstr "Попробуйте ещё раз."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:185
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:363
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:367
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:529
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:91
 #, python-brace-format
@@ -5768,11 +5775,11 @@ msgstr "{} сообщает, что сервер чистый (без модов
 msgid "An error occurred while querying mods:"
 msgstr "Произошла ошибка при запросе модов:"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:359
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:363
 msgid "Server Update Failed"
 msgstr "Обновление сервера не удалось"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:360
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:364
 msgid "Failed to update server information."
 msgstr "Не удалось обновить информацию о сервере."
 
@@ -6297,7 +6304,7 @@ msgstr "... (ещё {} строк)"
 #: gui/server_browser/server_mods_list_widget/mod_table.py:419
 #, python-brace-format
 msgid "<b>{}</b><br><b>Workshop ID: {}</b>"
-msgstr ""
+msgstr "<b>{}</b><br><b>ID Workshop: {}</b>"
 
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:116
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:113
