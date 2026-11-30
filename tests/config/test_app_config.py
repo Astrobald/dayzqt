@@ -955,3 +955,35 @@ class TestAppConfigRemainingBranches:
             AppConfig.validate_config({"steam_path": "bad\x00path"})
         errors = exc.value.details["errors"]
         assert any("cannot be resolved" in e for e in errors)
+
+
+class TestPlatformDefaultHelpers:
+    """Direct coverage of the per-platform XDG fallback helpers."""
+
+    def test_windows_runtime_dir_uses_temp(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """XDG_RUNTIME_DIR on Windows resolves to %TEMP%."""
+        monkeypatch.setenv("TEMP", r"C:\Temp")
+        assert AppConfig._get_windows_default("XDG_RUNTIME_DIR") == Path(r"C:\Temp")
+
+    def test_windows_runtime_dir_without_temp_falls_back_to_home(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Without TEMP, XDG_RUNTIME_DIR falls back to the home directory."""
+        monkeypatch.delenv("TEMP", raising=False)
+        assert AppConfig._get_windows_default("XDG_RUNTIME_DIR") == Path.home()
+
+    def test_windows_unknown_var_falls_back_to_home(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """An unrecognized variable resolves to the home directory."""
+        assert AppConfig._get_windows_default("XDG_WHATEVER") == Path.home()
+
+    def test_macos_runtime_dir_uses_tmp(self) -> None:
+        """XDG_RUNTIME_DIR on macOS resolves to /tmp."""
+        assert AppConfig._get_macos_default("XDG_RUNTIME_DIR") == Path("/tmp")
+
+    def test_macos_unknown_var_falls_back_to_home(self) -> None:
+        """An unrecognized variable resolves to the home directory."""
+        assert AppConfig._get_macos_default("XDG_WHATEVER") == Path.home()

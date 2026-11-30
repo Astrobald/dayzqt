@@ -258,3 +258,57 @@ class TestPathConsistency:
             steam_path = DefaultConfig.get_default_steam_path()
             steam_str = str(steam_path)
             assert "/" in steam_str  # Unix paths
+
+
+class TestSteamPathDetectionBranches:
+    """Branch coverage for get_default_steam_path platform fallbacks."""
+
+    def test_windows_fallback_when_no_env_paths_expand(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """On Windows, unexpanded %VARS% yield the hardcoded fallbacks."""
+        monkeypatch.setattr("sys.platform", "win32")
+        for var in ("ProgramFiles", "ProgramFiles(x86)"):
+            monkeypatch.delenv(var, raising=False)
+        # %VAR% syntax is not expanded on POSIX, so every raw path keeps
+        # a '%' and is skipped; the hardcoded fallback list is used.
+        result = DefaultConfig.get_default_steam_path()
+        assert result in (
+            Path(r"C:\Program Files (x86)\Steam"),
+            Path(r"C:\Program Files\Steam"),
+        )
+
+    def test_windows_exists_error_is_skipped(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A PermissionError/OSError from exists() moves to the next path."""
+        monkeypatch.setattr("sys.platform", "win32")
+        monkeypatch.setattr(
+            Path,
+            "exists",
+            lambda self, *a, **k: (_ for _ in ()).throw(OSError("denied")),
+        )
+        result = DefaultConfig.get_default_steam_path()
+        assert result == Path(r"C:\Program Files (x86)\Steam")
+
+    def test_linux_fallback_when_nothing_exists(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """On Linux with no Steam dir, ~/.steam/steam is returned."""
+        monkeypatch.setattr("sys.platform", "linux")
+        monkeypatch.setattr(Path, "exists", lambda self: False)
+        result = DefaultConfig.get_default_steam_path()
+        assert result == Path.home() / ".steam" / "steam"
+
+    def test_linux_exists_error_falls_back(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """exists() errors on every candidate still yield the fallback."""
+        monkeypatch.setattr("sys.platform", "linux")
+        monkeypatch.setattr(
+            Path,
+            "exists",
+            lambda self, *a, **k: (_ for _ in ()).throw(PermissionError("denied")),
+        )
+        result = DefaultConfig.get_default_steam_path()
+        assert result == Path.home() / ".steam" / "steam"
