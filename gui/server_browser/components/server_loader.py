@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, ClassVar, cast
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 
 from core.config.default_config import DefaultConfig
 from core.i18n import _
@@ -373,10 +373,29 @@ class ServerLoader:
         # Add new servers to list
         self._add_servers_to_list(servers_page)
 
-        # Update country list
-        self._controller._update_country_list()
+        # Country/map lists are derived from the whole catalogue: each
+        # update scans every loaded server and rebuilds the filter
+        # combos, so per-page calls would be O(pages x servers). Debounce
+        # them into a single refresh once pages stop arriving.
+        self._schedule_filter_list_refresh()
 
-        # Update map list
+    # Delay before rebuilding the country/map filter combos after the
+    # last page of a lazy-load batch.
+    _FILTER_LIST_DEBOUNCE_MS: ClassVar[int] = 400
+
+    def _schedule_filter_list_refresh(self) -> None:
+        """Coalesce per-page country/map list rebuilds into one."""
+        timer = getattr(self, "_filter_list_timer", None)
+        if timer is None:
+            timer = QTimer(self._controller.signals)
+            timer.setSingleShot(True)
+            timer.timeout.connect(self._refresh_filter_lists)
+            self._filter_list_timer = timer
+        timer.start(self._FILTER_LIST_DEBOUNCE_MS)
+
+    def _refresh_filter_lists(self) -> None:
+        """Rebuild the country and map filter dropdowns."""
+        self._controller._update_country_list()
         self._controller._update_map_list()
 
     @staticmethod
