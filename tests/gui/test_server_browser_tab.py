@@ -1296,11 +1296,20 @@ class TestServerBrowserTabCoverage:
         """Double-click routes through the panel launch state machine."""
         emitted: list[Any] = []
         left_panel_tab.mods_panel.launch_requested.connect(lambda: emitted.append(1))
-        with patch.object(
-            left_panel_tab.mods_panel,
-            "_start_launch_flow",
-            wraps=left_panel_tab.mods_panel._start_launch_flow,
-        ) as flow:
+        # Stub the launch handoff: without a running AsyncRuntime the real
+        # coordinator fails synchronously and resets _launch_in_progress.
+        with (
+            patch.object(
+                left_panel_tab.mods_panel,
+                "_start_launch_flow",
+                wraps=left_panel_tab.mods_panel._start_launch_flow,
+            ) as flow,
+            patch.object(
+                left_panel_tab.selected_server_widget.launch_manager,
+                "launch_dayz_preparation",
+                return_value=True,
+            ),
+        ):
             left_panel_tab._on_server_launch_requested(dict(self.SERVER))
         flow.assert_called_once()
         assert emitted == [1]
