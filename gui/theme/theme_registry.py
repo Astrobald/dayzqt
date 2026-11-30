@@ -163,9 +163,7 @@ def _is_valid_override(key: str, value: Any) -> bool:
         ):
             return False
         expected = _TUPLE_ARITY.get(key)
-        if expected is not None:
-            return len(value) == expected
-        return len(value) in (3, 4)
+        return expected is None or len(value) == expected
     return isinstance(value, str) and _HEX_COLOR.match(value) is not None
 
 
