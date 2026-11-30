@@ -565,7 +565,7 @@ class HybridModMetadataProvider(IModMetadataProvider):
                             logger.error(
                                 "All API responses are invalid - critical failure"
                             )
-                            return api_data
+                            return accumulated_data
 
                     if attempt < max_retries - 1:
                         logger.warning(
@@ -585,7 +585,9 @@ class HybridModMetadataProvider(IModMetadataProvider):
                     len(mod_ids),
                 )
                 self._circuit_breaker.record_success()
-                accumulated_data.update(api_data)
+                # accumulated_data already holds this attempt's valid
+                # entries; re-adding raw api_data would leak the invalid
+                # entries that were filtered out above.
                 return accumulated_data
 
             except (OSError, RuntimeError, ConnectionError, TimeoutError) as e:
@@ -639,7 +641,13 @@ class HybridModMetadataProvider(IModMetadataProvider):
     async def get_mod_dependencies(self, mod_ids: list[str]) -> set[Any]:
         """Get mod dependencies using hybrid strategy."""
         metadata = await self.get_workshop_mod_details(mod_ids, force_refresh=False)
-        return await self.api_provider.get_mod_dependencies(list(metadata.keys()))
+        dependencies = await self.api_provider.get_mod_dependencies(
+            list(metadata.keys())
+        )
+        # Mods whose metadata could not be retrieved are still required by
+        # the caller: the contract guarantees the input IDs are part of the
+        # result, so union them back in instead of silently dropping them.
+        return set(dependencies) | {str(mod_id) for mod_id in mod_ids}
 
     def get_valid_mod_dependencies(self, mod_ids: list[str]) -> dict[str, Any]:
         """Get valid mod dependencies with validation."""

@@ -827,7 +827,9 @@ class TestHybridModMetadataProvider:
         self.mock_api.get_mod_dependencies = AsyncMock(return_value={"dep1", "dep2"})
 
         result = await self.hybrid.get_mod_dependencies(["123"])
-        assert result == {"dep1", "dep2"}
+        # The input mod IDs are always part of the result set, even when
+        # their metadata could not be retrieved.
+        assert result == {"123", "dep1", "dep2"}
         self.mock_api.get_mod_dependencies.assert_called_once_with(["123"])
 
     def test_get_valid_mod_dependencies(self) -> None:
@@ -1273,8 +1275,9 @@ class TestHybridModMetadataProvider:
             assert result == {"123": {"title": "Valid"}, "456": {"title": "Also Valid"}}
 
     @pytest.mark.asyncio
-    async def test_fetch_from_api_all_invalid_returns_api_data(self) -> None:
-        """Test _fetch_from_api returns api_data when all responses invalid and retries exhausted."""
+    async def test_fetch_from_api_all_invalid_returns_accumulated_data(self) -> None:
+        """Test _fetch_from_api returns accumulated valid data when all
+        responses are invalid and retries are exhausted."""
         mock_cache_svc = Mock()
         mock_cache_svc.get_mod_data.return_value = None
         self.hybrid.mods_cache_service = mock_cache_svc
@@ -1289,7 +1292,9 @@ class TestHybridModMetadataProvider:
             new_callable=AsyncMock,
         ):
             result = await self.hybrid._fetch_from_api(["123", "456"], None)
-            assert result == api_data
+            # Invalid entries must not leak into the result: only the
+            # accumulated valid data is returned.
+            assert result == {}
 
     @pytest.mark.asyncio
     async def test_fetch_from_api_empty_count_warning(self) -> None:
@@ -1439,7 +1444,9 @@ class TestHybridModMetadataProvider:
             new_callable=AsyncMock,
         ):
             result = await self.hybrid._fetch_from_api(["123", "456"], None)
-            assert result == api_data
+            # Only the accumulated valid entries are returned; the invalid
+            # "456" entry never leaks into the result.
+            assert result == {"123": {"title": "Valid"}}
 
     @pytest.mark.asyncio
     async def test_fetch_from_api_exhausted_retries_returns_empty(self) -> None:
