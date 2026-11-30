@@ -202,15 +202,21 @@ class ServerDisplayFormatter:
         """
         status_raw = server.get("status", "")
         status = str(status_raw).lower() if status_raw is not None else ""
+        data_stale = bool(server.get("data_stale"))
 
         if status == "online":
             label.setText(_("Online"))
         elif status == "offline":
-            label.setText(_("Offline"))
+            label.setText(_("Offline (stale)") if data_stale else _("Offline"))
         else:
             label.setText(_("Unknown"))
 
         ServerThemeColorManager.update_status_color(palette, label, status)
+
+        if server.get("data_stale"):
+            label.setToolTip(_("Server unreachable — showing last known data"))
+        else:
+            label.setToolTip("")
 
         return status
 

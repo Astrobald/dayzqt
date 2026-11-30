@@ -1014,6 +1014,42 @@ def test_on_server_update_finished_offline_server(
     widget._on_server_update_finished(server)
 
 
+def test_on_server_update_finished_fresh_data_clears_stale(
+    widget: SelectedServerWidget,
+) -> None:
+    """Fresh A2S data clears the data_stale marker."""
+    server: dict[str, Any] = {
+        "id": "1",
+        "name": "srv",
+        "status": "online",
+        "ping": 42,
+        "data_stale": True,
+    }
+    server["_display_rank"] = None
+    server["_distance_text"] = "N/A"
+    widget._current_server_data.set(None)
+    cast(Any, widget._cache).set_server_info = MagicMock()
+    widget._on_server_update_finished(server)
+    emitted = widget._current_selected_server_full_data
+    assert emitted is not None
+    assert emitted["data_stale"] is False
+
+
+def test_on_server_update_finished_offline_status_marks_stale(
+    widget: SelectedServerWidget,
+) -> None:
+    """An already-offline status from the list source is marked stale."""
+    server: dict[str, Any] = {"id": "1", "name": "srv", "status": "offline"}
+    server["_display_rank"] = None
+    server["_distance_text"] = "N/A"
+    widget._current_server_data.set(None)
+    cast(Any, widget._cache).set_server_info = MagicMock()
+    widget._on_server_update_finished(server)
+    emitted = widget._current_selected_server_full_data
+    assert emitted is not None
+    assert emitted["data_stale"] is True
+
+
 def test_on_server_update_error(widget: SelectedServerWidget) -> None:
     error_tuple = (ValueError, ValueError("boom"), None)
     with patch(
@@ -1435,6 +1471,7 @@ def test_on_server_update_finished_ping_sentinel_offline(
     emitted = widget._current_selected_server_full_data
     assert emitted is not None
     assert emitted["status"] == "offline"
+    assert emitted["data_stale"] is True
 
 
 def test_on_server_update_error_timeout_marks_offline(
@@ -1456,7 +1493,9 @@ def test_on_server_update_error_timeout_marks_offline(
     ):
         widget._on_server_update_error(error_tuple)
     assert current["status"] == "offline"
+    assert current["players"] == 0
     assert current["ping"] == 9999
+    assert current["data_stale"] is True
     assert captured == [current]
 
 

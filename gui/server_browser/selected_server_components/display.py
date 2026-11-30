@@ -129,6 +129,7 @@ class ServerDisplayManager(IServerDisplayManager):
         self.version_label.setText("-")
         self.environment_label.setText("-")
         self.environment_label.setStyleSheet("")  # Reset status color
+        self.environment_label.setToolTip("")
         self.vac_label.setText("-")
         self.vac_label.setStyleSheet("")  # Reset VAC color
         self.password_label.setText("-")

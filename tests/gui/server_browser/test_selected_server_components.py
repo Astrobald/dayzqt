@@ -256,6 +256,18 @@ class TestServerDisplayManager:
         server_data: dict[str, Any] = {"status": "offline"}
         display_manager.update_server_display(server_data)
         mock_labels["environment"].setText.assert_called_with("Offline")
+        mock_labels["environment"].setToolTip.assert_called_with("")
+
+    def test_status_display_offline_stale_data(
+        self, display_manager: ServerDisplayManager, mock_labels: dict[str, MagicMock]
+    ) -> None:
+        """Offline servers shown from last-known API data get a stale marker."""
+        server_data: dict[str, Any] = {"status": "offline", "data_stale": True}
+        display_manager.update_server_display(server_data)
+        mock_labels["environment"].setText.assert_called_with("Offline (stale)")
+        mock_labels["environment"].setToolTip.assert_called_with(
+            "Server unreachable — showing last known data"
+        )
 
     def test_status_display_fallback_to_environment(
         self, display_manager: ServerDisplayManager, mock_labels: dict[str, MagicMock]

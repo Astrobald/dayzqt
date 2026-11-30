@@ -312,16 +312,19 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
             # by a cached API response.
             if server.get("ping") == 9999:
                 server["status"] = "offline"
+                server["data_stale"] = True
                 logger.warning(
                     f"Server '{server_name}' is unreachable via A2S: "
                     f"displaying last known API data (status: Offline)"
                 )
             elif str(server.get("status", "")).lower() == "offline":
+                server["data_stale"] = True
                 logger.warning(
                     f"Server '{server_name}' is unreachable via A2S: "
                     f"displaying last known API data (status: Offline)"
                 )
             else:
+                server["data_stale"] = False
                 logger.info(f"Server '{server_name}' updated with fresh data.")
 
             self.server_data_updated.emit(server)
@@ -349,6 +352,7 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
                 server["status"] = "offline"
                 server["players"] = 0
                 server["ping"] = 9999
+                server["data_stale"] = True
                 self.server_data_updated.emit(server)
         try:
             sanitized_error = self._validator.sanitize_error_message(value)
