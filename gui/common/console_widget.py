@@ -64,6 +64,10 @@ class ConsoleWidget(QWidget):
         self._palette = palette if palette is not None else current_palette()
         self._all_logs: list[str] = []
         self._paused_logs: list[str] = []
+        # Bound the stored lines so long sessions do not grow memory
+        # without limit; the text browser is capped to match.
+        self._max_stored_logs = 10000
+        self._trim_batch = 1000
         self._resume_timer: QTimer | None = None
         self._selection_timer: QTimer | None = None
         self._filter_timer: QTimer | None = None
@@ -204,6 +208,51 @@ class ConsoleWidget(QWidget):
         self._update_console_style()
         self._rebuild_visible_logs(self.filter_input.text())
 
+    def _trim_stored_logs(self) -> None:
+        """Drop oldest stored lines once a cap is exceeded.
+
+        ``_paused_logs`` is a suffix of ``_all_logs`` while the console is
+        paused. When it overflows, the same count is removed from the
+        front of both lists so the suffix invariant is preserved; the
+        ``_all_logs`` trim never cuts into that suffix.
+        """
+        max_logs = self._max_stored_logs
+        paused_cut = max(0, len(self._paused_logs) - max_logs)
+        if paused_cut:
+            del self._paused_logs[:paused_cut]
+            del self._all_logs[:paused_cut]
+        if len(self._all_logs) <= max_logs:
+            return
+        target = max_logs - self._trim_batch
+        trimmable = len(self._all_logs) - len(self._paused_logs)
+        cut = min(len(self._all_logs) - target, trimmable)
+        if cut > 0:
+            del self._all_logs[:cut]
+
+    def _enforce_terminal_cap(self) -> None:
+        """Trim the rendered document once it exceeds the stored cap.
+
+        Tied to the document's own block count so it stays correct under
+        an active filter or while paused, where rendered lines do not map
+        1:1 onto ``_all_logs``.
+        """
+        document = self.terminal.document()
+        if document is None:
+            return
+        overflow = document.blockCount() - (
+            self._max_stored_logs + self._trim_batch
+        )
+        if overflow <= 0:
+            return
+        cursor = QTextCursor(document)
+        cursor.movePosition(QTextCursor.MoveOperation.Start)
+        cursor.movePosition(
+            QTextCursor.MoveOperation.NextBlock,
+            QTextCursor.MoveMode.KeepAnchor,
+            self._trim_batch,
+        )
+        cursor.removeSelectedText()
+
     @staticmethod
     def _line_matches(line: str, needle: str) -> bool:
         """Return True when ``needle`` appears in the line's visible text.
@@ -221,17 +270,21 @@ class ConsoleWidget(QWidget):
         This method is a public slot and can be connected to signals.
         """
         self._all_logs.append(msg)
-        if (
+        is_paused = (
             getattr(self, "pause_button", None) is not None
             and self.pause_button.isChecked()
-        ):
+        )
+        if is_paused:
             self._paused_logs.append(msg)
+        self._trim_stored_logs()
+        if is_paused:
             return
         if getattr(self, "filter_input", None) is not None:
             filter_text = self.filter_input.text().strip().lower()
             if filter_text and not self._line_matches(msg, filter_text):
                 return
         self.terminal.append(msg)
+        self._enforce_terminal_cap()
         # Ensure the view scrolls to the bottom
         scrollbar = self.terminal.verticalScrollBar()
         if (
@@ -374,6 +427,7 @@ class ConsoleWidget(QWidget):
         for line in visible_logs:
             if not needle or self._line_matches(line, needle):
                 self.terminal.append(line)
+        self._enforce_terminal_cap()
 
         if scrollbar is not None and getattr(self, "autoscroll_checkbox", None):
             if self.autoscroll_checkbox.isChecked():
