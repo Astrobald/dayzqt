@@ -239,9 +239,7 @@ class ConsoleWidget(QWidget):
         document = self.terminal.document()
         if document is None:
             return
-        overflow = document.blockCount() - (
-            self._max_stored_logs + self._trim_batch
-        )
+        overflow = document.blockCount() - (self._max_stored_logs + self._trim_batch)
         if overflow <= 0:
             return
         cursor = QTextCursor(document)
