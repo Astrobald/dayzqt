@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -201,3 +202,80 @@ class TestCli:
         assert 'msgstr "tr-Hello"' in text
         out = capsys.readouterr().out
         assert "3 filled" in out
+
+
+class TestImportCatalogCliEdges:
+    """cmd_import error paths and main() dispatch."""
+
+    def test_import_missing_worklist_file_returns_one(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """--lang pointing at an absent JSON exits with status 1."""
+        work = tmp_path / "work"
+        work.mkdir()
+        monkeypatch.setattr(i18n_exchange, "LOCALES_DIR", tmp_path / "locales")
+        ns = argparse.Namespace(lang="fr", dir=str(work))
+        assert i18n_exchange.cmd_import(ns) == 1
+
+    def test_import_empty_work_dir_returns_two(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """No JSON files in the work dir exits with status 2."""
+        work = tmp_path / "work"
+        work.mkdir()
+        monkeypatch.setattr(i18n_exchange, "LOCALES_DIR", tmp_path / "locales")
+        ns = argparse.Namespace(lang=None, dir=str(work))
+        assert i18n_exchange.cmd_import(ns) == 2
+
+    def test_import_language_mismatch_warns_but_continues(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A 'language' field disagreeing with the filename is reported."""
+        po = make_po(tmp_path)
+        locales = tmp_path / "locales"
+        work = tmp_path / "work"
+        work.mkdir()
+        data = i18n_exchange.export_catalog(po)
+        data["language"] = "de"  # filename says xx, payload says de
+        (work / "xx.json").write_text(json.dumps(data), encoding="utf-8")
+        monkeypatch.setattr(i18n_exchange, "LOCALES_DIR", locales)
+
+        ns = argparse.Namespace(lang=None, dir=str(work))
+        assert i18n_exchange.cmd_import(ns) == 0
+
+    def test_import_missing_msgid_marks_status_one(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Entries absent from the catalog make the run fail."""
+        po = make_po(tmp_path)
+        locales = tmp_path / "locales"
+        work = tmp_path / "work"
+        work.mkdir()
+        data = i18n_exchange.export_catalog(po)
+        data["entries"].append(
+            {"msgid": "Ghost", "msgid_plural": None, "msgstr": "Fantôme"}
+        )
+        (work / "xx.json").write_text(json.dumps(data), encoding="utf-8")
+        monkeypatch.setattr(i18n_exchange, "LOCALES_DIR", locales)
+
+        ns = argparse.Namespace(lang=None, dir=str(work))
+        assert i18n_exchange.cmd_import(ns) == 1
+
+    def test_main_dispatches_export_subcommand(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """main() parses argv and runs the export subcommand."""
+        locales = tmp_path / "locales"
+        make_po(tmp_path)
+        monkeypatch.setattr(i18n_exchange, "LOCALES_DIR", locales)
+        out = tmp_path / "out"
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["i18n_exchange.py", "export", "--out", str(out)],
+        )
+
+        assert i18n_exchange.main() == 0
+        assert (out / "xx.json").is_file()
