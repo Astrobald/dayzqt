@@ -218,3 +218,34 @@ def test_parse_server_data_is_modded_none_when_no_modIds(
 
     assert parsed is not None
     assert parsed["is_modded"] is None
+
+
+def test_parse_server_data_invalid_port_returns_none(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """A non-numeric port cannot be converted and the server is skipped."""
+    server_data = get_sample_server_data({"port": "not-a-port"})
+
+    assert parser.parse_server_data(server_data, []) is None
+
+
+def test_parse_server_data_invalid_port_query_is_dropped(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """A non-numeric portQuery is discarded but the server is still parsed."""
+    server_data = get_sample_server_data()
+    server_data["attributes"]["details"]["portQuery"] = "bad-port-query"
+
+    parsed = parser.parse_server_data(server_data, [])
+
+    assert parsed is not None
+    assert parsed.get("portQuery") is None
+
+
+def test_parse_server_data_malformed_attributes_returns_none(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """Non-dict attributes raise inside parsing and yield None."""
+    server_data = {"id": "12345", "attributes": "not-a-dict"}
+
+    assert parser.parse_server_data(server_data, []) is None
