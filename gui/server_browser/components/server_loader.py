@@ -514,7 +514,9 @@ class ServerLoader:
             s.copy() if isinstance(s, Server) else Server(s) for s in servers_page
         ]
         controller._all_servers.extend(safe_servers_page)
-        controller._full_servers = list(controller._all_servers)
+        # _full_servers is the pre-favorites snapshot set at refresh time;
+        # mirroring _all_servers here would copy it per page (O(n)) and
+        # leak appended favorites into the snapshot.
         controller.server_filter_service.invalidate_cache()
 
     # -- refresh result handling -------------------------------------
