@@ -531,12 +531,44 @@ class ServerFilterService(IServerFilterService):
         items = list(servers)
         all_items = items
 
-        cache_service = kwargs.get("cache_service")
-        cache_key = kwargs.get("cache_key")
+        # Check cache first (content-based key to handle in-place
+        # mutations). The fingerprint covers the server fields read by the
+        # active filters so that geolocation/A2S/mod-query updates
+        # invalidate stale entries only when they can change the result.
+        # It is computed over the full input — before any SQL narrowing —
+        # so a hit can skip the expensive ``filter_servers_sql`` rebuild.
+        # This is safe because the SQL pre-filter only removes servers the
+        # in-memory chain would discard anyway, so the cached chain result
+        # is identical whether or not the narrowing ran.
+        fingerprint_fields = tuple(
+            sorted(
+                {field for key in filters for field in _FILTER_DATA_FIELDS.get(key, ())}
+            )
+        )
+        _servers_hash = hash(
+            tuple(
+                (s.get("id", ""), *(s.get(field) for field in fingerprint_fields))
+                for s in all_items
+            )
+        )
+        result_cache_key = (
+            _servers_hash,
+            frozenset(
+                (k, str(v)) for k, v in filters.items() if not k.endswith("_service")
+            ),
+        )
+        with self._filter_cache_lock:
+            cached = self._filter_cache.get(result_cache_key)
+        if cached is not None:
+            self.logger.debug("Filter cache hit")
+            return cast(list[_ServerT], list(cached))
+
+        sql_cache_service = kwargs.get("cache_service")
+        sql_cache_key = kwargs.get("cache_key")
         if (
-            cache_service is not None
-            and cache_key is not None
-            and hasattr(cache_service, "filter_servers_sql")
+            sql_cache_service is not None
+            and sql_cache_key is not None
+            and hasattr(sql_cache_service, "filter_servers_sql")
         ):
             try:
                 # Only forward criteria the in-memory chain also enforces.
@@ -554,8 +586,8 @@ class ServerFilterService(IServerFilterService):
                     )
                     if key in filters
                 }
-                sql_result = cache_service.filter_servers_sql(
-                    str(cache_key), sql_filters
+                sql_result = sql_cache_service.filter_servers_sql(
+                    str(sql_cache_key), sql_filters
                 )
                 if sql_result is not None:
                     matching_ids = {str(s.get("id", "")) for s in sql_result}
@@ -594,33 +626,6 @@ class ServerFilterService(IServerFilterService):
                             items = all_items
             except Exception as e:
                 self.logger.debug(f"SQLite filter fallback: {e}")
-
-        # Check cache (content-based key to handle in-place mutations).
-        # The fingerprint covers the server fields read by the active
-        # filters so that geolocation/A2S/mod-query updates invalidate
-        # stale entries only when they can change the result.
-        fingerprint_fields = tuple(
-            sorted(
-                {field for key in filters for field in _FILTER_DATA_FIELDS.get(key, ())}
-            )
-        )
-        _servers_hash = hash(
-            tuple(
-                (s.get("id", ""), *(s.get(field) for field in fingerprint_fields))
-                for s in items
-            )
-        )
-        cache_key = (
-            _servers_hash,
-            frozenset(
-                (k, str(v)) for k, v in filters.items() if not k.endswith("_service")
-            ),
-        )
-        with self._filter_cache_lock:
-            cached = self._filter_cache.get(cache_key)
-        if cached is not None:
-            self.logger.debug("Filter cache hit")
-            return cast(list[_ServerT], list(cached))
 
         # Validate filter criteria
         if filters.get("country") and not isinstance(filters["country"], str):
@@ -690,7 +695,7 @@ class ServerFilterService(IServerFilterService):
                 if len(self._filter_cache) >= self._filter_cache_max:
                     # Evict oldest entry
                     self._filter_cache.pop(next(iter(self._filter_cache)))
-                self._filter_cache[cache_key] = list(result)
+                self._filter_cache[result_cache_key] = list(result)
             return cast(list[_ServerT], result)
         except (OSError, RuntimeError, TypeError, ValueError) as e:
             self.last_filter_error = str(e)
