@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 07:35+0100\n"
+"POT-Creation-Date: 2026-11-30 19:27+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -27,7 +27,7 @@ msgstr "DayZ 所有权验证失败：ownership_verifier 不可用。"
 #: gui/main/main_window_operations/acf_management_handler.py:500
 #: gui/main/main_window_operations/acf_management_handler.py:587
 #: gui/main/settings/cache_settings_page.py:375
-#: gui/server_browser/server_mods_list_widget/main.py:625
+#: gui/server_browser/server_mods_list_widget/main.py:611
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:482
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:498
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:526
@@ -99,7 +99,7 @@ msgstr "游戏已启动"
 
 #: core/services/infra/game_launch_service.py:276
 #: core/services/infra/game_launch_service.py:324
-#: gui/common/launch_progress_panel.py:813
+#: gui/common/launch_progress_panel.py:786
 msgid "❌ Launch failed"
 msgstr "启动失败"
 
@@ -179,7 +179,7 @@ msgid "No mods required for this server"
 msgstr "此服务器无需模组"
 
 #: core/services/infra/game_launch_service.py:547
-#: gui/server_browser/server_mods_list_widget/main.py:349
+#: gui/server_browser/server_mods_list_widget/main.py:334
 msgid "No mods required"
 msgstr "无需模组"
 
@@ -610,7 +610,7 @@ msgid "Maximize"
 msgstr "最大化"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
-#: gui/main/about_dialog.py:122 gui/main/cleanup_unused_mods_dialog.py:484
+#: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:484
 #: gui/main/main_window.py:356 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "关闭"
@@ -674,7 +674,7 @@ msgstr "选择目录"
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:164
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:342
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:343
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
 #: gui/server_browser/server_display_formatter.py:211
@@ -718,344 +718,344 @@ msgstr "启动参数不可用。"
 msgid "Launch failed: {}"
 msgstr "启动失败：{}"
 
-#: gui/common/launch_progress_panel.py:133
+#: gui/common/launch_progress_panel.py:117
 msgid "🚀 Launching..."
 msgstr "正在启动……"
 
-#: gui/common/launch_progress_panel.py:149
-#: gui/common/launch_progress_panel.py:178
+#: gui/common/launch_progress_panel.py:133
+#: gui/common/launch_progress_panel.py:163
 msgid "🔄 Initializing launch process..."
 msgstr "正在初始化启动流程……"
 
-#: gui/common/launch_progress_panel.py:181
+#: gui/common/launch_progress_panel.py:166
 msgid "🚀 Launch process started..."
 msgstr "启动流程已开始……"
 
-#: gui/common/launch_progress_panel.py:183
+#: gui/common/launch_progress_panel.py:168
 #, python-brace-format
 msgid "🏷️ Server: {}"
 msgstr "服务器：{}"
 
-#: gui/common/launch_progress_panel.py:185
+#: gui/common/launch_progress_panel.py:170
 #, python-brace-format
 msgid "🌐 Target: {}"
 msgstr "目标：{}"
 
-#: gui/common/launch_progress_panel.py:187
+#: gui/common/launch_progress_panel.py:172
 #, python-brace-format
 msgid "🖥️ {} · Python {}"
 msgstr "{} · Python {}"
 
-#: gui/common/launch_progress_panel.py:194
+#: gui/common/launch_progress_panel.py:179
 msgid "server"
 msgstr "服务器"
 
-#: gui/common/launch_progress_panel.py:195
+#: gui/common/launch_progress_panel.py:180
 #, python-brace-format
 msgid "🚀 {}"
 msgstr "🚀 {}"
 
-#: gui/common/launch_progress_panel.py:234
+#: gui/common/launch_progress_panel.py:210
 msgid "⚠️ Steam check could not be scheduled (backend busy)."
 msgstr "⚠️ 无法调度 Steam 检查（后端忙）。"
 
-#: gui/common/launch_progress_panel.py:241
+#: gui/common/launch_progress_panel.py:217
 msgid "⚠️ Steam check could not be submitted to runtime."
 msgstr "⚠️ 无法将 Steam 检查提交到运行时。"
 
-#: gui/common/launch_progress_panel.py:257
+#: gui/common/launch_progress_panel.py:233
 msgid ""
 "⚠️ Steam check could not be started. Launch may fail if Steam is not "
 "running."
 msgstr "⚠️ Steam 检查无法启动。如果 Steam 未运行，启动可能会失败。"
 
-#: gui/common/launch_progress_panel.py:270
-#: gui/common/launch_progress_panel.py:840
+#: gui/common/launch_progress_panel.py:246
+#: gui/common/launch_progress_panel.py:813
 msgid "running"
 msgstr "运行中"
 
-#: gui/common/launch_progress_panel.py:271
-#: gui/common/launch_progress_panel.py:841
+#: gui/common/launch_progress_panel.py:247
+#: gui/common/launch_progress_panel.py:814
 msgid "connected"
 msgstr "已连接"
 
-#: gui/common/launch_progress_panel.py:271
-#: gui/common/launch_progress_panel.py:841
+#: gui/common/launch_progress_panel.py:247
+#: gui/common/launch_progress_panel.py:814
 msgid "not connected"
 msgstr "未连接"
 
-#: gui/common/launch_progress_panel.py:273
-#: gui/common/launch_progress_panel.py:843
+#: gui/common/launch_progress_panel.py:249
+#: gui/common/launch_progress_panel.py:816
 #, python-brace-format
 msgid "🔌 Steam client status: {}, {}"
 msgstr "Steam 客户端状态：{}，{}"
 
-#: gui/common/launch_progress_panel.py:277
-#: gui/common/launch_progress_panel.py:847
+#: gui/common/launch_progress_panel.py:253
+#: gui/common/launch_progress_panel.py:820
 msgid "✅ Steam client is active, ready to launch."
 msgstr "Steam 客户端已就绪，可以启动。"
 
-#: gui/common/launch_progress_panel.py:279
-#: gui/common/launch_progress_panel.py:831
+#: gui/common/launch_progress_panel.py:255
+#: gui/common/launch_progress_panel.py:804
 msgid "⏳ Steam client not running, launching..."
 msgstr "Steam 客户端未运行，正在启动……"
 
-#: gui/common/launch_progress_panel.py:284
+#: gui/common/launch_progress_panel.py:260
 msgid "✅ Steam client started successfully."
 msgstr "Steam 客户端启动成功。"
 
-#: gui/common/launch_progress_panel.py:287
+#: gui/common/launch_progress_panel.py:263
 msgid "⚠️ Steam client could not be started."
 msgstr "无法启动 Steam 客户端。"
 
-#: gui/common/launch_progress_panel.py:291
-#: gui/common/launch_progress_panel.py:854
+#: gui/common/launch_progress_panel.py:267
+#: gui/common/launch_progress_panel.py:827
 #, python-brace-format
 msgid "⚠️ Could not check Steam status: {}"
 msgstr "无法检查 Steam 状态：{}"
 
-#: gui/common/launch_progress_panel.py:317
+#: gui/common/launch_progress_panel.py:293
 #, python-brace-format
 msgid "{} {} · {}%"
 msgstr "{} {} · {}%"
 
-#: gui/common/launch_progress_panel.py:354
+#: gui/common/launch_progress_panel.py:330
 #, python-brace-format
 msgid "📥 {} to install: {}"
 msgstr "{} 待安装：{}"
 
-#: gui/common/launch_progress_panel.py:363
+#: gui/common/launch_progress_panel.py:339
 #, python-brace-format
 msgid "🔄 {} to update: {}"
 msgstr "{} 待更新：{}"
 
-#: gui/common/launch_progress_panel.py:373
-#: gui/common/launch_progress_panel.py:467
-#: gui/common/launch_progress_panel.py:756 gui/common/mod_info_manager.py:277
-#: gui/server_browser/server_mods_list_widget/main.py:598
-#: gui/server_browser/server_mods_list_widget/mod_table.py:370
-#: gui/server_browser/server_mods_list_widget/mod_table.py:392
+#: gui/common/launch_progress_panel.py:349
+#: gui/common/launch_progress_panel.py:442
+#: gui/common/launch_progress_panel.py:730 gui/common/mod_info_manager.py:277
+#: gui/server_browser/server_mods_list_widget/main.py:584
+#: gui/server_browser/server_mods_list_widget/mod_table.py:376
+#: gui/server_browser/server_mods_list_widget/mod_table.py:398
 #: gui/server_browser/server_mods_list_widget/row_actions.py:93
 #: gui/server_browser/server_mods_list_widget/row_actions.py:146
 #, python-brace-format
 msgid "Mod {}"
 msgstr "模组 {}"
 
-#: gui/common/launch_progress_panel.py:446
+#: gui/common/launch_progress_panel.py:421
 #, python-brace-format
 msgid " · ~{}s left"
 msgstr " · 约剩 {} 秒"
 
-#: gui/common/launch_progress_panel.py:448
+#: gui/common/launch_progress_panel.py:423
 #, python-brace-format
 msgid " · ~{}m {}s left"
 msgstr " · 约剩 {} 分 {} 秒"
 
-#: gui/common/launch_progress_panel.py:452
+#: gui/common/launch_progress_panel.py:427
 #, python-brace-format
 msgid "📥 {} {}/{} · {}%{}"
 msgstr "{} {}/{} · {}%{}"
 
-#: gui/common/launch_progress_panel.py:457
+#: gui/common/launch_progress_panel.py:432
 #, python-brace-format
 msgid "📥 {} · {}%"
 msgstr "{} · {}%"
 
-#: gui/common/launch_progress_panel.py:475
+#: gui/common/launch_progress_panel.py:450
 #, python-brace-format
 msgid "❌ Error with {}: {}"
 msgstr "{} 出错：{}"
 
-#: gui/common/launch_progress_panel.py:485
+#: gui/common/launch_progress_panel.py:460
 #, python-brace-format
 msgid "⚠️ Warning for {}: {}"
 msgstr "{} 警告：{}"
 
-#: gui/common/launch_progress_panel.py:500
+#: gui/common/launch_progress_panel.py:475
 #, python-brace-format
 msgid "✅ Completed: {}{}"
 msgstr "已完成：{}{}"
 
-#: gui/common/launch_progress_panel.py:513
+#: gui/common/launch_progress_panel.py:488
 msgid "Unknown size"
 msgstr "大小未知"
 
-#: gui/common/launch_progress_panel.py:515
+#: gui/common/launch_progress_panel.py:490
 #, python-brace-format
 msgid "⬇️ {} ({})"
 msgstr "⬇️ {}（{}）"
 
-#: gui/common/launch_progress_panel.py:551
+#: gui/common/launch_progress_panel.py:526
 msgid "📦 Vanilla (no mods required)"
 msgstr "原版（无需模组）"
 
-#: gui/common/launch_progress_panel.py:555
+#: gui/common/launch_progress_panel.py:530
 #, python-format
 msgid "📦 %d mod"
 msgid_plural "📦 %d mods"
 msgstr[0] "%d 个模组"
 
-#: gui/common/launch_progress_panel.py:558
+#: gui/common/launch_progress_panel.py:533
 #, python-brace-format
 msgid "on {}"
 msgstr "于 {}"
 
-#: gui/common/launch_progress_panel.py:560
+#: gui/common/launch_progress_panel.py:535
 #, python-brace-format
 msgid "✅ {} up to date"
 msgstr "✅ {} 已是最新"
 
-#: gui/common/launch_progress_panel.py:562
+#: gui/common/launch_progress_panel.py:537
 #, python-brace-format
 msgid "✅ {} installed"
 msgstr "✅ {} 已安装"
 
-#: gui/common/launch_progress_panel.py:565
+#: gui/common/launch_progress_panel.py:540
 #, python-brace-format
 msgid "🔄 {} downloaded ({})"
 msgstr "🔄 {} 已下载（{}）"
 
-#: gui/common/launch_progress_panel.py:571
+#: gui/common/launch_progress_panel.py:546
 #, python-brace-format
 msgid "⬇️ {} new"
 msgstr "⬇️ 新增 {}"
 
-#: gui/common/launch_progress_panel.py:595
+#: gui/common/launch_progress_panel.py:570
 #, python-brace-format
 msgid "⚙️ Options: {}"
 msgstr "选项：{}"
 
-#: gui/common/launch_progress_panel.py:601
+#: gui/common/launch_progress_panel.py:576
 #, python-brace-format
 msgid "👤 Player: {}"
 msgstr "玩家：{}"
 
-#: gui/common/launch_progress_panel.py:618
+#: gui/common/launch_progress_panel.py:593
 #, python-brace-format
 msgid "⚡ Performance: {}"
 msgstr "性能：{}"
 
-#: gui/common/launch_progress_panel.py:624
+#: gui/common/launch_progress_panel.py:599
 #, python-brace-format
 msgid "🔧 Extra params: {}"
 msgstr "额外参数：{}"
 
-#: gui/common/launch_progress_panel.py:631
+#: gui/common/launch_progress_panel.py:606
 #, python-brace-format
 msgid "🎵 PipeWire low latency: {} samples"
 msgstr "PipeWire 低延迟：{} 个采样"
 
-#: gui/common/launch_progress_panel.py:642
+#: gui/common/launch_progress_panel.py:617
 #, python-brace-format
 msgid "🌐 Steam Launch Options: {}"
 msgstr "Steam 启动选项：{}"
 
-#: gui/common/launch_progress_panel.py:670
+#: gui/common/launch_progress_panel.py:645
 #, python-brace-format
 msgid "🔧 steam -applaunch {}{}{}{}"
 msgstr "steam -applaunch {}{}{}{}"
 
-#: gui/common/launch_progress_panel.py:689
+#: gui/common/launch_progress_panel.py:664
 #, python-format
 msgid "📊 Downloaded: %d mod"
 msgid_plural "📊 Downloaded: %d mods"
 msgstr[0] "已下载：%d 个模组"
 
-#: gui/common/launch_progress_panel.py:707
+#: gui/common/launch_progress_panel.py:682
 #, python-format
 msgid "❌ %d mod with errors"
 msgid_plural "❌ %d mods with errors"
 msgstr[0] "%d 个模组出错"
 
-#: gui/common/launch_progress_panel.py:716
+#: gui/common/launch_progress_panel.py:691
 #, python-format
 msgid "⚠️ %d mod with warnings"
 msgid_plural "⚠️ %d mods with warnings"
 msgstr[0] "%d 个模组有警告"
 
-#: gui/common/launch_progress_panel.py:734
+#: gui/common/launch_progress_panel.py:709
 #, python-brace-format
 msgid "📋 Mod summary: {} completed, {} in progress, {} pending"
 msgstr "模组摘要：{} 已完成，{} 进行中，{} 待处理"
 
-#: gui/common/launch_progress_panel.py:743
+#: gui/common/launch_progress_panel.py:717
 msgid "✅ Ready to connect"
 msgstr "已准备好连接"
 
-#: gui/common/launch_progress_panel.py:745
+#: gui/common/launch_progress_panel.py:719
 #, python-brace-format
 msgid "✅ Preparation completed in {}. Ready to connect!"
 msgstr "准备耗时 {} 完成。可以连接了！"
 
-#: gui/common/launch_progress_panel.py:768
-#: gui/common/launch_progress_panel.py:774
-#: gui/common/launch_progress_panel.py:780
+#: gui/common/launch_progress_panel.py:742
+#: gui/common/launch_progress_panel.py:748
+#: gui/common/launch_progress_panel.py:754
 #, python-brace-format
 msgid " ... (+{} more)"
 msgstr "……（另有 {} 个）"
 
-#: gui/common/launch_progress_panel.py:769
+#: gui/common/launch_progress_panel.py:743
 #, python-brace-format
 msgid "✅ Installed: {}"
 msgstr "已安装：{}"
 
-#: gui/common/launch_progress_panel.py:775
+#: gui/common/launch_progress_panel.py:749
 #, python-brace-format
 msgid "⬇️ In progress: {}"
 msgstr "进行中：{}"
 
-#: gui/common/launch_progress_panel.py:781
+#: gui/common/launch_progress_panel.py:755
 #, python-brace-format
 msgid "⏳ Pending: {}"
 msgstr "待处理：{}"
 
-#: gui/common/launch_progress_panel.py:786
+#: gui/common/launch_progress_panel.py:760
 msgid "🎮 Game launched"
 msgstr "游戏已启动"
 
-#: gui/common/launch_progress_panel.py:787
+#: gui/common/launch_progress_panel.py:761
 msgid "✅ Game launched successfully."
 msgstr "游戏启动成功。"
 
-#: gui/common/launch_progress_panel.py:794
+#: gui/common/launch_progress_panel.py:767
 msgid "❌ Launch Failed"
 msgstr "启动失败"
 
-#: gui/common/launch_progress_panel.py:802
+#: gui/common/launch_progress_panel.py:775
 msgid "❌ Prerequisites failed"
 msgstr "前置条件检查失败"
 
-#: gui/common/launch_progress_panel.py:806
+#: gui/common/launch_progress_panel.py:779
 msgid "❌ Mod preparation failed"
 msgstr "模组准备失败"
 
-#: gui/common/launch_progress_panel.py:811
+#: gui/common/launch_progress_panel.py:784
 msgid "❌ Game launch failed"
 msgstr "游戏启动失败"
 
-#: gui/common/launch_progress_panel.py:840
+#: gui/common/launch_progress_panel.py:813
 msgid "not running"
 msgstr "未运行"
 
-#: gui/common/launch_progress_panel.py:849
+#: gui/common/launch_progress_panel.py:822
 msgid "⚠️ Steam client could not be started"
 msgstr "无法启动 Steam 客户端"
 
-#: gui/common/launch_progress_panel.py:860
+#: gui/common/launch_progress_panel.py:833
 msgid "🚀 Launching game and connecting to server..."
 msgstr "正在启动游戏并连接服务器……"
 
-#: gui/common/launch_progress_panel.py:866
+#: gui/common/launch_progress_panel.py:839
 msgid "⚠️ Steam status check could not be scheduled."
 msgstr "⚠️ 无法调度 Steam 状态检查。"
 
-#: gui/common/launch_progress_panel.py:873
+#: gui/common/launch_progress_panel.py:846
 msgid ""
 "⚠️ Steam status check could not be submitted. Launch may proceed without "
 "Steam verification."
 msgstr "⚠️ 无法提交 Steam 状态检查。启动可能在未经 Steam 验证的情况下继续。"
 
-#: gui/common/launch_progress_panel.py:885
+#: gui/common/launch_progress_panel.py:858
 msgid "⚠️ Steam status check could not be started."
 msgstr "⚠️ Steam 状态检查无法启动。"
 
@@ -1165,12 +1165,12 @@ msgstr "结构问题"
 msgid "Starting download..."
 msgstr "正在开始下载……"
 
-#: gui/common/theme_manager.py:325
+#: gui/common/theme_manager.py:318
 #, python-brace-format
 msgid "Theme '{}' is not available; Dark is used instead."
 msgstr "主题 '{}' 不可用，使用暗黑主题代替。"
 
-#: gui/common/theme_manager.py:336
+#: gui/common/theme_manager.py:329
 #, python-brace-format
 msgid "Some theme files could not be loaded and were ignored: {}"
 msgstr "某些主题文件无法加载并已忽略：{}"
@@ -1183,106 +1183,106 @@ msgstr "未知错误"
 msgid "About DayZQt (Beta)"
 msgstr "关于 DayZQt（测试版）"
 
-#: gui/main/about_dialog.py:116 gui/main/main_window_components/menu_bar.py:332
+#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:332
 msgid "About"
 msgstr "关于"
 
-#: gui/main/about_dialog.py:117
+#: gui/main/about_dialog.py:119
 msgid "Third-Party Licenses"
 msgstr "第三方许可证"
 
-#: gui/main/about_dialog.py:166 gui/main/main_window.py:145
+#: gui/main/about_dialog.py:168 gui/main/main_window.py:145
 msgid "DayZQt (Beta)"
 msgstr "DayZQt（测试版）"
 
-#: gui/main/about_dialog.py:167
+#: gui/main/about_dialog.py:169
 msgid ""
 "A modern, open-source launcher for DayZ with server browser and mod "
 "management."
 msgstr "一款现代的开源 DayZ 启动器，带服务器浏览器和模组管理。"
 
-#: gui/main/about_dialog.py:168
+#: gui/main/about_dialog.py:170
 #: gui/server_browser/selected_server_widget/server_info_section.py:108
 msgid "Version:"
 msgstr "版本："
 
-#: gui/main/about_dialog.py:169
+#: gui/main/about_dialog.py:171
 msgid "License:"
 msgstr "许可证："
 
-#: gui/main/about_dialog.py:170
+#: gui/main/about_dialog.py:172
 msgid "Author:"
 msgstr "作者："
 
-#: gui/main/about_dialog.py:171
+#: gui/main/about_dialog.py:173
 msgid "GitHub Repository"
 msgstr "GitHub 仓库"
 
-#: gui/main/about_dialog.py:187
+#: gui/main/about_dialog.py:189
 msgid "Thank you to all donors supporting this project."
 msgstr "感谢所有支持本项目的捐赠者。"
 
-#: gui/main/about_dialog.py:195
+#: gui/main/about_dialog.py:197
 msgid "Ko-fi"
 msgstr "Ko-fi"
 
-#: gui/main/about_dialog.py:204
+#: gui/main/about_dialog.py:206
 msgid "PayPal"
 msgstr "PayPal"
 
-#: gui/main/about_dialog.py:233
+#: gui/main/about_dialog.py:235
 msgid "This application uses the following third-party libraries and services:"
 msgstr "本应用使用以下第三方库和服务："
 
-#: gui/main/about_dialog.py:235 gui/main/about_dialog.py:236
+#: gui/main/about_dialog.py:237 gui/main/about_dialog.py:238
 msgid "MIT License"
 msgstr "MIT 许可证"
 
-#: gui/main/about_dialog.py:235
+#: gui/main/about_dialog.py:237
 msgid "A2S protocol query library"
 msgstr "A2S 协议查询库"
 
-#: gui/main/about_dialog.py:236
+#: gui/main/about_dialog.py:238
 msgid "DayZ-specific A2S queries"
 msgstr "DayZ 专用 A2S 查询"
 
-#: gui/main/about_dialog.py:237
+#: gui/main/about_dialog.py:239
 msgid "Creative Commons Attribution 4.0"
 msgstr "知识共享署名 4.0"
 
-#: gui/main/about_dialog.py:237
+#: gui/main/about_dialog.py:239
 msgid "IP geolocation database"
 msgstr "IP 地理定位数据库"
 
-#: gui/main/about_dialog.py:238
+#: gui/main/about_dialog.py:240
 msgid "Terms of Service"
 msgstr "服务条款"
 
-#: gui/main/about_dialog.py:238
+#: gui/main/about_dialog.py:240
 msgid "Online geolocation API, non-commercial use"
 msgstr "在线地理定位 API，非商业用途"
 
-#: gui/main/about_dialog.py:240
+#: gui/main/about_dialog.py:242
 msgid ""
 "Full license texts are available in the <code>gui/vendor/licenses/</code>"
 " directory."
 msgstr "完整许可证文本可在 <code>gui/vendor/licenses/</code> 目录中找到。"
 
-#: gui/main/about_dialog.py:256
+#: gui/main/about_dialog.py:258
 msgid "License Files"
 msgstr "许可证文件"
 
-#: gui/main/about_dialog.py:277 gui/main/about_dialog.py:312
+#: gui/main/about_dialog.py:279 gui/main/about_dialog.py:314
 #, python-brace-format
 msgid "{} License"
 msgstr "{} 许可证"
 
-#: gui/main/about_dialog.py:315
+#: gui/main/about_dialog.py:317
 #, python-brace-format
 msgid "License file not found: {}"
 msgstr "未找到许可证文件：{}"
 
-#: gui/main/about_dialog.py:320
+#: gui/main/about_dialog.py:322
 #, python-brace-format
 msgid "Error loading license file: {}"
 msgstr "加载许可证文件出错：{}"
@@ -1501,20 +1501,20 @@ msgid ""
 "disabled. Check your internet connection."
 msgstr "⚠ Steam 服务不可达——游戏启动和模组下载已禁用。请检查您的网络连接。"
 
-#: gui/main/main_window.py:525
+#: gui/main/main_window.py:528
 msgid "Loading server browser..."
 msgstr "正在加载服务器浏览器……"
 
-#: gui/main/main_window.py:527
+#: gui/main/main_window.py:530
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "服务器浏览器"
 
-#: gui/main/main_window.py:605
+#: gui/main/main_window.py:608
 msgid "Refreshing servers..."
 msgstr "正在刷新服务器……"
 
-#: gui/main/main_window.py:877
+#: gui/main/main_window.py:880
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1524,23 +1524,23 @@ msgid ""
 "server</td></tr></table>"
 msgstr "<b>键盘快捷键</b><br><br><table><tr><td><b>F11</b></td><td>全屏切换</td></tr><tr><td><b>Ctrl+M</b></td><td>最小化窗口</td></tr><tr><td><b>Esc</b></td><td>退出全屏</td></tr><tr><td><b>Ctrl+Q</b></td><td>退出应用</td></tr><tr><td><b>双击</b></td><td>启动服务器</td></tr></table>"
 
-#: gui/main/main_window.py:890
+#: gui/main/main_window.py:893
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: gui/main/main_window.py:906 gui/main/main_window_components/menu_bar.py:344
+#: gui/main/main_window.py:909 gui/main/main_window_components/menu_bar.py:344
 msgid "Save Diagnostic Report"
 msgstr "保存诊断报告"
 
-#: gui/main/main_window.py:911
+#: gui/main/main_window.py:914
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON 文件 (*.json);;所有文件 (*)"
 
-#: gui/main/main_window.py:924
+#: gui/main/main_window.py:927
 msgid "Diagnostic Report Saved"
 msgstr "诊断报告已保存"
 
-#: gui/main/main_window.py:925
+#: gui/main/main_window.py:928
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1549,11 +1549,11 @@ msgstr ""
 "诊断报告已保存到：\n"
 "{}"
 
-#: gui/main/main_window.py:932
+#: gui/main/main_window.py:935
 msgid "Diagnostic Report Failed"
 msgstr "诊断报告失败"
 
-#: gui/main/main_window.py:933
+#: gui/main/main_window.py:936
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "生成诊断报告失败。详情请查看日志。"
 
@@ -1593,7 +1593,7 @@ msgid "Geolocation"
 msgstr "地理定位"
 
 #: gui/main/settings_window.py:370 gui/main/settings_window.py:466
-#: gui/server_browser/server_table_model.py:201
+#: gui/server_browser/server_table_model.py:174
 #: gui/server_browser/server_tooltip.py:111
 msgid "Mods"
 msgstr "模组"
@@ -2159,7 +2159,7 @@ msgstr ""
 #: gui/main/main_window_components/status_bar.py:692
 #: gui/server_browser/server_display_formatter.py:209
 #: gui/server_browser/server_display_formatter.py:317
-#: gui/server_browser/server_table_model.py:320
+#: gui/server_browser/server_table_model.py:293
 #: gui/server_browser/server_tooltip.py:182
 #: gui/server_browser/server_tooltip.py:226
 msgid "Offline"
@@ -4338,15 +4338,15 @@ msgstr "原版"
 #: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:270
 #: gui/server_browser/server_data_manager.py:299
 #: gui/server_browser/server_display_formatter.py:85
-#: gui/server_browser/server_table_model.py:275
-#: gui/server_browser/server_table_model.py:276
-#: gui/server_browser/server_table_model.py:278
-#: gui/server_browser/server_table_model.py:285
-#: gui/server_browser/server_table_model.py:286
-#: gui/server_browser/server_table_model.py:299
-#: gui/server_browser/server_table_model.py:316
-#: gui/server_browser/server_table_model.py:321
-#: gui/server_browser/server_table_model.py:322
+#: gui/server_browser/server_table_model.py:248
+#: gui/server_browser/server_table_model.py:249
+#: gui/server_browser/server_table_model.py:251
+#: gui/server_browser/server_table_model.py:258
+#: gui/server_browser/server_table_model.py:259
+#: gui/server_browser/server_table_model.py:272
+#: gui/server_browser/server_table_model.py:289
+#: gui/server_browser/server_table_model.py:294
+#: gui/server_browser/server_table_model.py:295
 msgid "N/A"
 msgstr "不适用"
 
@@ -4786,34 +4786,34 @@ msgstr "未找到服务器"
 msgid "Could not find a server with the specified IP and port."
 msgstr "无法找到指定 IP 和端口的服务器。"
 
-#: gui/server_browser/server_table_model.py:195
+#: gui/server_browser/server_table_model.py:168
 msgid "Fav"
 msgstr "收藏"
 
-#: gui/server_browser/server_table_model.py:196
+#: gui/server_browser/server_table_model.py:169
 msgid "Rank"
 msgstr "排名"
 
-#: gui/server_browser/server_table_model.py:197
+#: gui/server_browser/server_table_model.py:170
 msgid "Name"
 msgstr "名称"
 
-#: gui/server_browser/server_table_model.py:198
+#: gui/server_browser/server_table_model.py:171
 #: gui/server_browser/server_tooltip.py:75
 msgid "Players"
 msgstr "玩家"
 
-#: gui/server_browser/server_table_model.py:199
+#: gui/server_browser/server_table_model.py:172
 #: gui/server_browser/server_tooltip.py:90
 msgid "Country"
 msgstr "国家/地区"
 
-#: gui/server_browser/server_table_model.py:200
+#: gui/server_browser/server_table_model.py:173
 #: gui/server_browser/server_tooltip.py:81
 msgid "Address"
 msgstr "地址"
 
-#: gui/server_browser/server_table_model.py:330
+#: gui/server_browser/server_table_model.py:303
 msgid ""
 "⭐ Favorite Server\n"
 "\n"
@@ -4823,7 +4823,7 @@ msgstr ""
 "\n"
 "此服务器在您的收藏列表中。"
 
-#: gui/server_browser/server_table_model.py:335
+#: gui/server_browser/server_table_model.py:308
 msgid ""
 "\n"
 "\n"
@@ -4834,7 +4834,7 @@ msgstr ""
 "\n"
 "⚠ 警告：上次刷新时在服务器源中未找到此收藏。其地址可能已更改。"
 
-#: gui/server_browser/server_table_model.py:341
+#: gui/server_browser/server_table_model.py:314
 msgid ""
 "○ Not a favorite server\n"
 "\n"
@@ -4844,45 +4844,45 @@ msgstr ""
 "\n"
 "点击将此服务器添加到收藏。"
 
-#: gui/server_browser/server_table_widget.py:224
-#: gui/server_browser/server_table_widget.py:313
+#: gui/server_browser/server_table_widget.py:156
+#: gui/server_browser/server_table_widget.py:245
 msgid "No servers match the active filters."
 msgstr "没有服务器符合当前筛选条件。"
 
-#: gui/server_browser/server_table_widget.py:228
+#: gui/server_browser/server_table_widget.py:160
 msgid "Reset Filters"
 msgstr "重置筛选"
 
-#: gui/server_browser/server_table_widget.py:231
+#: gui/server_browser/server_table_widget.py:163
 msgid ""
 "<div><b>Reset Filters</b><br>Removes all active filters to show all "
 "servers.</div>"
 msgstr "<div><b>重置筛选</b><br>移除所有已启用的筛选以显示所有服务器。</div>"
 
-#: gui/server_browser/server_table_widget.py:238
-#: gui/server_browser/server_table_widget.py:257
+#: gui/server_browser/server_table_widget.py:170
+#: gui/server_browser/server_table_widget.py:189
 msgid "Retry"
 msgstr "重试"
 
-#: gui/server_browser/server_table_widget.py:240
-#: gui/server_browser/server_table_widget.py:259
+#: gui/server_browser/server_table_widget.py:172
+#: gui/server_browser/server_table_widget.py:191
 msgid "<div><b>Retry</b><br>Restarts loading the servers.</div>"
 msgstr "<div><b>重试</b><br>重新开始加载服务器。</div>"
 
-#: gui/server_browser/server_table_widget.py:253
-#: gui/server_browser/server_table_widget.py:345
+#: gui/server_browser/server_table_widget.py:185
+#: gui/server_browser/server_table_widget.py:277
 msgid "Error loading servers."
 msgstr "加载服务器出错。"
 
-#: gui/server_browser/server_table_widget.py:311
+#: gui/server_browser/server_table_widget.py:243
 msgid "No servers found. Check your connection or API key settings."
 msgstr "未找到服务器。请检查您的连接或 API 密钥设置。"
 
-#: gui/server_browser/server_table_widget.py:484
+#: gui/server_browser/server_table_widget.py:416
 msgid "Copy Address"
 msgstr "复制地址"
 
-#: gui/server_browser/server_table_widget.py:487
+#: gui/server_browser/server_table_widget.py:419
 msgid "Launch Server"
 msgstr "启动服务器"
 
@@ -4890,7 +4890,7 @@ msgstr "启动服务器"
 msgid "Unknown Server"
 msgstr "未知服务器"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:183
+#: gui/server_browser/server_mods_list_widget/mod_table.py:184
 #: gui/server_browser/server_tooltip.py:73
 msgid "Status"
 msgstr "状态"
@@ -5039,7 +5039,7 @@ msgstr "加载服务器失败：{}"
 msgid "Failed to load servers and the fallback cache."
 msgstr "加载服务器和备用缓存均失败。"
 
-#: gui/server_browser/selected_server_components/display.py:118
+#: gui/server_browser/selected_server_components/display.py:122
 #: gui/server_browser/selected_server_widget/server_info_section.py:25
 msgid "No server selected"
 msgstr "未选择服务器"
@@ -5413,11 +5413,11 @@ msgstr "更新服务器信息失败。"
 msgid "Selected Server"
 msgstr "已选服务器"
 
-#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:119
+#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:127
 msgid "Calculating..."
 msgstr "正在计算……"
 
-#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:135
+#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:143
 msgid "Refresh Server Details"
 msgstr "刷新服务器详情"
 
@@ -5431,11 +5431,11 @@ msgstr "当前显示 {}/{} 台服务器"
 msgid "Currently showing {} servers"
 msgstr "当前显示 {} 台服务器"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:142
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:147
 msgid "Show launch progress"
 msgstr "显示启动进度"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:145
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:150
 msgid ""
 "<div><b>Show launch progress</b><br><br>Check this box to display the "
 "detailed progress panel<br>during game launch (mod downloads, "
@@ -5443,28 +5443,28 @@ msgid ""
 "launch.</i></div>"
 msgstr "<div><b>显示启动进度</b><br><br>勾选此框以在游戏启动期间显示<br>详细的进度面板（模组下载、前置条件检查等）。<br><br><i>默认不勾选，以获得更快的启动。</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:274
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:275
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
 msgstr "<b>⚠️ 版本警告：</b><br>部分模组存在版本警告。<br>服务器可能仍在运行旧版本。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:353
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:354
 msgid "🚀 Connecting..."
 msgstr "🚀 正在连接……"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:414
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:426
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:418
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:430
 msgid "🎮 Play DayZ"
 msgstr "🎮 游玩 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:417
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:421
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 游玩 DayZ</b><br><br><i>请先从列表中选择服务器</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:428
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:432
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -5475,11 +5475,11 @@ msgstr ""
 "验证 Steam 和 DayZ 前置条件<br>• 下载/更新缺失的服务器模组<br>• 准备启动命令<br><br><i>在点击 "
 "<b>Connect</b> 之前不会启动任何内容</i>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:445
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:449
 msgid "📥 Install & Update Mods"
 msgstr "📥 安装并更新模组"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:448
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:452
 msgid ""
 "<div style=\"text-align: left;\"><b>📥 Install & Update "
 "Mods</b><br><br><b>What it does:</b><br>• Downloads all missing server "
@@ -5489,11 +5489,11 @@ msgstr ""
 "<div style=\"text-align: left;\"><b>📥 安装并更新模组</b><br><br><b>功能：</b><br>• "
 "下载所有缺失的服务器模组<br>• 更新过期的服务器模组<br>• 验证模组完整性<br><br><i>点击在游玩前安装和更新模组</i>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:460
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:465
 msgid "📥 Install Required Mods"
 msgstr "📥 安装所需模组"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:463
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:468
 msgid ""
 "<div style=\"text-align: left;\"><b>📥 Install Required "
 "Mods</b><br><br><b>What it does:</b><br>• Downloads all missing server "
@@ -5503,11 +5503,11 @@ msgstr ""
 "<div style=\"text-align: left;\"><b>📥 安装所需模组</b><br><br><b>功能：</b><br>• "
 "下载所有缺失的服务器模组<br>• 验证模组完整性<br><br><i>点击在游玩前安装模组</i>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:475
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:481
 msgid "🔄 Update Required Mods"
 msgstr "🔄 更新所需模组"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:478
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:484
 msgid ""
 "<div style=\"text-align: left;\"><b>🔄 Update Required "
 "Mods</b><br><br><b>What it does:</b><br>• Updates outdated server "
@@ -5517,39 +5517,39 @@ msgstr ""
 "<div style=\"text-align: left;\"><b>🔄 更新所需模组</b><br><br><b>功能：</b><br>• "
 "更新过期的服务器模组<br>• 验证模组完整性<br><br><i>点击在游玩前更新模组</i>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:490
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:497
 msgid "⏳ Preparing launch..."
 msgstr "⏳ 正在准备启动……"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:493
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:500
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
 msgstr "<div><b>⏳ 正在准备启动……</b><br><br>正在验证前置条件并下载模组。<br>请稍候。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:503
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:510
 msgid "🚀 Connect to Server"
 msgstr "🚀 连接服务器"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:506
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:513
 msgid ""
 "<div><b>🚀 Connect to Server</b><br><br>Launch DayZ and connect to the "
 "selected server.</div>"
 msgstr "<div><b>🚀 连接服务器</b><br><br>启动 DayZ 并连接到所选服务器。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:515
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:522
 msgid "🛑 Stop DayZ"
 msgstr "🛑 停止 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:518
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:525
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 停止 DayZ</b><br><br>终止正在运行的 DayZ 进程。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:535
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:545
 msgid "⏳ Waiting DayZ"
 msgstr "⏳ 等待 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:538
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:548
 msgid ""
 "<div><b>⏳ Waiting DayZ</b><br><br>Waiting for the DayZ process to "
 "start...<br>The button will switch to <b>Stop DayZ</b> once "
@@ -5558,7 +5558,7 @@ msgstr ""
 "<div><b>⏳ 等待 DayZ</b><br><br>正在等待 DayZ 进程启动……<br>检测到后按钮将切换为 <b>Stop "
 "DayZ</b>。<br><br><i>点击可取消等待。</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:568
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:581
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
@@ -5567,57 +5567,57 @@ msgstr ""
 "<div style=\"text-align: left;\"><b>⚠ Steam 服务无法访问</b><br><br>没有互联网连接或 "
 "Steam 服务不可用。<br>游戏启动和 mod 下载已禁用。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:644
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:657
 msgid "⚠ DayZ not detected"
 msgstr "⚠ 未检测到 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:647
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:660
 msgid ""
 "<div><b>⚠ DayZ not detected</b><br><br>The game process was not detected "
 "after launching.<br>Check the Launch Progress Panel for details.</div>"
 msgstr "<div><b>⚠ 未检测到 DayZ</b><br><br>启动后未检测到游戏进程。<br>详情请查看启动进度面板。</div>"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:69
+#: gui/server_browser/server_browser_panels/table_panel.py:71
 msgid "Show the left panel with search and filters."
 msgstr "显示带搜索和筛选的左侧面板。"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:71
+#: gui/server_browser/server_browser_panels/table_panel.py:73
 msgid "Show left panel"
 msgstr "显示左侧面板"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:81
+#: gui/server_browser/server_browser_panels/table_panel.py:83
 msgid "Hide the left panel to get more space for the server list."
 msgstr "隐藏左侧面板，为服务器列表腾出更多空间。"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:83
+#: gui/server_browser/server_browser_panels/table_panel.py:85
 msgid "Hide left panel"
 msgstr "隐藏左侧面板"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:92
+#: gui/server_browser/server_browser_panels/table_panel.py:94
 msgid "🔄 Refresh List"
 msgstr "🔄 刷新列表"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:96
+#: gui/server_browser/server_browser_panels/table_panel.py:98
 msgid "⬅️ Previous Page"
 msgstr "⬅️ 上一页"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:104
+#: gui/server_browser/server_browser_panels/table_panel.py:106
 msgid "Next Page ➡️"
 msgstr "下一页 ➡️"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:111
+#: gui/server_browser/server_browser_panels/table_panel.py:113
 msgid "Show the mods list."
 msgstr "显示模组列表。"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:112
+#: gui/server_browser/server_browser_panels/table_panel.py:114
 msgid "Show mods list"
 msgstr "显示模组列表"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:121
+#: gui/server_browser/server_browser_panels/table_panel.py:123
 msgid "Hide the mods list."
 msgstr "隐藏模组列表。"
 
-#: gui/server_browser/server_browser_panels/table_panel.py:122
+#: gui/server_browser/server_browser_panels/table_panel.py:124
 msgid "Hide mods list"
 msgstr "隐藏模组列表"
 
@@ -5625,15 +5625,15 @@ msgstr "隐藏模组列表"
 msgid "Loading…"
 msgstr "加载中……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:250
+#: gui/server_browser/server_mods_list_widget/main.py:235
 msgid "Server Mods"
 msgstr "服务器模组"
 
-#: gui/server_browser/server_mods_list_widget/main.py:259
+#: gui/server_browser/server_mods_list_widget/main.py:244
 msgid "Refresh"
 msgstr "刷新"
 
-#: gui/server_browser/server_mods_list_widget/main.py:262
+#: gui/server_browser/server_mods_list_widget/main.py:247
 msgid ""
 "<div><b>Refresh mod status</b><br>Re-checks the <b>displayed</b> mod "
 "list: fetches fresh metadata from the Steam Workshop (ignoring cache) and"
@@ -5645,11 +5645,11 @@ msgstr ""
 "获取最新元数据（忽略缓存），并检测在 DayZQt 之外更新或安装的模组。<br>不会重新查询服务器——请在已选服务器面板中使用 <b>Find "
 "Mods</b>。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:274
+#: gui/server_browser/server_mods_list_widget/main.py:259
 msgid "Repair"
 msgstr "修复"
 
-#: gui/server_browser/server_mods_list_widget/main.py:277
+#: gui/server_browser/server_mods_list_widget/main.py:262
 msgid ""
 "<div><b>Repair server mods</b><br>Targets the server mods most recently "
 "updated on the Workshop (the usual cause of a version mismatch "
@@ -5660,56 +5660,56 @@ msgstr ""
 "<div><b>修复服务器模组</b><br>针对 Workshop 上最近更新的服务器模组（版本不匹配拒绝的常见原因）：删除其本地文件和 "
 "Steam ACF 条目，然后重新下载以强制干净的重新验证。<br>同时安装本地缺失的服务器模组。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:290
+#: gui/server_browser/server_mods_list_widget/main.py:275
 msgid "Search mods..."
 msgstr "搜索模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:292
+#: gui/server_browser/server_mods_list_widget/main.py:277
 msgid "<div><b>Search mods</b><br>Filter the mod list by name or ID.</div>"
 msgstr "<div><b>搜索模组</b><br>按名称或 ID 筛选模组列表。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:316
+#: gui/server_browser/server_mods_list_widget/main.py:301
 msgid "Loading mods..."
 msgstr "正在加载模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:334
+#: gui/server_browser/server_mods_list_widget/main.py:319
 msgid "Mods unknown (server unreachable)"
 msgstr "模组未知（服务器不可达）"
 
-#: gui/server_browser/server_mods_list_widget/main.py:338
+#: gui/server_browser/server_mods_list_widget/main.py:323
 msgid "mod"
 msgid_plural "mods"
 msgstr[0] "模组"
 
-#: gui/server_browser/server_mods_list_widget/main.py:345
+#: gui/server_browser/server_mods_list_widget/main.py:330
 #, python-brace-format
 msgid "Mod metadata unavailable{} (A2S did not provide workshop IDs)"
 msgstr "模组元数据不可用{}（A2S 未提供 workshop ID）"
 
-#: gui/server_browser/server_mods_list_widget/main.py:365
+#: gui/server_browser/server_mods_list_widget/main.py:350
 #, python-brace-format
 msgid "Loading {} mod…"
 msgid_plural "Loading {} mods…"
 msgstr[0] "正在加载 {} 个模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:565
-#: gui/server_browser/server_mods_list_widget/mod_table.py:232
+#: gui/server_browser/server_mods_list_widget/main.py:551
+#: gui/server_browser/server_mods_list_widget/mod_table.py:238
 msgid "No Server Selected"
 msgstr "未选择服务器"
 
-#: gui/server_browser/server_mods_list_widget/main.py:589
+#: gui/server_browser/server_mods_list_widget/main.py:575
 msgid "Not Installed"
 msgstr "未安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:592
+#: gui/server_browser/server_mods_list_widget/main.py:578
 msgid "Status: Not Installed"
 msgstr "状态：未安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:592
+#: gui/server_browser/server_mods_list_widget/main.py:578
 msgid "This mod is not installed locally"
 msgstr "此模组未在本地安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:626
+#: gui/server_browser/server_mods_list_widget/main.py:612
 #, python-brace-format
 msgid "An error occurred: {}"
 msgstr "发生错误：{}"
@@ -5850,37 +5850,42 @@ msgid "{} {} mod..."
 msgid_plural "{} {} mods..."
 msgstr[0] "{} {} 个模组……"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:183
+#: gui/server_browser/server_mods_list_widget/mod_table.py:184
 msgid "Mod Name"
 msgstr "模组名称"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:183
+#: gui/server_browser/server_mods_list_widget/mod_table.py:184
 msgid "Actions"
 msgstr "操作"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:238
+#: gui/server_browser/server_mods_list_widget/mod_table.py:244
 msgid "Select a server from the list to view and manage its mods"
 msgstr "从列表中选择服务器以查看和管理其模组"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:248
+#: gui/server_browser/server_mods_list_widget/mod_table.py:254
 msgid "Tip: Click on a server in the browser to see its mods"
 msgstr "提示：点击浏览器中的服务器查看其模组"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:308
+#: gui/server_browser/server_mods_list_widget/mod_table.py:314
 #, python-brace-format
 msgid "Size: {} • Last update: {}"
 msgstr "大小：{} • 上次更新：{}"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:325
-#: gui/server_browser/server_mods_list_widget/mod_table.py:334
+#: gui/server_browser/server_mods_list_widget/mod_table.py:331
+#: gui/server_browser/server_mods_list_widget/mod_table.py:340
 #, python-brace-format
 msgid "Description: {}"
 msgstr "描述：{}"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:327
+#: gui/server_browser/server_mods_list_widget/mod_table.py:333
 #, python-brace-format
 msgid "... ({} more lines)"
 msgstr "……（还有 {} 行）"
+
+#: gui/server_browser/server_mods_list_widget/mod_table.py:419
+#, python-brace-format
+msgid "<b>{}</b><br><b>Workshop ID: {}</b>"
+msgstr ""
 
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:116
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:113
