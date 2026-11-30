@@ -22,16 +22,24 @@ def _theme_references(path: Path) -> list[int]:
     """Return the lines of ``path`` that reference the theme palette."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
     targets = {"ThemeColors", "ThemePalette", "current_palette", "build_palette"}
+
+    def is_theme_module(dotted: str) -> bool:
+        return dotted == "gui.theme" or dotted.startswith("gui.theme.")
+
     found: list[int] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
-            if any(alias.name in targets for alias in node.names):
-                found.append(node.lineno)
+            module = node.module or ""
+            found.extend(
+                node.lineno
+                for alias in node.names
+                if alias.name in targets or is_theme_module(f"{module}.{alias.name}")
+            )
         elif isinstance(node, ast.Import):
             found.extend(
                 node.lineno
                 for alias in node.names
-                if alias.name.split(".")[-1] in targets
+                if alias.name.split(".")[-1] in targets or is_theme_module(alias.name)
             )
         elif isinstance(node, (ast.Name, ast.Attribute)):
             name = node.id if isinstance(node, ast.Name) else node.attr
