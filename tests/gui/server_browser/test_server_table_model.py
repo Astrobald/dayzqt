@@ -225,16 +225,22 @@ class TestDataRoles:
         idx = _make_index(model, 0, mods_col)
         assert model.data(idx, Qt.ItemDataRole.DisplayRole) == "2"
 
-    def test_display_role_map(self, model: ServerTableModel) -> None:
-        model.set_servers([{"map": "Chernarus"}])
-        # Map not in default headers
-        for i, h in enumerate(model._headers):
-            if h == "Map":
-                idx = _make_index(model, 0, i)
-                assert model.data(idx, Qt.ItemDataRole.DisplayRole) == "Chernarus"
-                return
-        # If Map column doesn't exist in default headers, skip
-        pytest.skip("Map column not in default headers")
+    def test_display_role_map(
+        self,
+        mock_server_manager: MagicMock,
+        mock_mods_cache: MagicMock,
+        mock_country_resolver: MagicMock,
+        qapp: Any,
+    ) -> None:
+        m = ServerTableModel(
+            server_manager_service=mock_server_manager,
+            mods_cache=mock_mods_cache,
+            country_resolver=mock_country_resolver,
+            headers=["Name", "Map"],
+        )
+        m.set_servers([{"map": "Chernarus"}])
+        idx = _make_index(m, 0, 1)
+        assert m.data(idx, Qt.ItemDataRole.DisplayRole) == "Chernarus"
 
     def test_text_alignment_centered(self, model: ServerTableModel) -> None:
         model.set_servers([{"id": "1"}])
