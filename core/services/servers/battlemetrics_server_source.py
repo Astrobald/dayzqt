@@ -710,6 +710,19 @@ class BattleMetricsServerSource(BaseServerSource, IServerSource):
             all_pages.append(page)
         return all_pages
 
+    @staticmethod
+    def _is_battlemetrics_url(url: str) -> bool:
+        """Return True when ``url`` stays on the BattleMetrics API origin."""
+        from urllib.parse import urlparse
+
+        parsed = urlparse(url)
+        base = urlparse(BattleMetricsServerSource.base_url)
+        return (
+            parsed.scheme == base.scheme
+            and parsed.netloc == base.netloc
+            and parsed.path.startswith(base.path)
+        )
+
     async def _fetch_sequential_async(
         self,
         filters: dict[str, Any],
@@ -791,8 +804,10 @@ class BattleMetricsServerSource(BaseServerSource, IServerSource):
                 next_url = data.get("links", {}).get("next")
                 # ``links.next`` is server-controlled: only follow it while it
                 # stays on the BattleMetrics API origin, otherwise the Bearer
-                # API key header would be sent to an arbitrary host.
-                if next_url and not str(next_url).startswith(self.base_url):
+                # API key header would be sent to an arbitrary host. Compare
+                # scheme and netloc — a plain prefix check would also accept
+                # lookalike hosts such as api.battlemetrics.com.evil.tld.
+                if next_url and not self._is_battlemetrics_url(str(next_url)):
                     self.logger.warning(
                         "Ignoring pagination link outside the BattleMetrics "
                         "API origin."
@@ -886,7 +901,9 @@ class BattleMetricsServerSource(BaseServerSource, IServerSource):
             return self._server_index[server_id_str]
 
         self.logger.info(f"Fetching server details for ID: {server_id}")
-        url = f"{self.base_url}/{server_id}"
+        from urllib.parse import quote
+
+        url = f"{self.base_url}/{quote(server_id_str, safe='')}"
         params = {"include": "serverGroup"}
         try:
             # Use AsyncRuntime to make async request from sync context

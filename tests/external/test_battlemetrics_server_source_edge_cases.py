@@ -969,6 +969,34 @@ class TestSequentialFetchEdgeCases:
         assert len(pages) == 1
         assert mock_api_client.make_request_async.call_count == 1
 
+    def test_lookalike_host_next_link_not_followed(
+        self,
+        mock_api_client: MagicMock,
+        mock_response_parser: MagicMock,
+        mock_cache_service: MagicMock,
+        mock_preferences_controller: MagicMock,
+        async_runtime_started: None,
+    ) -> None:
+        """A ``links.next`` on a host that merely shares the API URL prefix
+        must be rejected: the Bearer key would leak to the foreign host."""
+        source = BattleMetricsServerSource(
+            api_client=mock_api_client,
+            response_parser=mock_response_parser,
+            cache_service=mock_cache_service,
+            preferences_controller=mock_preferences_controller,
+        )
+
+        mock_api_client.make_request_async.return_value = {
+            "data": [{"id": "srv"}],
+            "links": {
+                "next": "https://api.battlemetrics.com.evil.example/servers?page=2"
+            },
+        }
+
+        pages = list(source.get_servers_paginated(filters={"search": "test"}))
+        assert len(pages) == 1
+        assert mock_api_client.make_request_async.call_count == 1
+
     def test_sequential_fetch_client_error(
         self,
         mock_api_client: MagicMock,
