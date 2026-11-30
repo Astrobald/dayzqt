@@ -25,6 +25,18 @@ FORBIDDEN_DIRS = [
     "core/security",
 ]
 
+ALLOWED_DIRS = {
+    "config",
+    "core",
+    "external",
+    "flows",
+    "gui",
+    "integration",
+    "performance",
+    "scripts",
+    "security",
+}
+
 GUI_IMPORT = re.compile(r"^\s*(?:from|import)\s+gui\b", re.MULTILINE)
 
 
@@ -32,6 +44,16 @@ def test_no_legacy_test_directories() -> None:
     """Legacy parallel taxonomies must not reappear under tests/."""
     offenders = [rel for rel in FORBIDDEN_DIRS if (TESTS_ROOT / rel).exists()]
     assert not offenders, f"legacy test directories present: {offenders}"
+
+
+def test_only_allowed_top_level_directories() -> None:
+    """New top-level test categories must be whitelisted here first."""
+    offenders = sorted(
+        path.name
+        for path in TESTS_ROOT.iterdir()
+        if path.is_dir() and path.name not in ALLOWED_DIRS | {"__pycache__"}
+    )
+    assert not offenders, f"unlisted test directories: {offenders}"
 
 
 def test_core_tests_do_not_import_gui() -> None:
