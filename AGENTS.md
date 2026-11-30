@@ -120,6 +120,24 @@ launcher for DayZ with server browser and mod management, built on PyQt6 + async
 
 Repository skills live in `.skills/<name>/SKILL.md` — they are not
 auto-discovered, so read the skill file first, then follow its protocol.
+Orchestrators live in `.tools/audit/<name>_audit.sh`.
+
+- `architecture-audit` — report-only structural review (layers, DI,
+  contracts); never modifies code
+- `bug-audit` — defects: crashes, races, leaks, error handling
+- `logic-audit` — intent mismatches and end-to-end flow coherence
+- `security-audit` — defensive vulnerability hunt
+- `ux-audit` — GUI usability defects and minimal UX fixes
+- `i18n-audit` — catalogs, `_()`/`ngettext()` coverage, placeholders,
+  plurals (`make i18n`, `make i18n-status`)
+- `performance-audit` — measure-first; low-risk fixes only
+  (SQLite <100ms, startup <3s)
+- `test-audit` — coverage >90%, test quality, taxonomy guard; adds
+  tests, never weakens them
+- `packaging-audit` — version/spec/debian/Makefile consistency;
+  static checks only, no builds
+- `theme-audit` — theme JSON schema vs `theme_registry`, palette
+  wiring, theme leaks into `core/`
 
 ## Refactoring Rules
 

@@ -19,7 +19,7 @@ A scope is one of:
   - `architecture:layers` — dependency direction and layer purity,
   - `architecture:entrypoints` — wiring: `main.py`,
     `gui/composition_root.py`, `core/application_context.py`,
-    `core/global_services.py`,
+    `core/async_runtime.py`,
   - `architecture:flows` — hand-off contracts of the critical business
     flows across layers,
   - `architecture:duplication` — duplicated logic spread across modules,
@@ -59,7 +59,7 @@ DayZQt's intended layering (from `AGENTS.md` and the codebase layout):
   `core/constants`, `core/decorators` — supporting layers.
 - `core/utils`, `core/i18n` — cross-cutting helpers.
 - `main.py`, `gui/composition_root.py`, `core/application_context.py`,
-  `core/global_services.py` — composition root / DI wiring: the ONLY
+  `core/async_runtime.py` — composition root / DI wiring: the ONLY
   place where concrete services are instantiated and injected.
 - `tests/` — mirrors the structure; tests are not production code.
 
@@ -80,7 +80,7 @@ Before analyzing, build the structural map:
 3. **Public surface**: for each module/class, list public methods and
    who calls them (entry points of the module's contract).
 4. **Composition root reach**: which services are instantiated in
-   `composition_root.py`/`application_context.py`/`global_services.py`
+   `composition_root.py`/`application_context.py`
    vs. constructed ad-hoc inside other modules (service locator /
    hidden DI anti-pattern).
 5. For flow scopes, sketch the data path `gui → controller → service →
@@ -104,7 +104,8 @@ refactors.
   sibling-package cycles (`core/services` ↔ `core/data`).
 - **Composition root leaks**: concrete instantiation outside the
   composition root, singletons/global mutable state used as a service
-  locator, `global_services.py` acting as a grab-bag bypassing DI.
+  locator, `application_context.py` growing into a grab-bag bypassing
+  DI.
 - **Interface integrity**: classes inheriting ABCs/Protocols but
   silently widening/narrowing signatures; interfaces that no longer
   match their single implementation; fat interfaces forcing clients to
@@ -164,7 +165,7 @@ teacher: for each finding explain what the structure was *meant* to
 guarantee, what it *actually* guarantees, and why it matters.
 
 ```
-logic(architecture-audit): <scopes completed> / <scopes remaining>
+audit(architecture-audit): <scopes completed> / <scopes remaining>
 ──────────────────────────────────────────────
 arch(<scope>): <structural finding summary>
   <file:line or module> — intended: <layering/contract> /

@@ -46,7 +46,10 @@ Look for **confirmed** defects only:
 - Missing or wrong error handling on external input (network, user, files)
 - Qt lifecycle bugs (dangling signals, wrong thread affinity, leaks)
 - Edge cases: empty/None inputs, encoding issues, boundary values
-- i18n violations: `_()` at module level, untranslated user-facing strings
+- i18n defects that cause wrong behavior (e.g. `_()` at module level
+  evaluated before the catalog loads, `{}` placeholders that no longer
+  match their arguments). Systematic string/catalog coverage belongs to
+  the `i18n-audit` skill — do not duplicate that work here.
 - Dead code that is genuinely unreachable — for each finding, propose a
   concrete solution: **repair** it (if it expresses intended behavior that
   is currently bypassed) or **delete** it (if truly obsolete). Give the
@@ -121,5 +124,3 @@ notes: <suspicious but unconfirmed, dead code proposals, tests result>
   are NOT applied — list them so the user can decide
 - Tests run and their result
 - Anything suspicious observed but NOT confirmed (with reason)
-</file-type>
-</invoke>

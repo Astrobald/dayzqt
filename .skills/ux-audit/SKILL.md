@@ -53,8 +53,11 @@ hit:
   silent failures (exception swallowed with no user-visible message),
   buttons that stay enabled during an operation, no busy/disabled state
 - **Untranslated strings**: user-facing text not wrapped in `_()` /
-  `ngettext()`, `_()` called at module/class level or in default args
-  (catalog loads at startup — must be called at runtime only)
+  `ngettext()` when it blocks or confuses a UX flow (systematic
+  catalog-wide string coverage belongs to the `i18n-audit` skill — fix
+  here only what the audited UI actually shows), `_()` called at
+  module/class level or in default args (catalog loads at startup —
+  must be called at runtime only)
 - **Blocking UI**: synchronous network/disk/subprocess calls on the GUI
   thread, `time.sleep`, `.result()` without timeout on the UI thread
 - **Confusing flows**: actions with no confirmation where data loss is
