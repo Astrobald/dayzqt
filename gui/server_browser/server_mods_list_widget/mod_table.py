@@ -416,7 +416,7 @@ class ModTableBuilder:
             )
             name_item.setData(Qt.ItemDataRole.UserRole, mod_id_str)
             name_item.setToolTip(
-                f"<b>{mod_name}</b><br><b>Workshop ID: {mod_id_str}</b>"
+                _("<b>{}</b><br><b>Workshop ID: {}</b>").format(mod_name, mod_id_str)
             )
 
             status_item = QTableWidgetItem(status_text)

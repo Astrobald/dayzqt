@@ -233,4 +233,4 @@ def _format_environment(environment: Any) -> str | None:
         return None
     key = str(environment).strip().lower()
     label = _ENVIRONMENT_LABELS.get(key)
-    return _(label) if label is not None else str(environment)
+    return label if label is not None else str(environment)

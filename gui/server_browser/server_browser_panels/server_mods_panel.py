@@ -459,6 +459,7 @@ class ServerModsPanel(QWidget):
                         "<br>"
                         "<i>Click to install and update mods before playing</i>"
                     )
+                    + "</div>"
                 )
             else:
                 button.setText(_("\U0001f4e5 Install Required Mods"))
@@ -473,6 +474,7 @@ class ServerModsPanel(QWidget):
                         "<br>"
                         "<i>Click to install mods before playing</i>"
                     )
+                    + "</div>"
                 )
             button.setEnabled(True)
         elif state == LaunchFlowState.UPDATE_MODS:
@@ -488,6 +490,7 @@ class ServerModsPanel(QWidget):
                     "<br>"
                     "<i>Click to update mods before playing</i>"
                 )
+                + "</div>"
             )
             button.setEnabled(True)
         elif state == LaunchFlowState.PREPARING:
