@@ -186,7 +186,11 @@ class TagsStore:
 
     def has_tag(self, server_id: str, tag: str) -> bool:
         """Check if a server has a specific tag."""
-        return tag in self.get_tags(server_id)
+        with self._cache_lock:
+            all_tags = self._load_tags()
+            # Membership test on the cached set directly: ``get_tags``
+            # returns a copy, which is wasteful on this hot path.
+            return tag in all_tags.get(server_id, ())
 
     def add_tag(self, server_id: str, tag: str) -> None:
         """Add a tag to a server."""
