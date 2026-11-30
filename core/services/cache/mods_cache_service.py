@@ -233,6 +233,7 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
         if (
             len(decompressed) > ModsCacheService.MAX_DECOMPRESSED_SIZE
             or decompressor.unconsumed_tail
+            or decompressor.unused_data
             or not decompressor.eof
         ):
             raise ValueError("Decompressed cache data exceeds maximum size")
