@@ -1270,6 +1270,59 @@ class TestServerBrowserControllerSourceSwitching:
         controller._cache_service = None
         controller._cleanup_unused_server_caches(MagicMock())
 
+    def test_switch_updates_mod_filter_availability(
+        self,
+        controller: ServerBrowserController,
+        mock_server_manager: MagicMock,
+        qapp: Any,
+    ) -> None:
+        """switch() notifies the filters widget to refresh mod availability."""
+        filters_widget = MagicMock()
+        mock_server_manager.server_filters_widget = filters_widget
+        new_source = MagicMock()
+        with (
+            patch.object(controller._source_switcher, "_close_old_source_sessions"),
+            patch.object(controller, "_cleanup_unused_server_caches"),
+            patch.object(controller, "_init_sorting_state"),
+            patch.object(controller, "refresh_servers"),
+        ):
+            controller.update_server_source(new_source)
+
+        filters_widget.update_mod_filter_availability.assert_called_once_with()
+
+    def test_switch_tolerates_widget_without_availability_hook(
+        self,
+        controller: ServerBrowserController,
+        mock_server_manager: MagicMock,
+        qapp: Any,
+    ) -> None:
+        """A filters widget lacking the hook does not break the switch."""
+        mock_server_manager.server_filters_widget = SimpleNamespace()
+        new_source = MagicMock()
+        with (
+            patch.object(controller._source_switcher, "_close_old_source_sessions"),
+            patch.object(controller, "_cleanup_unused_server_caches"),
+            patch.object(controller, "_init_sorting_state"),
+            patch.object(controller, "refresh_servers"),
+        ):
+            controller.update_server_source(new_source)
+
+        assert controller.server_source is new_source
+
+    def test_close_old_source_sessions_submits_shutdowns(
+        self, controller: ServerBrowserController, qapp: Any
+    ) -> None:
+        """With a runtime present, both source shutdowns are submitted."""
+        runtime = MagicMock()
+        controller._async_runtime = runtime
+        controller._battlemetrics_api_client = MagicMock()
+        controller.server_source = MagicMock()
+        controller.server_source.shutdown = MagicMock()
+
+        controller._source_switcher._close_old_source_sessions()
+
+        assert runtime.submit_fire_and_forget.call_count == 2
+
     def test_cleanup_unused_caches_with_service(
         self,
         controller: ServerBrowserController,

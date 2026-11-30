@@ -271,3 +271,105 @@ class TestThemeRegistry:
     def test_build_theme_palette_raises_on_unknown(self, theme_dir: Path) -> None:
         with pytest.raises(KeyError):
             build_theme_palette("Missing", [theme_dir])
+
+
+class TestLoadThemeDefinitionEdgeCases:
+    """Additional validation branches of load_theme_definition."""
+
+    def test_top_level_json_must_be_object(
+        self, theme_dir: Path, tmp_path: Path
+    ) -> None:
+        """A JSON array at top level is rejected and reported."""
+        path = theme_dir / "list.json"
+        path.write_text("[1, 2, 3]", encoding="utf-8")
+        errors: list[str] = []
+
+        definition = load_theme_definition(path, errors=errors)
+
+        assert definition is None
+        assert errors and "list.json" in errors[0]
+
+    def test_non_object_overrides_are_ignored(self, theme_dir: Path) -> None:
+        """'overrides' that is not an object yields an empty mapping."""
+        path = _write_theme(
+            theme_dir,
+            "bad_overrides.json",
+            {
+                "name": "BadOverrides",
+                "is_dark": True,
+                "overrides": ["BASE", "#000000"],
+            },
+        )
+        definition = load_theme_definition(path)
+        assert definition is not None
+        assert definition.overrides == {}
+
+    def test_invalid_accent_color_is_rejected(self, theme_dir: Path) -> None:
+        """accent_color must be a #rrggbb string."""
+        for bad in ("red", "#12345", "#gggggg", 42):
+            path = _write_theme(
+                theme_dir,
+                "bad_accent.json",
+                {"name": "BadAccent", "is_dark": True, "accent_color": bad},
+            )
+            assert load_theme_definition(path) is None
+
+    def test_non_string_description_falls_back_to_empty(self, theme_dir: Path) -> None:
+        """A non-string description becomes an empty string."""
+        path = _write_theme(
+            theme_dir,
+            "desc.json",
+            {
+                "name": "Desc",
+                "is_dark": False,
+                "description": 123,
+            },
+        )
+        definition = load_theme_definition(path)
+        assert definition is not None
+        assert definition.description == ""
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "red",  # not a list
+            [255, 0, 0],  # BG needs 4 components
+            [255, 0, 0, 64, 1],  # too many
+            [255, 0, 0, 300],  # component out of range
+            [255, 0, "x", 64],  # non-int component
+        ],
+    )
+    def test_invalid_tuple_override_is_dropped(
+        self, theme_dir: Path, value: object
+    ) -> None:
+        """Malformed SERVER_LIST_FAVORITE_BG values are ignored."""
+        path = _write_theme(
+            theme_dir,
+            "tuple.json",
+            {
+                "name": "Tuple",
+                "is_dark": True,
+                "overrides": {"SERVER_LIST_FAVORITE_BG": value},
+            },
+        )
+        definition = load_theme_definition(path)
+        assert definition is not None
+        assert "SERVER_LIST_FAVORITE_BG" not in definition.overrides
+
+    def test_tuple_override_becomes_tuple_in_palette(self, theme_dir: Path) -> None:
+        """A valid list override is converted to a tuple at build time."""
+        _write_theme(
+            theme_dir,
+            "fav.json",
+            {
+                "name": "Fav",
+                "is_dark": True,
+                "overrides": {
+                    "SERVER_LIST_FAVORITE_BG": [255, 0, 0, 64],
+                    "SERVER_LIST_FAVORITE_FG": [1, 2, 3],
+                },
+            },
+        )
+        palette = build_theme_palette("Fav", [theme_dir])
+        assert palette.SERVER_LIST_FAVORITE_BG == (255, 0, 0, 64)
+        assert palette.SERVER_LIST_FAVORITE_FG == (1, 2, 3)

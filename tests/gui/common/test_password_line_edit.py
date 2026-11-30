@@ -351,3 +351,60 @@ class TestPasswordLineEdit:
 
         # Widget should still be functional
         assert password_widget.toggle_button.isEnabled()
+
+
+class TestPasswordLineEditValidatedApi:
+    """Tests for the widget's own validated-accessor API."""
+
+    @pytest.fixture
+    def password_widget(self, qtbot: Any) -> PasswordLineEdit:
+        """Create a PasswordLineEdit instance for testing."""
+        widget = PasswordLineEdit()
+        qtbot.addWidget(widget)
+        widget.show()
+        return widget
+
+    def test_get_validated_password_returns_sanitized_text(
+        self, password_widget: PasswordLineEdit
+    ) -> None:
+        """get_validated_password strips control characters."""
+        password_widget.line_edit.setText("sec\x00ret")
+        password, is_valid = password_widget.get_validated_password()
+        assert password == "secret"
+        assert is_valid is True
+
+    def test_get_validated_password_empty_is_valid(
+        self, password_widget: PasswordLineEdit
+    ) -> None:
+        """An empty password validates as ("", True)."""
+        password, is_valid = password_widget.get_validated_password()
+        assert password == ""
+        assert is_valid is True
+
+    def test_set_validated_password_sets_text_when_valid(
+        self, password_widget: PasswordLineEdit
+    ) -> None:
+        """A valid password is stored verbatim."""
+        password_widget.set_validated_password("s3cret!")
+        assert password_widget.line_edit.text() == "s3cret!"
+
+    def test_set_validated_password_truncates_overlong_input(
+        self, password_widget: PasswordLineEdit
+    ) -> None:
+        """Overlong passwords are truncated to MAX_PASSWORD_LENGTH."""
+        password_widget.set_validated_password("x" * 200)
+        assert password_widget.line_edit.text() == "x" * 128
+
+    def test_set_echo_mode_and_echo_mode_forward(
+        self, password_widget: PasswordLineEdit
+    ) -> None:
+        """setEchoMode/echoMode delegate to the inner line edit."""
+        password_widget.setEchoMode(QLineEdit.EchoMode.Normal)
+        assert password_widget.echoMode() == QLineEdit.EchoMode.Normal
+
+    def test_set_placeholder_text_forwards(
+        self, password_widget: PasswordLineEdit
+    ) -> None:
+        """setPlaceholderText delegates to the inner line edit."""
+        password_widget.setPlaceholderText("Server password")
+        assert password_widget.line_edit.placeholderText() == "Server password"
