@@ -8,7 +8,6 @@ Classes:
     DayzMod: Represents a DayZ server mod.
     ServerInfo: Basic server information from A2S_INFO query.
     DayzRules: Complete DayZ rules response from A2S_RULES binary decoding.
-    A2SQueryResult: Complete A2S query result.
 
 Note:
     All dataclasses use slots for memory efficiency.
@@ -179,23 +178,3 @@ class DayzRules:
             self.mods = []
         if self.signatures is None:
             self.signatures = []
-
-
-@dataclass(slots=True)
-class A2SQueryResult:
-    """Complete A2S query result.
-
-    Aggregates all A2S query responses into a single result object.
-
-    Attributes:
-        server_info: Server information from A2S_INFO query.
-        rules: Server rules from A2S_RULES query.
-        error: Error message if query failed.
-        ping: Ping in milliseconds.
-
-    """
-
-    server_info: ServerInfo | None = None
-    rules: dict[str, str] | None = None
-    error: str | None = None
-    ping: float | None = None

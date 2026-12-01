@@ -352,10 +352,17 @@ class AsyncA2SQueryService(BaseAsyncService, IAsyncA2SQueryService):
                 )
             )
             return future.result(timeout=timeout + 1.0)
+        except TimeoutError as e:
+            # Expected path for unreachable servers: warn without a
+            # traceback so logs stay readable.
+            self.logger.warning(
+                "A2S query timed out: %s",
+                str(e) or "no details",
+            )
+            return (None, None, "A2S")
         # Sync wrappers must never propagate: futures may wrap arbitrary errors.
         except (  # pylint: disable=broad-exception-caught
             RuntimeError,
-            TimeoutError,
             Exception,
         ) as e:
             self.logger.warning(

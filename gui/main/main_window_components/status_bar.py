@@ -460,8 +460,8 @@ class StatusBarManager(IStatusBarManager, QObject):
             try:
                 self.thread_monitor.update()
                 return
-            except Exception:
-                pass
+            except Exception as e:
+                logger.debug("ThreadMonitor update failed, using fallback: %s", e)
         try:
             count = SignalManager().active_worker_count()
         except Exception:
