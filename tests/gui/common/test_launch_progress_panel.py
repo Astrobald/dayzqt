@@ -829,6 +829,24 @@ class TestMarkReady:
         assert "Installed:" in log
         assert "... (+5 more)" in log
 
+    @pytest.mark.asyncio
+    async def test_pending_mod_reported_in_ready_summary(self, panel: Any) -> None:
+        panel._mod_names = {"7": "QueuedMod"}
+        await panel.update_mod_progress(ModProgress("7", ModDownloadPhase.PENDING, 0))
+        panel.mark_ready()
+        log = panel.log_text.toPlainText()
+        assert "Pending: QueuedMod" in log
+        assert "1 pending" in log
+
+    @pytest.mark.asyncio
+    async def test_pending_mod_transitions_to_started(self, panel: Any) -> None:
+        await panel.update_mod_progress(ModProgress("7", ModDownloadPhase.PENDING, 0))
+        assert panel._mod_log_phase.get("7") == "pending"
+        await panel.update_mod_progress(
+            ModProgress("7", ModDownloadPhase.DOWNLOADING, 25, 256, 1024)
+        )
+        assert panel._mod_log_phase.get("7") == "started"
+
     def test_mark_ready_mod_status_summary_empty_categories(self, panel: Any) -> None:
         panel._mod_names = {"1": "Mod1"}
         panel._mod_log_phase = {"1": "finished"}

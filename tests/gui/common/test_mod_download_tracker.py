@@ -86,6 +86,44 @@ class TestProcess:
         assert start_percent == 5
         assert time.perf_counter() - start_time < 60
 
+    def test_pending_phase_waits_without_log_or_baseline(self) -> None:
+        tracker = ModDownloadTracker()
+        update = tracker.process(ModProgress("1", ModDownloadPhase.PENDING, 0))
+        assert tracker.phases["1"] == "pending"
+        assert update.log_lines == []
+        assert "1" not in tracker.download_start
+        assert update.bar_value == 0
+
+    def test_initializing_is_pending(self) -> None:
+        tracker = ModDownloadTracker()
+        tracker.process(ModProgress("1", ModDownloadPhase.INITIALIZING, 0))
+        assert tracker.phases["1"] == "pending"
+
+    def test_pending_to_downloading_starts_download(self) -> None:
+        tracker = ModDownloadTracker()
+        tracker.process(ModProgress("1", ModDownloadPhase.PENDING, 0, 0, 1000))
+        update = tracker.process(
+            ModProgress("1", ModDownloadPhase.DOWNLOADING, 10, 100, 1000)
+        )
+        assert tracker.phases["1"] == "started"
+        assert len(update.log_lines) == 1
+        assert "Mod 1" in update.log_lines[0]
+        assert "1" in tracker.download_start
+
+    def test_started_mod_never_regresses_to_pending(self) -> None:
+        tracker = ModDownloadTracker()
+        tracker.process(ModProgress("1", ModDownloadPhase.DOWNLOADING, 40))
+        tracker.process(ModProgress("1", ModDownloadPhase.PENDING, 0))
+        assert tracker.phases["1"] == "started"
+
+    def test_pending_completed_without_transfer_not_counted(self) -> None:
+        tracker = ModDownloadTracker()
+        tracker.process(ModProgress("1", ModDownloadPhase.PENDING, 0))
+        tracker.process(ModProgress("1", ModDownloadPhase.COMPLETED, 100, 0, 2048))
+        assert tracker.phases["1"] == "finished"
+        assert tracker.downloaded_count == 0
+        assert tracker.downloaded_size == 0
+
     def test_other_phase_produces_no_output(self) -> None:
         tracker = ModDownloadTracker()
         update = tracker.process(ModProgress("1", ModDownloadPhase.VALIDATING, 90))

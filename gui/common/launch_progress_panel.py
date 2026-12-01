@@ -627,7 +627,7 @@ class LaunchProgressPanel(QWidget):
             1 for phase in self._mod_log_phase.values() if phase == "started"
         )
         pending_mods = len(self._mod_log_phase) - finished_mods - started_mods
-        if finished_mods > 0 or started_mods > 0:
+        if finished_mods > 0 or started_mods > 0 or pending_mods > 0:
             self._append_log(
                 _(
                     "\U0001f4cb Mod summary: {} completed, {} in progress, {} pending"

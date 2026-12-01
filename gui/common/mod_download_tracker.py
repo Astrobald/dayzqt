@@ -150,7 +150,20 @@ class ModDownloadTracker:
             return update
 
         if category == "active":
-            if phase is None:
+            queue_state = progress.phase in (
+                ModDownloadPhase.PENDING,
+                ModDownloadPhase.INITIALIZING,
+            )
+            if queue_state:
+                # Steam has not started moving bytes: the mod waits in
+                # queue. Track it as pending so the run summary can tell
+                # queued mods apart from ones that actually transferred.
+                # A started or finished mod never regresses to pending.
+                if phase is None:
+                    self.phases[progress.mod_id] = "pending"
+            elif phase in (None, "pending"):
+                # First transfer activity for this mod: announce the
+                # download and fix the ETA baseline.
                 size_str = (
                     ModInfoManager.format_size(progress.total)
                     if progress.total > 0
@@ -165,9 +178,9 @@ class ModDownloadTracker:
                     progress.percent,
                 )
             else:
-                # PENDING/INITIALIZING events fix the baseline at 0% while
-                # the mod still waits in queue; rebase the window the first
-                # time real progress arrives so wait time is not counted.
+                # DOWNLOADING/INSTALLIZING on an already started mod: rebase
+                # the window the first time real progress arrives so queue
+                # wait time is not counted in the ETA.
                 start = self.download_start.get(progress.mod_id)
                 if start is not None and not start[1] and progress.percent > 0:
                     self.download_start[progress.mod_id] = (
