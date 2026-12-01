@@ -52,6 +52,14 @@ class TestThrottle:
         model.record("m1", 50, "", 0, 1000)
         assert model.record("m1", 100, "Completed", 1000, 1000) is not None
 
+    def test_repeated_identical_100_percent_is_throttled(self) -> None:
+        """The temp probe holds 100% for the whole INSTALLING phase."""
+        model = DownloadProgressModel()
+        assert model.record("m1", 100, "Installing...", 1000, 1000) is not None
+        assert model.record("m1", 100, "Installing...", 1000, 1000) is None
+        # A phase/message change still passes at 100%.
+        assert model.record("m1", 100, "Completed", 1000, 1000) is not None
+
     def test_unchanged_zero_emitted_once(self) -> None:
         model = DownloadProgressModel()
         assert model.record("m1", 0, "Pending", 0, 1000) is not None

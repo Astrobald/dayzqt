@@ -62,8 +62,10 @@ class DownloadProgressModel:
         emissions require at least a 1% change or 1 MiB of transferred data.
         A change of display message always passes (a phase transition such
         as DOWNLOADING → INSTALLING carries the same percentage and byte
-        counts), the 100% completion always passes and an unchanged 0%
-        ("Steam has not started yet") is emitted only once.
+        counts) and an unchanged 0% ("Steam has not started yet") is emitted
+        only once.  Repeated identical 100% reports are throttled too: the
+        temp-folder probe holds 100% for the whole INSTALLING phase, so
+        letting every cycle through would spam the UI and the logs.
         """
         entry = self._entries.get(mod_id)
         if entry is not None:
@@ -71,7 +73,6 @@ class DownloadProgressModel:
             last_size = entry.last_emitted_size
             if (
                 last_percentage is not None
-                and percentage != 100
                 and message == entry.message
                 and abs(percentage - last_percentage) < 1
                 and abs(current_size - last_size) < 1024 * 1024
