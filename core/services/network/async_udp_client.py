@@ -21,6 +21,7 @@ import asyncio
 import errno
 import socket
 import struct
+import sys
 import time
 import uuid
 from dataclasses import dataclass
@@ -182,7 +183,10 @@ class AsyncUDPClient:
                     self._pending_requests, self._pending_headers, self._pending_lock
                 ),
                 family=family,
-                reuse_port=True,
+                # SO_REUSEPORT does not exist on Windows: passing
+                # reuse_port=True makes create_datagram_endpoint raise
+                # ValueError and breaks every A2S query there.
+                reuse_port=sys.platform != "win32",
             )
             self._family = family
             # Track this protocol for cleanup
