@@ -237,6 +237,46 @@ class TestSaveConfig:
 
             assert prefs.get("mod_cache_enabled") is False
 
+    @patch("gui.main.settings.mod_settings_page.AppConfig.get_user_cache_dir")
+    def test_save_config_disabled_resets_live_cache_service(
+        self, mock_cache_dir: MagicMock, qtbot: Any
+    ) -> None:
+        """With a live ModsCacheService, reset() replaces raw file deletion."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = Path(tmpdir)
+            cache_db = cache_dir / "mods.db"
+            cache_db.write_text("data")
+            mock_cache_dir.return_value = cache_dir
+
+            cache_service = MagicMock()
+            prefs = FakePrefs()
+            page = ModSettingsPage(prefs, mods_cache_service=cache_service)
+            qtbot.addWidget(page)
+            page.mod_cache_checkbox.setChecked(False)
+            page.save_config(prefs)
+
+            cache_service.reset.assert_called_once_with()
+            # The DB file is left to the service, which recreates it.
+            assert cache_db.exists()
+
+    @patch("gui.main.settings.mod_settings_page.AppConfig.get_user_cache_dir")
+    def test_save_config_disabled_cache_reset_raises(
+        self, mock_cache_dir: MagicMock, qtbot: Any
+    ) -> None:
+        """A failing cache reset is logged, not propagated."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mock_cache_dir.return_value = Path(tmpdir)
+
+            cache_service = MagicMock()
+            cache_service.reset.side_effect = OSError("locked")
+            prefs = FakePrefs()
+            page = ModSettingsPage(prefs, mods_cache_service=cache_service)
+            qtbot.addWidget(page)
+            page.mod_cache_checkbox.setChecked(False)
+            page.save_config(prefs)
+
+            assert prefs.get("mod_cache_enabled") is False
+
 
 class TestToggleAppIdEdit:
     """Cover _toggle_app_id_edit lock behavior."""

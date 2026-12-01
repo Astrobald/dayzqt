@@ -207,7 +207,10 @@ class SettingsWindow(BaseDialog):
             preferences_controller,
             geolocation_service=geolocation_service,
         )
-        self.mod_page = ModSettingsPage(preferences_controller)
+        mods_cache_service = self._try_get(ctx, "mods_cache_service")
+        self.mod_page = ModSettingsPage(
+            preferences_controller, mods_cache_service=mods_cache_service
+        )
         self.validation_page = ValidationSettingsPage(
             preferences_controller,
             workshop_api_client=workshop_api_client,

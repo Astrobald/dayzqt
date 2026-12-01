@@ -399,6 +399,46 @@ class TestBaseSQLiteServiceShutdown:
             service._cleanup_orphaned_wal_files()
 
 
+class TestBaseSQLiteServiceReset:
+    """Tests for reset()."""
+
+    def test_reset_recreates_schema(self, service: Any) -> None:
+        """After reset the database exists again with an empty schema."""
+        with service.connection() as conn:
+            conn.execute(
+                "INSERT INTO test_table (name, value) VALUES (?, ?)", ("a", 1.0)
+            )
+            conn.commit()
+
+        service.reset()
+
+        assert service.db_path.exists()
+        with service.connection() as conn:
+            rows = conn.execute("SELECT COUNT(*) FROM test_table").fetchone()
+        assert rows[0] == 0
+
+    def test_reset_removes_wal_and_shm(self, service: Any) -> None:
+        """reset() deletes the -wal and -shm sidecar files."""
+        db_path = service.db_path
+        for suffix in ("-wal", "-shm"):
+            Path(f"{db_path}{suffix}").write_text("stale")
+
+        service.reset()
+
+        assert not Path(f"{db_path}-wal").exists()
+        assert not Path(f"{db_path}-shm").exists()
+
+    def test_reset_allows_writes_afterwards(self, service: Any) -> None:
+        """The service stays usable after reset (schema recreated)."""
+        service.reset()
+
+        with service.connection() as conn:
+            conn.execute("INSERT INTO test_table (name) VALUES (?)", ("b",))
+            conn.commit()
+            row = conn.execute("SELECT name FROM test_table").fetchone()
+        assert row[0] == "b"
+
+
 class TestBaseSQLiteServiceApplyPragmas:
     """Tests for _apply_pragmas and _verify_integrity."""
 

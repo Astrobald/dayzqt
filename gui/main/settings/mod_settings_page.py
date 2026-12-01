@@ -4,7 +4,7 @@ This module provides the mod settings page for DayZQt,
 containing mod management and update configuration options.
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -61,10 +61,12 @@ class ModSettingsPage(BaseSettingsPage):
     def __init__(
         self,
         preferences_controller: "IPreferencesController",
+        mods_cache_service: Any = None,
         parent: QWidget | None = None,
     ) -> None:
         """Initialize the ModSettingsPage."""
         self.preferences_controller = preferences_controller
+        self._mods_cache_service = mods_cache_service
         super().__init__(parent)
 
     def _toggle_app_id_edit(self, enabled: bool) -> None:
@@ -272,16 +274,28 @@ class ModSettingsPage(BaseSettingsPage):
                         "Failed to remove mod cache file %s: %s", cache_file, e
                     )
 
-            # Remove new SQLite cache database
-            cache_db = cache_dir / "mods.db"
-            if cache_db.exists():
+            # Reset the SQLite cache through the live service so its schema
+            # is recreated; unlinking the file directly would leave it
+            # pointing at an empty database until restart.
+            if self._mods_cache_service is not None:
                 try:
-                    cache_db.unlink()
-                    logger.info("Removed mod cache database: %s", cache_db)
-                except OSError as e:
-                    logger.warning(
-                        "Failed to remove mod cache database %s: %s", cache_db, e
-                    )
+                    self._mods_cache_service.reset()
+                    logger.info("Reset mod cache database")
+                except Exception as e:  # pylint: disable=broad-exception-caught
+                    logger.warning("Failed to reset mod cache database: %s", e)
+            else:
+                # Remove new SQLite cache database
+                cache_db = cache_dir / "mods.db"
+                if cache_db.exists():
+                    try:
+                        cache_db.unlink()
+                        logger.info("Removed mod cache database: %s", cache_db)
+                    except OSError as e:
+                        logger.warning(
+                            "Failed to remove mod cache database %s: %s",
+                            cache_db,
+                            e,
+                        )
 
         # Save cache TTL setting
         ttl_index = self.cache_ttl_combo.currentIndex()

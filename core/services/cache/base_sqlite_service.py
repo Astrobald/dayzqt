@@ -356,6 +356,24 @@ class BaseSQLiteService(ABC, Generic[T]):
         except EXPECTED_ERRORS as e:
             self.logger.debug(f"Non-critical error during shutdown: {e}")
 
+    def reset(self) -> None:
+        """Delete the database files and recreate an empty schema.
+
+        Used to wipe the cache while the service stays alive. Deleting the
+        files externally would leave the service pointing at a schema-less
+        database until restart, so the schema is rebuilt here under the lock.
+        """
+        with self._lock:
+            for path in (
+                self.db_path,
+                Path(f"{self.db_path}-wal"),
+                Path(f"{self.db_path}-shm"),
+            ):
+                with suppress(OSError):
+                    path.unlink()
+            self._initialize_database()
+            self.logger.info(f"Database reset: {self.db_path}")
+
     def _cleanup_orphaned_wal_files(self) -> None:
         """Remove orphaned WAL/SHM files from previous sessions.
 
