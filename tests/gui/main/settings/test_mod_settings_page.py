@@ -191,6 +191,8 @@ class TestSaveConfig:
             cache_file.write_text("{}")
             cache_db = cache_dir / "mods.db"
             cache_db.write_text("data")
+            (cache_dir / "mods.db-wal").write_text("wal")
+            (cache_dir / "mods.db-shm").write_text("shm")
 
             mock_cache_dir.return_value = cache_dir
 
@@ -200,6 +202,8 @@ class TestSaveConfig:
 
             assert not cache_file.exists()
             assert not cache_db.exists()
+            assert not (cache_dir / "mods.db-wal").exists()
+            assert not (cache_dir / "mods.db-shm").exists()
 
     @patch("gui.main.settings.mod_settings_page.AppConfig.get_user_cache_dir")
     def test_save_config_disabled_no_cache_files(
@@ -276,6 +280,36 @@ class TestSaveConfig:
             page.save_config(prefs)
 
             assert prefs.get("mod_cache_enabled") is False
+
+    def test_save_config_disabled_real_service_keeps_cache_usable(
+        self, qtbot: Any, tmp_path: Path
+    ) -> None:
+        """Integration: a real ModsCacheService survives the cache wipe.
+
+        Regression test: deleting mods.db externally left the live service
+        pointing at a schema-less database until restart.
+        """
+        from core.services.cache.mods_cache_service import ModsCacheService
+
+        service = ModsCacheService(tmp_path)
+        try:
+            assert service.set_mod_data("12345", {"name": "Test Mod"}, ttl_seconds=3600)
+            assert service.get_mod_data("12345") is not None
+
+            prefs = FakePrefs()
+            page = ModSettingsPage(prefs, mods_cache_service=service)
+            qtbot.addWidget(page)
+            page.mod_cache_checkbox.setChecked(False)
+            page.save_config(prefs)
+
+            # Cache is empty and the schema was rebuilt: writes work again.
+            assert service.get_mod_data("12345") is None
+            assert service.set_mod_data(
+                "99999", {"name": "Other Mod"}, ttl_seconds=3600
+            )
+            assert service.get_mod_data("99999") is not None
+        finally:
+            service.close()
 
 
 class TestToggleAppIdEdit:

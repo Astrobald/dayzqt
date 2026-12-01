@@ -284,18 +284,19 @@ class ModSettingsPage(BaseSettingsPage):
                 except Exception as e:  # pylint: disable=broad-exception-caught
                     logger.warning("Failed to reset mod cache database: %s", e)
             else:
-                # Remove new SQLite cache database
-                cache_db = cache_dir / "mods.db"
-                if cache_db.exists():
-                    try:
-                        cache_db.unlink()
-                        logger.info("Removed mod cache database: %s", cache_db)
-                    except OSError as e:
-                        logger.warning(
-                            "Failed to remove mod cache database %s: %s",
-                            cache_db,
-                            e,
-                        )
+                # Remove new SQLite cache database and its WAL sidecars
+                for suffix in ("", "-wal", "-shm"):
+                    cache_db = cache_dir / f"mods.db{suffix}"
+                    if cache_db.exists():
+                        try:
+                            cache_db.unlink()
+                            logger.info("Removed mod cache file: %s", cache_db)
+                        except OSError as e:
+                            logger.warning(
+                                "Failed to remove mod cache file %s: %s",
+                                cache_db,
+                                e,
+                            )
 
         # Save cache TTL setting
         ttl_index = self.cache_ttl_combo.currentIndex()
