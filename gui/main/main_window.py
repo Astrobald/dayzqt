@@ -17,13 +17,9 @@ import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import QChildEvent, QEvent, QObject, Qt, QThreadPool
+from PyQt6.QtCore import Qt, QThreadPool
 from PyQt6.QtCore import pyqtSlot as Slot  # pylint: disable=no-name-in-module
-from PyQt6.QtGui import (
-    QIcon,  # pylint: disable=no-name-in-module
-    QKeyEvent,
-    QMouseEvent,
-)
+from PyQt6.QtGui import QIcon  # pylint: disable=no-name-in-module
 from PyQt6.QtWidgets import (
     QFileDialog,
     QLabel,  # pylint: disable=no-name-in-module
@@ -49,7 +45,6 @@ from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.utils.safe_logging import get_safe_logger
 from gui.common.background_tasks import schedule_and_track
 from gui.common.background_worker import ThreadMonitor
-from gui.common.console_widget import ConsoleWidget
 from gui.common.constants import UIConstants
 from gui.common.custom_title_bar import TitleBarController
 from gui.common.dialog_factory import DialogFactory
@@ -57,6 +52,8 @@ from gui.common.gui_thread_safe import gui_thread_safe, single_shot
 from gui.common.theme_manager import IThemeManager
 from gui.common.workers import GenericWorker
 from gui.main.log_display_service import LogDisplayService
+from gui.main.main_window_components.frameless_events import FramelessEventsMixin
+from gui.main.main_window_components.log_sink import LogSink
 from gui.main.main_window_components.main import (
     MenuBarManager,
     StatusBarManager,
@@ -71,6 +68,7 @@ from gui.main.main_window_operations import (
     ProcessManagementHandler,
     ServerSourceHandler,
     SettingsApplier,
+    ShutdownHandler,
 )
 from gui.main.system_menu import SystemMenuController
 from gui.main.window_geometry_manager import WindowGeometryManager
@@ -102,7 +100,9 @@ def get_window_icon() -> QIcon:
     return QIcon.fromTheme("applications-games")
 
 
-class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
+class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
+    FramelessEventsMixin, QMainWindow
+):  # pylint: disable=too-many-instance-attributes
     """Main application window for DayZQt with tabbed interface.
 
     Provides the primary user interface for DayZQt including server browsing,
@@ -191,8 +191,13 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
         self.threadpool = threadpool
         assert self.threadpool is not None, "Global thread pool should never be None"
 
-        # Internal log buffer for messages received before console is ready
-        self._log_queue: list[str] = []
+        # Log sink buffers messages until the console tab exists; the
+        # shared list keeps ``self._log_queue`` readable/writable for
+        # callers and tests.
+        self._log_sink = LogSink(lambda: getattr(self, "tabs", None))
+        self._log_queue: list[str] = self._log_sink.queue
+        # Shutdown orchestration (async loop vs synchronous fallback).
+        self._shutdown_handler = ShutdownHandler(self)
         # Counter for bounded retry of the deferred Steam-status log
         self._log_status_attempts: int = 0
 
@@ -720,38 +725,11 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
             msg: The log message to append.
 
         """
-        console_found = False
-        if self.tabs:
-            for i in range(self.tabs.count()):
-                widget = self.tabs.widget(i)
-                # Check if the widget is a ConsoleWidget and has the append_log method
-                if isinstance(widget, ConsoleWidget):
-                    widget.append_log(msg)
-                    console_found = True
-                    break
-
-        # If console not found (e.g. during startup), buffer the message
-        if not console_found:
-            self._log_queue.append(msg)
+        self._log_sink.append(msg)
 
     def _flush_log_queue(self) -> None:
         """Flush buffered log messages to the console."""
-        if not self._log_queue:
-            return
-
-        # Try to find console again
-        console_widget = None
-        if self.tabs:
-            for i in range(self.tabs.count()):
-                widget = self.tabs.widget(i)
-                if isinstance(widget, ConsoleWidget):
-                    console_widget = widget
-                    break
-
-        if console_widget:
-            for msg in self._log_queue:
-                console_widget.append_log(msg)
-            self._log_queue.clear()
+        self._log_sink.flush()
 
     def append_log(self, msg: str) -> None:
         """Public method to append a log message to the console widget.
@@ -948,137 +926,6 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
         if pool is not None:
             pool.start(worker)
 
-    def mousePressEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, event: QMouseEvent | None
-    ) -> None:
-        """Forward mouse press events to the resize handler."""
-        if event is None:
-            return
-        if self._resize_handler.handle_mouse_press(event):
-            return
-        super().mousePressEvent(event)
-
-    def mouseMoveEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, event: QMouseEvent | None
-    ) -> None:
-        """Forward mouse move events to the resize handler."""
-        if event is None:
-            return
-        if self._resize_handler.handle_mouse_move(event):
-            return
-        super().mouseMoveEvent(event)
-
-    def leaveEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, event: QEvent | None
-    ) -> None:
-        """Forward leave events to the resize handler."""
-        if event is None:
-            return
-        self._resize_handler.handle_leave(event)
-        super().leaveEvent(event)
-
-    def mouseReleaseEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, event: QMouseEvent | None
-    ) -> None:
-        """Forward mouse release events to the resize handler."""
-        if event is None:
-            return
-        self._resize_handler.handle_mouse_release(event)
-        super().mouseReleaseEvent(event)
-
-    def eventFilter(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, obj: QObject | None, event: QEvent | None
-    ) -> bool:
-        """Filter child events through the resize handler first."""
-        if event is None:
-            return False
-        if self._resize_handler.event_filter(obj, event):
-            return True
-        return super().eventFilter(obj, event)
-
-    def childEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, event: QChildEvent | None
-    ) -> None:
-        """Install resize event filter on newly added children.
-
-        This avoids the expensive recursive traversal of
-        ``install_event_filter_on_children`` for every child at startup.
-        Instead, the filter is installed incrementally as children are
-        added by Qt's layout system.
-
-        Args:
-            event: Child event.
-
-        """
-        super().childEvent(event)
-        if (
-            event is not None
-            and event.type() == QEvent.Type.ChildAdded
-            and self._use_custom_title_bar
-        ):
-            child = event.child()
-            if isinstance(child, QWidget):
-                child.installEventFilter(self)
-                child.setAttribute(Qt.WidgetAttribute.WA_MouseTracking, True)
-
-    def keyPressEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, event: QKeyEvent | None
-    ) -> None:
-        """Handle key presses, including Alt+Space for system menu.
-
-        Args:
-            event: Key event.
-
-        """
-        if event is None:
-            return
-        # Alt+Space opens the system menu (restore, move, size, minimize,
-        # maximize, close) — standard on Windows, useful for accessibility.
-        if (
-            event.key() == Qt.Key.Key_Space
-            and event.modifiers() == Qt.KeyboardModifier.AltModifier
-            and self._use_custom_title_bar
-        ):
-            self._show_system_menu()
-            event.accept()
-            return
-        super().keyPressEvent(event)
-
-    def _show_system_menu(self) -> None:
-        """Show the system menu for frameless windows."""
-        self._system_menu_controller.show()
-
-    def _start_system_move(self) -> None:
-        """Enter the platform's interactive move mode (Alt+Space > Move)."""
-        self._system_menu_controller.start_move()
-
-    def _start_system_resize(self) -> None:
-        """Enter interactive resize from the bottom-right corner."""
-        self._system_menu_controller.start_resize()
-
-    def changeEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, event: QEvent | None
-    ) -> None:
-        """Forward window-state changes to clear stale resize cursors.
-
-        and synchronize the maximize button glyph.
-
-        Without this, after maximize/restore the cursor can remain stuck on
-        a resize shape (e.g. SizeFDiagCursor) because the resize zone
-        disappears but no MouseMove event triggers _restore_default_cursor.
-        """
-        if event is None:
-            return
-        if event.type() == QEvent.Type.WindowStateChange:
-            new_state = self.windowState()
-            self._resize_handler.on_window_state_changed(new_state)
-            title_bar_controller = getattr(self, "_title_bar_controller", None)
-            if title_bar_controller is not None and hasattr(
-                title_bar_controller, "update_maximize_state"
-            ):
-                title_bar_controller.update_maximize_state(new_state)
-        super().changeEvent(event)
-
     def closeEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, event: Any
     ) -> None:  # pylint: disable=invalid-name
@@ -1138,13 +985,7 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
             True when the shutdown was scheduled on a running event
             loop, False when no event loop is available.
         """
-        try:
-            loop = asyncio.get_running_loop()
-        except RuntimeError:
-            return False
-        task = loop.create_task(self._shutdown_then_close())
-        task.add_done_callback(self._on_shutdown_task_done)
-        return True
+        return self._shutdown_handler.start_async()
 
     def _build_shutdown_service(self) -> "IShutdownService":
         """Resolve the registered IShutdownService from the context."""
@@ -1153,32 +994,13 @@ class MainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
 
     async def _shutdown_then_close(self) -> None:
         """Run the asynchronous shutdown, then close the window."""
-        try:
-            shutdown_service = self._build_shutdown_service()
-            await shutdown_service.shutdown_application_async()
-            logger.info("Application shutdown completed")
-        except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
-            logger.exception("Error during shutdown: %s", e)
-        finally:
-            self.close()
+        await self._shutdown_handler.shutdown_then_close()
 
     @staticmethod
     def _on_shutdown_task_done(task: asyncio.Task[None]) -> None:
         """Log an exception raised by the asynchronous shutdown task."""
-        if task.cancelled():
-            logger.error("Asynchronous shutdown task was cancelled")
-            return
-        exc = task.exception()
-        if exc is not None:
-            logger.error("Asynchronous shutdown task failed: %s", exc, exc_info=exc)
+        ShutdownHandler.on_task_done(task)
 
     def _shutdown_sync(self) -> None:
         """Run the synchronous shutdown sequence when no loop is running."""
-        try:
-            shutdown_service = self._build_shutdown_service()
-            shutdown_service.shutdown_application()
-            logger.info("Application shutdown completed")
-        except (AttributeError, RuntimeError, OSError) as e:
-            # logger.exception preserves the traceback; this is the
-            # last-chance handler and we never want to abort the close.
-            logger.exception("Error during shutdown: %s", e)
+        self._shutdown_handler.shutdown_sync()

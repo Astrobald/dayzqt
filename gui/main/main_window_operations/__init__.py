@@ -17,6 +17,7 @@ from gui.main.main_window_operations.process_management_handler import (
 )
 from gui.main.main_window_operations.server_source_handler import ServerSourceHandler
 from gui.main.main_window_operations.settings_applier import SettingsApplier
+from gui.main.main_window_operations.shutdown_handler import ShutdownHandler
 from gui.main.settings_window import SettingsWindow
 
 __all__ = [
@@ -30,6 +31,7 @@ __all__ = [
     "ServerSourceHandler",
     "SettingsApplier",
     "SettingsWindow",
+    "ShutdownHandler",
     "TextInputDialog",
     "schedule_and_track",
 ]
