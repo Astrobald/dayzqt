@@ -314,16 +314,8 @@ class ModBusinessLogicService(IModBusinessLogicService):
 
         try:
             if path is None:
-                steam_path = await self.steam_integration.find_steam_path()
-                if steam_path:
-                    path = (
-                        steam_path
-                        / "steamapps"
-                        / "workshop"
-                        / "content"
-                        / self._game_app_id
-                    )
-                else:
+                path = await self._resolve_disk_space_probe()
+                if path is None:
                     logger.warning("Could not find Steam path for disk space check")
                     return results
 
@@ -363,6 +355,39 @@ class ModBusinessLogicService(IModBusinessLogicService):
             logger.error(f"Error checking disk space: {e}")
 
         return results
+
+    async def _resolve_disk_space_probe(self) -> Path | None:
+        """Return an existing path on the filesystem receiving downloads.
+
+        Steam stores workshop content in the library hosting the game, which
+        may live on a different filesystem than the default Steam directory;
+        probing the wrong one reports a false lack of space. Mirrors the
+        probe selection of ``DownloadPreparationMixin``.
+        """
+        library_paths = await self.steam_integration.get_steam_library_paths()
+        probes = [
+            lib / "steamapps" for lib in library_paths if (lib / "steamapps").exists()
+        ]
+        if probes:
+            game_probe = next(
+                (
+                    lib / "steamapps"
+                    for lib in library_paths
+                    if (lib / "steamapps" / "common" / "DayZ").exists()
+                ),
+                None,
+            )
+            if game_probe is not None:
+                return game_probe
+            try:
+                return max(probes, key=lambda p: shutil.disk_usage(p).free)
+            except OSError:
+                return probes[0]
+
+        steam_path = await self.steam_integration.find_steam_path()
+        if steam_path is None:
+            return None
+        return steam_path / "steamapps" / "workshop" / "content" / self._game_app_id
 
     async def estimate_mod_download_size(self, mod_ids: list[str]) -> int:
         """Estimate the total download size for a list of mods."""

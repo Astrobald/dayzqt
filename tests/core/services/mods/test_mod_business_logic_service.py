@@ -408,6 +408,51 @@ async def test_check_disk_space_parent_fallback(tmp_path: Path) -> None:
     assert result["has_sufficient_space"] is True
 
 
+@pytest.mark.asyncio
+async def test_check_disk_space_probes_game_library(tmp_path: Path) -> None:
+    """Probe the library hosting the game, not the default Steam directory."""
+    default_lib = tmp_path / "default_lib"
+    game_lib = tmp_path / "game_lib"
+    for lib in (default_lib, game_lib):
+        (lib / "steamapps").mkdir(parents=True)
+    (game_lib / "steamapps" / "common" / "DayZ").mkdir(parents=True)
+
+    def fake_usage(path: Path) -> DiskUsage:
+        if Path(path) == game_lib / "steamapps":
+            return DiskUsage(1000, 100, 900)
+        return DiskUsage(100, 90, 10)
+
+    steam = MagicMock()
+    steam.get_steam_library_paths = AsyncMock(return_value=[default_lib, game_lib])
+    service = _make_service(steam=steam)
+    with patch("shutil.disk_usage", side_effect=fake_usage):
+        result = await service.check_disk_space(50)
+    assert result["has_sufficient_space"] is True
+    assert result["path"] == str(game_lib / "steamapps")
+
+
+@pytest.mark.asyncio
+async def test_check_disk_space_picks_roomiest_library(tmp_path: Path) -> None:
+    """Without a detectable game dir, probe the roomiest library."""
+    small_lib = tmp_path / "small_lib"
+    big_lib = tmp_path / "big_lib"
+    for lib in (small_lib, big_lib):
+        (lib / "steamapps").mkdir(parents=True)
+
+    def fake_usage(path: Path) -> DiskUsage:
+        if Path(path) == big_lib / "steamapps":
+            return DiskUsage(1000, 100, 900)
+        return DiskUsage(100, 90, 10)
+
+    steam = MagicMock()
+    steam.get_steam_library_paths = AsyncMock(return_value=[small_lib, big_lib])
+    service = _make_service(steam=steam)
+    with patch("shutil.disk_usage", side_effect=fake_usage):
+        result = await service.check_disk_space(50)
+    assert result["has_sufficient_space"] is True
+    assert result["path"] == str(big_lib / "steamapps")
+
+
 # _cleanup_mod_folders
 
 
