@@ -48,12 +48,12 @@ using MaxMind and RIR databases.
 %py3_install
 
 %files
-%{python3_sitelib}/dayzqt/
+%{python3_sitelib}/core/
+%{python3_sitelib}/gui/
 %{python3_sitelib}/main.py
 %{python3_sitelib}/dayzqt-*.dist-info/
 %{_bindir}/dayzqt
-%{_mandir}/man1/dayzqt.1*
 
 %changelog
-* Sat Aug 01 2026 DayZQt Team - 5.1.4-1
+* Tue Dec 01 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b1-1
 - Initial RPM package

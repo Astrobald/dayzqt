@@ -1,7 +1,7 @@
 Source: dayzqt
 Section: games
 Priority: optional
-Maintainer: DayZQt Team
+Maintainer: Astrobald <Astrobald@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13),
                python3-all,
                python3-setuptools,

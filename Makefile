@@ -9,6 +9,23 @@ PIP := $(PYTHON) -m pip
 PYTHON_VERSION_MIN := 3.12
 PYTHON_VERSION_OK := $(shell $(PYTHON) -c "import sys; print(sys.version_info >= tuple(map(int, '$(PYTHON_VERSION_MIN)'.split('.'))))" 2>/dev/null)
 
+# Source-copy exclusions shared by the packaging targets (pkg, pkg-local,
+# rpm, deb). Keep in sync with .gitignore: anything ignored must not ship
+# in source archives — including .venv-* variants, logs and i18n-work.
+RSYNC_EXCLUDES := --exclude=.git --exclude=.idea --exclude=.vscode \
+	--exclude=.tools --exclude=__pycache__ --exclude='.venv*' \
+	--exclude=build --exclude=dist --exclude='*.egg-info' \
+	--exclude=htmlcov --exclude=.pytest_cache --exclude=.mypy_cache \
+	--exclude=.ruff_cache --exclude=.dayzqt_cache --exclude=logs \
+	--exclude=reports --exclude=temp_cache --exclude=i18n-work \
+	--exclude=node_modules --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' \
+	--exclude='*.rpm' --exclude='*.deb' --exclude='*.log' \
+	--exclude='dayzqt_diagnostic_*' --exclude='*.prof' --exclude='*.pyc' \
+	--exclude='*.db*' --exclude='*.sqlite*' --exclude='.coverage*' \
+	--exclude='*.egg' --exclude='*.swp' --exclude='*~' \
+	--exclude=pyrightconfig.json --exclude=.qoderignore \
+	--exclude=.DS_Store --exclude=Thumbs.db --exclude=AppDir
+
 .PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality pkgbuild pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
 
 help:
@@ -237,6 +254,13 @@ pkg: check-python-version
 		echo "Error: 'devtools' package is not installed. Please run 'sudo pacman -S devtools'."; \
 		exit 1; \
 	fi
+	@if [ ! -f /var/lib/archbuild/extra-x86_64/root/etc/os-release ]; then \
+		echo "Error: devtools chroot not found at /var/lib/archbuild/extra-x86_64/root."; \
+		echo "Create it once with: sudo mkarchroot /var/lib/archbuild/extra-x86_64/root base-devel"; \
+		echo "(or run 'sudo devtools' for the interactive setup)."; \
+		echo "Alternatively use 'make pkg-local' to build without a chroot."; \
+		exit 1; \
+	fi
 	@echo "--- Preparing to build Arch package for dayzqt ---"
 	@PKG_VER=$$($(ENV_PYTHON) -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"); \
 	ARCHIVE_NAME="dayzqt-$${PKG_VER}.tar.gz"; \
@@ -248,7 +272,7 @@ pkg: check-python-version
 	echo "Creating a temporary copy of source files to avoid 'file changed as we read it' errors..."; \
 	rm -rf "$${SRC_COPY_DIR}"; \
 	mkdir -p "$${SRC_COPY_DIR}"; \
-	rsync -a --exclude='.git' --exclude='.idea' --exclude='.vscode' --exclude='__pycache__' --exclude='.venv' --exclude='build' --exclude='dist' --exclude='*.egg-info' --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' . "$${SRC_COPY_DIR}/"; \
+	rsync -a $(RSYNC_EXCLUDES) . "$${SRC_COPY_DIR}/"; \
 	\
 	echo "Creating source archive from temporary copy..."; \
 	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt-$${PKG_VER}/|" .; then \
@@ -295,7 +319,7 @@ pkg-local: check-python-version
 	echo "Creating a temporary copy of source files..."; \
 	rm -rf "$${SRC_COPY_DIR}"; \
 	mkdir -p "$${SRC_COPY_DIR}"; \
-	rsync -a --exclude='.git' --exclude='.idea' --exclude='.vscode' --exclude='__pycache__' --exclude='.venv' --exclude='build' --exclude='dist' --exclude='*.egg-info' --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' . "$${SRC_COPY_DIR}/"; \
+	rsync -a $(RSYNC_EXCLUDES) . "$${SRC_COPY_DIR}/"; \
 	\
 	echo "Creating source archive..."; \
 	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt-$${PKG_VER}/|" .; then \
@@ -382,10 +406,20 @@ rpm: check-python-version
 	RPM_BUILD_DIR="/tmp/rpmbuild"; \
 	echo "Package version: $${PKG_VER}"; \
 	\
+	if ! command -v rpmbuild &> /dev/null; then \
+		echo "Error: 'rpmbuild' is not installed. Please run 'sudo pacman -S rpm-tools'."; \
+		exit 1; \
+	fi; \
+	\
+	if [ ! -f "dayzqt.spec" ]; then \
+		echo "Error: 'dayzqt.spec' not found. Cannot build RPM package."; \
+		exit 1; \
+	fi; \
+	\
 	echo "Creating source archive..."; \
 	rm -rf "$${SRC_COPY_DIR}"; \
 	mkdir -p "$${SRC_COPY_DIR}"; \
-	rsync -a --exclude='.git' --exclude='.idea' --exclude='.vscode' --exclude='__pycache__' --exclude='.venv' --exclude='build' --exclude='dist' --exclude='*.egg-info' --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' --exclude='*.rpm' --exclude='*.deb' . "$${SRC_COPY_DIR}/"; \
+	rsync -a $(RSYNC_EXCLUDES) . "$${SRC_COPY_DIR}/"; \
 	\
 	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt-$${PKG_VER}/|" .; then \
 		echo "Error: Failed to create source archive."; \
@@ -429,15 +463,29 @@ deb: check-python-version
 		exit 1; \
 	fi; \
 	\
+	if [ ! -d "debian" ]; then \
+		echo "Error: 'debian/' directory not found. Cannot build DEB package."; \
+		exit 1; \
+	fi; \
+	\
+	if command -v dpkg-checkbuilddeps &> /dev/null && \
+		! dpkg-checkbuilddeps debian/control; then \
+		echo "Error: Debian build dependencies are missing (listed above)."; \
+		echo "On Debian/Ubuntu: sudo apt install build-essential devscripts debhelper"; \
+		echo "On other distributions: build inside a Debian chroot or container"; \
+		echo "(see PACKAGING.md — sbuild or podman/docker options)."; \
+		exit 1; \
+	fi; \
+	\
 	echo "Creating source archive..."; \
 	rm -rf "$${SRC_COPY_DIR}"; \
 	mkdir -p "$${SRC_COPY_DIR}"; \
-	rsync -a --exclude='.git' --exclude='.idea' --exclude='.vscode' --exclude='__pycache__' --exclude='.venv' --exclude='build' --exclude='dist' --exclude='*.egg-info' --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' --exclude='*.rpm' --exclude='*.deb' --exclude='debian' . "$${SRC_COPY_DIR}/"; \
+	rsync -a $(RSYNC_EXCLUDES) --exclude='debian' . "$${SRC_COPY_DIR}/"; \
 	\
 	mkdir -p "$${SRC_COPY_DIR}/debian"; \
 	cp debian/* "$${SRC_COPY_DIR}/debian/"; \
 	\
-	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt-$${PKG_VER}/|" .; then \
+	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt_$${PKG_VER}/|" .; then \
 		echo "Error: Failed to create source archive."; \
 		exit 1; \
 	fi; \
@@ -445,11 +493,11 @@ deb: check-python-version
 	echo "Setting up DEB build environment..."; \
 	rm -rf "$${DEB_BUILD_DIR}"; \
 	mkdir -p "$${DEB_BUILD_DIR}"; \
-	mv "$${SRC_COPY_DIR}" "$${DEB_BUILD_DIR}/dayzqt-$${PKG_VER}"; \
+	mv "$${SRC_COPY_DIR}" "$${DEB_BUILD_DIR}/dayzqt_$${PKG_VER}"; \
 	cp "$${ARCHIVE_NAME}" "$${DEB_BUILD_DIR}/"; \
 	\
 	echo "Building DEB package..."; \
-	(cd "$${DEB_BUILD_DIR}/dayzqt-$${PKG_VER}" && \
+	(cd "$${DEB_BUILD_DIR}/dayzqt_$${PKG_VER}" && \
 		dpkg-buildpackage -us -uc -b) || exit 1; \
 	\
 	echo "Copying DEB package to project root..."; \

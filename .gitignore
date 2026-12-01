@@ -16,6 +16,7 @@ dist/
 *.pkg.tar.zst
 *.pkg.tar.xz
 *.pkg.tar.gz
+*.orig.tar.gz
 
 # Virtual environments
 *.venv/
