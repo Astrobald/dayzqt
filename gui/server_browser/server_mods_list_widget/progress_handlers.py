@@ -245,13 +245,13 @@ class ProgressHandlers:
         if not self._progress_widgets:
             return
 
-        average = self._model.global_average(self._progress_widgets)
-        if average is None:
+        progress = self._model.global_progress(self._progress_widgets)
+        if progress is None:
             return
 
         parent.progress_bar.setRange(0, 100)
-        parent.progress_bar.setValue(average)
-        parent.progress_bar.setFormat(_("Global: {}%").format(average))
+        parent.progress_bar.setValue(progress)
+        parent.progress_bar.setFormat(_("Global: {}%").format(progress))
 
     def _find_mod_row(self, mod_id: str) -> int | None:
         """Find the table row for a given mod ID.

@@ -112,6 +112,41 @@ class TestGlobalAverage:
         assert model.global_average({"bad"}) is None
 
 
+class TestGlobalProgress:
+    def test_weighted_by_downloaded_bytes(self) -> None:
+        """A large mod dominates the global progress over small ones."""
+        model = DownloadProgressModel()
+        model.record("small", 100, "", 100, 100)
+        model.record("big", 50, "", 450, 900)
+        # Bytes: (100 + 450) / (100 + 900) = 55 %, not the 75 % mean.
+        assert model.global_progress({"small", "big"}) == 55
+        assert model.global_average({"small", "big"}) == 75
+
+    def test_completed_mod_counts_full_size(self) -> None:
+        model = DownloadProgressModel()
+        model.record("done", 100, "", 900, 900)
+        model.mark_completed("done")
+        model.record("active", 50, "", 50, 100)
+        # (900 + 50) / (900 + 100) = 95 %.
+        assert model.global_progress({"active"}) == 95
+
+    def test_falls_back_to_mean_when_size_unknown(self) -> None:
+        model = DownloadProgressModel()
+        model.record("sized", 50, "", 500, 1000)
+        model.record("unsized", 100, "", 0, 0)
+        # "unsized" has no total: the byte weighting cannot apply.
+        assert model.global_progress({"sized", "unsized"}) == 75
+
+    def test_active_mod_without_entry_falls_back(self) -> None:
+        model = DownloadProgressModel()
+        model.record("a", 50, "", 500, 1000)
+        assert model.global_progress({"a", "pending"}) == 25
+
+    def test_nothing_to_count_returns_none(self) -> None:
+        model = DownloadProgressModel()
+        assert model.global_progress(set()) is None
+
+
 class TestLifecycle:
     def test_clear_error(self) -> None:
         model = DownloadProgressModel()

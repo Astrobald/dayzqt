@@ -115,28 +115,69 @@ class DownloadProgressModel:
         """Drop all entries (end of an operation)."""
         self._entries.clear()
 
-    def global_average(self, active_ids: Collection[str]) -> int | None:
-        """Mean progress over the batch, or ``None`` when nothing counts.
+    def _counted_entries(
+        self, active_ids: Collection[str]
+    ) -> list[ModProgressEntry | None]:
+        """Entries contributing to the global progress, in batch order.
 
-        Completed mods count as 100% even after their cell widget is
-        removed; errored mods are excluded entirely; active mods without a
-        reported entry count as 0% (indeterminate cells).
+        Active mods without a reported entry count as ``None`` (0%); errored
+        mods are excluded; completed mods keep counting as 100% even after
+        their cell widget is removed.
         """
-        total = 0
-        count = 0
+        counted: list[ModProgressEntry | None] = []
         for mod_id in active_ids:
             entry = self._entries.get(mod_id)
             if entry is not None and entry.is_error:
                 continue
-            if entry is not None and entry.completed:
-                total += _PERCENT_MAX
-            elif entry is not None:
-                total += max(0, min(_PERCENT_MAX, entry.percentage))
-            count += 1
+            counted.append(entry)
+        active = set(active_ids)
         for mod_id, entry in self._entries.items():
-            if entry.completed and not entry.is_error and mod_id not in active_ids:
+            if entry.completed and not entry.is_error and mod_id not in active:
+                counted.append(entry)
+        return counted
+
+    @staticmethod
+    def _mean_percent(counted: list[ModProgressEntry | None]) -> int:
+        """Unweighted mean of per-mod percentages over ``counted``."""
+        total = 0
+        for entry in counted:
+            if entry is None:
+                continue
+            if entry.completed:
                 total += _PERCENT_MAX
-                count += 1
-        if not count:
+            else:
+                total += max(0, min(_PERCENT_MAX, entry.percentage))
+        return int(total / len(counted))
+
+    def global_average(self, active_ids: Collection[str]) -> int | None:
+        """Mean progress over the batch, or ``None`` when nothing counts."""
+        counted = self._counted_entries(active_ids)
+        if not counted:
             return None
-        return int(total / count)
+        return self._mean_percent(counted)
+
+    def global_progress(self, active_ids: Collection[str]) -> int | None:
+        """Batch progress weighted by downloaded bytes.
+
+        Mods have wildly different sizes, so an unweighted mean of
+        percentages overstates progress while a large mod still downloads.
+        When every counted mod reports a known total size, the result is
+        ``sum(downloaded) / sum(total)``; otherwise it falls back to the
+        per-mod mean.
+        """
+        counted = self._counted_entries(active_ids)
+        if not counted:
+            return None
+        if all(entry is not None and entry.total_size > 0 for entry in counted):
+            downloaded = sum(
+                (
+                    entry.total_size
+                    if entry.completed
+                    else min(max(entry.current_size, 0), entry.total_size)
+                )
+                for entry in counted
+                if entry is not None
+            )
+            total_bytes = sum(entry.total_size for entry in counted if entry)
+            return int(downloaded * _PERCENT_MAX / total_bytes)
+        return self._mean_percent(counted)
