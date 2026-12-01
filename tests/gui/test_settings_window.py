@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Any
 from unittest.mock import MagicMock, Mock
 
@@ -599,3 +600,103 @@ class TestSettingsWindowEdgeCases:
         w = settings_window
         monkeypatch.setattr(QButtonGroup, "button", lambda self, i: None)
         w._setup_tab_order()  # early return when no category button exists
+
+
+class TestSettingsWindowDependencyInjection:
+    """Integration: pages receive the exact services from the context.
+
+    Uses a real ``ApplicationContext`` instead of a ``MagicMock`` so a
+    missing or miswired registration (e.g. ``mods_cache_service``) is
+    caught here rather than in production.
+    """
+
+    @pytest.fixture
+    def di_context(
+        self, mock_preferences_controller: MagicMock, tmp_path: Any
+    ) -> tuple[Any, dict[str, Any]]:
+        """Build a real context with every service SettingsWindow resolves."""
+        from core.application_context import ApplicationContext
+        from core.services.cache.mods_cache_service import ModsCacheService
+
+        ctx = ApplicationContext()
+        services: dict[str, Any] = {
+            name: MagicMock(name=name)
+            for name in (
+                "gui_bridge_service",
+                "workshop_api_client",
+                "steam_ownership_verifier",
+                "servers_cache_service",
+                "path_auto_detector",
+                "steam_launch_options_service",
+                "geolocation_service",
+                "async_runtime",
+            )
+        }
+        services["mods_cache_service"] = ModsCacheService(tmp_path / "mods_cache")
+        ctx.register(
+            "theme_manager",
+            lambda c: ThemeManager(mock_preferences_controller),
+        )
+
+        def _constant(service: Any) -> Callable[[Any], Any]:
+            def factory(c: Any) -> Any:
+                return service
+
+            return factory
+
+        for name, service in services.items():
+            ctx.register(name, _constant(service))
+        return ctx, services
+
+    def test_pages_receive_registered_services(
+        self,
+        di_context: tuple[Any, dict[str, Any]],
+        mock_preferences_controller: MagicMock,
+        qtbot: Any,
+    ) -> None:
+        """Every page gets the identical instance registered in the context."""
+        ctx, services = di_context
+        if not QApplication.instance():
+            _ = QApplication([])
+
+        window = SettingsWindow(mock_preferences_controller, ctx=ctx)
+        qtbot.addWidget(window)
+
+        s = services
+        assert window.steam_page._gui_bridge_service is s["gui_bridge_service"]
+        assert window.steam_page._path_auto_detector is s["path_auto_detector"]
+        assert window.cache_page._servers_cache_service is s["servers_cache_service"]
+        assert window.geolocation_page._geolocation_service is s["geolocation_service"]
+        assert window.mod_page._mods_cache_service is s["mods_cache_service"]
+        assert window.validation_page._workshop_api_client is s["workshop_api_client"]
+        assert (
+            window.validation_page._steam_ownership_verifier
+            is s["steam_ownership_verifier"]
+        )
+        assert window.validation_page._async_runtime is s["async_runtime"]
+        assert window.environment_page._path_auto_detector is s["path_auto_detector"]
+        assert (
+            window.environment_page._steam_launch_options_service
+            is s["steam_launch_options_service"]
+        )
+
+    def test_mods_cache_service_is_functional_after_wiring(
+        self,
+        di_context: tuple[Any, dict[str, Any]],
+        mock_preferences_controller: MagicMock,
+        qtbot: Any,
+    ) -> None:
+        """The injected ModsCacheService works: write, read, reset, rewrite."""
+        ctx, services = di_context
+        if not QApplication.instance():
+            _ = QApplication([])
+
+        window = SettingsWindow(mock_preferences_controller, ctx=ctx)
+        qtbot.addWidget(window)
+
+        service = services["mods_cache_service"]
+        assert service.set_mod_data("12345", {"name": "Test Mod"}, ttl_seconds=3600)
+        assert service.get_mod_data("12345") is not None
+        service.reset()
+        assert service.get_mod_data("12345") is None
+        assert service.set_mod_data("99999", {"name": "Other"}, ttl_seconds=3600)
