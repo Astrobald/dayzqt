@@ -45,7 +45,7 @@ This implementation respects the MIT license requirements by:
 | `a2s_protocol_handler.py` | `A2SProtocolHandler` — low-level UDP challenge/info/rules requests |
 | `a2s_parser_service.py` | `A2SParserService` — response parsing and DayZ rules decoding |
 | `a2s_cache_service.py` | `A2SCacheService` — TTL cache for mods, server info, and offline status |
-| `a2s_data_classes.py` | `DayzMod`, `ServerInfo`, `DayzRules`, `A2SQueryResult`, `ModStatus` |
+| `core/types/a2s_data_classes.py` | `DayzMod`, `ServerInfo`, `DayzRules`, `A2SQueryResult` (data classes live in `core/types/`, not here) |
 | `a2s_query_lock.py` / `a2s_query_lock_manager.py` | Per-server query locking and dialog cache |
 
 `AsyncA2SQueryService` is a thin wrapper: it owns the UDP client, parser,
@@ -86,7 +86,11 @@ class DayzMod:
 ```
 
 *Note: This structure is inspired by dayzquery's implementation but rewritten
-for this project. Defined in `a2s_data_classes.py`.*
+for this project. Defined in `core/types/a2s_data_classes.py`.*
+
+*Note: `ModStatus` in `a2s_data_classes.py` is the server-side
+modded/vanilla flag; the mod install-status enum lives separately in
+`core/types/mod_status.py`.*
 
 ## Usage
 

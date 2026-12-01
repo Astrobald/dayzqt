@@ -131,7 +131,7 @@ invalid, the built-in theme is used as a fallback.
 | `is_dark` | yes | `true` for a dark theme, `false` for a light one. Drives the native widget palette (Fusion). |
 | `accent_color` | no | `#rrggbb` accent used for selections, focus rings **and the primary button** (same role as the OS accent in *Native* mode). |
 | `description` | no | Free text, not displayed yet — useful to document the file. |
-| `overrides` | no | Any palette color, `#rrggbb` (or `null` for colors that support it). Only the keys you list are changed; everything else inherits from the standard dark/light palette. |
+| `overrides` | no | Any palette color, `#rrggbb` (or `null` for colors that support it). Only the keys you list are changed; everything else inherits from the standard dark/light palette. Two keys are exceptions: `SERVER_LIST_FAVORITE_BG` takes an `[r, g, b, a]` list and `SERVER_LIST_FAVORITE_FG` an `[r, g, b]` list of integers 0–255 (not hex strings). |
 
 ### How `accent_color` and `overrides` interact
 

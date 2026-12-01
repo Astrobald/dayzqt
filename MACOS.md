@@ -13,7 +13,7 @@ This document explains how to run DayZQt on macOS and what functionality is supp
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd dayzqt_standalone
+cd dayzqt
 
 # Install dependencies
 pip install -r requirements.txt

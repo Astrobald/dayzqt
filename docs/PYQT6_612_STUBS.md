@@ -96,11 +96,16 @@ self.threadpool = threadpool
 
 ## Current policy
 
-- **`test` CI job**: PyQt6 unpinned — installs the latest release, so CI
-  exercises the newest runtime *and* stubs. Green on 6.12.1.
 - **`quality` CI job**: `PyQt6==6.11.0` pinned — `mypy --strict` must run
   against the validated 6.11 stubs until upstream fixes land.
+- **`test` CI job**: `PyQt6==6.11.0` pinned as well — the suite is
+  exercised against the same Qt version as the type checkers, so a stub
+  or runtime regression on 6.12.x cannot slip in through the test job.
+  Revisit this pin together with the quality one when upstream fixes
+  land.
 - **`pyproject.toml`**: `PyQt6>=6.5.0` — no constraint change needed.
+- **Local env**: `.venv` and `requirements-dev.txt` are on 6.11.0,
+  matching CI.
 
 ## Remaining work when upstream fixes the stubs
 
@@ -122,5 +127,4 @@ self.threadpool = threadpool
   checking across all modules" (November 2026)
 - PyQt mailing list, "PyQt6 v6.12.0 stubs - positional-only parameters
   missing `/`" (October 2026)
-- `docs/CI_FIXES.md` — earlier CI pinning decisions for the same class
-  of problem (quality tool drift)
+- `.github/workflows/ci.yml` — where the `PyQt6==6.11.0` pins live

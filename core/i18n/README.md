@@ -137,7 +137,7 @@ To get a clean worklist of the remaining `msgid`s — e.g. the strings added
 by the latest `make i18n` run — dump them to files:
 
 ```bash
-.venv/bin/python scripts/i18n_status.py --dump /tmp/i18n_new
+.venv/bin/python scripts/i18n/i18n_status.py --dump /tmp/i18n_new
 # -> /tmp/i18n_new/<lang>_untranslated.txt, one msgid per line
 #    (plural entries carry a " ||| PLURAL: <msgid_plural>" suffix)
 ```

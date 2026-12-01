@@ -12,7 +12,7 @@ This document explains how to run DayZQt on Windows and what functionality is su
 ```cmd
 # Clone the repository
 git clone <repository-url>
-cd dayzqt_standalone
+cd dayzqt
 
 # Install dependencies
 pip install -r requirements.txt

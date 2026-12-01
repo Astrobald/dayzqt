@@ -65,12 +65,12 @@ python main.py
 - `gui/` — PyQt6 widgets, theming and resources
 - `tests/` — pytest suite
 - `scripts/` — maintenance, packaging and audit helpers
-- `docs/` — architecture, environment variables and API references
+- `docs/` — supplemental documentation (CI/tooling notes)
 
-Common tasks are driven by the `Makefile`: `make dev-install` sets up an editable install with dev dependencies, `make run` launches the application, `make quality` runs the full check suite (black, mypy --strict, flake8, ruff, pyright), and `make test` / `make coverage` run the pytest suite (parallel, HTML coverage report). Maintenance targets cover i18n catalogs (`make i18n`, `make i18n-status`), generated docs (`make inventory`, `make update-maps`, `make update-version`) and packaging (`make pkg-local`, `make pkgbuild`, `make rpm`, `make deb`) — run `make help` for the complete list.
+Common tasks are driven by the `Makefile`: `make dev-install` sets up an editable install with dev dependencies, `make run` launches the application, `make quality` runs the full check suite (black, mypy --strict, flake8, pyright, ruff, pylint), and `make test` / `make coverage` run the pytest suite (parallel, HTML coverage report). Maintenance targets cover i18n catalogs (`make i18n`, `make i18n-status`), generated docs (`make update-maps`, `make update-version`) and packaging (`make pkg-local`, `make pkgbuild`, `make rpm`, `make deb`) — run `make help` for the complete list.
 
 See `AGENTS.md` for contributor guidelines and `PACKAGING.md` for packaging details.
-See also the [`docs/`](docs/) directory for architecture and reference documentation.
+See also the [`docs/`](docs/) directory for supplemental documentation.
 
 ## Credits
 

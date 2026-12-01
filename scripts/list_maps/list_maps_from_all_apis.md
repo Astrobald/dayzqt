@@ -16,6 +16,8 @@ The script can query 3 different APIs:
 
 ### 1. Mock classes
 
+- `MockSignals(QObject)`: minimal `QObject` stub providing the signals
+  expected by the Qt-based clients
 - `MockPreferencesController`: simulates preferences (API keys, cache
   configuration)
 - `MockBattleMetricsAPIClient`: HTTP client for BattleMetrics with Bearer

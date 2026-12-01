@@ -53,13 +53,13 @@ A comprehensive bash script for capturing, analyzing, and managing DayZQt logs w
 - `-f, --filter` : Filter logs by pattern (requires -a)
 - `-s, --stats` : Show log statistics (requires -a)
 
-### `dayz_aliases.sh` - Quick Command Aliases
+### `make_full_run_log_aliases.sh` - Quick Command Aliases
 
-Convenient aliases for common log operations. Source this file to add aliases to your shell:
+Generates bash alias lines with paths resolved on this machine.
+Append them to your shell rc file to install:
 
 ```bash
-# Source the aliases
-source scripts/dayz_aliases.sh
+./scripts/full_log/make_full_run_log_aliases.sh >> ~/.bashrc && source ~/.bashrc
 
 # Available aliases:
 dayz-run           # Quick run with log capture

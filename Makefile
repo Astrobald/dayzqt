@@ -9,7 +9,7 @@ PIP := $(PYTHON) -m pip
 PYTHON_VERSION_MIN := 3.12
 PYTHON_VERSION_OK := $(shell $(PYTHON) -c "import sys; print(sys.version_info >= tuple(map(int, '$(PYTHON_VERSION_MIN)'.split('.'))))" 2>/dev/null)
 
-.PHONY: help install dev-install run test coverage coverage-ci inventory i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality pkgbuild pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
+.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality pkgbuild pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
 
 help:
 	@echo "dayzqt Makefile"
@@ -20,7 +20,6 @@ help:
 	@echo "  make run                  Run the application from the local source"
 	@echo "  make test                 Run all tests with pytest"
 	@echo "  make coverage             Run tests with coverage report (HTML in htmlcov/)"
-	@echo "  make inventory            Generate function inventory docs"
 	@echo "  make i18n                 Extract strings and update .po/.mo catalogs"
 	@echo "  make i18n-status          Show translation coverage per locale"
 	@echo "  make i18n-translate       Export untranslated/fuzzy strings to i18n-work/*.json"
@@ -77,9 +76,6 @@ coverage-ci: check-python-version
 	@echo ""
 	@echo "Note: overall coverage is ~95%; a hard --cov-fail-under gate is"
 	@echo "a tracked project goal and is not enforced yet."
-
-inventory: check-python-version
-	$(ENV_PYTHON) scripts/function_inventory.py --root . --out docs/functions
 
 i18n: check-python-version
 	@echo "Extracting translatable strings to core/i18n/dayzqt.pot..."
