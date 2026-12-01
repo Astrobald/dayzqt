@@ -42,7 +42,7 @@ from core.async_runtime import AsyncRuntime
 from core.i18n import _, ngettext
 from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.steam_interfaces import ISteamIntegrationService
-from core.types.mod_progress import ModDownloadPhase, ModProgress
+from core.types.mod_progress import ModProgress
 from core.utils.launch_options import build_launch_options
 from core.utils.safe_logging import get_safe_logger, sanitize_error_message
 from gui.common.background_tasks import schedule_and_track
@@ -55,8 +55,8 @@ from .gui_thread_safe import marshal_to_gui_thread
 
 if TYPE_CHECKING:
     from core.interfaces.mod_interfaces import IWorkshopModDisplayService
+from .mod_download_tracker import ModDownloadTracker
 from .mod_info_manager import ModInfoManager as CentralModInfoManager
-from .progress_manager import translate_download_status
 
 logger = get_safe_logger(__name__)
 
@@ -82,17 +82,8 @@ class LaunchProgressPanel(QWidget):
         super().__init__(parent)
         self.server_name: str = ""
         self.server_address: str = ""
-        self._mod_names: dict[str, str] = {}
-        self._mod_log_phase: dict[str, str] = {}
-        self._mod_side_flags: dict[str, set[str]] = {}
-        # Per-mod download timing: (perf_counter, percent) captured when the
-        # mod's first active progress event arrives. The ETA is computed from
-        # this window so earlier mods' elapsed time does not inflate it.
-        self._mod_download_start: dict[str, tuple[float, float]] = {}
-        self._downloaded_size: int = 0
-        self._downloaded_count: int = 0
+        self._tracker = ModDownloadTracker()
         self._phase_start: float = time.perf_counter()
-        self._phase_times: dict[str, float] = {}
         self._last_log_message: str | None = None
         self._steam_integration_service = steam_integration_service
 
@@ -144,17 +135,63 @@ class LaunchProgressPanel(QWidget):
             """)
         layout.addWidget(self.log_text, 1)
 
+    # Delegates to the Qt-free ModDownloadTracker state machine. The
+    # private names are kept so existing callers and tests observe the
+    # same attributes.
+    @property
+    def _mod_names(self) -> dict[str, str]:
+        return self._tracker.names
+
+    @_mod_names.setter
+    def _mod_names(self, value: dict[str, str]) -> None:
+        self._tracker.names = value
+
+    @property
+    def _mod_log_phase(self) -> dict[str, str]:
+        return self._tracker.phases
+
+    @_mod_log_phase.setter
+    def _mod_log_phase(self, value: dict[str, str]) -> None:
+        self._tracker.phases = value
+
+    @property
+    def _mod_side_flags(self) -> dict[str, set[str]]:
+        return self._tracker.side_flags
+
+    @_mod_side_flags.setter
+    def _mod_side_flags(self, value: dict[str, set[str]]) -> None:
+        self._tracker.side_flags = value
+
+    @property
+    def _mod_download_start(self) -> dict[str, tuple[float, float]]:
+        return self._tracker.download_start
+
+    @_mod_download_start.setter
+    def _mod_download_start(self, value: dict[str, tuple[float, float]]) -> None:
+        self._tracker.download_start = value
+
+    @property
+    def _downloaded_size(self) -> int:
+        return self._tracker.downloaded_size
+
+    @_downloaded_size.setter
+    def _downloaded_size(self, value: int) -> None:
+        self._tracker.downloaded_size = value
+
+    @property
+    def _downloaded_count(self) -> int:
+        return self._tracker.downloaded_count
+
+    @_downloaded_count.setter
+    def _downloaded_count(self, value: int) -> None:
+        self._tracker.downloaded_count = value
+
     # Lifecycle
     def reset(self, server_name: str, server_address: str = "") -> None:
         """Reset the panel for a new launch preparation."""
         self.server_name = server_name
         self.server_address = server_address
-        self._mod_names = {}
-        self._mod_log_phase = {}
-        self._mod_side_flags = {}
-        self._mod_download_start = {}
-        self._downloaded_size = 0
-        self._downloaded_count = 0
+        self._tracker.reset()
         self._phase_start = time.perf_counter()
 
         self._update_header()
@@ -362,34 +399,12 @@ class LaunchProgressPanel(QWidget):
 
     @staticmethod
     def _classify_progress(progress: ModProgress) -> str:
-        """Map a typed progress event to a coarse logging category.
-
-        The phase carries the semantics; ``message`` only refines the
-        warning case (structure issues arrive as COMPLETED events with a
-        warning-sign marker).  Returns one of: ``"error"``, ``"warning"``,
-        ``"done"``, ``"active"`` or ``"other"``.
-        """
-        if progress.phase in (
-            ModDownloadPhase.FAILED,
-            ModDownloadPhase.INTEGRITY_ERROR,
-        ):
-            return "error"
-        if "\u26a0" in progress.message:
-            return "warning"
-        if progress.phase == ModDownloadPhase.COMPLETED:
-            return "done"
-        if progress.phase in (
-            ModDownloadPhase.PENDING,
-            ModDownloadPhase.INITIALIZING,
-            ModDownloadPhase.DOWNLOADING,
-            ModDownloadPhase.INSTALLING,
-        ):
-            return "active"
-        return "other"
+        """Map a typed progress event to a coarse logging category."""
+        return ModDownloadTracker.classify(progress)
 
     def _side_flags(self, mod_id: str) -> set[str]:
         """Return (creating if needed) the side-flag set for a mod."""
-        return self._mod_side_flags.setdefault(mod_id, set())
+        return self._tracker.side_flags.setdefault(mod_id, set())
 
     def _show_mod_download_progress(
         self,
@@ -400,36 +415,11 @@ class LaunchProgressPanel(QWidget):
         total_size: int,
     ) -> None:
         """P4: reflect the active mod's live download progress in the bar."""
-        value = max(0, min(progress, 100))
+        value, text = self._tracker.bar_update(
+            mod_id, mod_name, progress, current_size, total_size
+        )
         self.progress_bar.setValue(value)
-        if total_size > 0:
-            downloaded = self.format_size(current_size)
-            total = self.format_size(total_size)
-            eta_str = ""
-            # Rate is measured over the current mod's own window: the first
-            # active event fixes the baseline percent, so time spent on
-            # previous mods or non-download phases does not skew the ETA.
-            start = self._mod_download_start.get(mod_id)
-            if start is not None:
-                start_time, start_percent = start
-                elapsed = time.perf_counter() - start_time
-                percent_delta = value - start_percent
-                if elapsed > 0.5 and percent_delta > 0 and value < 100:
-                    pct_per_sec = percent_delta / elapsed
-                    remaining_secs = (100 - value) / pct_per_sec
-                    if remaining_secs < 60:
-                        eta_str = _(" · ~{}s left").format(int(remaining_secs))
-                    else:
-                        eta_str = _(" · ~{}m {}s left").format(
-                            int(remaining_secs // 60), int(remaining_secs % 60)
-                        )
-            self._set_progress_text(
-                _("\U0001f4e5 {} {}/{} · {}%{}").format(
-                    mod_name, downloaded, total, value, eta_str
-                )
-            )
-        else:
-            self._set_progress_text(_("\U0001f4e5 {} · {}%").format(mod_name, value))
+        self._set_progress_text(text)
 
     async def update_mod_progress(self, progress: ModProgress) -> None:
         """Log significant mod progress events using a per-mod state machine.
@@ -438,78 +428,12 @@ class LaunchProgressPanel(QWidget):
         logged exactly once on start and once on completion regardless of
         the intermediate phases it goes through.
         """
-        mod_name = self._mod_names.setdefault(
-            progress.mod_id, _("Mod {}").format(progress.mod_id)
-        )
-        category = self._classify_progress(progress)
-        flags = self._side_flags(progress.mod_id)
-
-        if category == "error":
-            if "error" not in flags:
-                self._append_log(
-                    _("\u274c Error with {}: {}").format(
-                        mod_name, translate_download_status(progress.status)
-                    )
-                )
-                flags.add("error")
-            return
-
-        if category == "warning":
-            if "warning" not in flags:
-                self._append_log(
-                    _("\u26a0\ufe0f Warning for {}: {}").format(
-                        mod_name, translate_download_status(progress.status)
-                    )
-                )
-                flags.add("warning")
-            return
-
-        phase = self._mod_log_phase.get(progress.mod_id)
-
-        if category == "done":
-            if phase != "finished":
-                size_str = (
-                    self.format_size(progress.total) if progress.total > 0 else ""
-                )
-                suffix = f" ({size_str})" if size_str else ""
-                self._append_log(_("\u2705 Completed: {}{}").format(mod_name, suffix))
-                if phase == "started":
-                    self._downloaded_count += 1
-                    if progress.total > 0:
-                        self._downloaded_size += progress.total
-                self._mod_log_phase[progress.mod_id] = "finished"
-            return
-
-        if category == "active":
-            if phase is None:
-                size_str = (
-                    self.format_size(progress.total)
-                    if progress.total > 0
-                    else _("Unknown size")
-                )
-                self._append_log(_("\u2b07\ufe0f {} ({})").format(mod_name, size_str))
-                self._mod_log_phase[progress.mod_id] = "started"
-                self._mod_download_start[progress.mod_id] = (
-                    time.perf_counter(),
-                    progress.percent,
-                )
-            else:
-                # PENDING/INITIALIZING events fix the baseline at 0% while
-                # the mod still waits in queue; rebase the window the first
-                # time real progress arrives so wait time is not counted.
-                start = self._mod_download_start.get(progress.mod_id)
-                if start is not None and not start[1] and progress.percent > 0:
-                    self._mod_download_start[progress.mod_id] = (
-                        time.perf_counter(),
-                        progress.percent,
-                    )
-            self._show_mod_download_progress(
-                progress.mod_id,
-                mod_name,
-                progress.percent,
-                progress.downloaded,
-                progress.total,
-            )
+        update = self._tracker.process(progress)
+        for line in update.log_lines:
+            self._append_log(line)
+        if update.bar_value is not None:
+            self.progress_bar.setValue(update.bar_value)
+            self._set_progress_text(update.bar_text or "")
 
     def show_launch_summary(
         self,

@@ -15,10 +15,10 @@ from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QMessageBox
 
 from core.i18n import _, ngettext
+from core.types.mod_download_status import translate_download_status
 from core.types.mod_operation_result import ModOperationResult
 from core.utils.safe_logging import get_safe_logger
 from gui.common.gui_thread_safe import single_shot
-from gui.common.progress_manager import translate_download_status
 from gui.common.toast_notification import ToastLevel, show_toast
 from gui.theme.colors import current_palette
 

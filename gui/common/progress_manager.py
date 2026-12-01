@@ -14,40 +14,8 @@ from PyQt6.QtCore import QObject
 from PyQt6.QtWidgets import QProgressBar, QPushButton
 
 from core.i18n import _
-from core.types.mod_download_status import ModDownloadStatus
 from core.utils.cancellation import CancellationToken
 from core.utils.safe_logging import get_safe_logger
-
-
-def translate_download_status(status: str) -> str:
-    """Translate a canonical mod download status for display.
-
-    ``ModDownloadStatus`` labels are English msgids defined in core for
-    logic matching; this maps them to the active locale. Custom progress
-    messages (free-form ``ModProgress.message`` text) pass through
-    unchanged.
-
-    Args:
-        status: Status string emitted by the download subsystem.
-
-    Returns:
-        The translated label, or ``status`` itself when it is not a
-        canonical download status.
-
-    """
-    translations = {
-        ModDownloadStatus.PENDING: _("Pending"),
-        ModDownloadStatus.INITIALIZING: _("Initializing Steam download..."),
-        ModDownloadStatus.WAITING_FOR_STEAM: _("Waiting for Steam..."),
-        ModDownloadStatus.VERIFYING_FILES: _("Steam is verifying installed files..."),
-        ModDownloadStatus.DOWNLOADING: _("Downloading"),
-        ModDownloadStatus.INSTALLING: _("Installing..."),
-        ModDownloadStatus.COMPLETED: _("Completed"),
-        ModDownloadStatus.FAILED: _("Download failed"),
-        ModDownloadStatus.INTEGRITY_ERROR: _("Integrity Error"),
-        ModDownloadStatus.STRUCTURE_WARNING: _("Structure issues"),
-    }
-    return translations.get(status, status)
 
 
 class ProgressManager(QObject):
