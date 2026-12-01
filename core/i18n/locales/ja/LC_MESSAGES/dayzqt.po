@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 22:19+0100\n"
+"POT-Creation-Date: 2026-12-01 22:46+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -24,8 +24,8 @@ msgstr "DayZ の所有権確認に失敗しました: ownership_verifier が利�
 
 #: core/controllers/mod_management_controller.py:228
 #: core/controllers/mod_management_controller.py:368
-#: gui/main/main_window_operations/acf_management_handler.py:500
-#: gui/main/main_window_operations/acf_management_handler.py:587
+#: gui/main/main_window_operations/acf_management_handler.py:123
+#: gui/main/main_window_operations/acf_removal_state.py:485
 #: gui/main/settings/cache_settings_page.py:375
 #: gui/server_browser/server_mods_list_widget/main.py:611
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:482
@@ -99,7 +99,7 @@ msgstr "ゲームを起動しました"
 
 #: core/services/infra/game_launch_service.py:276
 #: core/services/infra/game_launch_service.py:324
-#: gui/common/launch_progress_panel.py:786
+#: gui/common/launch_progress_panel.py:710
 msgid "❌ Launch failed"
 msgstr "❌ 起動に失敗しました"
 
@@ -473,24 +473,65 @@ msgstr "⚠️ MOD {} が完了しませんでした - 再試行します"
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ MOD {}: {:.0f} 分後に Steam が応答しませんでした - 中止します"
 
-#: core/services/mods/download/download_monitor_service.py:1056
+#: core/services/mods/download/download_monitor_service.py:1057
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Steam ダウンロードエラー: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1094
+#: core/services/mods/download/download_monitor_service.py:1095
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "MOD {}: Steam がダウンロードリクエストを確認していません"
 
-#: core/services/mods/download/download_monitor_service.py:1105
+#: core/services/mods/download/download_monitor_service.py:1106
 msgid "Steam postponed the next workshop update"
 msgstr "Steam が次のワークショップ更新を延期しました"
 
-#: core/services/mods/download/download_monitor_service.py:1281
+#: core/services/mods/download/download_monitor_service.py:1282
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "MOD {}: 残り約 {}分{}秒"
+
+#: core/types/mod_download_status.py:80
+msgid "Pending"
+msgstr "保留中"
+
+#: core/types/mod_download_status.py:81
+msgid "Initializing Steam download..."
+msgstr "Steam ダウンロードを初期化しています..."
+
+#: core/types/mod_download_status.py:82
+msgid "Waiting for Steam..."
+msgstr "Steam を待機中"
+
+#: core/types/mod_download_status.py:83
+msgid "Steam is verifying installed files..."
+msgstr "Steam がインストール済みファイルを確認しています..."
+
+#: core/types/mod_download_status.py:84
+msgid "Downloading"
+msgstr "ダウンロード中..."
+
+#: core/types/mod_download_status.py:85
+msgid "Installing..."
+msgstr "インストール中"
+
+#: core/types/mod_download_status.py:86
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:306
+msgid "Completed"
+msgstr "完了"
+
+#: core/types/mod_download_status.py:87
+msgid "Download failed"
+msgstr "ダウンロードに失敗しました"
+
+#: core/types/mod_download_status.py:88
+msgid "Integrity Error"
+msgstr "整合エラー"
+
+#: core/types/mod_download_status.py:89
+msgid "Structure issues"
+msgstr "構造問題"
 
 #: core/utils/global_excepthook.py:171
 msgid "DayZQt — Unexpected error"
@@ -608,19 +649,19 @@ msgid "Resume"
 msgstr "再開"
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:352 gui/main/system_menu.py:42
+#: gui/main/main_window.py:357 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "最小化"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/main/main_window.py:354 gui/main/system_menu.py:47
+#: gui/main/main_window.py:359 gui/main/system_menu.py:47
 #: gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "最大化"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:484
-#: gui/main/main_window.py:356 gui/main/system_menu.py:57
+#: gui/main/main_window.py:361 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "閉じる"
 
@@ -727,120 +768,120 @@ msgstr "起動パラメータを利用できません。"
 msgid "Launch failed: {}"
 msgstr "起動に失敗しました: {}"
 
-#: gui/common/launch_progress_panel.py:117
+#: gui/common/launch_progress_panel.py:108
 msgid "🚀 Launching..."
 msgstr "🚀 起動中..."
 
-#: gui/common/launch_progress_panel.py:133
-#: gui/common/launch_progress_panel.py:163
+#: gui/common/launch_progress_panel.py:124
+#: gui/common/launch_progress_panel.py:200
 msgid "🔄 Initializing launch process..."
 msgstr "🔄 起動処理を初期化中..."
 
-#: gui/common/launch_progress_panel.py:166
+#: gui/common/launch_progress_panel.py:203
 msgid "🚀 Launch process started..."
 msgstr "🚀 起動処理を開始しました..."
 
-#: gui/common/launch_progress_panel.py:168
+#: gui/common/launch_progress_panel.py:205
 #, python-brace-format
 msgid "🏷️ Server: {}"
 msgstr "🏷️ サーバー: {}"
 
-#: gui/common/launch_progress_panel.py:170
+#: gui/common/launch_progress_panel.py:207
 #, python-brace-format
 msgid "🌐 Target: {}"
 msgstr "🌐 接続先: {}"
 
-#: gui/common/launch_progress_panel.py:172
+#: gui/common/launch_progress_panel.py:209
 #, python-brace-format
 msgid "🖥️ {} · Python {}"
 msgstr "🖥️ {} · Python {}"
 
-#: gui/common/launch_progress_panel.py:179
+#: gui/common/launch_progress_panel.py:216
 msgid "server"
 msgstr "サーバー"
 
-#: gui/common/launch_progress_panel.py:180
+#: gui/common/launch_progress_panel.py:217
 #, python-brace-format
 msgid "🚀 {}"
 msgstr "🚀 {}"
 
-#: gui/common/launch_progress_panel.py:210
+#: gui/common/launch_progress_panel.py:247
 msgid "⚠️ Steam check could not be scheduled (backend busy)."
 msgstr "⚠️ Steamチェックをスケジュールできませんでした（バックエンドがビジーです）。"
 
-#: gui/common/launch_progress_panel.py:217
+#: gui/common/launch_progress_panel.py:254
 msgid "⚠️ Steam check could not be submitted to runtime."
 msgstr "⚠️ Steamチェックをランタイムに送信できませんでした。"
 
-#: gui/common/launch_progress_panel.py:233
+#: gui/common/launch_progress_panel.py:270
 msgid ""
 "⚠️ Steam check could not be started. Launch may fail if Steam is not "
 "running."
 msgstr "⚠️ Steamチェックを開始できませんでした。Steamが実行されていない場合、起動に失敗する可能性があります。"
 
-#: gui/common/launch_progress_panel.py:246
-#: gui/common/launch_progress_panel.py:813
+#: gui/common/launch_progress_panel.py:283
+#: gui/common/launch_progress_panel.py:737
 msgid "running"
 msgstr "実行中"
 
-#: gui/common/launch_progress_panel.py:247
-#: gui/common/launch_progress_panel.py:814
+#: gui/common/launch_progress_panel.py:284
+#: gui/common/launch_progress_panel.py:738
 msgid "connected"
 msgstr "接続中"
 
-#: gui/common/launch_progress_panel.py:247
-#: gui/common/launch_progress_panel.py:814
+#: gui/common/launch_progress_panel.py:284
+#: gui/common/launch_progress_panel.py:738
 msgid "not connected"
 msgstr "未接続"
 
-#: gui/common/launch_progress_panel.py:249
-#: gui/common/launch_progress_panel.py:816
+#: gui/common/launch_progress_panel.py:286
+#: gui/common/launch_progress_panel.py:740
 #, python-brace-format
 msgid "🔌 Steam client status: {}, {}"
 msgstr "🔌 Steam クライアント状態: {}, {}"
 
-#: gui/common/launch_progress_panel.py:253
-#: gui/common/launch_progress_panel.py:820
+#: gui/common/launch_progress_panel.py:290
+#: gui/common/launch_progress_panel.py:744
 msgid "✅ Steam client is active, ready to launch."
 msgstr "✅ Steam クライアントはアクティブです。起動準備完了。"
 
-#: gui/common/launch_progress_panel.py:255
-#: gui/common/launch_progress_panel.py:804
+#: gui/common/launch_progress_panel.py:292
+#: gui/common/launch_progress_panel.py:728
 msgid "⏳ Steam client not running, launching..."
 msgstr "⏳ Steam クライアントが起動していません。起動中..."
 
-#: gui/common/launch_progress_panel.py:260
+#: gui/common/launch_progress_panel.py:297
 msgid "✅ Steam client started successfully."
 msgstr "✅ Steam クライアントを正常に起動しました。"
 
-#: gui/common/launch_progress_panel.py:263
+#: gui/common/launch_progress_panel.py:300
 msgid "⚠️ Steam client could not be started."
 msgstr "⚠️ Steam クライアントを起動できませんでした。"
 
-#: gui/common/launch_progress_panel.py:267
-#: gui/common/launch_progress_panel.py:827
+#: gui/common/launch_progress_panel.py:304
+#: gui/common/launch_progress_panel.py:751
 #, python-brace-format
 msgid "⚠️ Could not check Steam status: {}"
 msgstr "⚠️ Steam の状態を確認できませんでした: {}"
 
-#: gui/common/launch_progress_panel.py:293
+#: gui/common/launch_progress_panel.py:330
 #, python-brace-format
 msgid "{} {} · {}%"
 msgstr "{} {} · {}%"
 
-#: gui/common/launch_progress_panel.py:330
+#: gui/common/launch_progress_panel.py:367
 #, python-brace-format
 msgid "📥 {} to install: {}"
 msgstr "📥 インストール予定 {}: {}"
 
-#: gui/common/launch_progress_panel.py:339
+#: gui/common/launch_progress_panel.py:376
 #, python-brace-format
 msgid "🔄 {} to update: {}"
 msgstr "🔄 更新予定 {}: {}"
 
-#: gui/common/launch_progress_panel.py:349
-#: gui/common/launch_progress_panel.py:442
-#: gui/common/launch_progress_panel.py:730 gui/common/mod_info_manager.py:277
+#: gui/common/launch_progress_panel.py:386
+#: gui/common/launch_progress_panel.py:654
+#: gui/common/mod_download_tracker.py:106 gui/common/mod_info_manager.py:277
 #: gui/server_browser/server_mods_list_widget/main.py:584
 #: gui/server_browser/server_mods_list_widget/mod_table.py:376
 #: gui/server_browser/server_mods_list_widget/mod_table.py:398
@@ -850,223 +891,223 @@ msgstr "🔄 更新予定 {}: {}"
 msgid "Mod {}"
 msgstr "MOD {}"
 
-#: gui/common/launch_progress_panel.py:421
-#, python-brace-format
-msgid " · ~{}s left"
-msgstr " · 残り約{}秒"
-
-#: gui/common/launch_progress_panel.py:423
-#, python-brace-format
-msgid " · ~{}m {}s left"
-msgstr " · 残り約{}分{}秒"
-
-#: gui/common/launch_progress_panel.py:427
-#, python-brace-format
-msgid "📥 {} {}/{} · {}%{}"
-msgstr "📥 {} {}/{} · {}%{}"
-
-#: gui/common/launch_progress_panel.py:432
-#, python-brace-format
-msgid "📥 {} · {}%"
-msgstr "📥 {} · {}%"
-
 #: gui/common/launch_progress_panel.py:450
-#, python-brace-format
-msgid "❌ Error with {}: {}"
-msgstr "❌ {} でエラー: {}"
-
-#: gui/common/launch_progress_panel.py:460
-#, python-brace-format
-msgid "⚠️ Warning for {}: {}"
-msgstr "⚠️ {} の警告: {}"
-
-#: gui/common/launch_progress_panel.py:475
-#, python-brace-format
-msgid "✅ Completed: {}{}"
-msgstr "✅ 完了: {}{}"
-
-#: gui/common/launch_progress_panel.py:488
-msgid "Unknown size"
-msgstr "サイズ不明"
-
-#: gui/common/launch_progress_panel.py:490
-#, python-brace-format
-msgid "⬇️ {} ({})"
-msgstr "⬇️ {} ({})"
-
-#: gui/common/launch_progress_panel.py:526
 msgid "📦 Vanilla (no mods required)"
 msgstr "📦 バニラ (MOD 不要)"
 
-#: gui/common/launch_progress_panel.py:530
+#: gui/common/launch_progress_panel.py:454
 #, python-format
 msgid "📦 %d mod"
 msgid_plural "📦 %d mods"
 msgstr[0] "📦 %d 個の MOD"
 
-#: gui/common/launch_progress_panel.py:533
+#: gui/common/launch_progress_panel.py:457
 #, python-brace-format
 msgid "on {}"
 msgstr "{} で"
 
-#: gui/common/launch_progress_panel.py:535
+#: gui/common/launch_progress_panel.py:459
 #, python-brace-format
 msgid "✅ {} up to date"
 msgstr "✅ {} は最新です"
 
-#: gui/common/launch_progress_panel.py:537
+#: gui/common/launch_progress_panel.py:461
 #, python-brace-format
 msgid "✅ {} installed"
 msgstr "✅ {} インストール済み"
 
-#: gui/common/launch_progress_panel.py:540
+#: gui/common/launch_progress_panel.py:464
 #, python-brace-format
 msgid "🔄 {} downloaded ({})"
 msgstr "🔄 {} ダウンロード済み ({})"
 
-#: gui/common/launch_progress_panel.py:546
+#: gui/common/launch_progress_panel.py:470
 #, python-brace-format
 msgid "⬇️ {} new"
 msgstr "⬇️ {} 新規"
 
-#: gui/common/launch_progress_panel.py:570
+#: gui/common/launch_progress_panel.py:494
 #, python-brace-format
 msgid "⚙️ Options: {}"
 msgstr "⚙️ オプション: {}"
 
-#: gui/common/launch_progress_panel.py:576
+#: gui/common/launch_progress_panel.py:500
 #, python-brace-format
 msgid "👤 Player: {}"
 msgstr "👤 プレイヤー: {}"
 
-#: gui/common/launch_progress_panel.py:593
+#: gui/common/launch_progress_panel.py:517
 #, python-brace-format
 msgid "⚡ Performance: {}"
 msgstr "⚡ パフォーマンス: {}"
 
-#: gui/common/launch_progress_panel.py:599
+#: gui/common/launch_progress_panel.py:523
 #, python-brace-format
 msgid "🔧 Extra params: {}"
 msgstr "🔧 追加パラメータ: {}"
 
-#: gui/common/launch_progress_panel.py:606
+#: gui/common/launch_progress_panel.py:530
 #, python-brace-format
 msgid "🎵 PipeWire low latency: {} samples"
 msgstr "🎵 PipeWire 低遅延: {} サンプル"
 
-#: gui/common/launch_progress_panel.py:617
+#: gui/common/launch_progress_panel.py:541
 #, python-brace-format
 msgid "🌐 Steam Launch Options: {}"
 msgstr "🌐 Steam 起動オプション: {}"
 
-#: gui/common/launch_progress_panel.py:645
+#: gui/common/launch_progress_panel.py:569
 #, python-brace-format
 msgid "🔧 steam -applaunch {}{}{}{}"
 msgstr "🔧 steam -applaunch {}{}{}{}"
 
-#: gui/common/launch_progress_panel.py:664
+#: gui/common/launch_progress_panel.py:588
 #, python-format
 msgid "📊 Downloaded: %d mod"
 msgid_plural "📊 Downloaded: %d mods"
 msgstr[0] "📊 ダウンロード済み: %d 個の MOD"
 
-#: gui/common/launch_progress_panel.py:682
+#: gui/common/launch_progress_panel.py:606
 #, python-format
 msgid "❌ %d mod with errors"
 msgid_plural "❌ %d mods with errors"
 msgstr[0] "❌ エラーのある MOD: %d 個"
 
-#: gui/common/launch_progress_panel.py:691
+#: gui/common/launch_progress_panel.py:615
 #, python-format
 msgid "⚠️ %d mod with warnings"
 msgid_plural "⚠️ %d mods with warnings"
 msgstr[0] "⚠️ 警告のある MOD: %d 個"
 
-#: gui/common/launch_progress_panel.py:709
+#: gui/common/launch_progress_panel.py:633
 #, python-brace-format
 msgid "📋 Mod summary: {} completed, {} in progress, {} pending"
 msgstr "📋 MOD サマリー: 完了 {}、進行中 {}、保留 {}"
 
-#: gui/common/launch_progress_panel.py:717
+#: gui/common/launch_progress_panel.py:641
 msgid "✅ Ready to connect"
 msgstr "✅ 接続準備完了"
 
-#: gui/common/launch_progress_panel.py:719
+#: gui/common/launch_progress_panel.py:643
 #, python-brace-format
 msgid "✅ Preparation completed in {}. Ready to connect!"
 msgstr "✅ {} で準備完了。接続できます！"
 
-#: gui/common/launch_progress_panel.py:742
-#: gui/common/launch_progress_panel.py:748
-#: gui/common/launch_progress_panel.py:754
+#: gui/common/launch_progress_panel.py:666
+#: gui/common/launch_progress_panel.py:672
+#: gui/common/launch_progress_panel.py:678
 #, python-brace-format
 msgid " ... (+{} more)"
 msgstr " ... (他{}件)"
 
-#: gui/common/launch_progress_panel.py:743
+#: gui/common/launch_progress_panel.py:667
 #, python-brace-format
 msgid "✅ Installed: {}"
 msgstr "✅ インストール済み: {}"
 
-#: gui/common/launch_progress_panel.py:749
+#: gui/common/launch_progress_panel.py:673
 #, python-brace-format
 msgid "⬇️ In progress: {}"
 msgstr "⬇️ 進行中: {}"
 
-#: gui/common/launch_progress_panel.py:755
+#: gui/common/launch_progress_panel.py:679
 #, python-brace-format
 msgid "⏳ Pending: {}"
 msgstr "⏳ 保留中: {}"
 
-#: gui/common/launch_progress_panel.py:760
+#: gui/common/launch_progress_panel.py:684
 msgid "🎮 Game launched"
 msgstr "🎮 ゲームを起動しました"
 
-#: gui/common/launch_progress_panel.py:761
+#: gui/common/launch_progress_panel.py:685
 msgid "✅ Game launched successfully."
 msgstr "✅ ゲームを正常に起動しました。"
 
-#: gui/common/launch_progress_panel.py:767
+#: gui/common/launch_progress_panel.py:691
 msgid "❌ Launch Failed"
 msgstr "❌ 起動失敗"
 
-#: gui/common/launch_progress_panel.py:775
+#: gui/common/launch_progress_panel.py:699
 msgid "❌ Prerequisites failed"
 msgstr "❌ 前提条件チェックに失敗"
 
-#: gui/common/launch_progress_panel.py:779
+#: gui/common/launch_progress_panel.py:703
 msgid "❌ Mod preparation failed"
 msgstr "❌ MOD 準備に失敗"
 
-#: gui/common/launch_progress_panel.py:784
+#: gui/common/launch_progress_panel.py:708
 msgid "❌ Game launch failed"
 msgstr "❌ ゲーム起動に失敗"
 
-#: gui/common/launch_progress_panel.py:813
+#: gui/common/launch_progress_panel.py:737
 msgid "not running"
 msgstr "停止中"
 
-#: gui/common/launch_progress_panel.py:822
+#: gui/common/launch_progress_panel.py:746
 msgid "⚠️ Steam client could not be started"
 msgstr "⚠️ Steam クライアントを起動できませんでした"
 
-#: gui/common/launch_progress_panel.py:833
+#: gui/common/launch_progress_panel.py:757
 msgid "🚀 Launching game and connecting to server..."
 msgstr "🚀 ゲームを起動してサーバーに接続中..."
 
-#: gui/common/launch_progress_panel.py:839
+#: gui/common/launch_progress_panel.py:763
 msgid "⚠️ Steam status check could not be scheduled."
 msgstr "⚠️ Steamステータスチェックをスケジュールできませんでした。"
 
-#: gui/common/launch_progress_panel.py:846
+#: gui/common/launch_progress_panel.py:770
 msgid ""
 "⚠️ Steam status check could not be submitted. Launch may proceed without "
 "Steam verification."
 msgstr "⚠️ Steamステータスチェックを送信できませんでした。Steam検証なしで起動が続行される場合があります。"
 
-#: gui/common/launch_progress_panel.py:858
+#: gui/common/launch_progress_panel.py:782
 msgid "⚠️ Steam status check could not be started."
 msgstr "⚠️ Steamステータスチェックを開始できませんでした。"
+
+#: gui/common/mod_download_tracker.py:115
+#, python-brace-format
+msgid "❌ Error with {}: {}"
+msgstr "❌ {} でエラー: {}"
+
+#: gui/common/mod_download_tracker.py:125
+#, python-brace-format
+msgid "⚠️ Warning for {}: {}"
+msgstr "⚠️ {} の警告: {}"
+
+#: gui/common/mod_download_tracker.py:143
+#, python-brace-format
+msgid "✅ Completed: {}{}"
+msgstr "✅ 完了: {}{}"
+
+#: gui/common/mod_download_tracker.py:157
+msgid "Unknown size"
+msgstr "サイズ不明"
+
+#: gui/common/mod_download_tracker.py:160
+#, python-brace-format
+msgid "⬇️ {} ({})"
+msgstr "⬇️ {} ({})"
+
+#: gui/common/mod_download_tracker.py:224
+#, python-brace-format
+msgid " · ~{}s left"
+msgstr " · 残り約{}秒"
+
+#: gui/common/mod_download_tracker.py:226
+#, python-brace-format
+msgid " · ~{}m {}s left"
+msgstr " · 残り約{}分{}秒"
+
+#: gui/common/mod_download_tracker.py:229
+#, python-brace-format
+msgid "📥 {} {}/{} · {}%{}"
+msgstr "📥 {} {}/{} · {}%{}"
+
+#: gui/common/mod_download_tracker.py:233
+#, python-brace-format
+msgid "📥 {} · {}%"
+msgstr "📥 {} · {}%"
 
 #: gui/common/mod_info_manager.py:588
 msgid "✗ Not Installed"
@@ -1129,48 +1170,7 @@ msgstr "パスワードを表示"
 msgid "Hide password"
 msgstr "パスワードを非表示"
 
-#: gui/common/progress_manager.py:39
-msgid "Pending"
-msgstr "保留中"
-
-#: gui/common/progress_manager.py:40
-msgid "Initializing Steam download..."
-msgstr "Steam ダウンロードを初期化しています..."
-
-#: gui/common/progress_manager.py:41
-msgid "Waiting for Steam..."
-msgstr "Steam を待機中"
-
-#: gui/common/progress_manager.py:42
-msgid "Steam is verifying installed files..."
-msgstr "Steam がインストール済みファイルを確認しています..."
-
-#: gui/common/progress_manager.py:43
-msgid "Downloading"
-msgstr "ダウンロード中..."
-
-#: gui/common/progress_manager.py:44
-msgid "Installing..."
-msgstr "インストール中"
-
-#: gui/common/progress_manager.py:45
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:306
-msgid "Completed"
-msgstr "完了"
-
-#: gui/common/progress_manager.py:46
-msgid "Download failed"
-msgstr "ダウンロードに失敗しました"
-
-#: gui/common/progress_manager.py:47
-msgid "Integrity Error"
-msgstr "整合エラー"
-
-#: gui/common/progress_manager.py:48
-msgid "Structure issues"
-msgstr "構造問題"
-
-#: gui/common/progress_manager.py:107
+#: gui/common/progress_manager.py:75
 msgid "Starting download..."
 msgstr "ダウンロードを開始中..."
 
@@ -1507,26 +1507,26 @@ msgstr ""
 "DayZ パス:\n"
 "  {}"
 
-#: gui/main/main_window.py:508
+#: gui/main/main_window.py:513
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
 msgstr "⚠ Steam サービスに接続できません - ゲーム起動と MOD ダウンロードは無効です。インターネット接続を確認してください。"
 
-#: gui/main/main_window.py:528
+#: gui/main/main_window.py:533
 msgid "Loading server browser..."
 msgstr "サーバーブラウザを読み込み中..."
 
-#: gui/main/main_window.py:530
+#: gui/main/main_window.py:535
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "サーバーブラウザ"
 
-#: gui/main/main_window.py:608
+#: gui/main/main_window.py:613
 msgid "Refreshing servers..."
 msgstr "サーバーを更新中..."
 
-#: gui/main/main_window.py:880
+#: gui/main/main_window.py:858
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1536,23 +1536,23 @@ msgid ""
 "server</td></tr></table>"
 msgstr "<b>キーボードショートカット</b><br><br><table><tr><td><b>F11</b></td><td>全画面の切り替え</td></tr><tr><td><b>Ctrl+M</b></td><td>ウィンドウの最小化</td></tr><tr><td><b>Esc</b></td><td>全画面の終了</td></tr><tr><td><b>Ctrl+Q</b></td><td>アプリケーションの終了</td></tr><tr><td><b>ダブルクリック</b></td><td>サーバーを起動</td></tr></table>"
 
-#: gui/main/main_window.py:893
+#: gui/main/main_window.py:871
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
 
-#: gui/main/main_window.py:909 gui/main/main_window_components/menu_bar.py:344
+#: gui/main/main_window.py:887 gui/main/main_window_components/menu_bar.py:344
 msgid "Save Diagnostic Report"
 msgstr "診断レポートを保存"
 
-#: gui/main/main_window.py:914
+#: gui/main/main_window.py:892
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON ファイル (*.json);;すべてのファイル (*)"
 
-#: gui/main/main_window.py:927
+#: gui/main/main_window.py:905
 msgid "Diagnostic Report Saved"
 msgstr "診断レポートを保存しました"
 
-#: gui/main/main_window.py:928
+#: gui/main/main_window.py:906
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1561,68 +1561,68 @@ msgstr ""
 "診断レポートを保存しました:\n"
 "{}"
 
-#: gui/main/main_window.py:935
+#: gui/main/main_window.py:913
 msgid "Diagnostic Report Failed"
 msgstr "診断レポートの保存に失敗"
 
-#: gui/main/main_window.py:936
+#: gui/main/main_window.py:914
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "診断レポートの生成に失敗しました。詳細はログを確認してください。"
 
 #: gui/main/main_window_components/menu_bar.py:151
-#: gui/main/settings_window.py:226
+#: gui/main/settings_window.py:229
 msgid "Settings"
 msgstr "設定"
 
-#: gui/main/settings_window.py:363 gui/main/settings_window.py:459
+#: gui/main/settings_window.py:366 gui/main/settings_window.py:462
 msgid "General"
 msgstr "一般"
 
-#: gui/main/settings_window.py:364 gui/main/settings_window.py:460
+#: gui/main/settings_window.py:367 gui/main/settings_window.py:463
 msgid "APIs"
 msgstr "API"
 
-#: gui/main/settings_window.py:365 gui/main/settings_window.py:461
+#: gui/main/settings_window.py:368 gui/main/settings_window.py:464
 #: gui/server_browser/server_mods_list_widget/workshop_flow.py:83
 msgid "Steam"
 msgstr "Steam"
 
-#: gui/main/settings_window.py:366 gui/main/settings_window.py:462
+#: gui/main/settings_window.py:369 gui/main/settings_window.py:465
 #: gui/server_browser/server_tooltip.py:106
 msgid "Environment"
 msgstr "環境"
 
-#: gui/main/settings_window.py:367 gui/main/settings_window.py:463
+#: gui/main/settings_window.py:370 gui/main/settings_window.py:466
 msgid "Network"
 msgstr "ネットワーク"
 
-#: gui/main/settings_window.py:368 gui/main/settings_window.py:464
+#: gui/main/settings_window.py:371 gui/main/settings_window.py:467
 msgid "Cache"
 msgstr "キャッシュ"
 
-#: gui/main/settings_window.py:369 gui/main/settings_window.py:465
+#: gui/main/settings_window.py:372 gui/main/settings_window.py:468
 msgid "Geolocation"
 msgstr "ジオロケーション"
 
-#: gui/main/settings_window.py:370 gui/main/settings_window.py:466
+#: gui/main/settings_window.py:373 gui/main/settings_window.py:469
 #: gui/server_browser/server_table_model.py:174
 #: gui/server_browser/server_tooltip.py:111
 msgid "Mods"
 msgstr "MOD"
 
-#: gui/main/settings_window.py:371 gui/main/settings_window.py:467
+#: gui/main/settings_window.py:374 gui/main/settings_window.py:470
 msgid "Validation"
 msgstr "検証"
 
-#: gui/main/settings_window.py:408
+#: gui/main/settings_window.py:411
 msgid "Filter categories…"
 msgstr "カテゴリをフィルター…"
 
-#: gui/main/settings_window.py:429 gui/main/settings_window.py:591
+#: gui/main/settings_window.py:432 gui/main/settings_window.py:594
 msgid "Reset to Defaults"
 msgstr "デフォルトにリセット"
 
-#: gui/main/settings_window.py:432
+#: gui/main/settings_window.py:435
 msgid ""
 "Reset all settings to their default values.\n"
 "This will restore the application to its initial configuration.\n"
@@ -1632,24 +1632,24 @@ msgstr ""
 "アプリケーションを初期構成に戻します。\n"
 "問題が発生している場合やクリーンな状態で始めたい場合に使用してください。"
 
-#: gui/main/settings/steam_settings_page.py:382 gui/main/settings_window.py:526
+#: gui/main/settings/steam_settings_page.py:382 gui/main/settings_window.py:529
 msgid "Invalid Steam ID"
 msgstr "Steam ID が無効です"
 
 #: gui/main/settings/steam_settings_page.py:384
-#: gui/main/settings/steam_settings_page.py:422 gui/main/settings_window.py:527
+#: gui/main/settings/steam_settings_page.py:422 gui/main/settings_window.py:530
 msgid "Steam ID must be a 17-digit number starting with 7656119."
 msgstr "Steam ID は 7656119 で始まる 17 桁の数字である必要があります。"
 
-#: gui/main/settings_window.py:546
+#: gui/main/settings_window.py:549
 msgid "Invalid Settings"
 msgstr "設定が無効です"
 
-#: gui/main/settings_window.py:573
+#: gui/main/settings_window.py:576
 msgid "Settings saved."
 msgstr "設定を保存しました。"
 
-#: gui/main/settings_window.py:593
+#: gui/main/settings_window.py:596
 msgid ""
 "This will reset ALL settings to their default values.\n"
 "\n"
@@ -1673,7 +1673,7 @@ msgstr ""
 "\n"
 "続行してもよろしいですか?"
 
-#: gui/main/settings_window.py:619
+#: gui/main/settings_window.py:622
 msgid ""
 "Settings have been reset to their default values. Click Save to apply "
 "them."
@@ -1814,7 +1814,7 @@ msgstr ""
 "• ディスク容量の解放に役立ちます"
 
 #: gui/main/main_window_components/menu_bar.py:231
-#: gui/main/main_window_operations/acf_management_handler.py:605
+#: gui/main/main_window_operations/acf_management_handler.py:141
 msgid "Remove ACF Entry"
 msgstr "ACF エントリを削除"
 
@@ -2198,62 +2198,37 @@ msgstr "処理中..."
 msgid "Console"
 msgstr "コンソール"
 
-#: gui/main/main_window_operations/acf_management_handler.py:91
-#: gui/main/main_window_operations/cleanup_fetch_state.py:76
-#: gui/main/main_window_operations/cleanup_fetch_state.py:132
-#: gui/main/main_window_operations/cleanup_fetch_state.py:183
-#, python-brace-format
-msgid "AsyncRuntime not available: {}"
-msgstr "AsyncRuntime が利用できません: {}"
-
-#: gui/main/main_window_operations/acf_management_handler.py:247
-msgid "ACF removal timed out"
-msgstr "ACF の削除がタイムアウトしました"
-
-#: gui/main/main_window_operations/acf_management_handler.py:431
-msgid "Steam Still Running"
-msgstr "Steam がまだ実行中です"
-
-#: gui/main/main_window_operations/acf_management_handler.py:432
-msgid "Steam could not be closed. Close it manually, then retry."
-msgstr "Steam を終了できませんでした。手動で終了してから再試行してください。"
-
-#: gui/main/main_window_operations/acf_management_handler.py:461
-#, python-brace-format
-msgid "⚠️ Could not delete mod folder for {}: {}"
-msgstr "⚠️ {} の MOD フォルダを削除できませんでした: {}"
-
-#: gui/main/main_window_operations/acf_management_handler.py:494
-#: gui/main/main_window_operations/acf_management_handler.py:582
+#: gui/main/main_window_operations/acf_management_handler.py:118
+#: gui/main/main_window_operations/acf_removal_state.py:479
 #, python-brace-format
 msgid "❌ Failed to remove ACF entry: {}"
 msgstr "❌ ACF エントリの削除に失敗: {}"
 
-#: gui/main/main_window_operations/acf_management_handler.py:501
-#: gui/main/main_window_operations/acf_management_handler.py:588
+#: gui/main/main_window_operations/acf_management_handler.py:124
+#: gui/main/main_window_operations/acf_removal_state.py:486
 #, python-brace-format
 msgid "Failed to remove mod from ACF file: {}"
 msgstr "ACF ファイルからの MOD 削除に失敗: {}"
 
-#: gui/main/main_window_operations/acf_management_handler.py:606
+#: gui/main/main_window_operations/acf_management_handler.py:142
 msgid "Enter the mod ID to remove from ACF file:"
 msgstr "ACF ファイルから削除する MOD ID を入力:"
 
-#: gui/main/main_window_operations/acf_management_handler.py:609
+#: gui/main/main_window_operations/acf_management_handler.py:145
 msgid "e.g. 1234567890"
 msgstr "例: 1234567890"
 
-#: gui/main/main_window_operations/acf_management_handler.py:620
+#: gui/main/main_window_operations/acf_management_handler.py:156
 msgid "Invalid Mod ID"
 msgstr "MOD ID が無効です"
 
-#: gui/main/main_window_operations/acf_management_handler.py:621
+#: gui/main/main_window_operations/acf_management_handler.py:157
 #, python-brace-format
 msgid "'{}' is not a valid mod ID. Enter {}-{} digits."
 msgstr "'{}' は有効な MOD ID ではありません。{}〜{} 桁の数字を入力してください。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:643
-#: gui/main/main_window_operations/acf_management_handler.py:655
+#: gui/main/main_window_operations/acf_management_handler.py:179
+#: gui/main/main_window_operations/acf_management_handler.py:191
 #: gui/main/main_window_operations/mod_operations_handler.py:111
 #: gui/main/main_window_operations/mod_operations_handler.py:133
 #: gui/main/main_window_operations/mod_operations_handler.py:244
@@ -2265,8 +2240,8 @@ msgstr "'{}' は有効な MOD ID ではありません。{}〜{} 桁の数字を
 msgid "Operation in Progress"
 msgstr "操作を実行中"
 
-#: gui/main/main_window_operations/acf_management_handler.py:645
-#: gui/main/main_window_operations/acf_management_handler.py:657
+#: gui/main/main_window_operations/acf_management_handler.py:181
+#: gui/main/main_window_operations/acf_management_handler.py:193
 #: gui/main/main_window_operations/mod_operations_handler.py:113
 #: gui/main/main_window_operations/mod_operations_handler.py:246
 msgid ""
@@ -2274,11 +2249,11 @@ msgid ""
 "complete."
 msgstr "別の MOD 操作が現在実行中です。完了するまでお待ちください。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:788
+#: gui/main/main_window_operations/acf_management_handler.py:324
 msgid "Warning: Mod Required"
 msgstr "警告: MOD が必要です"
 
-#: gui/main/main_window_operations/acf_management_handler.py:790
+#: gui/main/main_window_operations/acf_management_handler.py:326
 #, python-brace-format
 msgid ""
 "⚠️ Mod '{}' (ID: {}) is REQUIRED by your favorite servers!\n"
@@ -2293,21 +2268,21 @@ msgstr ""
 "\n"
 "{}"
 
-#: gui/main/main_window_operations/acf_management_handler.py:800
+#: gui/main/main_window_operations/acf_management_handler.py:336
 #, python-brace-format
 msgid "This will permanently delete {} of files from disk."
 msgstr "これによりディスクから {} のファイルが完全に削除されます。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:810
+#: gui/main/main_window_operations/acf_management_handler.py:346
 msgid "Confirm Removal"
 msgstr "削除の確認"
 
-#: gui/main/main_window_operations/acf_management_handler.py:811
+#: gui/main/main_window_operations/acf_management_handler.py:347
 #, python-brace-format
 msgid "Remove mod '{}' (ID: {}) from the ACF file?"
 msgstr "MOD '{}' (ID: {}) を ACF ファイルから削除しますか?"
 
-#: gui/main/main_window_operations/acf_management_handler.py:830
+#: gui/main/main_window_operations/acf_management_handler.py:366
 msgid ""
 "The mod folder and all its files are deleted from disk. No backup of the "
 "mod is kept: it is always re-downloadable from Steam Workshop.\n"
@@ -2318,19 +2293,19 @@ msgstr ""
 "からいつでも再ダウンロードできます。\n"
 "ACF エントリのみが削除されます (ACF ファイル自体は編集前にバックアップされます)。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:872
+#: gui/main/main_window_operations/acf_management_handler.py:408
 msgid "DayZ Is Running"
 msgstr "DayZ が実行中です"
 
-#: gui/main/main_window_operations/acf_management_handler.py:873
+#: gui/main/main_window_operations/acf_management_handler.py:409
 msgid "DayZ is running. Quit DayZ before removing a mod entry."
 msgstr "DayZ が実行中です。MOD エントリを削除する前に DayZ を終了してください。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:881
+#: gui/main/main_window_operations/acf_management_handler.py:417
 msgid "Steam Is Running"
 msgstr "Steam が実行中です"
 
-#: gui/main/main_window_operations/acf_management_handler.py:883
+#: gui/main/main_window_operations/acf_management_handler.py:419
 msgid ""
 "Steam is running. It will overwrite the ACF change on exit.\n"
 "\n"
@@ -2340,37 +2315,37 @@ msgstr ""
 "\n"
 "削除を完了するため今すぐ Steam を終了しますか?"
 
-#: gui/main/main_window_operations/acf_management_handler.py:939
+#: gui/main/main_window_operations/acf_management_handler.py:475
 #, python-brace-format
 msgid "✅ Removed mod {} from ACF file"
 msgstr "✅ ACF ファイルから MOD {} を削除しました"
 
-#: gui/main/main_window_operations/acf_management_handler.py:942
+#: gui/main/main_window_operations/acf_management_handler.py:478
 #, python-brace-format
 msgid "⚠️ ACF update may have failed for mod {} (ID: {})"
 msgstr "⚠️ モッド {} (ID: {}) の ACF 更新に失敗した可能性があります"
 
-#: gui/main/main_window_operations/acf_management_handler.py:947
+#: gui/main/main_window_operations/acf_management_handler.py:483
 #, python-brace-format
 msgid "🗑️ Deleted mod folder {}"
 msgstr "🗑️ MOD フォルダ {} を削除しました"
 
-#: gui/main/main_window_operations/acf_management_handler.py:950
+#: gui/main/main_window_operations/acf_management_handler.py:486
 #, python-brace-format
 msgid "[i] Mod folder not found for {} (or already deleted)"
 msgstr "[i] {} の MOD フォルダが見つかりません (または既に削除済み)"
 
-#: gui/main/main_window_operations/acf_management_handler.py:959
-#: gui/main/main_window_operations/acf_management_handler.py:970
+#: gui/main/main_window_operations/acf_management_handler.py:495
+#: gui/main/main_window_operations/acf_management_handler.py:506
 msgid "Mod Removed"
 msgstr "MOD を削除しました"
 
-#: gui/main/main_window_operations/acf_management_handler.py:961
+#: gui/main/main_window_operations/acf_management_handler.py:497
 #, python-brace-format
 msgid "Mod '{}' (ID: {}) has been removed from ACF and deleted from disk."
 msgstr "MOD '{}' (ID: {}) を ACF から削除し、ディスクからも削除しました。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:972
+#: gui/main/main_window_operations/acf_management_handler.py:508
 #, python-brace-format
 msgid ""
 "Mod '{}' (ID: {}) has been removed from ACF file.\n"
@@ -2379,14 +2354,39 @@ msgstr ""
 "MOD '{}' (ID: {}) を ACF ファイルから削除しました。\n"
 "MOD フォルダはディスク上に見つかりませんでした。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:981
+#: gui/main/main_window_operations/acf_management_handler.py:517
 msgid "Warning"
 msgstr "警告"
 
-#: gui/main/main_window_operations/acf_management_handler.py:983
+#: gui/main/main_window_operations/acf_management_handler.py:519
 #, python-brace-format
 msgid "Mod '{}' (ID: {}) was removed from display but ACF update may have failed."
 msgstr "MOD '{}' (ID: {}) を表示から削除しましたが、ACF の更新に失敗した可能性があります。"
+
+#: gui/main/main_window_operations/acf_removal_state.py:76
+#: gui/main/main_window_operations/cleanup_fetch_state.py:76
+#: gui/main/main_window_operations/cleanup_fetch_state.py:132
+#: gui/main/main_window_operations/cleanup_fetch_state.py:183
+#, python-brace-format
+msgid "AsyncRuntime not available: {}"
+msgstr "AsyncRuntime が利用できません: {}"
+
+#: gui/main/main_window_operations/acf_removal_state.py:232
+msgid "ACF removal timed out"
+msgstr "ACF の削除がタイムアウトしました"
+
+#: gui/main/main_window_operations/acf_removal_state.py:416
+msgid "Steam Still Running"
+msgstr "Steam がまだ実行中です"
+
+#: gui/main/main_window_operations/acf_removal_state.py:417
+msgid "Steam could not be closed. Close it manually, then retry."
+msgstr "Steam を終了できませんでした。手動で終了してから再試行してください。"
+
+#: gui/main/main_window_operations/acf_removal_state.py:446
+#, python-brace-format
+msgid "⚠️ Could not delete mod folder for {}: {}"
+msgstr "⚠️ {} の MOD フォルダを削除できませんでした: {}"
 
 #: gui/main/main_window_operations/cleanup_fetch_state.py:117
 #: gui/main/main_window_operations/cleanup_fetch_state.py:144
@@ -3476,7 +3476,7 @@ msgstr ""
 "<b>オンラインジオロケーションを使用 (ip-api.com)</b><br><br><b>無効:</b> "
 "ローカルジオロケーションが有効です。<br><br><i>オンラインジオロケーションを使用するには「ローカルジオロケーションを使用」を無効にしてください。</i>"
 
-#: gui/main/settings/mod_settings_page.py:86
+#: gui/main/settings/mod_settings_page.py:88
 msgid ""
 "Configure mod management preferences and cache options.\n"
 "Control update behavior and storage settings for workshop mods."
@@ -3484,15 +3484,15 @@ msgstr ""
 "MOD 管理の設定とキャッシュオプションを構成します。\n"
 "Workshop MOD の更新動作とストレージ設定を制御します。"
 
-#: gui/main/settings/mod_settings_page.py:93
+#: gui/main/settings/mod_settings_page.py:95
 msgid "Mod Data Caching"
 msgstr "MOD データキャッシュ"
 
-#: gui/main/settings/mod_settings_page.py:97
+#: gui/main/settings/mod_settings_page.py:99
 msgid "Enable Mod Details Cache"
 msgstr "MOD 詳細キャッシュを有効化"
 
-#: gui/main/settings/mod_settings_page.py:101
+#: gui/main/settings/mod_settings_page.py:103
 msgid ""
 "<b>Enable Mod Details Cache</b><br><br>Stores mod information (name, "
 "author, etc.) from the Steam Workshop locally.<br>This significantly "
@@ -3506,23 +3506,23 @@ msgstr ""
 "へのリクエスト数が削減されます。<br><br><b>利点:</b><br>• MOD リストの読み込みが高速化。<br>• Steam API "
 "のレート制限に達する可能性が減少。<br><br><i>最高の体験のため有効のままにすることを強く推奨します。</i>"
 
-#: gui/main/settings/mod_settings_page.py:113
+#: gui/main/settings/mod_settings_page.py:115
 msgid "Cache Time-to-Live (TTL):"
 msgstr "キャッシュ有効期間 (TTL):"
 
-#: gui/main/settings/mod_settings_page.py:120
+#: gui/main/settings/mod_settings_page.py:122
 msgid "1 hour - Faster updates, more API calls"
 msgstr "1 時間 - 更新が速い、API 呼び出しが多い"
 
-#: gui/main/settings/mod_settings_page.py:121
+#: gui/main/settings/mod_settings_page.py:123
 msgid "2 hours - Balanced performance (default)"
 msgstr "2 時間 - バランスの取れたパフォーマンス (デフォルト)"
 
-#: gui/main/settings/mod_settings_page.py:122
+#: gui/main/settings/mod_settings_page.py:124
 msgid "6 hours - Maximum performance, less updates"
 msgstr "6 時間 - 最大パフォーマンス、更新は少ない"
 
-#: gui/main/settings/mod_settings_page.py:127
+#: gui/main/settings/mod_settings_page.py:129
 msgid ""
 "<b>Cache Time-to-Live (TTL)</b><br><br>How long mod details are stored "
 "before being automatically refreshed.<br><br><b>Options:</b><br>• <b>1 "
@@ -3539,11 +3539,11 @@ msgstr ""
 "(推奨)。<br>• <b>6 時間:</b> 安定した MOD セットでプレイする場合にパフォーマンスが最適。<br><br>⚠️ MOD "
 "マネージャーの「必要な MOD を更新」を使用すると、キャッシュを無視して常に最新データを取得します。"
 
-#: gui/main/settings/mod_settings_page.py:141
+#: gui/main/settings/mod_settings_page.py:143
 msgid "Advanced Settings"
 msgstr "詳細設定"
 
-#: gui/main/settings/mod_settings_page.py:147
+#: gui/main/settings/mod_settings_page.py:149
 msgid ""
 "⚠️ These settings are for advanced users only.\n"
 "Changing them may affect mod compatibility."
@@ -3551,11 +3551,11 @@ msgstr ""
 "⚠️ これらの設定は上級ユーザー専用です。\n"
 "変更すると MOD の互換性に影響する可能性があります。"
 
-#: gui/main/settings/mod_settings_page.py:164
+#: gui/main/settings/mod_settings_page.py:166
 msgid "Enable custom Game AppID (experimental)"
 msgstr "カスタム Game AppID を有効化 (実験的)"
 
-#: gui/main/settings/mod_settings_page.py:174
+#: gui/main/settings/mod_settings_page.py:176
 msgid ""
 "<b>Enable custom Game AppID (experimental)</b><br><br>When enabled, the "
 "Game AppID field above can be edited to target another Steam game that "
@@ -3574,7 +3574,7 @@ msgstr ""
 "のダウンロード/登録レイヤーのみです。マップ、A2S <i>dayzquery</i> サーバークエリ、DayZ 固有の起動フラグ、DayZ "
 "ログパスは DayZ 固有のままで、別のゲームでは動作しません。<br>AppID を有効化または変更した後は再起動を推奨します。"
 
-#: gui/main/settings/mod_settings_page.py:190
+#: gui/main/settings/mod_settings_page.py:192
 msgid "Game AppID:"
 msgstr "Game AppID:"
 
@@ -5062,7 +5062,7 @@ msgstr "{}倍 (夜)"
 msgid "Time accel"
 msgstr "時間加速"
 
-#: gui/server_browser/components/favorites_manager.py:522
+#: gui/server_browser/components/favorites_manager.py:505
 #, python-brace-format
 msgid "Error refreshing favorites: {}"
 msgstr "お気に入りの更新エラー: {}"
@@ -5173,7 +5173,9 @@ msgid ""
 "Mods that were only required by the removed favorite server(s) become "
 "unused. The Clean Unused Mods dialog will list them so you can uninstall "
 "them from disk and Steam Workshop."
-msgstr "削除されたお気に入りサーバーでのみ必要だった MOD は使用されなくなります。「未使用 MOD のクリーンアップ」ダイアログに一覧表示されるので、ディスクと Steam Workshop からアンインストールできます。"
+msgstr ""
+"削除されたお気に入りサーバーでのみ必要だった MOD は使用されなくなります。「未使用 MOD "
+"のクリーンアップ」ダイアログに一覧表示されるので、ディスクと Steam Workshop からアンインストールできます。"
 
 #: gui/server_browser/selected_server_components/favorites.py:150
 msgid "Operation Failed"
