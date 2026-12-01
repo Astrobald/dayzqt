@@ -1743,7 +1743,7 @@ class TestRefreshSingleStableId:
             "details": {"steamId": "76561198000000001"},
         }
         mock_controller._all_servers = [moved]
-        favorites_manager._server_index = None
+        favorites_manager.invalidate_server_index()
         mock_controller.server_source.get_server_by_id.return_value = None
         mock_controller.server_source.get_servers_paginated.return_value = [[]]
 

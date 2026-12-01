@@ -19,6 +19,19 @@ from core.types.server import Server
 from core.utils.exceptions import ServerFetchError
 from core.utils.safe_logging import get_safe_logger
 from gui.common.background_worker import SignalManager, Worker
+from gui.server_browser.components.favorite_server_data import (
+    exists_by_id,
+    extract_server_ids,
+    matches_server_id,
+    restore_mod_ids_to_favorite,
+    unresolved_key,
+    update_with_fresh_data,
+    verify_server_consistency,
+)
+from gui.server_browser.components.favorite_server_index import (
+    CachedServerIndex,
+    build_server_index,
+)
 from gui.server_browser.components.mod_ids_resolver import ModIdsResolver
 
 logger = get_safe_logger(__name__)
@@ -38,8 +51,10 @@ class FavoritesManager:
         """Initialize with reference to the main controller for state access."""
         self._controller = controller
         self._mod_ids_resolver = ModIdsResolver(controller)
-        # Server index for O(1) lookup: {server_id: server}
-        self._server_index: dict[str, dict[str, Any]] | None = None
+        # Server index for O(1) lookup, rebuilt lazily from _all_servers
+        self._server_index_cache = CachedServerIndex(
+            lambda: self._controller._all_servers
+        )
 
     @property
     def _mod_query_cache(self) -> dict[tuple[str, int], dict[str, Any]]:
@@ -90,27 +105,8 @@ class FavoritesManager:
 
     @staticmethod
     def _extract_server_ids(server: dict[str, Any]) -> set[str]:
-        """Extract all possible IDs from a server dict.
-
-        Returns a set of string IDs that can be used to identify the server.
-        """
-        ids: set[str] = set()
-
-        # Top level IDs
-        for key in ("id", "battlemetrics_id", "steam_id"):
-            val = server.get(key)
-            if val is not None:
-                ids.add(str(val))
-
-        # Nested IDs in details
-        details = server.get("details")
-        if isinstance(details, dict):
-            for key in ("steamId", "id"):
-                val = details.get(key)
-                if val is not None:
-                    ids.add(str(val))
-
-        return ids
+        """Extract all possible IDs from a server dict."""
+        return extract_server_ids(server)
 
     def _create_lookups(self) -> tuple[set[str], set[str]]:
         """Create lookup sets for existing server IDs and IP:Port combinations."""
@@ -176,11 +172,7 @@ class FavoritesManager:
         fav_id: Any, fav_bm_id: Any, fav_steam_id: Any, current_ids: set[str]
     ) -> bool:
         """Check if a server exists in the current list by ID."""
-        return (
-            (fav_id and str(fav_id) in current_ids)
-            or (fav_bm_id and str(fav_bm_id) in current_ids)
-            or (fav_steam_id and str(fav_steam_id) in current_ids)
-        )
+        return exists_by_id(fav_id, fav_bm_id, fav_steam_id, current_ids)
 
     def _add_to_list(
         self,
@@ -253,17 +245,8 @@ class FavoritesManager:
 
     @staticmethod
     def _matches_server_id(server: dict[str, Any], server_id: str) -> bool:
-        """Check whether a server dict matches a canonical favorite id.
-
-        The canonical id is ``ip:port`` but API sources use their own id
-        schemes (``steam_ip_port``, numeric BattleMetrics ids…), so both
-        the ``id`` field and the ``ip:port`` pair are compared.
-        """
-        if str(server.get("id") or "") == server_id:
-            return True
-        ip = server.get("ip")
-        port = server.get("port")
-        return bool(ip and port and f"{ip}:{port}" == server_id)
+        """Check whether a server dict matches a canonical favorite id."""
+        return matches_server_id(server, server_id)
 
     def handle_added(self, server_id: str, server: dict[str, Any]) -> None:
         """Handle realtime favorite added event."""
@@ -526,11 +509,7 @@ class FavoritesManager:
     @staticmethod
     def _unresolved_key(server: dict[str, Any]) -> str:
         """Return the ip:port key used to match unresolved favorites."""
-        ip = server.get("ip")
-        port = server.get("port")
-        if ip and port:
-            return f"{ip}:{port}"
-        return str(server.get("id") or "")
+        return unresolved_key(server)
 
     def _mark_stale_favorites(self, unresolved_keys: set[str]) -> bool:
         """Flag favorite entries that could not be resolved by the source.
@@ -552,48 +531,12 @@ class FavoritesManager:
         return changed
 
     def _build_server_index(self) -> dict[str, dict[str, Any]]:
-        """Build an index of servers for O(1) lookup.
-
-        Returns a dict mapping server IDs to server data.
-        The index includes:
-        - Top-level 'id' field
-        - IP:port combination
-        - Nested 'steamId' from details
-        """
-        index: dict[str, dict[str, Any]] = {}
-
-        for server in self._controller._all_servers:
-            # Index by top-level ID
-            server_id_val = server.get("id")
-            if server_id_val is not None:
-                index[str(server_id_val)] = server
-
-            # Index by stable platform identifiers
-            for key in ("battlemetrics_id", "steam_id"):
-                stable_id = server.get(key)
-                if stable_id is not None:
-                    index[str(stable_id)] = server
-
-            # Index by IP:port combination
-            ip = server.get("ip")
-            port = server.get("port")
-            if ip and port:
-                index[f"{ip}:{port}"] = server
-
-            # Index by nested steamId
-            details = server.get("details")
-            if isinstance(details, dict):
-                steam_id = details.get("steamId")
-                if steam_id is not None:
-                    index[str(steam_id)] = server
-
-        return index
+        """Build an index of servers for O(1) lookup."""
+        return build_server_index(self._controller._all_servers)
 
     def _get_server_index(self) -> dict[str, dict[str, Any]]:
         """Get or build the server index."""
-        if self._server_index is None:
-            self._server_index = self._build_server_index()
-        return self._server_index
+        return self._server_index_cache.get()
 
     def _find_server_in_memory(self, server_id: str) -> dict[str, Any] | None:
         """Search for a server in the in-memory server list to avoid API calls.
@@ -607,12 +550,11 @@ class FavoritesManager:
             Server data if found in memory, None otherwise.
 
         """
-        index = self._get_server_index()
-        return index.get(server_id)
+        return self._server_index_cache.find(server_id)
 
     def invalidate_server_index(self) -> None:
         """Invalidate the server index to force rebuild on next access."""
-        self._server_index = None
+        self._server_index_cache.invalidate()
         logger.debug("Server index invalidated")
 
     def _verify_server_consistency(
@@ -632,26 +574,7 @@ class FavoritesManager:
             True if data is consistent, False otherwise.
 
         """
-        # Check IP:port match if available
-        fav_ip = fav_server.get("ip")
-        fav_port = fav_server.get("port")
-        fresh_ip = fresh_server_data.get("ip")
-        fresh_port = fresh_server_data.get("port")
-
-        if (
-            fav_ip
-            and fav_port
-            and fresh_ip
-            and fresh_port
-            and (fav_ip != fresh_ip or str(fav_port) != str(fresh_port))
-        ):
-            logger.warning(
-                f"Server data mismatch for {server_id}: "
-                f"expected {fav_ip}:{fav_port}, got {fresh_ip}:{fresh_port}"
-            )
-            return False
-
-        return True
+        return verify_server_consistency(fav_server, fresh_server_data, server_id)
 
     def _find_by_stable_id(self, fav_server: dict[str, Any]) -> dict[str, Any] | None:
         """Find a server by stable platform identifiers.
@@ -920,55 +843,7 @@ class FavoritesManager:
         server_id: str,
     ) -> tuple[dict[str, Any], bool]:
         """Update a favorite server with fresh data, preserving existing mods."""
-        updated_fav = fav_server.copy()
-
-        existing_details = fav_server.get("details", {})
-        existing_mod_ids = existing_details.get("modIds", [])
-        existing_is_modded = fav_server.get("is_modded", False)
-        existing_mod_status = fav_server.get("mod_status")
-
-        valid_mod_ids = [
-            str(m)
-            for m in existing_mod_ids
-            if m and str(m) != "modded" and str(m).isdigit()
-        ]
-        if valid_mod_ids:
-            logger.debug(
-                f"Preserving {len(valid_mod_ids)} existing mods for server {server_id}"
-            )
-
-        fresh_data_clean = fresh_server_data.copy()
-        if "id" in fresh_data_clean:
-            if str(fresh_data_clean["id"]).isdigit():
-                updated_fav["battlemetrics_id"] = fresh_data_clean["id"]
-            del fresh_data_clean["id"]
-
-        fresh_details = fresh_data_clean.get("details", {})
-        fresh_mod_ids = fresh_details.get("modIds", []) if fresh_details else []
-
-        if not fresh_mod_ids and existing_is_modded and existing_mod_status == "MODDED":
-            logger.debug(
-                f"Fresh data has no modIds but server is known modded, "
-                f"preserving mod status for {server_id}"
-            )
-            fresh_data_clean["is_modded"] = True
-            fresh_data_clean["mod_status"] = "MODDED"
-
-        updated_fav.update(fresh_data_clean)
-
-        if valid_mod_ids:
-            FavoritesManager._restore_mod_ids_to_favorite(
-                updated_fav, fresh_server_data, valid_mod_ids, server_id
-            )
-        elif (
-            not fresh_mod_ids and existing_is_modded and existing_mod_status == "MODDED"
-        ):
-            if "details" not in updated_fav:
-                updated_fav["details"] = {}
-            updated_fav["details"]["modIds"] = []
-            logger.debug(f"Preserved modded status for {server_id} with empty modIds")
-
-        return updated_fav, True
+        return update_with_fresh_data(fav_server, fresh_server_data, server_id)
 
     @staticmethod
     def _restore_mod_ids_to_favorite(
@@ -977,29 +852,7 @@ class FavoritesManager:
         valid_mod_ids: list[str],
         server_id: str,
     ) -> None:
-        """Restore modIds to a favorite server if they were wiped during update.
-
-        Only restores if fresh data has no valid mod IDs, preserving existing
-        valid mod IDs when fresh data contains only the "modded" placeholder.
-        """
-        if "details" not in updated_fav:
-            updated_fav["details"] = {}
-
-        fresh_details = fresh_server_data.get("details", {})
-        fresh_mod_ids = fresh_details.get("modIds", [])
-
-        # Check if fresh data has only "modded" placeholder (no valid IDs)
-        has_valid_mod_ids = any(str(m).isdigit() for m in fresh_mod_ids if m)
-
-        if not has_valid_mod_ids:
-            updated_fav["details"]["modIds"] = valid_mod_ids
-            logger.debug(
-                f"Restored {len(valid_mod_ids)} mods for server {server_id} "
-                f"after update (fresh data had only placeholder)"
-            )
-        else:
-            # Fresh data has valid IDs, no need to restore existing IDs
-            logger.debug(
-                f"Fresh data has valid mod IDs for {server_id}, not restoring "
-                f"existing IDs"
-            )
+        """Restore modIds to a favorite server if they were wiped during update."""
+        restore_mod_ids_to_favorite(
+            updated_fav, fresh_server_data, valid_mod_ids, server_id
+        )
