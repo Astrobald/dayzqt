@@ -338,8 +338,8 @@ class TestGetDownloadProgressFromTempFolders:
         assert expected_size == 1000
         assert 49 <= progress <= 51  # 50% progress
 
-    def test_returns_max_99_percent_progress(self, tmp_path: Path) -> None:
-        """When temp folder size exceeds expected, progress is capped at 99."""
+    def test_returns_max_100_percent_progress(self, tmp_path: Path) -> None:
+        """When temp folder size exceeds expected, progress is capped at 100."""
         lib_path = tmp_path / "steam"
         downloads = (
             lib_path / "steamapps" / "workshop" / "downloads" / "221100" / "12345"
@@ -352,7 +352,7 @@ class TestGetDownloadProgressFromTempFolders:
         )
         assert result is not None
         _, _, progress = result
-        assert progress == 99
+        assert progress == 100
 
     def test_all_temp_paths_fail_logs_warning(self, tmp_path: Path) -> None:
         """When all temp folder checks raise OSError, warning is logged."""

@@ -762,9 +762,9 @@ class DownloadMonitorService:
             progress = acf_progress.get("progress_percent", 0)
             # This branch is only reached while the mod directory
             # holds no file: the download is therefore not
-            # complete, whatever the ACF reports.  The completion
-            # is decided by the file validation, so the reported
-            # progress is capped and the status kept consistent.
+            # complete, whatever the ACF reports.  Completion is
+            # still decided by the file validation, so a stale ACF
+            # alone never reports more than 99 %.
             acf_reports_full = progress == 100
             if acf_reports_full:
                 progress = 99
@@ -775,9 +775,10 @@ class DownloadMonitorService:
                 if temp_progress is not None and temp_progress[0] > 0:
                     # The ACF describes the previous installation;
                     # the real progress comes from Steam's
-                    # temporary folders.
+                    # temporary folders and may reach 100 % once
+                    # every expected byte was transferred.
                     downloaded = temp_progress[0]
-                    progress = min(temp_progress[2], 99)
+                    progress = temp_progress[2]
                     if self._is_installing(state):
                         phase = ModDownloadPhase.INSTALLING
                 else:

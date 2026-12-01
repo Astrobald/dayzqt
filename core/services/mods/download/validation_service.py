@@ -265,8 +265,10 @@ class ValidationService:
             app_id: Steam AppID of the game.
 
         Returns:
-            Tuple of (downloaded bytes, total bytes, progress percent capped
-            at 99), or None when no temporary location holds fresh data.
+            Tuple of (downloaded bytes, total bytes, progress percent
+            clamped to 0-100), or None when no temporary location holds
+            fresh data.  100 % means every expected byte was transferred;
+            the mod is only reported completed after file validation.
 
         """
         temp_patterns = [
@@ -324,7 +326,7 @@ class ValidationService:
             return None
 
         progress = (
-            min(int((current_size / expected_size) * 100), 99)
+            min(int((current_size / expected_size) * 100), 100)
             if expected_size > 0
             else 0
         )

@@ -2125,7 +2125,7 @@ class TestProductionRecommendations:
 
         assert events
         assert events[-1].phase == ModDownloadPhase.INSTALLING
-        assert events[-1].percent == 99
+        assert events[-1].percent == 100
 
     @pytest.mark.asyncio
     async def test_stays_downloading_while_temp_size_grows(
