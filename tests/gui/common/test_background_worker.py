@@ -23,10 +23,8 @@ from gui.common.background_worker import (
 def reset_signal_manager() -> Generator[None, None, None]:
     """Reset the SignalManager singleton around each test."""
     SignalManager.reset()
-    SignalManager.set_max_concurrent_workers(8)
     yield
     SignalManager.reset()
-    SignalManager.set_max_concurrent_workers(8)
 
 
 def _simple_fn(x: int = 0) -> int:
@@ -157,12 +155,12 @@ class TestWorkerInit:
         assert worker.kwargs["progress_callback"] == worker.signals.progress
         assert "cancel_event" in worker.kwargs
 
-    def test_worker_limit_rejects_registration(self, qapp: Any) -> None:
-        SignalManager.set_max_concurrent_workers(1)
-        Worker(_simple_fn)  # occupies the single slot
-        worker2 = Worker(_simple_fn, name="Second")
-        # Registration failed but object still constructed.
-        assert worker2.signals is not None
+    def test_all_workers_register(self, qapp: Any) -> None:
+        """Registration is unbounded: every worker lands in the registry."""
+        workers = [Worker(_simple_fn, name=f"W{i}") for i in range(10)]
+        assert SignalManager().active_worker_count() == 10
+        for worker in workers:
+            assert SignalManager().get_signals(worker._worker_id) is worker.signals
 
 
 @pytest.mark.qt_test

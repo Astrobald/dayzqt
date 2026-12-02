@@ -28,7 +28,6 @@ class SignalManager:
     _instance: SignalManager | None = None
     _signals_registry: ClassVar[dict[str, Any]] = {}
     _shutdown_requested: bool = False
-    _MAX_CONCURRENT_WORKERS: int = 8
 
     def __new__(cls) -> SignalManager:
         """Return the shared singleton instance of the signal manager."""
@@ -51,25 +50,19 @@ class SignalManager:
         cls._instance = None
         cls._signals_registry = {}
 
-    def register_signals(self, worker_id: str, signals: Any) -> bool:
+    def register_signals(self, worker_id: str, signals: Any) -> None:
         """Register a worker signals instance with a unique ID.
+
+        Registration always succeeds: actual concurrency is bounded by
+        ``QThreadPool``, and this registry exists to keep signals alive and
+        track active workers, not to throttle them.
 
         Args:
             worker_id: Unique identifier for the worker.
             signals: WorkerSignals instance to register.
-
-        Returns:
-            True if registration succeeded, False if worker limit reached.
         """
-        if self.active_worker_count() >= self._MAX_CONCURRENT_WORKERS:
-            logger.warning(
-                f"Worker limit reached ({self._MAX_CONCURRENT_WORKERS}), "
-                f"rejecting: {worker_id}"
-            )
-            return False
         self._signals_registry[worker_id] = signals
         logger.debug(f"Starting background task: {worker_id}")
-        return True
 
     def get_signals(self, worker_id: str) -> Any | None:
         """Get a worker signals instance by worker ID."""
@@ -103,20 +96,3 @@ class SignalManager:
         self._shutdown_requested = True
         self._signals_registry.clear()
         logger.debug("Cleaned up all background task signals")
-
-    @classmethod
-    def set_max_concurrent_workers(cls, max_workers: int) -> None:
-        """Set the maximum number of concurrent workers.
-
-        Args:
-            max_workers: Maximum number of workers (must be >= 1).
-        """
-        if max_workers < 1:
-            raise ValueError("max_workers must be >= 1")
-        cls._MAX_CONCURRENT_WORKERS = max_workers
-        logger.info(f"Max concurrent workers set to: {max_workers}")
-
-    @classmethod
-    def get_max_concurrent_workers(cls) -> int:
-        """Get the current maximum number of concurrent workers."""
-        return cls._MAX_CONCURRENT_WORKERS

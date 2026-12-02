@@ -133,8 +133,7 @@ class Worker(QRunnable):
         # Get the signal manager and create/register signals
         self._signal_manager = SignalManager()
         self.signals = WorkerSignals()
-        if not self._signal_manager.register_signals(self._worker_id, self.signals):
-            logger.warning(f"Worker limit reached, rejecting: {self._worker_id}")
+        self._signal_manager.register_signals(self._worker_id, self.signals)
 
         # Add the callback to our kwargs only if the target accepts it
         params = None

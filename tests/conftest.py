@@ -62,7 +62,6 @@ def _reset_signal_manager() -> Iterator[None]:
         from core.utils.signal_manager import SignalManager
 
         SignalManager.reset()
-        SignalManager.set_max_concurrent_workers(8)
     except (ImportError, AttributeError, RuntimeError, ValueError):
         pass
     yield
@@ -70,7 +69,6 @@ def _reset_signal_manager() -> Iterator[None]:
         from core.utils.signal_manager import SignalManager
 
         SignalManager.reset()
-        SignalManager.set_max_concurrent_workers(8)
     except (ImportError, AttributeError, RuntimeError, ValueError):
         pass
 
