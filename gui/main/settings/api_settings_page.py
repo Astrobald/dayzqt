@@ -75,7 +75,7 @@ class ApiSettingsPage(BaseSettingsPage):
         """Set up specific API settings."""
         # Steam API Key section (default server source)
         steam_group = QGroupBox(_("Steam API Key"))
-        steam_layout = QFormLayout(steam_group)
+        steam_layout = self.create_form_layout(steam_group)
 
         self.steam_api_key_edit = PasswordLineEdit()
         self.steam_api_key_edit.setToolTip(
@@ -99,7 +99,7 @@ class ApiSettingsPage(BaseSettingsPage):
 
         # DZSA API section (no key required)
         dzsa_group = QGroupBox(_("DZSA API"))
-        dzsa_layout = QFormLayout(dzsa_group)
+        dzsa_layout = self.create_form_layout(dzsa_group)
 
         self.dzsa_api_enabled_checkbox = QCheckBox(_("Enable DZSA API"))
         self.dzsa_api_enabled_checkbox.setToolTip(
@@ -136,7 +136,7 @@ class ApiSettingsPage(BaseSettingsPage):
 
         # BattleMetrics API Key section
         bm_group = QGroupBox(_("BattleMetrics API"))
-        bm_layout = QFormLayout(bm_group)
+        bm_layout = self.create_form_layout(bm_group)
 
         self.battlemetrics_api_enabled_checkbox = QCheckBox(
             _("Enable BattleMetrics API (requires paid subscription)")

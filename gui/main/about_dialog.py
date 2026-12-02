@@ -123,7 +123,6 @@ class AboutDialog(BaseDialog):
         # Close button
         close_button = QPushButton(_("Close"))
         close_button.clicked.connect(self.accept)
-        close_button.setMinimumHeight(DefaultConfig.DIALOG_BUTTON_MIN_HEIGHT)
         close_button.setProperty("default", True)
 
         button_layout = QHBoxLayout()
@@ -257,6 +256,15 @@ class AboutDialog(BaseDialog):
         # License files viewer
         self.licenses_group = QGroupBox(_("License Files"))
         licenses_layout = QVBoxLayout(self.licenses_group)
+        # Extra top margin so the group-box title does not collide with its
+        # first field under native styles (e.g. Breeze on KDE Plasma).
+        margins = licenses_layout.contentsMargins()
+        licenses_layout.setContentsMargins(
+            margins.left(),
+            margins.top() + DefaultConfig.FORM_LAYOUT_VERTICAL_SPACING,
+            margins.right(),
+            margins.bottom(),
+        )
 
         # Text edit for license content (has its own scrollbars)
         self.license_text = QTextEdit()

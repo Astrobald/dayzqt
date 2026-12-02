@@ -12,13 +12,10 @@ from typing import TYPE_CHECKING, Any
 
 from PyQt6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
-    QLineEdit,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -140,9 +137,9 @@ class EnvironmentSettingsPage(BaseSettingsPage):
         """
         # Audio Settings section
         audio_group = QGroupBox(_("Audio Settings"))
-        audio_form_layout = QFormLayout(audio_group)
+        audio_form_layout = self.create_form_layout(audio_group)
 
-        self.audio_preset_combo = QComboBox()
+        self.audio_preset_combo = self.create_combobox()
         self.audio_preset_combo.addItem(_("Default (System)"), "default")
         self.audio_preset_combo.addItem(_("PulseAudio (Default)"), "pulseaudio")
         self.audio_preset_combo.addItem(_("ALSA (Low Latency)"), "alsa")
@@ -184,7 +181,7 @@ class EnvironmentSettingsPage(BaseSettingsPage):
                 "<i>Only applies when using PulseAudio backend.</i>"
             )
         )
-        self.audio_latency_spinbox = QSpinBox()
+        self.audio_latency_spinbox = self.create_spinbox()
         self.audio_latency_spinbox.setRange(30, 200)
         self.audio_latency_spinbox.setValue(DEFAULT_PULSE_LATENCY_MS)
         self.audio_latency_spinbox.setSuffix(" ms")
@@ -200,8 +197,9 @@ class EnvironmentSettingsPage(BaseSettingsPage):
 
         latency_layout = QHBoxLayout()
         latency_layout.addWidget(self.enable_pulse_latency_checkbox)
-        latency_layout.addWidget(self.audio_latency_spinbox)
-        latency_layout.addStretch()
+        # Stretch factor 1 : le spin box (QSizePolicy.Expanding via
+        # create_spinbox()) occupe tout l'espace restant de la ligne.
+        latency_layout.addWidget(self.audio_latency_spinbox, 1)
 
         # Create a container widget for the entire row (label + widgets)
         latency_row_widget = QWidget()
@@ -232,7 +230,7 @@ class EnvironmentSettingsPage(BaseSettingsPage):
             )
         )
 
-        self.pipewire_quantum_spinbox = QSpinBox()
+        self.pipewire_quantum_spinbox = self.create_spinbox()
         self.pipewire_quantum_spinbox.setRange(64, 2048)
         self.pipewire_quantum_spinbox.setSingleStep(64)
         self.pipewire_quantum_spinbox.setValue(512)
@@ -270,10 +268,10 @@ class EnvironmentSettingsPage(BaseSettingsPage):
 
         # Steam Options section
         steam_group = QGroupBox(_("Steam Options"))
-        steam_layout = QFormLayout(steam_group)
+        steam_layout = self.create_form_layout(steam_group)
 
         # Launch wrapper command (written to Steam Launch Options)
-        self.launch_wrapper_edit = QLineEdit()
+        self.launch_wrapper_edit = self.create_lineedit()
         self.launch_wrapper_edit.setPlaceholderText(
             _("e.g., gamescope -f -w 1920 -h 1080 -- %command%")
         )
@@ -297,7 +295,7 @@ class EnvironmentSettingsPage(BaseSettingsPage):
         steam_layout.addRow(_("Launch Wrapper:"), self.launch_wrapper_edit)
 
         # Steam client display backend (auto / wayland / x11)
-        self.steam_display_backend_combo = QComboBox()
+        self.steam_display_backend_combo = self.create_combobox()
         self.steam_display_backend_combo.addItem(_("Auto (detect session)"), "auto")
         self.steam_display_backend_combo.addItem(_("Wayland"), "wayland")
         self.steam_display_backend_combo.addItem(_("X11 / XWayland"), "x11")
@@ -315,7 +313,7 @@ class EnvironmentSettingsPage(BaseSettingsPage):
         steam_layout.addRow(_("Display Backend:"), self.steam_display_backend_combo)
 
         # Steam client wrapper command (prefixed to the Steam client launch)
-        self.steam_client_wrapper_edit = QLineEdit()
+        self.steam_client_wrapper_edit = self.create_lineedit()
         self.steam_client_wrapper_edit.setPlaceholderText(
             _("e.g., gamescope -e -f -h 1080 --filter fsr --fsr-sharpness 3 --")
         )

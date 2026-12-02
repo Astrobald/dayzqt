@@ -196,6 +196,15 @@ class EnvVarEditorWidget(QWidget):
         )
         header_layout.addWidget(self._remove_button)
 
+        # Keep both action buttons the same width so they look balanced
+        # (the "+ Add" label is naturally wider than "- Del").
+        _button_width = max(
+            self._add_button.sizeHint().width(),
+            self._remove_button.sizeHint().width(),
+        )
+        self._add_button.setMinimumWidth(_button_width)
+        self._remove_button.setMinimumWidth(_button_width)
+
         layout.addLayout(header_layout)
 
         self._update_height()

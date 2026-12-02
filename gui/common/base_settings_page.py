@@ -2,7 +2,19 @@
 
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtWidgets import QFormLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QComboBox,
+    QFormLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QSizePolicy,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
+
+from core.config.default_config import DefaultConfig
 
 if TYPE_CHECKING:
     from core.interfaces.infrastructure_interfaces import IPreferencesController
@@ -30,7 +42,7 @@ class BaseSettingsPage(QWidget):
         layout.addWidget(desc_label)
 
         # Form layout for settings
-        form_layout = QFormLayout()
+        form_layout = self.create_form_layout()
         layout.addLayout(form_layout)
 
         # Store references for subclasses
@@ -43,6 +55,66 @@ class BaseSettingsPage(QWidget):
 
         # Add stretch at the end for consistent spacing
         layout.addStretch()
+
+    def create_spinbox(self) -> QSpinBox:
+        """Return a spin box that fills its form field column.
+
+        ``QAbstractSpinBox`` defaults to ``QSizePolicy.Minimum``, so it
+        keeps its ``sizeHint`` width — which varies with the range digits
+        and suffix — instead of stretching like ``QLineEdit`` does. An
+        expanding policy lets the ``QFormLayout`` give it the whole field
+        column, whatever the active Qt style (Fusion or a native one such
+        as Breeze).
+        """
+        spinbox = QSpinBox(self)
+        spinbox.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        return spinbox
+
+    def create_combobox(self) -> QComboBox:
+        """Return a combo box that fills its form field column.
+
+        ``QComboBox`` keeps its ``sizeHint`` width under native styles (e.g.
+        Breeze on KDE Plasma with the ``Native`` theme) instead of stretching
+        like ``QLineEdit`` does. An expanding policy lets the ``QFormLayout``
+        give it the whole field column, whatever the active Qt style.
+        """
+        combo = QComboBox(self)
+        combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        return combo
+
+    def create_lineedit(self) -> QLineEdit:
+        """Return a line edit that fills its form field column.
+
+        ``QLineEdit`` defaults to ``QSizePolicy.Expanding`` under Fusion, but
+        some native styles (e.g. Breeze on KDE Plasma) can keep its
+        ``sizeHint`` width instead of stretching. An explicit expanding
+        policy guarantees it takes the whole field column whatever the active
+        Qt style.
+        """
+        line_edit = QLineEdit(self)
+        line_edit.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        return line_edit
+
+    def create_form_layout(self, parent: QWidget | None = None) -> QFormLayout:
+        """Return a form layout with increased vertical spacing between rows.
+
+        Native styles (e.g. Breeze on KDE Plasma) render form rows too
+        tightly, making group-box titles collide with their first field. A
+        larger fixed spacing keeps the layout airy whatever the active Qt
+        style. An extra top margin is also added so the first field does not
+        touch the group-box title, while the left/right/bottom margins from
+        the active style are preserved.
+        """
+        layout = QFormLayout(parent)
+        layout.setVerticalSpacing(DefaultConfig.FORM_LAYOUT_VERTICAL_SPACING)
+        margins = layout.contentsMargins()
+        layout.setContentsMargins(
+            margins.left(),
+            margins.top() + DefaultConfig.FORM_LAYOUT_VERTICAL_SPACING,
+            margins.right(),
+            margins.bottom(),
+        )
+        return layout
 
     def _get_description(self) -> str:
         """Get the description for this settings page."""

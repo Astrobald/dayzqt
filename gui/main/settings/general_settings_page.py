@@ -8,12 +8,9 @@ from typing import TYPE_CHECKING
 
 from PyQt6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QFormLayout,
     QGroupBox,
     QLabel,
-    QLineEdit,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -85,7 +82,7 @@ class GeneralSettingsPage(BaseSettingsPage):
 
     def _setup_specific_settings(self, form_layout: QFormLayout) -> None:
         """Set up specific general settings."""
-        self.player_name_edit = QLineEdit()
+        self.player_name_edit = self.create_lineedit()
         self.player_name_edit.setToolTip(
             _(
                 "<b>Player Name</b><br><br>"
@@ -96,7 +93,7 @@ class GeneralSettingsPage(BaseSettingsPage):
         )
         form_layout.addRow(_("Player Name:"), self.player_name_edit)
 
-        self.log_level_combo = QComboBox()
+        self.log_level_combo = self.create_combobox()
         self.log_level_combo.addItems(["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"])
         self.log_level_combo.setToolTip(
             _(
@@ -143,7 +140,7 @@ class GeneralSettingsPage(BaseSettingsPage):
 
         # Application UI section
         self.ui_group = QGroupBox(_("Application UI"))
-        ui_layout = QFormLayout(self.ui_group)
+        ui_layout = self.create_form_layout(self.ui_group)
 
         self.custom_title_bar_checkbox = QCheckBox(_("Use Custom Title Bar"))
         self.custom_title_bar_checkbox.setChecked(False)
@@ -181,7 +178,7 @@ class GeneralSettingsPage(BaseSettingsPage):
 
         self.qt_platform_label = QLabel(_("Qt Platform:"))
 
-        self.qt_platform_combo = QComboBox()
+        self.qt_platform_combo = self.create_combobox()
         self.qt_platform_combo.addItems(["auto", "xcb", "wayland"])
         self.qt_platform_combo.setToolTip(
             _(
@@ -202,7 +199,7 @@ class GeneralSettingsPage(BaseSettingsPage):
 
         self.language_label = QLabel(_("Language:"))
 
-        self.language_combo = QComboBox()
+        self.language_combo = self.create_combobox()
         self.language_combo.addItem(_("System default"), "")
         for language in LANGUAGE_CHOICES:
             self.language_combo.addItem(language.native_name, language.code)
@@ -220,7 +217,7 @@ class GeneralSettingsPage(BaseSettingsPage):
 
         # DayZ Launch Options section
         launch_group = QGroupBox(_("DayZ Launch Options"))
-        launch_layout = QFormLayout(launch_group)
+        launch_layout = self.create_form_layout(launch_group)
 
         self.nolauncher_checkbox = QCheckBox(_("Disable Steam Launcher (-nolauncher)"))
         self.nolauncher_checkbox.setChecked(True)
@@ -280,10 +277,10 @@ class GeneralSettingsPage(BaseSettingsPage):
 
         # Game Performance section
         perf_group = QGroupBox(_("Game Performance"))
-        perf_layout = QFormLayout(perf_group)
+        perf_layout = self.create_form_layout(perf_group)
 
         # CPU-related settings
-        self.cpu_count_spin = QSpinBox()
+        self.cpu_count_spin = self.create_spinbox()
         self.cpu_count_spin.setRange(0, 32)
         self.cpu_count_spin.setValue(0)  # 0 means auto-detect
         self.cpu_count_spin.setSpecialValueText(_("Auto"))
@@ -299,7 +296,7 @@ class GeneralSettingsPage(BaseSettingsPage):
         )
         perf_layout.addRow(_("CPU Core Count:"), self.cpu_count_spin)
 
-        self.exthreads_spin = QSpinBox()
+        self.exthreads_spin = self.create_spinbox()
         self.exthreads_spin.setRange(1, 16)
         self.exthreads_spin.setValue(7)  # Recommended value
         self.exthreads_spin.setToolTip(
@@ -388,7 +385,7 @@ class GeneralSettingsPage(BaseSettingsPage):
         # Extra Parameters field in Performance section
         self.extra_params_label = QLabel(_("Additional launch parameters:"))
 
-        self.extra_params_edit = QLineEdit()
+        self.extra_params_edit = self.create_lineedit()
         self.extra_params_edit.setPlaceholderText(_("e.g., -maxMem=8192 -maxVRAM=4096"))
         self.extra_params_edit.setToolTip(
             _(

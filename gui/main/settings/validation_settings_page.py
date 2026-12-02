@@ -108,7 +108,7 @@ class ValidationSettingsPage(BaseSettingsPage):
         """Set up specific validation settings."""
         # Mod Validation Group
         mod_validation_group = QGroupBox(_("Mod Validation"))
-        mod_validation_layout = QFormLayout(mod_validation_group)
+        mod_validation_layout = self.create_form_layout(mod_validation_group)
 
         # Mod ID Format Validation
         self.validate_mod_format_checkbox = QCheckBox(_("Validate Mod ID Format"))
@@ -146,7 +146,7 @@ class ValidationSettingsPage(BaseSettingsPage):
 
         # Steam Validation Group
         steam_validation_group = QGroupBox(_("Steam Validation"))
-        steam_validation_layout = QFormLayout(steam_validation_group)
+        steam_validation_layout = self.create_form_layout(steam_validation_group)
 
         # DayZ Ownership Verification
         self.verify_ownership_checkbox = QCheckBox(_("Verify DayZ Ownership"))

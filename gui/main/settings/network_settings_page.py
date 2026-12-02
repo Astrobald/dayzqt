@@ -10,10 +10,8 @@ from PyQt6.QtCore import pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QStandardItemModel
 from PyQt6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QFormLayout,
     QGroupBox,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -77,11 +75,11 @@ class NetworkSettingsPage(BaseSettingsPage):
         self.server_discovery_group = QGroupBox(_("Server Source Selection"))
         server_discovery_layout = QVBoxLayout(self.server_discovery_group)
 
-        server_discovery_form = QFormLayout()
+        server_discovery_form = self.create_form_layout()
         server_discovery_layout.addLayout(server_discovery_form)
 
         # Individual Source dropdown
-        self.individual_source_combo = QComboBox()
+        self.individual_source_combo = self.create_combobox()
         self.individual_source_combo.addItem(_("Steam API"), "steam_api")
         self.individual_source_combo.addItem(_("DayZ SALauncher"), "dayz_sa_launcher")
         self.individual_source_combo.addItem(_("BattleMetrics API"), "battlemetrics")
@@ -98,7 +96,7 @@ class NetworkSettingsPage(BaseSettingsPage):
         server_discovery_form.addRow(_("Server Source:"), self.individual_source_combo)
 
         # Server page size
-        self.server_page_size_spin = QSpinBox()
+        self.server_page_size_spin = self.create_spinbox()
         self.server_page_size_spin.setRange(10, 200)
         self.server_page_size_spin.setValue(DefaultConfig.SERVER_PAGE_SIZE)
         self.server_page_size_spin.setToolTip(
@@ -113,7 +111,7 @@ class NetworkSettingsPage(BaseSettingsPage):
         server_discovery_form.addRow(_("Server Page Size:"), self.server_page_size_spin)
 
         # Max Pages to Fetch
-        self.max_pages_spin = QSpinBox()
+        self.max_pages_spin = self.create_spinbox()
         self.max_pages_spin.setRange(1, 500)
         self.max_pages_spin.setValue(DefaultConfig.SERVER_MAX_PAGES)
         self.max_pages_spin.setToolTip(
@@ -128,9 +126,9 @@ class NetworkSettingsPage(BaseSettingsPage):
 
         # A2S Query Options
         a2s_group = QGroupBox(_("A2S Query Options"))
-        a2s_layout = QFormLayout(a2s_group)
+        a2s_layout = self.create_form_layout(a2s_group)
 
-        self.a2s_max_retries_spin = QSpinBox()
+        self.a2s_max_retries_spin = self.create_spinbox()
         self.a2s_max_retries_spin.setRange(1, 4)
         self.a2s_max_retries_spin.setValue(DefaultConfig.A2S_MAX_RETRIES)
         self.a2s_max_retries_spin.setToolTip(
@@ -143,7 +141,7 @@ class NetworkSettingsPage(BaseSettingsPage):
         )
         a2s_layout.addRow(_("Max Retries:"), self.a2s_max_retries_spin)
 
-        self.a2s_query_timeout_spin = QSpinBox()
+        self.a2s_query_timeout_spin = self.create_spinbox()
         self.a2s_query_timeout_spin.setRange(1, 30)
         self.a2s_query_timeout_spin.setValue(TimeoutConfig.A2S_QUERY_TIMEOUT)
 
@@ -157,12 +155,11 @@ class NetworkSettingsPage(BaseSettingsPage):
         )
         a2s_layout.addRow(_("Query Timeout:"), self.a2s_query_timeout_spin)
 
-        server_discovery_layout.addWidget(a2s_group)
-
         self.main_layout.addWidget(self.server_discovery_group)
+        self.main_layout.addWidget(a2s_group)
 
         self.steam_options_group = QGroupBox(_("Steam API Options"))
-        steam_options_layout = QFormLayout(self.steam_options_group)
+        steam_options_layout = self.create_form_layout(self.steam_options_group)
 
         self.steam_exclude_empty_checkbox = QCheckBox(_("Exclude Empty Servers"))
         self.steam_exclude_empty_checkbox.setToolTip(
@@ -186,9 +183,9 @@ class NetworkSettingsPage(BaseSettingsPage):
         self.main_layout.addWidget(self.steam_options_group)
 
         self.bm_options_group = QGroupBox(_("BattleMetrics API Options"))
-        bm_options_layout = QFormLayout(self.bm_options_group)
+        bm_options_layout = self.create_form_layout(self.bm_options_group)
 
-        self.battlemetrics_max_servers_spin = QSpinBox()
+        self.battlemetrics_max_servers_spin = self.create_spinbox()
         self.battlemetrics_max_servers_spin.setRange(100, 10000)
         self.battlemetrics_max_servers_spin.setSingleStep(100)
         self.battlemetrics_max_servers_spin.setValue(
@@ -212,7 +209,7 @@ class NetworkSettingsPage(BaseSettingsPage):
         )
         bm_options_layout.addRow(self.bm_exclude_offline_checkbox)
 
-        self.bm_sort_combo = QComboBox()
+        self.bm_sort_combo = self.create_combobox()
         self.bm_sort_combo.addItem(_("Rank (Default)"), "rank")
         self.bm_sort_combo.addItem(_("Player Count"), "players")
         self.bm_sort_combo.setToolTip(
@@ -220,7 +217,7 @@ class NetworkSettingsPage(BaseSettingsPage):
         )
         bm_options_layout.addRow(_("Sort By:"), self.bm_sort_combo)
 
-        self.bm_region_combo = QComboBox()
+        self.bm_region_combo = self.create_combobox()
         self.bm_region_combo.addItem(_("Anywhere (Default)"), "")
         self.bm_region_combo.addItem(_("Europe"), "EU")
         self.bm_region_combo.addItem(_("North America"), "NA")

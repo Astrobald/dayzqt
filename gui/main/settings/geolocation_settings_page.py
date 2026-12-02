@@ -13,7 +13,6 @@ from PyQt6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QLabel,
-    QLineEdit,
     QWidget,
 )
 
@@ -31,6 +30,8 @@ USE_ENHANCED_GEOLOCATION = "USE_ENHANCED_GEOLOCATION"
 SERVER_SOURCE = "SERVER_SOURCE"
 
 if TYPE_CHECKING:
+    from PyQt6.QtWidgets import QLineEdit
+
     from core.interfaces.geolocation_interfaces import IGeolocationService
     from core.interfaces.infrastructure_interfaces import IPreferencesController
 logger = get_safe_logger(__name__)
@@ -95,10 +96,10 @@ class GeolocationSettingsPage(BaseSettingsPage):
         """Set up specific geolocation settings."""
         # User Location Group
         user_location_group = QGroupBox(_("Your Location"))
-        user_location_layout = QFormLayout(user_location_group)
+        user_location_layout = self.create_form_layout(user_location_group)
 
         # User GPS coordinates for distance calculation
-        self.user_latitude_edit = QLineEdit()
+        self.user_latitude_edit = self.create_lineedit()
         self.user_latitude_edit.setPlaceholderText(_("e.g., 48.8566"))
         self.user_latitude_edit.setToolTip(
             _(
@@ -112,7 +113,7 @@ class GeolocationSettingsPage(BaseSettingsPage):
         )
         user_location_layout.addRow(_("Your Latitude:"), self.user_latitude_edit)
 
-        self.user_longitude_edit = QLineEdit()
+        self.user_longitude_edit = self.create_lineedit()
         self.user_longitude_edit.setPlaceholderText(_("e.g., 2.3522"))
         self.user_longitude_edit.setToolTip(
             _(
@@ -132,7 +133,7 @@ class GeolocationSettingsPage(BaseSettingsPage):
 
         # GeoIP API Group
         geoip_group = QGroupBox(_("GeoIP Services"))
-        geoip_layout = QFormLayout(geoip_group)
+        geoip_layout = self.create_form_layout(geoip_group)
 
         # Online Geolocation (ip-api.com)
         self.use_online_geo_checkbox = QCheckBox(

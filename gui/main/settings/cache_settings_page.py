@@ -81,7 +81,7 @@ class CacheSettingsPage(BaseSettingsPage):
         """Set up specific cache settings."""
         # Server Cache Group
         self.server_cache_group = QGroupBox(_("Server Cache"))
-        server_cache_layout = QFormLayout(self.server_cache_group)
+        server_cache_layout = self.create_form_layout(self.server_cache_group)
 
         self.server_cache_checkbox = QCheckBox(_("Enable Server Cache"))
         self.server_cache_checkbox.setToolTip(
@@ -94,7 +94,7 @@ class CacheSettingsPage(BaseSettingsPage):
         )
         server_cache_layout.addRow(self.server_cache_checkbox)
 
-        self.server_cache_ttl_spin = QSpinBox()
+        self.server_cache_ttl_spin = self.create_spinbox()
         self.server_cache_ttl_spin.setRange(5, 1440)  # 5 minutes to 24 hours
         self.server_cache_ttl_spin.setSuffix("m")
         self.server_cache_ttl_spin.setValue(
@@ -112,9 +112,9 @@ class CacheSettingsPage(BaseSettingsPage):
 
         # Server Info Cache Group
         server_info_cache_group = QGroupBox(_("Server Info Cache"))
-        server_info_cache_layout = QFormLayout(server_info_cache_group)
+        server_info_cache_layout = self.create_form_layout(server_info_cache_group)
 
-        self.server_info_cache_ttl_spin = QSpinBox()
+        self.server_info_cache_ttl_spin = self.create_spinbox()
         self.server_info_cache_ttl_spin.setRange(5, 300)  # 5 seconds to 5 minutes
         self.server_info_cache_ttl_spin.setSuffix("s")
         self.server_info_cache_ttl_spin.setToolTip(
@@ -131,7 +131,7 @@ class CacheSettingsPage(BaseSettingsPage):
 
         # Auto-Refresh Group
         auto_refresh_group = QGroupBox(_("Auto-Refresh"))
-        auto_refresh_layout = QFormLayout(auto_refresh_group)
+        auto_refresh_layout = self.create_form_layout(auto_refresh_group)
 
         self.auto_refresh_checkbox = QCheckBox(_("Enable Auto-Refresh"))
         self.auto_refresh_checkbox.setToolTip(
@@ -144,7 +144,7 @@ class CacheSettingsPage(BaseSettingsPage):
         )
         auto_refresh_layout.addRow(self.auto_refresh_checkbox)
 
-        self.refresh_interval_spinbox = QSpinBox()
+        self.refresh_interval_spinbox = self.create_spinbox()
         self.refresh_interval_spinbox.setRange(1, 60)
         self.refresh_interval_spinbox.setSuffix("m")
         self.refresh_interval_spinbox.setToolTip(
@@ -159,7 +159,7 @@ class CacheSettingsPage(BaseSettingsPage):
         )
 
         cache_size_group = QGroupBox(_("Cache Size"))
-        cache_size_layout = QFormLayout(cache_size_group)
+        cache_size_layout = self.create_form_layout(cache_size_group)
 
         self.cache_size_label = QLabel(_("Unknown"))
         self.cache_size_label.setToolTip(

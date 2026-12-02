@@ -179,9 +179,9 @@ class DefaultConfigDict(TypedDict, total=False):
 
     # Dialog Dimensions
     DIALOG_DIRECT_CONNECT_MIN_WIDTH: int
-    DIALOG_BUTTON_MIN_HEIGHT: int
     DIALOG_LICENSE_BUTTON_MIN_HEIGHT: int
     DIALOG_LICENSE_TEXT_MIN_HEIGHT: int
+    FORM_LAYOUT_VERTICAL_SPACING: int
 
     # Theme Settings
     USE_CUSTOM_TITLE_BAR: bool
@@ -651,9 +651,9 @@ class DefaultConfig:
     DIALOG_DIRECT_CONNECT_MIN_WIDTH: Final[int] = (
         350  # Direct connect dialog minimum width
     )
-    DIALOG_BUTTON_MIN_HEIGHT: Final[int] = 35  # Dialog button minimum height
     DIALOG_LICENSE_BUTTON_MIN_HEIGHT: Final[int] = 30  # License button minimum height
     DIALOG_LICENSE_TEXT_MIN_HEIGHT: Final[int] = 300  # License text minimum height
+    FORM_LAYOUT_VERTICAL_SPACING: Final[int] = 6  # Vertical spacing between form rows
 
     # Theme Settings
     USE_CUSTOM_TITLE_BAR: Final[bool] = False  # Use custom title bar instead of native

@@ -14,7 +14,6 @@ from PyQt6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
-    QLineEdit,
     QPushButton,
     QWidget,
 )
@@ -86,10 +85,10 @@ class SteamSettingsPage(BaseSettingsPage):
         """Set up specific Steam settings."""
         # Steam Account section
         account_group = QGroupBox(_("Steam Account"))
-        account_layout = QFormLayout(account_group)
+        account_layout = self.create_form_layout(account_group)
 
         # Steam ID
-        self.steam_id_edit = QLineEdit()
+        self.steam_id_edit = self.create_lineedit()
         self.steam_id_edit.setPlaceholderText(_("e.g., 76561198000000000"))
         self.steam_id_edit.setToolTip(
             _(
@@ -108,11 +107,11 @@ class SteamSettingsPage(BaseSettingsPage):
 
         # Installation Paths section
         paths_group = QGroupBox(_("Installation Paths"))
-        paths_layout = QFormLayout(paths_group)
+        paths_layout = self.create_form_layout(paths_group)
 
         # Steam paths
         steam_path_layout = QHBoxLayout()
-        self.steam_path_edit = QLineEdit()
+        self.steam_path_edit = self.create_lineedit()
         self._placeholder_timer = QTimer(self)
         self._placeholder_timer.setSingleShot(True)
         self._placeholder_timer.setInterval(400)
@@ -138,7 +137,7 @@ class SteamSettingsPage(BaseSettingsPage):
         paths_layout.addRow(_("Steam Directory:"), steam_path_layout)
 
         steamapps_path_layout = QHBoxLayout()
-        self.steamapps_path_edit = QLineEdit()
+        self.steamapps_path_edit = self.create_lineedit()
         self.steamapps_path_edit.setToolTip(
             _(
                 "<b>Steamapps Directory</b><br><br>"
@@ -159,7 +158,7 @@ class SteamSettingsPage(BaseSettingsPage):
 
         # DayZ Game Path
         dayz_path_layout = QHBoxLayout()
-        self.dayz_path_edit = QLineEdit()
+        self.dayz_path_edit = self.create_lineedit()
         self.dayz_path_edit.setToolTip(
             _(
                 "<b>DayZ Game Directory</b><br><br>"
@@ -181,7 +180,7 @@ class SteamSettingsPage(BaseSettingsPage):
 
         # Launch Behavior section
         launch_group = QGroupBox(_("Launch Behavior"))
-        launch_layout = QFormLayout(launch_group)
+        launch_layout = self.create_form_layout(launch_group)
 
         self.use_direct_launch_checkbox = QCheckBox(
             _("Use Direct Launch (Bypass Steam Confirmation)")

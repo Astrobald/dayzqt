@@ -4,7 +4,12 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
-from PyQt6.QtWidgets import QFormLayout
+from PyQt6.QtWidgets import (
+    QComboBox,
+    QFormLayout,
+    QSizePolicy,
+    QSpinBox,
+)
 
 from gui.common.base_settings_page import BaseSettingsPage
 
@@ -47,6 +52,20 @@ class TestBaseSettingsPage:
 
     def test_validate_inputs_default_empty(self, page: _ConcretePage) -> None:
         assert page.validate_inputs() == []
+
+    def test_create_spinbox_expands_horizontally(self, page: _ConcretePage) -> None:
+        spinbox = page.create_spinbox()
+        assert isinstance(spinbox, QSpinBox)
+        policy = spinbox.sizePolicy()
+        assert policy.horizontalPolicy() == QSizePolicy.Policy.Expanding
+        assert policy.verticalPolicy() == QSizePolicy.Policy.Fixed
+
+    def test_create_combobox_expands_horizontally(self, page: _ConcretePage) -> None:
+        combo = page.create_combobox()
+        assert isinstance(combo, QComboBox)
+        policy = combo.sizePolicy()
+        assert policy.horizontalPolicy() == QSizePolicy.Policy.Expanding
+        assert policy.verticalPolicy() == QSizePolicy.Policy.Fixed
 
 
 class TestShowValidationDialog:

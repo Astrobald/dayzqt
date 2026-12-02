@@ -12,7 +12,6 @@ from PyQt6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QLabel,
-    QLineEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -28,6 +27,8 @@ from ...common.base_settings_page import BaseSettingsPage
 logger = get_safe_logger(__name__)
 
 if TYPE_CHECKING:
+    from PyQt6.QtWidgets import QLineEdit
+
     from core.interfaces.infrastructure_interfaces import IPreferencesController
 
 
@@ -116,7 +117,7 @@ class ModSettingsPage(BaseSettingsPage):
         cache_layout.addWidget(self.cache_ttl_label)
 
         # Cache TTL selection
-        self.cache_ttl_combo = QComboBox()
+        self.cache_ttl_combo = self.create_combobox()
         self.cache_ttl_combo.addItems(
             [
                 _("1 hour - Faster updates, more API calls"),
@@ -154,8 +155,8 @@ class ModSettingsPage(BaseSettingsPage):
         advanced_layout.addWidget(warning_label)
 
         # Game AppID setting (experimental / opt-in)
-        app_id_form = QFormLayout()
-        self.app_id_edit = QLineEdit()
+        app_id_form = self.create_form_layout()
+        self.app_id_edit = self.create_lineedit()
         self.app_id_edit.setText(
             self.preferences_controller.get(
                 DefaultConfig.GAME_APP_ID, DefaultConfig.GAME_APP_ID
