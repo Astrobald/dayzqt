@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 from core.config.app_config import TimeoutConfig
 from core.config.default_config import DefaultConfig
 from core.i18n import _
+from core.utils.preference_values import pref_int
 
 from ...common.base_settings_page import BaseSettingsPage
 
@@ -330,13 +331,17 @@ class NetworkSettingsPage(BaseSettingsPage):
         self._on_server_source_changed(self.individual_source_combo.currentIndex())
 
         self.server_page_size_spin.setValue(
-            preferences_controller.get(
-                "SERVER_PAGE_SIZE", DefaultConfig.SERVER_PAGE_SIZE
+            pref_int(
+                preferences_controller,
+                "SERVER_PAGE_SIZE",
+                DefaultConfig.SERVER_PAGE_SIZE,
             )
         )
         self.max_pages_spin.setValue(
-            preferences_controller.get(
-                "SERVER_MAX_PAGES", DefaultConfig.SERVER_MAX_PAGES
+            pref_int(
+                preferences_controller,
+                "SERVER_MAX_PAGES",
+                DefaultConfig.SERVER_MAX_PAGES,
             )
         )
 
@@ -354,8 +359,10 @@ class NetworkSettingsPage(BaseSettingsPage):
 
         # BattleMetrics Options
         self.battlemetrics_max_servers_spin.setValue(
-            preferences_controller.get(
-                "BATTLEMETRICS_MAX_SERVERS", DefaultConfig.BATTLEMETRICS_MAX_SERVERS
+            pref_int(
+                preferences_controller,
+                "BATTLEMETRICS_MAX_SERVERS",
+                DefaultConfig.BATTLEMETRICS_MAX_SERVERS,
             )
         )
         self.bm_exclude_offline_checkbox.setChecked(
@@ -382,13 +389,15 @@ class NetworkSettingsPage(BaseSettingsPage):
 
         # A2S Query Options
         self.a2s_max_retries_spin.setValue(
-            preferences_controller.get(
+            pref_int(
+                preferences_controller,
                 "A2S_MAX_RETRIES",
                 DefaultConfig.A2S_MAX_RETRIES,
             )
         )
         self.a2s_query_timeout_spin.setValue(
-            preferences_controller.get(
+            pref_int(
+                preferences_controller,
                 "A2S_QUERY_TIMEOUT",
                 TimeoutConfig.A2S_QUERY_TIMEOUT,
             )

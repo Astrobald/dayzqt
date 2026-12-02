@@ -9,6 +9,7 @@ from typing import Any, TypeVar
 from core.i18n import _
 from core.interfaces.geolocation_interfaces import ICountryResolver
 from core.types.server import Server
+from core.utils.server_details import details_of
 
 _ServerT = TypeVar("_ServerT", bound=dict[str, Any])
 _ItemT = TypeVar("_ItemT")
@@ -191,7 +192,14 @@ class ServerSorter:
 
         def get_rank(server: dict[str, Any]) -> int:
             # Prioritize API rank if available (preserved from original list order)
-            return server.get("api_rank") or server.get("rank") or 999999
+            for key in ("api_rank", "rank"):
+                raw = server.get(key)
+                if raw:
+                    try:
+                        return int(raw)
+                    except (TypeError, ValueError):
+                        continue
+            return 999999
 
         def get_name(server: dict[str, Any]) -> str:
             return str(server.get("name", "")).lower()
@@ -217,8 +225,7 @@ class ServerSorter:
             return str(country or "").lower()
 
         def get_mods(server: dict[str, Any]) -> int:
-            details = server.get("details", {})
-            mod_ids = details.get("modIds", server.get("modIds", []))
+            mod_ids = details_of(server).get("modIds", server.get("modIds", []))
             try:
                 return len(mod_ids)
             except (ValueError, TypeError):

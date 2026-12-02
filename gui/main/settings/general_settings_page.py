@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
 
 from core.config.default_config import DefaultConfig
 from core.i18n import LANGUAGE_CHOICES, _
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger, set_redact_paths_setting
 
 from ...common.base_settings_page import BaseSettingsPage
@@ -538,13 +539,17 @@ class GeneralSettingsPage(BaseSettingsPage):
 
         # Load Game Performance Options
         self.cpu_count_spin.setValue(
-            preferences_controller.get(
-                "PERF_OPTION_CPU_COUNT", DefaultConfig.PERF_OPTION_CPU_COUNT
+            pref_int(
+                preferences_controller,
+                "PERF_OPTION_CPU_COUNT",
+                DefaultConfig.PERF_OPTION_CPU_COUNT,
             )
         )
         self.exthreads_spin.setValue(
-            preferences_controller.get(
-                "PERF_OPTION_EXTHREADS", DefaultConfig.PERF_OPTION_EXTHREADS
+            pref_int(
+                preferences_controller,
+                "PERF_OPTION_EXTHREADS",
+                DefaultConfig.PERF_OPTION_EXTHREADS,
             )
         )
         self.malloc_system_checkbox.setChecked(

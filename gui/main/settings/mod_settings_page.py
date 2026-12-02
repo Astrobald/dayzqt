@@ -20,6 +20,7 @@ from core.config.app_config import AppConfig
 from core.config.default_config import DefaultConfig
 from core.i18n import _
 from core.utils.game_app_id import APP_ID_EDITABLE_PREF
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 
 from ...common.base_settings_page import BaseSettingsPage
@@ -209,8 +210,8 @@ class ModSettingsPage(BaseSettingsPage):
         self.mod_cache_checkbox.setChecked(mod_cache_enabled)
 
         # Load cache TTL setting
-        mod_cache_ttl = preferences_controller.get(
-            "mod_cache_ttl", DefaultConfig.MOD_CACHE_TTL
+        mod_cache_ttl = pref_int(
+            preferences_controller, "mod_cache_ttl", DefaultConfig.MOD_CACHE_TTL
         )  # Default 2 hours
         if mod_cache_ttl == 3600:  # 1 hour
             self.cache_ttl_combo.setCurrentIndex(0)

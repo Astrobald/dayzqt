@@ -15,6 +15,7 @@ from core.i18n import _
 from core.interfaces.server_interfaces import IServerSource
 from core.types.server import Server
 from core.utils.safe_logging import get_safe_logger, sanitize_error_message
+from core.utils.server_details import details_of
 from gui.common.background_worker import Worker
 from gui.common.dialog_factory import DialogFactory
 from gui.common.gui_thread_safe import single_shot
@@ -432,12 +433,11 @@ class ServerLoader:
                 new_server_ids.add(str(s["steam_id"]))
 
             # Nested IDs in details
-            if s.get("details"):
-                details = s["details"]
-                if details.get("steamId"):
-                    new_server_ids.add(str(details["steamId"]))
-                if details.get("id"):
-                    new_server_ids.add(str(details["id"]))
+            details = details_of(s)
+            if details.get("steamId"):
+                new_server_ids.add(str(details["steamId"]))
+            if details.get("id"):
+                new_server_ids.add(str(details["id"]))
 
             if s.get("ip"):
                 if s.get("port"):
@@ -486,6 +486,7 @@ class ServerLoader:
         if not server.get("_from_favorites"):
             return False
 
+        details = details_of(server)
         return bool(
             (server.get("id") and str(server["id"]) in new_server_ids)
             or (
@@ -493,11 +494,7 @@ class ServerLoader:
                 and str(server["battlemetrics_id"]) in new_server_ids
             )
             or (server.get("steam_id") and str(server["steam_id"]) in new_server_ids)
-            or (
-                server.get("details")
-                and server["details"].get("steamId")
-                and str(server["details"]["steamId"]) in new_server_ids
-            )
+            or (details.get("steamId") and str(details["steamId"]) in new_server_ids)
             or (
                 server.get("ip")
                 and server.get("port")

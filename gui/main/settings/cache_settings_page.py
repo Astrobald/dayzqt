@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (
 from core.config.app_config import AppConfig
 from core.config.default_config import DefaultConfig
 from core.i18n import _
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 
 from ...common.base_settings_page import BaseSettingsPage
@@ -211,16 +212,20 @@ class CacheSettingsPage(BaseSettingsPage):
             )
         )
         self.server_cache_ttl_spin.setValue(
-            preferences_controller.get(
-                "SERVER_CACHE_TTL", DefaultConfig.SERVER_CACHE_TTL
+            pref_int(
+                preferences_controller,
+                "SERVER_CACHE_TTL",
+                DefaultConfig.SERVER_CACHE_TTL,
             )
             // 60
         )
 
         # Server info cache settings
         self.server_info_cache_ttl_spin.setValue(
-            preferences_controller.get(
-                "SERVER_INFO_CACHE_TTL", DefaultConfig.SERVER_INFO_CACHE_TTL
+            pref_int(
+                preferences_controller,
+                "SERVER_INFO_CACHE_TTL",
+                DefaultConfig.SERVER_INFO_CACHE_TTL,
             )
         )
 
@@ -231,8 +236,10 @@ class CacheSettingsPage(BaseSettingsPage):
             )
         )
         self.refresh_interval_spinbox.setValue(
-            preferences_controller.get(
-                "AUTO_REFRESH_INTERVAL", DefaultConfig.AUTO_REFRESH_INTERVAL
+            pref_int(
+                preferences_controller,
+                "AUTO_REFRESH_INTERVAL",
+                DefaultConfig.AUTO_REFRESH_INTERVAL,
             )
             // 60
         )

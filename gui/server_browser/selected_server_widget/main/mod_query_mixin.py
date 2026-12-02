@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import QMessageBox
 
 from core.i18n import _, ngettext
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_details import details_of, ensure_details
 from gui.common.dialog_factory import DialogFactory
 
 from .base_mixin import SelectedServerWidgetBase
@@ -108,8 +109,7 @@ class ModQueryMixin(SelectedServerWidgetBase):
                 self.display_manager.update_server_display(current_server_data)
 
             # Update mod IDs in server data (atomic nested write)
-            details = server.get("details", {})
-            server_mod_ids = details.get("modIds", server.get("modIds", []))
+            server_mod_ids = details_of(server).get("modIds", server.get("modIds", []))
             current_details = self._current_server_data.ensure_details()
             if current_details is not None:
                 current_details["modIds"] = server_mod_ids
@@ -256,10 +256,7 @@ class ModQueryMixin(SelectedServerWidgetBase):
             )
             return
 
-        details = server.get("details")
-        if not isinstance(details, dict):
-            details = {}
-            server["details"] = details
+        details = ensure_details(server)
         details["modIds"] = mod_ids
         server["mod_source"] = source.upper() if source else "UNKNOWN"
         if mod_ids:

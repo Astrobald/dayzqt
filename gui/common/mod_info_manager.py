@@ -357,6 +357,12 @@ class ModInfoManager:
             mod_ids, force_refresh=False, mod_details=mod_details_dict
         )
 
+        def _detail_field(mod_id: str, field: str, default: Any = 0) -> Any:
+            details = mod_details_dict.get(mod_id)
+            if not isinstance(details, dict):
+                return default
+            return details.get(field, default)
+
         return [
             {
                 "mod_id": mod_info.id,
@@ -369,10 +375,8 @@ class ModInfoManager:
                 "needs_update": mod_info.needs_update,
                 "description": mod_info.description,
                 "preview_url": mod_info.preview_url,
-                "file_size": mod_details_dict.get(mod_info.id, {}).get("file_size", 0),
-                "time_updated": mod_details_dict.get(mod_info.id, {}).get(
-                    "time_updated", 0
-                ),
+                "file_size": _detail_field(mod_info.id, "file_size"),
+                "time_updated": _detail_field(mod_info.id, "time_updated"),
             }
             for mod_info in mod_info_list
         ]
@@ -448,7 +452,12 @@ class ModInfoManager:
 
         """
         try:
-            fresh_ts = int(fresh_details.get(mod_id, {}).get("time_updated") or 0)
+            fresh_detail = fresh_details.get(mod_id)
+            fresh_ts = (
+                int(fresh_detail.get("time_updated") or 0)
+                if isinstance(fresh_detail, dict)
+                else 0
+            )
             local_ts = int(local_timestamps.get(mod_id, 0) or 0)
         except (TypeError, ValueError):
             fresh_ts, local_ts = 0, 0

@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 from core.config.default_config import DefaultConfig
 from core.constants.env_vars import ENV_VAR_SUGGESTIONS
 from core.i18n import _
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 from gui.common.base_settings_page import BaseSettingsPage
 from gui.common.client_wrapper_completer import ClientWrapperCompleter
@@ -460,8 +461,8 @@ class EnvironmentSettingsPage(BaseSettingsPage):
             preferences_controller.get(CUSTOM_ENV_VARS, DefaultConfig.CUSTOM_ENV_VARS)
         )
 
-        latency_value = preferences_controller.get(
-            AUDIO_LATENCY_MS, DefaultConfig.AUDIO_LATENCY_MS
+        latency_value = pref_int(
+            preferences_controller, AUDIO_LATENCY_MS, DefaultConfig.AUDIO_LATENCY_MS
         )
         enable_pulse_latency = preferences_controller.get("enable_pulse_latency", False)
 
@@ -518,9 +519,12 @@ class EnvironmentSettingsPage(BaseSettingsPage):
 
         pipewire_quantum = preferences_controller.get(PIPEWIRE_QUANTUM, None)
         if pipewire_quantum is None:
-            pipewire_quantum = DefaultConfig.PIPEWIRE_QUANTUM
-            preferences_controller.set(PIPEWIRE_QUANTUM, pipewire_quantum)
-        self.pipewire_quantum_spinbox.setValue(pipewire_quantum)
+            preferences_controller.set(PIPEWIRE_QUANTUM, DefaultConfig.PIPEWIRE_QUANTUM)
+        self.pipewire_quantum_spinbox.setValue(
+            pref_int(
+                preferences_controller, PIPEWIRE_QUANTUM, DefaultConfig.PIPEWIRE_QUANTUM
+            )
+        )
         self.pipewire_quantum_spinbox.setEnabled(pipewire_low_latency)
 
         # Show/hide PulseAudio Latency row based on preset

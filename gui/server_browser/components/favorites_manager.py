@@ -18,6 +18,7 @@ from core.interfaces.server_interfaces import IFavoritesStore
 from core.types.server import Server
 from core.utils.exceptions import ServerFetchError
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_details import details_of, ensure_details
 from gui.common.background_worker import SignalManager, Worker
 from gui.server_browser.components.favorite_server_data import (
     exists_by_id,
@@ -602,10 +603,9 @@ class FavoritesManager:
             if match:
                 return cast(dict[str, Any], match)
 
-        details = fav_server.get("details")
         candidates: list[Any] = [fav_server.get("steam_id")]
-        if isinstance(details, dict):
-            candidates.extend((details.get("steamId"), details.get("id")))
+        details = details_of(fav_server)
+        candidates.extend((details.get("steamId"), details.get("id")))
         for candidate in candidates:
             if candidate is None:
                 continue
@@ -661,9 +661,7 @@ class FavoritesManager:
                         # retrievable workshop IDs, and should not be stored as modIds.
                         has_valid_mod_ids = any(str(m).isdigit() for m in mod_ids if m)
                         if has_valid_mod_ids:
-                            if "details" not in fresh_server_data:
-                                fresh_server_data["details"] = {}
-                            fresh_server_data["details"]["modIds"] = mod_ids
+                            ensure_details(fresh_server_data)["modIds"] = mod_ids
                             fresh_server_data["mods"] = mod_ids
 
                 # Summary log for debugging

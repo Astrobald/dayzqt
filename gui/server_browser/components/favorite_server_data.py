@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_details import details_of, ensure_details
 
 logger = get_safe_logger(__name__)
 
@@ -28,12 +29,11 @@ def extract_server_ids(server: dict[str, Any]) -> set[str]:
             ids.add(str(val))
 
     # Nested IDs in details
-    details = server.get("details")
-    if isinstance(details, dict):
-        for key in ("steamId", "id"):
-            val = details.get(key)
-            if val is not None:
-                ids.add(str(val))
+    details = details_of(server)
+    for key in ("steamId", "id"):
+        val = details.get(key)
+        if val is not None:
+            ids.add(str(val))
 
     return ids
 
@@ -111,8 +111,7 @@ def update_with_fresh_data(
     """Update a favorite server with fresh data, preserving existing mods."""
     updated_fav = fav_server.copy()
 
-    existing_details = fav_server.get("details", {})
-    existing_mod_ids = existing_details.get("modIds", [])
+    existing_mod_ids = details_of(fav_server).get("modIds", [])
     existing_is_modded = fav_server.get("is_modded", False)
     existing_mod_status = fav_server.get("mod_status")
 
@@ -132,8 +131,7 @@ def update_with_fresh_data(
             updated_fav["battlemetrics_id"] = fresh_data_clean["id"]
         del fresh_data_clean["id"]
 
-    fresh_details = fresh_data_clean.get("details", {})
-    fresh_mod_ids = fresh_details.get("modIds", []) if fresh_details else []
+    fresh_mod_ids = details_of(fresh_data_clean).get("modIds", [])
 
     if not fresh_mod_ids and existing_is_modded and existing_mod_status == "MODDED":
         logger.debug(
@@ -150,9 +148,7 @@ def update_with_fresh_data(
             updated_fav, fresh_server_data, valid_mod_ids, server_id
         )
     elif not fresh_mod_ids and existing_is_modded and existing_mod_status == "MODDED":
-        if "details" not in updated_fav:
-            updated_fav["details"] = {}
-        updated_fav["details"]["modIds"] = []
+        ensure_details(updated_fav)["modIds"] = []
         logger.debug(f"Preserved modded status for {server_id} with empty modIds")
 
     return updated_fav, True
@@ -169,17 +165,15 @@ def restore_mod_ids_to_favorite(
     Only restores if fresh data has no valid mod IDs, preserving existing
     valid mod IDs when fresh data contains only the "modded" placeholder.
     """
-    if "details" not in updated_fav:
-        updated_fav["details"] = {}
+    details = ensure_details(updated_fav)
 
-    fresh_details = fresh_server_data.get("details", {})
-    fresh_mod_ids = fresh_details.get("modIds", [])
+    fresh_mod_ids = details_of(fresh_server_data).get("modIds", [])
 
     # Check if fresh data has only "modded" placeholder (no valid IDs)
     has_valid_mod_ids = any(str(m).isdigit() for m in fresh_mod_ids if m)
 
     if not has_valid_mod_ids:
-        updated_fav["details"]["modIds"] = valid_mod_ids
+        details["modIds"] = valid_mod_ids
         logger.debug(
             f"Restored {len(valid_mod_ids)} mods for server {server_id} "
             f"after update (fresh data had only placeholder)"

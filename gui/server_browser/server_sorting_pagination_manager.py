@@ -10,6 +10,7 @@ from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 from core.config.default_config import DefaultConfig
 from core.i18n import _
 from core.interfaces.geolocation_interfaces import ICountryResolver
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 from gui.server_browser.server_list_state import PaginationState, ServerSorter
 
@@ -63,11 +64,11 @@ class ServerSortingPaginationManager:
         self._is_favorite = is_favorite
         self._country_resolver = country_resolver
 
-        actual_page_size = int(
-            preferences_controller.get(self.PREF_SERVER_PAGE_SIZE, page_size)
+        actual_page_size = pref_int(
+            self.preferences_controller, self.PREF_SERVER_PAGE_SIZE, page_size
         )
-        self._max_pages = int(
-            preferences_controller.get(self.PREF_SERVER_MAX_PAGES, 200)
+        self._max_pages = pref_int(
+            self.preferences_controller, self.PREF_SERVER_MAX_PAGES, 200
         )
 
         # Last (enabled, interval) pair applied to the refresh timer, so
@@ -93,13 +94,13 @@ class ServerSortingPaginationManager:
 
     def _on_config_changed(self) -> None:
         """Reload configuration when preferences change."""
-        self._max_pages = int(
-            self.preferences_controller.get(self.PREF_SERVER_MAX_PAGES, 200)
+        self._max_pages = pref_int(
+            self.preferences_controller, self.PREF_SERVER_MAX_PAGES, 200
         )
         logger.debug(f"Reloaded max_pages configuration: {self._max_pages}")
         self._apply_auto_refresh_config()
-        actual_page_size = int(
-            self.preferences_controller.get(self.PREF_SERVER_PAGE_SIZE, self.page_size)
+        actual_page_size = pref_int(
+            self.preferences_controller, self.PREF_SERVER_PAGE_SIZE, self.page_size
         )
         # Only a page-size change requires a new PaginationState: recreating
         # it on every config save would reset the mirrored page while the
@@ -128,10 +129,10 @@ class ServerSortingPaginationManager:
         )
         interval = max(
             1,
-            int(
-                self.preferences_controller.get(
-                    "auto_refresh_interval", DefaultConfig.AUTO_REFRESH_INTERVAL
-                )
+            pref_int(
+                self.preferences_controller,
+                "auto_refresh_interval",
+                DefaultConfig.AUTO_REFRESH_INTERVAL,
             ),
         )
         state = (enabled, interval)
@@ -233,7 +234,7 @@ class ServerSortingPaginationManager:
 
     def get_cache_ttl(self) -> int:
         """Get cache TTL in seconds."""
-        return int(self.preferences_controller.get("server_cache_ttl", 180))
+        return pref_int(self.preferences_controller, "server_cache_ttl", 180)
 
     def start_auto_refresh(self, interval_seconds: int) -> None:
         """Start automatic refresh with given interval."""

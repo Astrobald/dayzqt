@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from core.utils.server_details import details_of
+
 
 def build_server_index(servers: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Build an index of servers for O(1) lookup.
@@ -40,11 +42,9 @@ def build_server_index(servers: list[dict[str, Any]]) -> dict[str, dict[str, Any
             index[f"{ip}:{port}"] = server
 
         # Index by nested steamId
-        details = server.get("details")
-        if isinstance(details, dict):
-            steam_id = details.get("steamId")
-            if steam_id is not None:
-                index[str(steam_id)] = server
+        steam_id = details_of(server).get("steamId")
+        if steam_id is not None:
+            index[str(steam_id)] = server
 
     return index
 

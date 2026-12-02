@@ -15,6 +15,7 @@ from core.interfaces.infrastructure_interfaces import (
 )
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_details import details_of, ensure_details
 from gui.common.dialog_factory import (  # pylint: disable=ungrouped-imports
     CustomMessageDialog,
     DialogFactory,
@@ -114,9 +115,8 @@ class ServerModQueryService(QObject):
                 # Vanilla servers skip the mods query but still get a live
                 # INFO refresh: players/ping/map would otherwise stay frozen
                 # at the API snapshot and "Refresh Infos" would be a no-op.
-                if "details" not in server:
-                    server["details"] = {}
-                server["details"]["modIds"] = []
+                details = ensure_details(server)
+                details["modIds"] = []
                 server.pop("mods", None)
                 server_info = self.a2s_query_service.get_server_info(
                     server_ip, server_query_port, timeout=a2s_timeout
@@ -157,8 +157,7 @@ class ServerModQueryService(QObject):
 
             if mod_ids is not None:
                 server["mod_source"] = mod_source
-                if "details" not in server:
-                    server["details"] = {}
+                details = ensure_details(server)
                 workshop_ids = (
                     [
                         str(mod.workshop_id)
@@ -168,12 +167,12 @@ class ServerModQueryService(QObject):
                     if mod_ids
                     else []
                 )
-                server["details"]["modIds"] = workshop_ids
-                server["details"]["modMetadataAvailable"] = (
+                details["modIds"] = workshop_ids
+                details["modMetadataAvailable"] = (
                     len(workshop_ids) == len(mod_ids) if mod_ids else True
                 )
                 if mod_ids and not workshop_ids:
-                    server["details"]["modMetadataUnavailable"] = True
+                    details["modMetadataUnavailable"] = True
                 # Keep mod_status in sync with the A2S truth: an empty mod
                 # list is a confirmed vanilla server, a non-empty one is
                 # modded. Without this, a stale API-declared status would
@@ -212,9 +211,8 @@ class ServerModQueryService(QObject):
                         server_id,
                         len(cached_mod_ids),
                     )
-                    if "details" not in server:
-                        server["details"] = {}
-                    server["details"]["modIds"] = cached_mod_ids
+                    details = ensure_details(server)
+                    details["modIds"] = cached_mod_ids
                     server["mods"] = cached_mod_ids
                     server["mod_status"] = ModStatus.MODDED.name
                     # A2S failure means the server is unreachable: mark
@@ -248,9 +246,7 @@ class ServerModQueryService(QObject):
                     self.server_offline_signal.emit(server_id)
                     # Clear stale DZSA/API mods list
                     server.pop("mods", None)
-                    if "details" not in server:
-                        server["details"] = {}
-                    server["details"]["modIds"] = None
+                    ensure_details(server)["modIds"] = None
                     # Preserve a known-modded flag: the server may be
                     # modded even when no workshop IDs are cached.
                     server["mod_status"] = (
@@ -262,11 +258,10 @@ class ServerModQueryService(QObject):
                 # server_info failed but mods succeeded ([] or list).
                 # Server is reachable (mods responded); use current DZSA status.
                 # Preserve mod_ids from API fallback if available
-                if "details" not in server:
-                    server["details"] = {}
+                details = ensure_details(server)
                 # Don't clear mod_ids if we got them from API fallback
                 if mod_ids:
-                    server["details"]["modIds"] = [
+                    details["modIds"] = [
                         str(m.workshop_id)
                         for m in mod_ids
                         if getattr(m, "workshop_id", 0)
@@ -275,7 +270,7 @@ class ServerModQueryService(QObject):
                 else:
                     # Only clear mods if we didn't get any from API
                     server.pop("mods", None)
-                    server["details"]["modIds"] = []
+                    details["modIds"] = []
                     server["mod_status"] = ModStatus.VANILLA.name
             elif mod_ids is None:
                 # Server is online (server_info succeeded) but mod query failed.
@@ -288,16 +283,13 @@ class ServerModQueryService(QObject):
                         f"Using cached mods as fallback for {server_id} "
                         f"({len(cached_mod_ids)} mods)"
                     )
-                    if "details" not in server:
-                        server["details"] = {}
-                    server["details"]["modIds"] = cached_mod_ids
+                    details = ensure_details(server)
+                    details["modIds"] = cached_mod_ids
                     server["mods"] = cached_mod_ids
                     server["mod_status"] = ModStatus.MODDED.name
                 elif server.get("mod_status") != ModStatus.MODDED.name:
                     # No API mods available, mark as vanilla
-                    if "details" not in server:
-                        server["details"] = {}
-                    server["details"]["modIds"] = []
+                    ensure_details(server)["modIds"] = []
                     server["mod_status"] = ModStatus.VANILLA.name
                     # Clear the stale DZSA API mods list
                     server.pop("mods", None)
@@ -315,9 +307,7 @@ class ServerModQueryService(QObject):
                     server["mod_status"] = ModStatus.MODDED.name
                     cached_mod_ids = self._collect_cached_mod_ids(server)
                     if cached_mod_ids:
-                        if "details" not in server:
-                            server["details"] = {}
-                        server["details"]["modIds"] = cached_mod_ids
+                        ensure_details(server)["modIds"] = cached_mod_ids
 
         except (OSError, ConnectionError, TimeoutError, ValueError) as e:
             logger.warning(
@@ -343,9 +333,7 @@ class ServerModQueryService(QObject):
             if isinstance(api_mods, list) and any(
                 isinstance(m, (str, int)) and str(m).isdigit() for m in api_mods
             ):
-                if "details" not in server:
-                    server["details"] = {}
-                server["details"]["modIds"] = [
+                ensure_details(server)["modIds"] = [
                     str(m)
                     for m in api_mods
                     if isinstance(m, (str, int)) and str(m).isdigit()
@@ -394,11 +382,10 @@ class ServerModQueryService(QObject):
         mods = server.get("mods")
         if isinstance(mods, list):
             candidates.extend(mods)
-        details = server.get("details")
-        if isinstance(details, dict):
-            detail_ids = details.get("modIds")
-            if isinstance(detail_ids, list):
-                candidates.extend(detail_ids)
+        details = details_of(server)
+        detail_ids = details.get("modIds")
+        if isinstance(detail_ids, list):
+            candidates.extend(detail_ids)
         top_ids = server.get("modIds")
         if isinstance(top_ids, list):
             candidates.extend(top_ids)

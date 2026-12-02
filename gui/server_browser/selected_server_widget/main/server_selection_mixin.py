@@ -10,7 +10,9 @@ from PyQt6.QtCore import Qt, QThreadPool
 from PyQt6.QtCore import pyqtSlot as Slot
 
 from core.i18n import _
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_details import details_of
 from gui.common.background_worker import Worker
 from gui.common.dialog_factory import DialogFactory
 from gui.server_browser.components import ServerUpdateError
@@ -167,7 +169,7 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
             return True
 
         last_refresh = self._cache.get_server_info(server_id) or 0
-        ttl = self.preferences_controller.get("server_info_cache_ttl", 60)
+        ttl = pref_int(self.preferences_controller, "server_info_cache_ttl", 60)
         if time.time() - last_refresh < ttl:
             remaining = ttl - (time.time() - last_refresh)
             logger.debug(
@@ -194,11 +196,10 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
         # Deep-enough copy: the worker mutates the dict (and its nested
         # "details") on a background thread while the GUI keeps reading the
         # live selection — they must not share mutable state.
-        details = server.get("details")
         worker_server = dict(
             server,
             _update_sequence=seq,
-            details=dict(details) if isinstance(details, dict) else {},
+            details=dict(details_of(server)),
         )
         worker = Worker(
             self._update_server_worker,
@@ -276,7 +277,7 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
             # Store final mod IDs for launch preparation. An empty or unknown
             # result clears the previous value: keeping it would inject another
             # server's (or an outdated) mod list into the launch fallback.
-            mod_ids = server.get("details", {}).get("modIds", server.get("modIds", []))
+            mod_ids = details_of(server).get("modIds", server.get("modIds", []))
             self._final_mod_ids = mod_ids if mod_ids else None
 
             self._enable_buttons_after_update()

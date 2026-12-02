@@ -272,10 +272,16 @@ class GeolocationSettingsPage(BaseSettingsPage):
         """
         # User location settings
         self.user_latitude_edit.setText(
-            preferences_controller.get(USER_LATITUDE, DefaultConfig.USER_LATITUDE)
+            str(
+                preferences_controller.get(USER_LATITUDE, DefaultConfig.USER_LATITUDE)
+                or ""
+            )
         )
         self.user_longitude_edit.setText(
-            preferences_controller.get(USER_LONGITUDE, DefaultConfig.USER_LONGITUDE)
+            str(
+                preferences_controller.get(USER_LONGITUDE, DefaultConfig.USER_LONGITUDE)
+                or ""
+            )
         )
 
         # GeoIP API settings

@@ -50,6 +50,7 @@ from core.utils.mod_state import (
     has_version_warnings,
 )
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_details import details_of
 from gui.common.gui_thread_safe import single_shot
 from gui.common.mod_info_manager import ModInfoManager
 from gui.common.progress_bar_style import apply_primary_progress_colors
@@ -306,13 +307,10 @@ class ServerModsListWidget(
             self.mod_count_updated.emit(0)
             return
 
-        mod_ids = server.get("details", {}).get("modIds", [])
-        mod_metadata_available = server.get("details", {}).get(
-            "modMetadataAvailable", True
-        )
-        mods_without_metadata = server.get("details", {}).get(
-            "mods_without_metadata", []
-        )
+        details = details_of(server)
+        mod_ids = details.get("modIds", [])
+        mod_metadata_available = details.get("modMetadataAvailable", True)
+        mods_without_metadata = details.get("mods_without_metadata", [])
 
         if not mod_ids:
             if mod_ids is None:
