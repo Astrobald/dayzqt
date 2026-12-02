@@ -45,7 +45,7 @@ This implementation respects the MIT license requirements by:
 | `a2s_protocol_handler.py` | `A2SProtocolHandler` — low-level UDP challenge/info/rules requests |
 | `a2s_parser_service.py` | `A2SParserService` — response parsing and DayZ rules decoding |
 | `a2s_cache_service.py` | `A2SCacheService` — TTL cache for mods, server info, and offline status |
-| `core/types/a2s_data_classes.py` | `DayzMod`, `ServerInfo`, `DayzRules`, `A2SQueryResult` (data classes live in `core/types/`, not here) |
+| `core/types/a2s_data_classes.py` | `DayzMod`, `ServerInfo`, `DayzRules` (data classes live in `core/types/`, not here) |
 | `a2s_query_lock.py` / `a2s_query_lock_manager.py` | Per-server query locking and dialog cache |
 
 `AsyncA2SQueryService` is a thin wrapper: it owns the UDP client, parser,

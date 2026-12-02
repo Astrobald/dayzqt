@@ -921,13 +921,6 @@ class TestBuildCompletionMessage:
         result.is_global_error = kwargs.get("is_global_error", False)
         return result
 
-    def test_global_error_message(self, handlers: ProgressHandlers) -> None:
-        result = self._result(is_global_error=True, error_code=7)
-        assert (
-            handlers._build_completion_message(result, ["m1"])
-            == "Operation failed with error code 7"
-        )
-
     def test_mixed_result_with_requested(self, handlers: ProgressHandlers) -> None:
         result = self._result(success_count=2, fail_count=1)
         msg = handlers._build_completion_message(result, ["a", "b", "c"])

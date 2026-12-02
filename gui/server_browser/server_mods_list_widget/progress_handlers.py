@@ -480,10 +480,7 @@ class ProgressHandlers:
         )
 
         # Show toast notification for batch operations
-        if result.is_global_error:
-            toast_level = ToastLevel.ERROR
-            toast_message = _("Operation failed: {}").format(message)
-        elif not result.success_count and result.fail_count:
+        if not result.success_count and result.fail_count:
             toast_level = ToastLevel.ERROR
             toast_message = ngettext(
                 "All {} mod failed",
@@ -505,8 +502,6 @@ class ProgressHandlers:
         self, result: ModOperationResult, requested: list[str]
     ) -> str:
         """Build a completion message based on operation results."""
-        if result.is_global_error:
-            return _("Operation failed with error code {}").format(result.error_code)
         if not result.success_count and not result.fail_count:
             return _("No mods were updated")
         if not result.fail_count:
