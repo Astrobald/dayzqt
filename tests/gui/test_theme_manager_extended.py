@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 import subprocess
 from collections.abc import Iterator
+from dataclasses import replace
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -1528,6 +1529,8 @@ class TestFavoriteColors:
         assert bg is not None
         assert fg is not None
         assert current_palette().HIGHLIGHT == "#3584e4"
+        # Unselected favorite text must match the regular row text color.
+        assert fg == ThemeManager._hex_to_rgb_tuple(current_palette().TEXT)
 
     def test_update_favorite_colors_light(self) -> None:
         install_palette(build_palette(False, "#ff0000"))
@@ -1536,6 +1539,19 @@ class TestFavoriteColors:
         fg = current_palette().SERVER_LIST_FAVORITE_FG
         assert bg is not None
         assert fg is not None
+        assert fg == ThemeManager._hex_to_rgb_tuple(current_palette().TEXT)
+
+    def test_update_favorite_colors_respect_theme_overrides(self) -> None:
+        """SERVER_LIST_FAVORITE_BG/FG set by a theme are kept as-is."""
+        palette = replace(
+            build_palette(True, "#3584e4"),
+            SERVER_LIST_FAVORITE_BG=(1, 2, 3, 64),
+            SERVER_LIST_FAVORITE_FG=(4, 5, 6),
+        )
+        install_palette(palette)
+        ThemeManager._update_server_list_favorite_colors()
+        assert current_palette().SERVER_LIST_FAVORITE_BG == (1, 2, 3, 64)
+        assert current_palette().SERVER_LIST_FAVORITE_FG == (4, 5, 6)
 
     def test_hex_to_rgb_tuple(self) -> None:
         assert ThemeManager._hex_to_rgb_tuple("#3584e4") == (0x35, 0x84, 0xE4)
@@ -1569,7 +1585,9 @@ class TestApplyResolvedThemeOrdering:
         palette = current_palette()
         assert palette.BASE == derived.BASE
         assert palette.SERVER_LIST_FAVORITE_BG == (0x11, 0x22, 0x33, 64)
-        assert palette.SERVER_LIST_FAVORITE_FG == (0x22, 0x22, 0x26)
+        # Favorite text follows TEXT, not BASE: BASE is the window
+        # background color and made unselected favorites unreadable.
+        assert palette.SERVER_LIST_FAVORITE_FG == (0xF0, 0xF0, 0xF0)
 
     def test_fusion_style_forgets_cached_native_style(self, qapp: QApplication) -> None:
         """Switching to a non-Native theme enforces Fusion; the cached native

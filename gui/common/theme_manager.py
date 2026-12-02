@@ -261,16 +261,28 @@ class ThemeManager(IThemeManager):
     def _update_server_list_favorite_colors() -> None:
         """Set server-list favorite colors from the installed accent color.
 
-        Uses HIGHLIGHT for background and BASE for text, making favorites
-        visually consistent with the system accent color.
+        Uses HIGHLIGHT for background and TEXT for the unselected text,
+        matching the color of regular server rows. Selected rows are
+        painted by the view with HighlightedText, so this only affects
+        non-selected favorites.
         """
         palette = current_palette()
         highlight = palette.HIGHLIGHT
-        base = palette.BASE
+        text = palette.TEXT
 
+        # JSON themes may pin their own favorite tints via
+        # SERVER_LIST_FAVORITE_BG/FG; only derive the missing ones.
         install_favorite_colors(
-            ThemeManager._hex_to_rgba_tuple(highlight, 0.25),
-            ThemeManager._hex_to_rgb_tuple(base),
+            (
+                palette.SERVER_LIST_FAVORITE_BG
+                if palette.SERVER_LIST_FAVORITE_BG is not None
+                else ThemeManager._hex_to_rgba_tuple(highlight, 0.25)
+            ),
+            (
+                palette.SERVER_LIST_FAVORITE_FG
+                if palette.SERVER_LIST_FAVORITE_FG is not None
+                else ThemeManager._hex_to_rgb_tuple(text)
+            ),
         )
 
     @staticmethod
@@ -382,7 +394,7 @@ class ThemeManager(IThemeManager):
         1. ``install_palette`` installs the new palette, which every later
            step reads;
         2. the Qt palette is installed, which re-polishes the widgets;
-        3. the favorite-row tints are derived from ``HIGHLIGHT``/``BASE`` —
+        3. the favorite-row tints are derived from ``HIGHLIGHT``/``TEXT`` —
            after the theme apply, because Native mode may replace the
            palette with one derived from the Qt style;
         4. the stylesheet is installed, which re-polishes them again;
