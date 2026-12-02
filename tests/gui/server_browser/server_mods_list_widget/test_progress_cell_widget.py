@@ -50,9 +50,9 @@ class TestProgressCellWidget:
         assert widget.progress_bar.text() == "0%"
 
     def test_init_height(self, widget: ProgressCellWidget) -> None:
-        """Widget has fixed height of 16px."""
-        assert widget.progress_bar.minimumHeight() == 16
-        assert widget.progress_bar.maximumHeight() == 16
+        """Widget has fixed height of 20px."""
+        assert widget.progress_bar.minimumHeight() == 20
+        assert widget.progress_bar.maximumHeight() == 20
 
     def test_update_progress_percentage_only(self, widget: ProgressCellWidget) -> None:
         """update_progress displays percentage when no size info."""

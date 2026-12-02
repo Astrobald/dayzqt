@@ -50,10 +50,11 @@ class ProgressCellWidget(QWidget):
         layout.setSpacing(0)
 
         self.progress_bar = QProgressBar()
+        self.progress_bar.setProperty("class", "cell-progress")
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(0)
         self.progress_bar.setTextVisible(True)
-        self.progress_bar.setFixedHeight(16)
+        self.progress_bar.setFixedHeight(20)
         self.progress_bar.setFormat("0%")
 
         layout.addWidget(self.progress_bar)

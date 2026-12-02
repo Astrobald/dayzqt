@@ -216,6 +216,21 @@ QProgressBar.error::chunk {
     border-radius: 2px;
 }
 
+/* Compact per-mod download bars (ProgressCellWidget). Native styles such
+   as Breeze paint the chunk as a thin centered stripe, so the format text
+   ends up half on the groove and half on the fill with mixed contrast.
+   Matching the widget in QSS hands it to QStyleSheetStyle, which paints a
+   full-height chunk and a single text color whatever the active style. */
+QProgressBar.cell-progress {
+    color: {text_color};
+    background-color: {list_background_color};
+}
+
+QProgressBar.cell-progress::chunk {
+    background-color: {table_selection_color};
+    border-radius: 2px;
+}
+
 /* Dialog Styles */
 QDialog.styled {
     background-color: {dialog_bg_color};
