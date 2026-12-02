@@ -37,6 +37,7 @@ from core.services.servers.base_server_source import BaseServerSource
 from core.services.servers.battlemetrics_api_client import RequestError
 from core.types.server import Server
 from core.utils.exceptions import ServerFetchError
+from core.utils.preference_values import pref_int
 from core.utils.progress_tracker import create_parallel_progress
 from core.utils.safe_logging import get_safe_logger
 
@@ -217,10 +218,10 @@ class BattleMetricsServerSource(BaseServerSource, IServerSource):
 
     def _get_cache_ttl(self) -> int:
         """Return the configured server cache TTL in seconds."""
-        return int(
-            self.preferences_controller.get(
-                "server_cache_ttl", DefaultConfig.SERVER_CACHE_TTL
-            )
+        return pref_int(
+            self.preferences_controller,
+            "server_cache_ttl",
+            DefaultConfig.SERVER_CACHE_TTL,
         )
 
     def _rebuild_indexes(self, servers: Sequence[dict[str, Any]]) -> None:

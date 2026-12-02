@@ -11,6 +11,7 @@ from typing import Any
 
 from core.config.default_config import DefaultConfig
 from core.utils.game_environment_builder import GameEnvironmentBuilder
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 
 logger = get_safe_logger(__name__)
@@ -110,8 +111,8 @@ class LaunchBuilder:
         }
 
         performance_options = {
-            "cpu_count": self.preferences.get("perf_option_cpu_count", 0),
-            "exthreads": self.preferences.get("perf_option_exthreads", 0),
+            "cpu_count": pref_int(self.preferences, "perf_option_cpu_count", 0),
+            "exthreads": pref_int(self.preferences, "perf_option_exthreads", 0),
             "malloc_system": self.preferences.get("perf_option_malloc_system", ""),
             "winxp": self.preferences.get("perf_option_winxp", False),
             "nologs": self.preferences.get("perf_option_nologs", False),
@@ -128,13 +129,15 @@ class LaunchBuilder:
             "audio_preset": audio_preset,
             "custom_env_vars": custom_audio_vars,
             "enable_pulse_latency": self.preferences.get("enable_pulse_latency", False),
-            "audio_latency_ms": self.preferences.get("audio_latency_ms", 0),
+            "audio_latency_ms": pref_int(self.preferences, "audio_latency_ms", 0),
             "disable_steam_overlay": self.preferences.get(
                 "disable_steam_overlay", False
             ),
             "pipewire_low_latency": self.preferences.get("pipewire_low_latency", False),
-            "pipewire_quantum": self.preferences.get(
-                "pipewire_quantum", default_config_instance.PIPEWIRE_QUANTUM
+            "pipewire_quantum": pref_int(
+                self.preferences,
+                "pipewire_quantum",
+                default_config_instance.PIPEWIRE_QUANTUM,
             ),
         }
         builder = GameEnvironmentBuilder.from_preferences(prefs)

@@ -40,6 +40,7 @@ from core.services.infra.launch.launch_validator import LaunchValidator
 from core.types.mod_progress import ModProgress
 from core.types.ownership_status import OwnershipStatus
 from core.utils.game_app_id import get_game_app_id
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 
 # Re-exported models (defined in core.services.infra.launch.game_launch_models)
@@ -477,8 +478,8 @@ class GameLaunchService(BaseAsyncService):
                     )
                 outdated = validation_result.get("outdated_mods", [])
                 if outdated:
-                    threshold = self.preferences.get(
-                        "block_launch_outdated_threshold", 0
+                    threshold = pref_int(
+                        self.preferences, "block_launch_outdated_threshold", 0
                     )
                     if len(outdated) > threshold:
                         logger.warning(

@@ -570,8 +570,13 @@ class DownloadCoordinator(
     ) -> tuple[dict[str, Any], dict[str, int]]:
         """Fetch mod metadata and extract sizes."""
         mod_details = await self.mod_metadata_provider.get_workshop_mod_details(mod_ids)
-        mod_sizes = {
-            mod_id: int(details.get("file_size", 0))
-            for mod_id, details in mod_details.items()
-        }
+        mod_sizes: dict[str, int] = {}
+        for mod_id, details in mod_details.items():
+            if not isinstance(details, dict):
+                mod_sizes[mod_id] = 0
+                continue
+            try:
+                mod_sizes[mod_id] = int(details.get("file_size") or 0)
+            except (TypeError, ValueError):
+                mod_sizes[mod_id] = 0
         return mod_details, mod_sizes

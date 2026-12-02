@@ -17,6 +17,7 @@ from core.services.infra.launch.launch_components import is_mod_content_valid
 from core.utils.messages import ErrorMessages
 from core.utils.retry import retry_with_backoff
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_details import details_of
 
 logger = get_safe_logger(__name__)
 
@@ -146,8 +147,7 @@ class LaunchValidator:
 
         mod_ids: list[str] = []
 
-        details = server_data.get("details")
-        raw_mod_ids = details.get("modIds") if isinstance(details, dict) else None
+        raw_mod_ids = details_of(server_data).get("modIds")
         # Only a real list is authoritative: modIds=None (e.g. BattleMetrics
         # passing through an unpopulated field) means "unknown", not "vanilla",
         # so the mods/final_mod_ids fallbacks below must still be tried.
@@ -312,7 +312,7 @@ class LaunchValidator:
         needs_update: list[str] = []
         for mod_id in mod_ids:
             detail = mod_details.get(mod_id)
-            if not detail:
+            if not isinstance(detail, dict):
                 continue
             try:
                 remote_timestamp = int(detail.get("time_updated", 0))

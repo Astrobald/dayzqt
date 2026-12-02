@@ -19,6 +19,7 @@ from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.services.mods.cache_service import ModCacheService
 from core.types.required_mods_report import RequiredModsReport
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_details import details_of, ensure_details
 
 logger = get_safe_logger(__name__)
 
@@ -185,12 +186,14 @@ class ModRequiredIdsService:
         # Only use cached mod data. Network requests will be done lazily when needed.
         favorites_needing_update = []
         for server in saved_servers:
-            server_mod_details = server.get("details", {})
+            server_mod_details = details_of(server)
             server_mod_status = server.get("mod_status")
             server_is_modded = server.get("is_modded", False)
             logger.debug(f"Checking server {server.get('name', 'Unknown')}")
             # CRITICAL FIX: Filter out special placeholder values like "modded"
             raw_mod_ids = server_mod_details.get("modIds", [])
+            if not isinstance(raw_mod_ids, list):
+                raw_mod_ids = []
             base_mod_ids = {
                 str(mod_id)
                 for mod_id in raw_mod_ids
@@ -430,7 +433,7 @@ class ModRequiredIdsService:
                                 )
                                 # For favorite servers, ALWAYS use existing cached mod data if available
                                 # Favorite server mods are NEVER 'unused' regardless of server status
-                                existing_mod_ids = server_info.get("details", {}).get(
+                                existing_mod_ids = details_of(server_info).get(
                                     "modIds", []
                                 )
                                 if existing_mod_ids:
@@ -523,9 +526,7 @@ class ModRequiredIdsService:
                         logger.debug(
                             f"Fetched {len(fetched_mod_ids)} mods for server {server.get('name')}"
                         )
-                        if "details" not in server:
-                            server["details"] = {}
-                        server["details"]["modIds"] = fetched_mod_ids
+                        ensure_details(server)["modIds"] = fetched_mod_ids
                         all_base_mod_ids.update(fetched_mod_ids)
                         logger.info(
                             f"Retrieved {len(fetched_mod_ids)} mods for favorite server {server.get('name', server.get('id'))}"
@@ -555,19 +556,17 @@ class ModRequiredIdsService:
 
                     if updates_for_fallback:
                         for server_to_update in updates_for_fallback:
-                            new_mod_ids = server_to_update.get("details", {}).get(
-                                "modIds", []
-                            )
+                            new_mod_ids = details_of(server_to_update).get("modIds", [])
                             server_id = str(server_to_update.get("id", ""))
 
                             # Check if mod data has actually changed before writing
-                            existing_mod_ids = []
+                            existing_mod_ids: list[Any] = []
                             if server_id:
                                 existing = self.server_manager.get_favorite_server_by_canonical_id(
                                     server_id
                                 )
                                 if existing:
-                                    existing_mod_ids = existing.get("details", {}).get(
+                                    existing_mod_ids = details_of(existing).get(
                                         "modIds", []
                                     )
 

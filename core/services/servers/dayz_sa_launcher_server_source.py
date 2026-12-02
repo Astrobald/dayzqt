@@ -41,6 +41,7 @@ from core.services.servers.circuit_breaker import CircuitBreaker
 from core.types.server import Server
 from core.utils.async_helpers import close_aiohttp_session
 from core.utils.exceptions import EXPECTED_ERRORS, ServerFetchError
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 
 # ``Future.result(timeout=...)`` raises ``TimeoutError``, which is not part of
@@ -155,11 +156,11 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
 
     def _get_cache_ttl(self) -> int:
         """Get the server cache TTL from preferences."""
-        return int(
-            self.preferences_controller.get(
-                "server_cache_ttl", DefaultConfig.SERVER_CACHE_TTL
-            )
-        )  # Default to 1 hour
+        return pref_int(
+            self.preferences_controller,
+            "server_cache_ttl",
+            DefaultConfig.SERVER_CACHE_TTL,
+        )
 
     def _rebuild_indexes(self, servers: Sequence[dict[str, Any]]) -> None:
         """Rebuilds the internal indexes for fast lookups.

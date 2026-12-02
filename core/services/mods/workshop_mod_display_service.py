@@ -190,8 +190,13 @@ class WorkshopModDisplayService(IWorkshopModDisplayService):
 
         for mod_id in required_and_installed:
             server_detail = server_mod_details[mod_id]
-            remote_timestamp = int(server_detail.get("time_updated", 0))
-            local_timestamp = int(local_timestamps.get(mod_id, 0))
+            if not isinstance(server_detail, dict):
+                continue
+            try:
+                remote_timestamp = int(server_detail.get("time_updated") or 0)
+                local_timestamp = int(local_timestamps.get(mod_id) or 0)
+            except (TypeError, ValueError):
+                continue
 
             if remote_timestamp > local_timestamp:
                 if local_timestamp:
@@ -242,23 +247,29 @@ class WorkshopModDisplayService(IWorkshopModDisplayService):
             with file_lock:
                 local_timestamps = self._load_local_timestamps_unlocked(versions_file)
                 for mod_id in successfully_updated_mods:
-                    if mod_id in all_mod_details:
-                        remote_timestamp = all_mod_details[mod_id].get(
-                            "time_updated", 0
-                        )
-                        if remote_timestamp > 0:
-                            old_local = int(local_timestamps.get(mod_id, 0))
-                            if old_local > 0 and old_local >= remote_timestamp:
-                                self.logger.warning(
-                                    f"Stale timestamp detected for mod {mod_id}: "
-                                    f"local={old_local}, remote={remote_timestamp} — "
-                                    f"the mod was downloaded but the local version "
-                                    f"was already up-to-date or newer"
-                                )
-                            self.logger.info(
-                                f"Updating local timestamp for successfully updated mod {mod_id} to {remote_timestamp}"
+                    mod_detail = all_mod_details.get(mod_id)
+                    if not isinstance(mod_detail, dict):
+                        continue
+                    try:
+                        remote_timestamp = int(mod_detail.get("time_updated") or 0)
+                    except (TypeError, ValueError):
+                        continue
+                    if remote_timestamp > 0:
+                        try:
+                            old_local = int(local_timestamps.get(mod_id) or 0)
+                        except (TypeError, ValueError):
+                            old_local = 0
+                        if old_local > 0 and old_local >= remote_timestamp:
+                            self.logger.warning(
+                                f"Stale timestamp detected for mod {mod_id}: "
+                                f"local={old_local}, remote={remote_timestamp} — "
+                                f"the mod was downloaded but the local version "
+                                f"was already up-to-date or newer"
                             )
-                            local_timestamps[mod_id] = remote_timestamp
+                        self.logger.info(
+                            f"Updating local timestamp for successfully updated mod {mod_id} to {remote_timestamp}"
+                        )
+                        local_timestamps[mod_id] = remote_timestamp
 
                 with open(versions_file, "w", encoding="utf-8") as f:
                     for mod_id, timestamp in sorted(

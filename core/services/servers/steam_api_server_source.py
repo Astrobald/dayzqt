@@ -36,6 +36,7 @@ from core.services.servers.circuit_breaker import CircuitBreaker
 from core.services.steam.steam_rate_limit_service import SteamRateLimitService
 from core.types.server import Server
 from core.utils.exceptions import EXPECTED_ERRORS, ServerFetchError
+from core.utils.preference_values import pref_int
 from core.utils.progress_tracker import create_stepped_progress
 from core.utils.safe_logging import get_safe_logger
 from core.utils.server_perspective import resolve_perspective
@@ -190,10 +191,10 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
 
     def _get_cache_ttl(self) -> int:
         """Return the configured server cache TTL in seconds."""
-        return int(
-            self.preferences_controller.get(
-                "server_cache_ttl", DefaultConfig.SERVER_CACHE_TTL
-            )
+        return pref_int(
+            self.preferences_controller,
+            "server_cache_ttl",
+            DefaultConfig.SERVER_CACHE_TTL,
         )
 
     def _get_steam_api_key(self) -> str | None:

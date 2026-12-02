@@ -88,8 +88,11 @@ class DownloadFreshnessMixin:
             return downloaded
 
         def _remote_ts(mod_id: str) -> int:
+            details = mod_details.get(mod_id)
+            if not isinstance(details, dict):
+                return 0
             try:
-                return int(mod_details.get(mod_id, {}).get("time_updated") or 0)
+                return int(details.get("time_updated") or 0)
             except (TypeError, ValueError):
                 return 0
 

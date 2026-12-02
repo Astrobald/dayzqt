@@ -349,9 +349,10 @@ class GeolocationService(IGeolocationService):
 
             cls._ip_api_request_count += 1
 
+        sent_ips = ip_addresses[:IP_API_BATCH_SIZE]
         try:
             url = "http://ip-api.com/batch?fields=status,message,countryCode"
-            data = json.dumps(ip_addresses[:IP_API_BATCH_SIZE]).encode("utf-8")
+            data = json.dumps(sent_ips).encode("utf-8")
             request = urllib.request.Request(
                 url,
                 data=data,
@@ -363,13 +364,19 @@ class GeolocationService(IGeolocationService):
             )
 
             with urllib.request.urlopen(request, timeout=10) as response:
-                results: list[dict[str, Any]] = json.loads(
+                parsed = json.loads(
                     response.read(IP_API_MAX_RESPONSE_BYTES + 1).decode("utf-8")
                 )
+                results: list[Any] = parsed if isinstance(parsed, list) else []
                 result_map: dict[str, str | None] = {}
 
                 for i, result in enumerate(results):
-                    ip = ip_addresses[i]
+                    if i >= len(sent_ips):
+                        break
+                    ip = sent_ips[i]
+                    if not isinstance(result, dict):
+                        result_map[ip] = None
+                        continue
                     status = result.get("status")
                     if status == "success":
                         country_code: str | None = result.get("countryCode")
@@ -392,7 +399,7 @@ class GeolocationService(IGeolocationService):
         except EXPECTED_ERRORS as e:
             logger.error(f"ip-api.com batch lookup error: {e}")
 
-        return {ip: None for ip in ip_addresses[:IP_API_BATCH_SIZE]}
+        return {ip: None for ip in sent_ips}
 
     @staticmethod
     def _is_enhanced_geo_enabled() -> bool:

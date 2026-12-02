@@ -83,7 +83,10 @@ class GameEnvironmentBuilder:
         audio_preset = preferences.get("audio_preset", "")
         custom_audio_vars = preferences.get("custom_env_vars", "")
         enable_pulse_latency = preferences.get("enable_pulse_latency", False)
-        audio_latency_ms = preferences.get("audio_latency_ms", 0)
+        try:
+            audio_latency_ms = int(preferences.get("audio_latency_ms", 0))
+        except (TypeError, ValueError):
+            audio_latency_ms = 0
         disable_steam_overlay = preferences.get("disable_steam_overlay", False)
 
         # Apply audio preset if specified
