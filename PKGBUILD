@@ -15,6 +15,7 @@ conflicts=('dayzqt')
 provides=('dayzqt')
 depends=(
     'python>=3.12'
+    'hicolor-icon-theme'
     'python-aiofiles'
     'python-aiohttp'
     'python-cryptography'

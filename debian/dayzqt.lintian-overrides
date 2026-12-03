@@ -1,0 +1,4 @@
+# The application installs top-level `core` and `gui` Python packages.
+# Renaming them to a `dayzqt.*` namespace is an upstream architectural
+# change; until then the overly-generic-name tag is acknowledged.
+python-module-has-overly-generic-name

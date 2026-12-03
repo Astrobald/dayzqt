@@ -21,7 +21,6 @@ Requires:       python3-urllib3 >= 2.2.3
 Requires:       python3-chardet >= 5.2.0
 Requires:       python3-charset-normalizer >= 3.3.2
 Requires:       python3-PyQt6 >= 6.5.0
-Requires:       python3-qasync >= 0.27.0
 Requires:       python3-vdf
 Requires:       python3-psutil
 Requires:       python3-aiohttp >= 3.8.0
@@ -37,6 +36,9 @@ DayZQt - A modern launcher for DayZ with server browser and mod management.
 Features include server browsing, mod management, and geolocation services
 using MaxMind and RIR databases.
 
+This package bundles the qasync asyncio-Qt bridge (BSD-2-Clause), which is
+not packaged in Fedora repositories.
+
 %prep
 %autosetup
 
@@ -45,6 +47,14 @@ using MaxMind and RIR databases.
 
 %install
 %pyproject_install
+
+# qasync is pure Python but absent from Fedora repositories; vendor it into
+# site-packages so the package stays installable. --target also installs the
+# dist-info metadata, which rpm's python generator turns into a
+# python3.15dist(qasync) provide satisfying the wheel's Requires-Dist.
+# Pin matches the qasync>=0.27.0 floor in pyproject.toml.
+python3 -m pip install --target=%{buildroot}%{python3_sitelib} \
+    --no-deps --no-compile --no-warn-script-location "qasync==0.28.0"
 
 # The setuptools entry point already provides /usr/bin/dayzqt.
 # Desktop entry
@@ -71,6 +81,8 @@ fi
 %{python3_sitelib}/core/
 %{python3_sitelib}/gui/
 %{python3_sitelib}/main.py
+%{python3_sitelib}/qasync/
+%{python3_sitelib}/qasync-*.dist-info/
 %{python3_sitelib}/__pycache__/
 %{python3_sitelib}/dayzqt-*.dist-info/
 %{_bindir}/dayzqt

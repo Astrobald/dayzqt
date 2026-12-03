@@ -1,5 +1,5 @@
 Source: dayzqt
-Section: games
+Section: utils
 Priority: optional
 Maintainer: Astrobald <Astrobald@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13),
