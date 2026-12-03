@@ -5,23 +5,20 @@
 
 override_dh_auto_install:
 	dh_auto_install
-	# Create launcher script
-	mkdir -p debian/dayzqt/usr/bin
-	cat > debian/dayzqt/usr/bin/dayz-launcher <<EOF
-#!/bin/sh
-export QT_LOGGING_RULES="qt.qpa.wayland.textinput=false"
-exec python3 -m main "\$@"
-EOF
+	# Create launcher script and desktop file (printf is used because
+	# each recipe line runs in its own shell, so no heredoc is possible)
+	mkdir -p debian/dayzqt/usr/bin debian/dayzqt/usr/share/applications
+	printf '%s\n' '#!/bin/sh' \
+		'export QT_LOGGING_RULES="qt.qpa.wayland.textinput=false"' \
+		'exec python3 -m main "$$@"' \
+		> debian/dayzqt/usr/bin/dayz-launcher
 	chmod 755 debian/dayzqt/usr/bin/dayz-launcher
-	# Install desktop file
-	mkdir -p debian/dayzqt/usr/share/applications
-	cat > debian/dayzqt/usr/share/applications/dayz-launcher.desktop <<EOF
-[Desktop Entry]
-Name=DayZ Launcher
-Comment=A modern launcher for DayZ with server browser and mod management
-Exec=dayz-launcher
-Icon=applications-games
-Terminal=false
-Type=Application
-Categories=Game;
-EOF
+	printf '%s\n' '[Desktop Entry]' \
+		'Name=DayZ Launcher' \
+		'Comment=A modern launcher for DayZ with server browser and mod management' \
+		'Exec=dayz-launcher' \
+		'Icon=applications-games' \
+		'Terminal=false' \
+		'Type=Application' \
+		'Categories=Game;' \
+		> debian/dayzqt/usr/share/applications/dayz-launcher.desktop

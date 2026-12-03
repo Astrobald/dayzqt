@@ -75,6 +75,7 @@ EOF
 %{python3_sitelib}/core/
 %{python3_sitelib}/gui/
 %{python3_sitelib}/main.py
+%{python3_sitelib}/__pycache__/
 %{python3_sitelib}/dayzqt-*.dist-info/
 %{_bindir}/dayzqt
 %{_datadir}/applications/dayzqt.desktop
