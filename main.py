@@ -201,9 +201,7 @@ if existing_platform and existing_platform not in valid_plugins:
     del os.environ["QT_QPA_PLATFORM"]
 
 # Suppress noisy Wayland text-input warnings; must be set before Qt starts.
-os.environ.setdefault(
-    "QT_LOGGING_RULES", "qt.qpa.wayland.textinput=false"
-)
+os.environ.setdefault("QT_LOGGING_RULES", "qt.qpa.wayland.textinput=false")
 
 _cli_platform: str | None = None
 if _args.force_x11 or _args.no_wayland:
