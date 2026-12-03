@@ -26,7 +26,12 @@ RSYNC_EXCLUDES := --exclude=.git --exclude=.idea --exclude=.vscode \
 	--exclude=pyrightconfig.json --exclude=.qoderignore \
 	--exclude=.DS_Store --exclude=Thumbs.db --exclude=AppDir
 
-.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality pkgbuild pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
+# Baseline for the >500-lines ratchet in `make quality-gates`: files listed
+# here are grandfathered; NEW files over the limit fail the gate. Shrink the
+# baseline as files are split (entries that drop under 500 lines are reported).
+LINE_LIMIT_BASELINE := scripts/quality_gates_baseline.txt
+
+.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates pkgbuild pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
 
 help:
 	@echo "dayzqt Makefile"
@@ -88,11 +93,10 @@ coverage: check-python-version
 coverage-ci: check-python-version
 	@echo "Running tests with coverage for CI (term + xml)..."
 	$(ENV_PYTHON) -m pytest -n auto --cov=gui --cov=core --cov=tests \
-		--cov-report=term-missing --cov-report=xml -q
+		--cov-report=term-missing --cov-report=xml -q --cov-fail-under=90
 	@echo "Coverage XML report generated: coverage.xml"
 	@echo ""
-	@echo "Note: overall coverage is ~95%; a hard --cov-fail-under gate is"
-	@echo "a tracked project goal and is not enforced yet."
+	@echo "Coverage gate enforced at --cov-fail-under=90 (project target: >90%)."
 
 i18n: check-python-version
 	@echo "Extracting translatable strings to core/i18n/dayzqt.pot..."
@@ -180,14 +184,32 @@ quality: check-python-version
 quality-gates: check-python-version
 	@echo "🎯 Running quality gates..."
 	@echo ""
-	@echo "Gate 1: Max lines per file (threshold: 500)"
-	@find . -name "*.py" -not -path "./.venv/*" -not -path "./build/*" -not -path "./dist/*" | xargs wc -l 2>/dev/null | awk '$$1 > 500 { print "  ❌ " $$2 " has " $$1 " lines"; count++ } END { if (count == 0) print "  ✅ All files under 500 lines"; else exit 1 }'
+	@echo "Gate 1: Max lines per file (threshold: 500 — ratchet baseline)"
+	@if [ ! -f "$(LINE_LIMIT_BASELINE)" ]; then \
+		echo "  ❌ Baseline file $(LINE_LIMIT_BASELINE) missing"; exit 1; \
+	fi
+	@cur=$$(mktemp) && base=$$(mktemp) && new=$$(mktemp) && stale=$$(mktemp) && \
+	trap 'rm -f "$$cur" "$$base" "$$new" "$$stale"' EXIT; \
+	find . -name "*.py" -not -path "./.venv*/*" -not -path "./.git/*" \
+		-not -path "./build/*" -not -path "./dist/*" \
+		| xargs wc -l 2>/dev/null | awk '$$1 > 500 {print $$2}' | sort > "$$cur"; \
+	grep -vxF -f "$(LINE_LIMIT_BASELINE)" "$$cur" > "$$new" || true; \
+	grep -vxF -f "$$cur" "$(LINE_LIMIT_BASELINE)" > "$$stale" || true; \
+	if [ -s "$$new" ]; then \
+		echo "  ❌ New files over 500 lines (split them or update the baseline consciously):"; \
+		sed 's/^/     /' "$$new"; exit 1; \
+	fi; \
+	if [ -s "$$stale" ]; then \
+		echo "  ⚠️  Baseline entries now under 500 lines — remove them from $(LINE_LIMIT_BASELINE):"; \
+		sed 's/^/     /' "$$stale"; \
+	fi; \
+	echo "  ✅ No new files over 500 lines"
 	@echo "Gate 2: Magic string resolve() calls (threshold: 0)"
 	@count=$$(grep -rn "\.resolve(" --include="*.py" . 2>/dev/null | grep -v "composition_root" | grep -v test | grep -v __pycache__ | wc -l); \
 	if [ "$$count" -eq 0 ]; then \
 		echo "  ✅ No magic string .resolve() calls"; \
 	else \
-		echo "  ⚠️  Found $$count .resolve() calls (may be intentional)"); \
+		echo "  ⚠️  Found $$count .resolve() calls (may be intentional)"; \
 	fi
 	@echo ""
 	@echo "✅ All quality gates passed!"
@@ -303,6 +325,7 @@ pkg: check-python-version
 	\
 	echo "Cleaning up temporary directories..."; \
 	rm -rf "$${SRC_COPY_DIR}"; \
+	rm -rf "$${BUILD_DIR}"; \
 	\
 	echo "--- Build process completed successfully! ---"
 
@@ -494,7 +517,7 @@ deb: check-python-version
 	rm -rf "$${DEB_BUILD_DIR}"; \
 	mkdir -p "$${DEB_BUILD_DIR}"; \
 	mv "$${SRC_COPY_DIR}" "$${DEB_BUILD_DIR}/dayzqt_$${PKG_VER}"; \
-	cp "$${ARCHIVE_NAME}" "$${DEB_BUILD_DIR}/"; \
+	mv "$${ARCHIVE_NAME}" "$${DEB_BUILD_DIR}/"; \
 	\
 	echo "Building DEB package..."; \
 	(cd "$${DEB_BUILD_DIR}/dayzqt_$${PKG_VER}" && \
