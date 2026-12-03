@@ -3,6 +3,11 @@
 %:
 	dh $@ --buildsystem=pybuild
 
+# The upstream suite needs pytest-qt and a display; it cannot run during
+# a headless package build.
+override_dh_auto_test:
+	@echo "dh_auto_test: skipping upstream test suite"
+
 override_dh_auto_install:
 	dh_auto_install
 	# Create launcher script and desktop file (printf is used because
