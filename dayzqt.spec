@@ -15,14 +15,13 @@ BuildRequires:  python3-setuptools
 BuildRequires:  python3-wheel
 BuildRequires:  python3-pip
 
-Requires:       python3 >= 3.11
+Requires:       python3 >= 3.12
 Requires:       python3-requests >= 2.32.0
-Requires:       python3-urllib3 = 2.2.3
-Requires:       python3-chardet = 5.2.0
-Requires:       python3-charset-normalizer = 3.3.2
+Requires:       python3-urllib3 >= 2.2.3
+Requires:       python3-chardet >= 5.2.0
+Requires:       python3-charset-normalizer >= 3.3.2
 Requires:       python3-PyQt6 >= 6.5.0
 Requires:       python3-qasync >= 0.27.0
-Requires:       python3-PyYAML >= 6.0
 Requires:       python3-vdf
 Requires:       python3-psutil
 Requires:       python3-aiohttp >= 3.8.0
@@ -30,7 +29,6 @@ Requires:       python3-aiofiles >= 23.0.0
 Requires:       python3-maxminddb >= 2.6.0
 Requires:       python3-cryptography >= 48.0.0
 Requires:       python3-keyring >= 25.0.0
-Requires:       python3-watchdog >= 4.0.0
 
 Provides:       dayzqt = %{version}-%{release}
 

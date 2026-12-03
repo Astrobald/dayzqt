@@ -7,18 +7,18 @@
 ```bash
 # Arch Linux
 sudo pacman -S python python-pip python-pyqt6 python-aiohttp python-psutil \
-  python-yaml python-vdf python-keyring python-cryptography python-maxminddb \
-  python-watchdog python-requests
+  python-vdf python-keyring python-cryptography python-maxminddb \
+  python-requests
 
 # Ubuntu/Debian
 sudo apt install python3 python3-pip python3-pyqt6 python3-aiohttp \
-  python3-psutil python3-yaml python3-vdf python3-keyring \
-  python3-cryptography python3-maxminddb python3-watchdog python3-requests
+  python3-psutil python3-vdf python3-keyring \
+  python3-cryptography python3-maxminddb python3-requests
 
 # Fedora
 sudo dnf install python3 python3-pip python3-qt6 python3-aiohttp \
-  python3-psutil python3-pyyaml python3-vdf python3-keyring \
-  python3-cryptography python3-maxminddb python3-watchdog python3-requests
+  python3-psutil python3-vdf python3-keyring \
+  python3-cryptography python3-maxminddb python3-requests
 ```
 
 ### Install from source

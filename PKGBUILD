@@ -14,7 +14,7 @@ license=('GPL-3.0-or-later')
 conflicts=('dayzqt')
 provides=('dayzqt')
 depends=(
-    'python>=3.11'
+    'python>=3.12'
     'python-aiofiles'
     'python-aiohttp'
     'python-cryptography'

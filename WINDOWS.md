@@ -36,7 +36,7 @@ python.exe -m main
 - **GUI Interface**: PyQt6 works natively on Windows
 - **Process Naming**: Windows process appears as "dayz-launcher" 
 - **Steam Integration**: Basic Steam URL handling
-- **Configuration**: SQLite database and YAML config files
+- **Configuration**: SQLite database and JSON config files
 - **Network Operations**: Server browsing and mod management
 
 ### 🔧 Windows-Specific Implementation
@@ -112,7 +112,7 @@ C:\Python311\python.exe -m main
 #### Import errors
 ```cmd
 # Install all dependencies
-pip install PyQt6 requests urllib3 chardet charset_normalizer pyqt6-sip qasync PyYAML vdf psutil aiohttp
+pip install PyQt6 requests urllib3 chardet charset_normalizer pyqt6-sip qasync vdf psutil aiohttp
 
 # Or install from requirements
 pip install -r requirements.txt

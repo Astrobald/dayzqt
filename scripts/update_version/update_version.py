@@ -75,8 +75,14 @@ def update_debian_changelog(new_version: str) -> None:
         content = changelog_path.read_text(encoding="utf-8")
 
         # Update first line: package (VERSION-1) ...
+        # count=1: only the latest changelog entry gets the new version;
+        # older entries must keep their own version.
         new_content = re.sub(
-            r"^(\w+)\s*\(\S+\)", rf"\1 ({new_version}-1)", content, flags=re.MULTILINE
+            r"^(\w+)\s*\(\S+\)",
+            rf"\1 ({new_version}-1)",
+            content,
+            count=1,
+            flags=re.MULTILINE,
         )
 
         if new_content != content:

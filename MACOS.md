@@ -34,7 +34,7 @@ python scripts/compatibility/test_macos_compatibility.py
 - **GUI Interface**: PyQt6 works natively on macOS
 - **Process Naming**: macOS process appears as "dayz-launcher" 
 - **Steam Integration**: Enhanced Steam detection in Applications folder
-- **Configuration**: SQLite database and YAML config files
+- **Configuration**: SQLite database and JSON config files
 - **Network Operations**: Server browsing and mod management
 - **Bundle Support**: Detects and uses Steam.app bundles
 
@@ -127,7 +127,7 @@ export PATH="/usr/local/bin:$PATH"
 #### Import errors
 ```bash
 # Install all dependencies
-pip install PyQt6 requests urllib3 chardet charset_normalizer pyqt6-sip qasync PyYAML vdf psutil aiohttp
+pip install PyQt6 requests urllib3 chardet charset_normalizer pyqt6-sip qasync vdf psutil aiohttp
 
 # Install with macOS extras
 pip install -e .[macos]

@@ -69,7 +69,6 @@ def test_dependencies() -> bool:
         ("requests", "requests"),
         ("aiohttp", "aiohttp"),
         ("psutil", "psutil"),
-        ("PyYAML", "yaml"),
     ]
 
     all_good = True
