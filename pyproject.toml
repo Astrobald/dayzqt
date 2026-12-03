@@ -43,6 +43,7 @@ dependencies = [
     "aiofiles>=23.0.0",
     "cryptography>=48.0.0",
     "keyring>=25.0.0",
+    "maxminddb>=2.6.0",
 ]
 authors = [
     { name = "DayZ Launcher Team" },
@@ -76,10 +77,6 @@ windows = [
 
 macos = [
     "pyobjc-framework>=7.0",
-]
-
-geo = [
-    "maxminddb>=2.6.0",
 ]
 
 gtk = [
@@ -210,7 +207,7 @@ max-line-length = 88
 
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "py312"
 extend-exclude = [
     "gui/vendor",
     "User_*",
@@ -222,7 +219,7 @@ extend-exclude = [
 ]
 
 [tool.black]
-target-version = ["py311"]
+target-version = ["py312"]
 
 # Mirror of pyrightconfig.json for environments where that file is absent
 # (e.g. CI checkout); local devs keep using pyrightconfig.json which

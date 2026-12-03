@@ -35,15 +35,18 @@ def install_dependencies() -> bool:
     logger.info("Installing dependencies...")
 
     dependencies = [
-        "PyQt6>=6.5.0",
         "requests>=2.32.0",
-        "urllib3==2.2.3",
-        "pyqt6-sip",
+        "urllib3>=2.2.3",
+        "PyQt6>=6.5.0",
+        "pyqt6-sip>=13.6.0",
         "qasync>=0.27.0",
-        "PyYAML>=6.0",
-        "vdf",
-        "psutil",
+        "vdf>=3.4",
+        "psutil>=5.9.0",
         "aiohttp>=3.8.0",
+        "aiofiles>=23.0.0",
+        "cryptography>=48.0.0",
+        "keyring>=25.0.0",
+        "maxminddb>=2.6.0",
     ]
 
     try:
@@ -105,7 +108,17 @@ def test_installation() -> bool:
 
     try:
         # Test imports using find_spec (no noqa needed)
-        for module_name in ["aiohttp", "psutil", "PyQt6", "requests", "yaml"]:
+        for module_name in [
+            "aiohttp",
+            "aiofiles",
+            "psutil",
+            "PyQt6",
+            "requests",
+            "vdf",
+            "cryptography",
+            "keyring",
+            "maxminddb",
+        ]:
             if importlib.util.find_spec(module_name) is None:
                 raise ImportError(f"Missing dependency: {module_name}")
 

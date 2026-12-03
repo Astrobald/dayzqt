@@ -14,6 +14,8 @@ aiosignal==1.4.0
     # via aiohttp
 ast-serialize==0.4.0
     # via mypy
+astroid==4.4.0
+    # via pylint
 attrs==26.1.0
     # via aiohttp
 black==26.10.1
@@ -32,6 +34,8 @@ cryptography==50.0.0
     # via
     #   dayzqt (pyproject.toml)
     #   secretstorage
+dill==0.4.1
+    # via pylint
 execnet==2.1.2
     # via pytest-xdist
 flake8==7.3.0
@@ -46,6 +50,8 @@ idna==3.15
     #   yarl
 iniconfig==2.3.0
     # via pytest
+isort==9.0.2
+    # via pylint
 jaraco-classes==3.4.0
     # via keyring
 jaraco-context==6.1.2
@@ -63,7 +69,9 @@ librt==0.11.0
 maxminddb==3.1.1
     # via dayzqt (pyproject.toml)
 mccabe==0.7.0
-    # via flake8
+    # via
+    #   flake8
+    #   pylint
 more-itertools==11.0.2
     # via
     #   jaraco-classes
@@ -77,6 +85,7 @@ mypy==2.1.0
 mypy-extensions==1.1.0
     # via
     #   black
+    #   isort
     #   mypy
 nodeenv==1.10.0
     # via pyright
@@ -90,7 +99,9 @@ pathspec==1.1.1
     #   black
     #   mypy
 platformdirs==4.11.3
-    # via black
+    # via
+    #   black
+    #   pylint
 pluggy==1.6.0
     # via
     #   pytest
@@ -110,6 +121,8 @@ pyflakes==3.4.0
     # via flake8
 pygments==2.20.0
     # via pytest
+pylint==4.1.5
+    # via dayzqt (pyproject.toml)
 pyqt6==6.11.0
     # via dayzqt (pyproject.toml)
 pyqt6-qt6==6.11.1
@@ -139,11 +152,11 @@ pytest-xdist==3.8.0
     # via dayzqt (pyproject.toml)
 pytokens==0.4.1
     # via black
-pyyaml==6.0.3
-    # via dayzqt (pyproject.toml)
 qasync==0.28.0
     # via dayzqt (pyproject.toml)
 requests==2.34.2
+    # via dayzqt (pyproject.toml)
+ruff==0.17.6
     # via dayzqt (pyproject.toml)
 secretstorage==3.5.0
     # via keyring
@@ -151,13 +164,13 @@ snakeviz==2.2.2
     # via dayzqt (pyproject.toml)
 tomli-w==1.2.0
     # via dayzqt (pyproject.toml)
+tomlkit==0.15.3
+    # via pylint
 tornado==6.6.1
     # via snakeviz
 types-aiofiles==25.1.0.20260508
     # via dayzqt (pyproject.toml)
 types-psutil==7.2.2.20260508
-    # via dayzqt (pyproject.toml)
-types-pyyaml==6.0.12.20260510
     # via dayzqt (pyproject.toml)
 types-requests==2.33.0.20260513
     # via dayzqt (pyproject.toml)
@@ -175,7 +188,7 @@ vdf==3.4
     # via dayzqt (pyproject.toml)
 wheel==0.47.0
     # via dayzqt (pyproject.toml)
-yarl==1.23.0
+yarl==1.25.1
     # via aiohttp
 
 # The following packages are considered to be unsafe in a requirements file:
