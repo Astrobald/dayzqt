@@ -29,7 +29,10 @@ from PyQt6.QtWidgets import (
 from core.constants.env_vars import KNOWN_VALUE_SUGGESTIONS, PATH_VAR_SUFFIXES
 from core.i18n import _
 from core.utils.launch_options import parse_launch_options
+from core.utils.safe_logging import get_safe_logger
 from gui.theme.colors import current_palette
+
+logger = get_safe_logger(__name__)
 
 
 class NoAccidentalWheelComboBox(QComboBox):
@@ -561,9 +564,7 @@ class EnvVarEditorWidget(QWidget):
             env_vars, _ = parse_launch_options(text)
             self._set_vars_dict(env_vars)
         except Exception as e:
-            import logging
-
-            logging.warning("Failed to parse launch options: %s", e)
+            logger.warning("Failed to parse launch options: %s", e)
             self._table.blockSignals(True)
             try:
                 self._table.setRowCount(0)

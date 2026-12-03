@@ -464,7 +464,8 @@ class StatusBarManager(IStatusBarManager, QObject):
                 logger.debug("ThreadMonitor update failed, using fallback: %s", e)
         try:
             count = SignalManager().active_worker_count()
-        except Exception:
+        except Exception as e:
+            logger.debug("Worker count probe failed, showing 0: %s", e)
             count = 0
         if getattr(self, "_last_worker_count", None) != count:
             self._last_worker_count = count
@@ -529,7 +530,8 @@ class StatusBarManager(IStatusBarManager, QObject):
             return
         try:
             age = self.servers_cache_service.get_cache_age(self._cache_key)
-        except Exception:
+        except Exception as e:
+            logger.debug("Cache age probe failed: %s", e)
             age = None
         self.update_cache_freshness(age)
 

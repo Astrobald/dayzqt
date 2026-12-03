@@ -714,7 +714,8 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
                 self.status_bar_manager.update_cache_freshness(age)
             else:
                 self.status_bar_manager.refresh_cache_freshness()
-        except Exception:
+        except Exception as e:
+            logger.debug("Cache freshness update failed: %s", e)
             self.status_bar_manager.clear_cache_freshness()
 
     @Slot(str)
