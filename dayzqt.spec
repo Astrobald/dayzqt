@@ -9,6 +9,7 @@ Source0:        %{name}-%{version}.tar.gz
 
 BuildArch:      noarch
 
+BuildRequires:  pyproject-rpm-macros
 BuildRequires:  python3-devel
 BuildRequires:  python3-setuptools
 BuildRequires:  python3-wheel
@@ -42,17 +43,41 @@ using MaxMind and RIR databases.
 %autosetup
 
 %build
-%py3_build
+%pyproject_wheel
 
 %install
-%py3_install
+%pyproject_install
+
+# Launcher script
+mkdir -p %{buildroot}%{_bindir}
+cat > %{buildroot}%{_bindir}/dayzqt <<'EOF'
+#!/bin/sh
+export QT_LOGGING_RULES="qt.qpa.wayland.textinput=false"
+exec python3 -m main "$@"
+EOF
+chmod 755 %{buildroot}%{_bindir}/dayzqt
+
+# Desktop entry
+mkdir -p %{buildroot}%{_datadir}/applications
+cat > %{buildroot}%{_datadir}/applications/dayzqt.desktop <<'EOF'
+[Desktop Entry]
+Name=DayZQt
+Comment=A modern launcher for DayZ with server browser and mod management
+Exec=dayzqt
+Icon=dayzqt
+Terminal=false
+Type=Application
+Categories=Game;
+EOF
 
 %files
+%license LICENSE
 %{python3_sitelib}/core/
 %{python3_sitelib}/gui/
 %{python3_sitelib}/main.py
 %{python3_sitelib}/dayzqt-*.dist-info/
 %{_bindir}/dayzqt
+%{_datadir}/applications/dayzqt.desktop
 
 %changelog
 * Tue Dec 01 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b1-1

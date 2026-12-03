@@ -64,7 +64,13 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          pacman -Syu --noconfirm --needed rsync python git pacman-contrib
+          # Preinstall every depends/makedepends so makepkg -s has nothing
+          # left to install (it would need sudo, unavailable to 'builder').
+          pacman -Syu --noconfirm --needed rsync python git pacman-contrib \
+            python-pip python-setuptools python-wheel \
+            python-aiofiles python-aiohttp python-cryptography \
+            python-keyring python-psutil python-pyqt6 python-pyqt6-sip \
+            python-qasync python-requests python-vdf
           # makepkg refuses to run as root: build as an unprivileged user.
           useradd -m builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
@@ -171,8 +177,9 @@ jobs:
       - name: Install build dependencies
         run: |
           dnf install -y make rpm-build rpmdevtools rsync \
+            pyproject-rpm-macros \
             python3 python3-devel python3-setuptools python3-wheel \
-            python3-rpm-macros
+            python3-pip python3-rpm-macros
           # rpmbuild refuses to run as root: build as an unprivileged user.
           useradd -m builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
