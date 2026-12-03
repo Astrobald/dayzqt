@@ -66,7 +66,7 @@ jobs:
         run: |
           # Preinstall every depends/makedepends so makepkg -s has nothing
           # left to install (it would need sudo, unavailable to 'builder').
-          pacman -Syu --noconfirm --needed rsync python git pacman-contrib \
+          pacman -Syu --noconfirm --needed rsync python git pacman-contrib namcap \
             python-pip python-setuptools python-wheel \
             python-aiofiles python-aiohttp python-cryptography \
             python-keyring python-psutil python-pyqt6 python-pyqt6-sip \
@@ -104,6 +104,20 @@ jobs:
 
       - name: Build package
         run: su - builder -c "cd '$GITHUB_WORKSPACE' && make pkg-local ENV_PYTHON=python3"
+
+      - name: Check package metadata and dependencies
+        run: |
+          PKG=$(ls *.pkg.tar.zst | head -n1)
+          echo "== Package info =="
+          pacman -Qip "$PKG"
+          echo "== namcap =="
+          su - builder -c "cd '$GITHUB_WORKSPACE' && namcap '$PKG'" | tee namcap.log
+          # namcap tags: E: = definite error, W: = warning, I: = info.
+          # Only errors fail the job; warnings are common for -git packages.
+          if grep -qE '(^| )E:' namcap.log; then
+            echo "namcap reported errors (E: tags above)" >&2
+            exit 1
+          fi
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -157,6 +171,29 @@ jobs:
 
       - name: Build package
         run: make deb ENV_PYTHON=python3
+
+      - name: Lint Debian package
+        run: |
+          lintian --no-tag-display-limit *.deb | tee lintian.log
+          # lintian tags: E: = error, W: = warning, I:/N: = info/notice.
+          # Only errors fail the job.
+          if grep -q '^E:' lintian.log; then
+            echo "lintian reported errors (E: tags above)" >&2
+            exit 1
+          fi
+
+      - name: Verify DEB dependencies resolve
+        run: |
+          set -e
+          sudo apt-get update
+          # Installing the package resolves every Depends against the
+          # Ubuntu archive — unsatisfiable pins or distro packages that
+          # do not exist (e.g. python3-vdf) fail here.
+          sudo apt-get install -y --no-install-recommends ./dayzqt_*.deb
+          # Smoke test the installed entry point from outside the
+          # workspace so the source tree cannot shadow site-packages.
+          cd /tmp
+          QT_QPA_PLATFORM=offscreen python3 -c "import main"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -213,6 +250,23 @@ jobs:
 
       - name: Build package
         run: su - builder -c "cd '$GITHUB_WORKSPACE' && make rpm ENV_PYTHON=python3"
+
+      - name: Verify RPM metadata and dependencies
+        run: |
+          set -e
+          RPM=$(ls *.rpm | head -n1)
+          echo "== Requires =="
+          rpm -qpR "$RPM" | sort -u
+          # dnf install is the strongest dependency check available: it
+          # resolves every Requires against the Fedora 45 repositories,
+          # which is what repoquery --resolve does for repo packages.
+          # Unsatisfiable pins (e.g. '= 2.2.3') would fail here.
+          dnf install -y --setopt=install_weak_deps=False \
+            --setopt=tsflags=nodocs "$RPM"
+          # Smoke test: import the installed entry point from outside the
+          # workspace so the source tree cannot shadow site-packages.
+          cd /tmp
+          QT_QPA_PLATFORM=offscreen python3 -c "import main"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
