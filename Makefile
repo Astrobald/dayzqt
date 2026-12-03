@@ -250,7 +250,7 @@ pkgbuild: check-python-version
 # Build Arch Linux package
 pkg: check-python-version
 	@echo "Building Arch Linux package using devtools (chroot)..."
-	@if ! command -v extra-x86_64-build &> /dev/null; then \
+	@if ! command -v extra-x86_64-build > /dev/null 2>&1; then \
 		echo "Error: 'devtools' package is not installed. Please run 'sudo pacman -S devtools'."; \
 		exit 1; \
 	fi
@@ -359,7 +359,7 @@ rebuild-env: clean
 	@.venv/bin/pip install -e .[dev]
 
 	@if [ -f "package.json" ]; then \
-		if ! command -v npm &> /dev/null; then \
+		if ! command -v npm > /dev/null 2>&1; then \
 			echo "Warning: 'npm' is not installed. Skipping Node.js dependency installation."; \
 			exit 0; \
 		fi; \
@@ -378,7 +378,7 @@ icons-update: check-python-version
 	DEST_DIR="gui/resources/icons/hicolor"; \
 	APP_NAME="dayzqt"; \
 	\
-	if ! command -v convert &> /dev/null; then \
+	if ! command -v convert > /dev/null 2>&1; then \
 		echo "Error: 'imagemagick' is not installed. Please install it to continue."; \
 		exit 1; \
 	fi; \
@@ -406,7 +406,7 @@ rpm: check-python-version
 	RPM_BUILD_DIR="/tmp/rpmbuild"; \
 	echo "Package version: $${PKG_VER}"; \
 	\
-	if ! command -v rpmbuild &> /dev/null; then \
+	if ! command -v rpmbuild > /dev/null 2>&1; then \
 		echo "Error: 'rpmbuild' is not installed. Please run 'sudo pacman -S rpm-tools'."; \
 		exit 1; \
 	fi; \
@@ -458,7 +458,7 @@ deb: check-python-version
 	SRC_COPY_DIR="/tmp/dayzqt_src_copy_deb"; \
 	echo "Package version: $${PKG_VER}"; \
 	\
-	if ! command -v dpkg-buildpackage &> /dev/null; then \
+	if ! command -v dpkg-buildpackage > /dev/null 2>&1; then \
 		echo "Error: 'dpkg-buildpackage' is not installed. Please run 'sudo apt install devscripts debhelper'."; \
 		exit 1; \
 	fi; \
@@ -468,7 +468,7 @@ deb: check-python-version
 		exit 1; \
 	fi; \
 	\
-	if command -v dpkg-checkbuilddeps &> /dev/null && \
+	if command -v dpkg-checkbuilddeps > /dev/null 2>&1 && \
 		! dpkg-checkbuilddeps debian/control; then \
 		echo "Error: Debian build dependencies are missing (listed above)."; \
 		echo "On Debian/Ubuntu: sudo apt install build-essential devscripts debhelper"; \

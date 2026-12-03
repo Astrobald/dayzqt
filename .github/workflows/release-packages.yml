@@ -64,7 +64,7 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          pacman -Syu --noconfirm --needed rsync python git
+          pacman -Syu --noconfirm --needed rsync python git pacman-contrib
           # makepkg refuses to run as root: build as an unprivileged user.
           useradd -m builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
@@ -170,7 +170,7 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          dnf install -y rpm-build rpmdevtools rsync \
+          dnf install -y make rpm-build rpmdevtools rsync \
             python3 python3-devel python3-setuptools python3-wheel \
             python3-rpm-macros
           # rpmbuild refuses to run as root: build as an unprivileged user.
