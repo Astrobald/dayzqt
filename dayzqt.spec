@@ -48,15 +48,7 @@ using MaxMind and RIR databases.
 %install
 %pyproject_install
 
-# Launcher script
-mkdir -p %{buildroot}%{_bindir}
-cat > %{buildroot}%{_bindir}/dayzqt <<'EOF'
-#!/bin/sh
-export QT_LOGGING_RULES="qt.qpa.wayland.textinput=false"
-exec python3 -m main "$@"
-EOF
-chmod 755 %{buildroot}%{_bindir}/dayzqt
-
+# The setuptools entry point already provides /usr/bin/dayzqt.
 # Desktop entry
 mkdir -p %{buildroot}%{_datadir}/applications
 cat > %{buildroot}%{_datadir}/applications/dayzqt.desktop <<'EOF'

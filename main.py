@@ -200,6 +200,11 @@ if existing_platform and existing_platform not in valid_plugins:
     # Remove invalid platform value to let gui/__init__.py handle detection
     del os.environ["QT_QPA_PLATFORM"]
 
+# Suppress noisy Wayland text-input warnings; must be set before Qt starts.
+os.environ.setdefault(
+    "QT_LOGGING_RULES", "qt.qpa.wayland.textinput=false"
+)
+
 _cli_platform: str | None = None
 if _args.force_x11 or _args.no_wayland:
     _cli_platform = "xcb"

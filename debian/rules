@@ -10,20 +10,20 @@ override_dh_auto_test:
 
 override_dh_auto_install:
 	dh_auto_install
-	# Create launcher script and desktop file (printf is used because
-	# each recipe line runs in its own shell, so no heredoc is possible)
-	mkdir -p debian/dayzqt/usr/bin debian/dayzqt/usr/share/applications
-	printf '%s\n' '#!/bin/sh' \
-		'export QT_LOGGING_RULES="qt.qpa.wayland.textinput=false"' \
-		'exec python3 -m main "$$@"' \
-		> debian/dayzqt/usr/bin/dayz-launcher
-	chmod 755 debian/dayzqt/usr/bin/dayz-launcher
+	# The setuptools entry point already provides /usr/bin/dayzqt.
+	# Install the icon theme and desktop file.
+	mkdir -p debian/dayzqt/usr/share/icons \
+		debian/dayzqt/usr/share/applications
+	if [ -d gui/resources/icons/hicolor ]; then \
+		cp -r gui/resources/icons/hicolor \
+			debian/dayzqt/usr/share/icons/; \
+	fi
 	printf '%s\n' '[Desktop Entry]' \
-		'Name=DayZ Launcher' \
+		'Name=DayZQt' \
 		'Comment=A modern launcher for DayZ with server browser and mod management' \
-		'Exec=dayz-launcher' \
-		'Icon=applications-games' \
+		'Exec=dayzqt' \
+		'Icon=dayzqt' \
 		'Terminal=false' \
 		'Type=Application' \
 		'Categories=Game;' \
-		> debian/dayzqt/usr/share/applications/dayz-launcher.desktop
+		> debian/dayzqt/usr/share/applications/dayzqt.desktop

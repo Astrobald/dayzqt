@@ -60,15 +60,7 @@ package() {
     # Remove direct_url.json to avoid $srcdir reference
     find "${pkgdir}" -type f -name "direct_url.json" -delete
 
-    # Create launcher script
-    install -d "${pkgdir}/usr/bin"
-    cat > "${pkgdir}/usr/bin/dayzqt" <<EOF
-#!/bin/sh
-export QT_LOGGING_RULES="qt.qpa.wayland.textinput=false"
-exec python3 -m main "\$@"
-EOF
-    chmod 755 "${pkgdir}/usr/bin/dayzqt"
-
+    # The setuptools entry point already provides /usr/bin/dayzqt.
     # Install desktop file
     install -d "${pkgdir}/usr/share/applications"
     cat > "${pkgdir}/usr/share/applications/dayzqt.desktop" <<EOF
