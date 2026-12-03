@@ -67,6 +67,7 @@ jobs:
           # Preinstall every depends/makedepends so makepkg -s has nothing
           # left to install (it would need sudo, unavailable to 'builder').
           pacman -Syu --noconfirm --needed rsync python git pacman-contrib namcap \
+            hicolor-icon-theme \
             python-pip python-setuptools python-wheel \
             python-aiofiles python-aiohttp python-cryptography \
             python-keyring python-psutil python-pyqt6 python-pyqt6-sip \
