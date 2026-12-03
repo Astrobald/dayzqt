@@ -70,6 +70,12 @@ Type=Application
 Categories=Game;
 EOF
 
+# Icons (hicolor theme, same layout as the PKGBUILD installs)
+if [ -d gui/resources/icons/hicolor ]; then
+    mkdir -p %{buildroot}%{_datadir}/icons
+    cp -r gui/resources/icons/hicolor %{buildroot}%{_datadir}/icons/
+fi
+
 %files
 %license LICENSE
 %{python3_sitelib}/core/
@@ -79,6 +85,7 @@ EOF
 %{python3_sitelib}/dayzqt-*.dist-info/
 %{_bindir}/dayzqt
 %{_datadir}/applications/dayzqt.desktop
+%{_datadir}/icons/hicolor/
 
 %changelog
 * Tue Dec 01 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b1-1

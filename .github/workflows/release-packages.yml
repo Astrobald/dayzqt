@@ -168,7 +168,9 @@ jobs:
     needs: resolve
     if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || contains(inputs.jobs, 'fedora')
     runs-on: ubuntu-latest
-    container: fedora:latest
+    # Pinned to the current stable Fedora: 'latest' tracks the development
+    # branch and its default python3 (e.g. 3.15) would leak into %python3_sitelib.
+    container: fedora:44
     steps:
       - uses: actions/checkout@v7
         with:
