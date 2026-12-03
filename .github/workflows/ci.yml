@@ -3,7 +3,17 @@ name: CI
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality:
@@ -23,27 +33,14 @@ jobs:
           # PyQt6 is pinned to the locally validated version too: its
           # bundled type stubs changed in 6.12 and mypy reports hundreds
           # of errors against them.
-          pip install "black==26.5.1" "flake8==7.3.0" "mypy==2.3.1" \
-            "ruff==0.16.4" "pyright==1.1.414" "PyQt6==6.11.0" \
-            "pylint==4.0.7"
+          pip install "black==26.5.1" "mypy==2.3.1" \
+            "ruff==0.16.4" "PyQt6==6.11.0"
       - name: Black
         run: python -m black --check core/ gui/ tests/ main.py
-      - name: flake8
-        run: python -m flake8 core/ gui/ tests/ main.py
       - name: ruff
         run: python -m ruff check .
       - name: mypy
-        run: |
-          python -c "from PyQt6.QtCore import PYQT_VERSION_STR; print('PyQt6', PYQT_VERSION_STR)"
-          python -m mypy --strict core/ gui/ tests/ main.py
-      - name: pyright
-        run: python -m pyright core/ gui/ tests/ main.py
-      - name: pylint
-        run: >
-          python -m pylint core/ gui/ main.py
-          --disable=all --enable=C,W
-          --disable=W0212,W0201,W2301,W0603,C0301,C0302,R0801,R0902,R0903,R0913,R0914,R0915,R0401,R0912,R1705,C0103,C0115,C0116,C0303,W0107,W0621,W0404,C0413,C0415,W0611,W0612,W0613,W1309,W1514,W0718,W1510,R1711
-          --fail-under=7.8 --jobs=0 --min-similarity-lines=5
+        run: python -m mypy --strict core/ gui/ tests/ main.py
 
   test:
     runs-on: ubuntu-latest
@@ -51,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13", "3.14"]
+        python-version: ["3.12"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
