@@ -42,6 +42,8 @@ launcher for DayZ with server browser and mod management, built on PyQt6 + async
 ### Commits
 - **Ask first**: Always ask the user before creating a commit; the user
   handles pushing themselves.
+- **No attribution**: Do NOT add "Generated with ..." lines or
+  `Co-Authored-By` trailers to commit messages.
 - **Format**: `type(scope): subject` (conventional commits)
 - **Types**: feat, fix, refactor, docs, test, chore
 - **Subject**: ≤50 chars, imperative mood

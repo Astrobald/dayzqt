@@ -1,15 +1,40 @@
-# Packaging Guide for Arch Linux
+# Packaging Guide
 
-This document explains how to build Debian (.deb) and Fedora (.rpm) packages from an Arch Linux environment.
+This document explains how DayZQt packages (.deb, .rpm, Arch) are built,
+both locally and through the GitHub Actions release workflow.
 
 ---
 
 ## Table of Contents
 
-1. [Prerequisites](#prerequisites)
-2. [Debian Package (.deb)](#debian-package-deb)
-3. [RPM Package (.rpm)](#rpm-package-rpm)
-4. [Version Synchronization](#version-synchronization)
+1. [CI Release Packages (GitHub Actions)](#ci-release-packages-github-actions)
+2. [Prerequisites](#prerequisites)
+3. [Debian Package (.deb)](#debian-package-deb)
+4. [RPM Package (.rpm)](#rpm-package-rpm)
+5. [Version Synchronization](#version-synchronization)
+
+---
+
+## CI Release Packages (GitHub Actions)
+
+`.github/workflows/release-packages.yml` builds all three package formats
+in clean containers (Arch `base-devel`, Ubuntu + debhelper, Fedora 45)
+whenever a GitHub Release is published, or on manual `workflow_dispatch`.
+
+- The workflow rewrites `pyproject.toml` to the release tag version,
+  then runs `scripts/update_version/update_version.py` to sync
+  `PKGBUILD`, `debian/changelog`, and `dayzqt.spec`.
+- For release builds the PKGBUILD `pkgname` is switched from
+  `dayzqt-git` to `dayzqt`.
+- Built artifacts are uploaded as workflow artifacts
+  (`arch-package`, `debian-package`, `fedora-packages`) and, when
+  triggered by a published release (or `publish: true`), attached to
+  the GitHub Release via `gh release upload`.
+- `workflow_dispatch` accepts `tag`, `publish`, and `jobs`
+  (`all` or a comma-separated subset: `arch,debian,fedora`).
+
+The Makefile targets below (`make deb`, `make rpm`, `make pkg-local`)
+are the same commands the workflow runs inside each container.
 
 ---
 
