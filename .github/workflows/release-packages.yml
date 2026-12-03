@@ -1,0 +1,243 @@
+name: Build and publish release packages
+run-name: DayZQt ${{ github.event.release.tag_name || inputs.tag || 'branch build' }}
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build (e.g. v0.1.0b1). Empty = build the selected branch with the pyproject.toml version"
+        required: false
+      publish:
+        description: "Attach built packages to the GitHub Release of the tag (the release must already exist)"
+        type: boolean
+        default: false
+      jobs:
+        description: "Which jobs to run: 'all' or a comma-separated list (arch,debian,fedora)"
+        type: string
+        default: "all"
+
+permissions:
+  contents: write
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      ref: ${{ steps.resolve.outputs.ref }}
+    steps:
+      - name: Resolve tag and version
+        id: resolve
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+          else
+            TAG="${{ inputs.tag }}"
+          fi
+          if [ -n "$TAG" ]; then
+            VERSION="${TAG#v}"
+            if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+ ]]; then
+              echo "Tag '$TAG' does not look like a version tag (expected vX.Y.Z or X.Y.Z)" >&2
+              exit 1
+            fi
+            REF="$TAG"
+          else
+            VERSION=""
+            REF="${{ github.sha }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
+  arch:
+    needs: resolve
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || contains(inputs.jobs, 'arch')
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed rsync python git
+          # makepkg refuses to run as root: build as an unprivileged user.
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+
+      - name: Sync version and prepare PKGBUILD
+        env:
+          TAG_VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -e
+          if [ -n "$TAG_VERSION" ]; then
+            python3 - "$TAG_VERSION" <<'EOF'
+          import re
+          import sys
+          from pathlib import Path
+
+          path = Path("pyproject.toml")
+          content = path.read_text(encoding="utf-8")
+          content = re.sub(
+              r'^version\s*=\s*"[^"]+"',
+              f'version = "{sys.argv[1]}"',
+              content,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          path.write_text(content, encoding="utf-8")
+          EOF
+          fi
+          python3 scripts/update_version/update_version.py
+          # Release builds ship as 'dayzqt'; 'dayzqt-git' is for VCS builds.
+          sed -i 's/^pkgname=dayzqt-git/pkgname=dayzqt/' PKGBUILD
+
+      - name: Build package
+        run: su - builder -c "cd '$GITHUB_WORKSPACE' && make pkg-local ENV_PYTHON=python3"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: arch-package
+          path: '*.pkg.tar.zst'
+
+  debian:
+    needs: resolve
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || contains(inputs.jobs, 'debian')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential devscripts debhelper dh-python fakeroot lintian \
+            dpkg-dev \
+            python3-all python3-dev python3-pip python3-venv \
+            python3-setuptools python3-wheel \
+            pybuild-plugin-pyproject
+
+      - name: Sync version
+        env:
+          TAG_VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -e
+          if [ -n "$TAG_VERSION" ]; then
+            python3 - "$TAG_VERSION" <<'EOF'
+          import re
+          import sys
+          from pathlib import Path
+
+          path = Path("pyproject.toml")
+          content = path.read_text(encoding="utf-8")
+          content = re.sub(
+              r'^version\s*=\s*"[^"]+"',
+              f'version = "{sys.argv[1]}"',
+              content,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          path.write_text(content, encoding="utf-8")
+          EOF
+          fi
+          python3 scripts/update_version/update_version.py
+
+      - name: Build package
+        run: make deb ENV_PYTHON=python3
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: debian-package
+          path: '*.deb'
+
+  fedora:
+    needs: resolve
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || contains(inputs.jobs, 'fedora')
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Install build dependencies
+        run: |
+          dnf install -y rpm-build rpmdevtools rsync \
+            python3 python3-devel python3-setuptools python3-wheel \
+            python3-rpm-macros
+          # rpmbuild refuses to run as root: build as an unprivileged user.
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+
+      - name: Sync version
+        env:
+          TAG_VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -e
+          if [ -n "$TAG_VERSION" ]; then
+            python3 - "$TAG_VERSION" <<'EOF'
+          import re
+          import sys
+          from pathlib import Path
+
+          path = Path("pyproject.toml")
+          content = path.read_text(encoding="utf-8")
+          content = re.sub(
+              r'^version\s*=\s*"[^"]+"',
+              f'version = "{sys.argv[1]}"',
+              content,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          path.write_text(content, encoding="utf-8")
+          EOF
+          fi
+          python3 scripts/update_version/update_version.py
+
+      - name: Build package
+        run: su - builder -c "cd '$GITHUB_WORKSPACE' && make rpm ENV_PYTHON=python3"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: fedora-packages
+          path: '*.rpm'
+
+  publish:
+    needs: [resolve, arch, debian, fedora]
+    if: >-
+      always() && needs.resolve.result == 'success' &&
+      needs.resolve.outputs.tag != '' &&
+      (github.event_name == 'release' || inputs.publish == true) &&
+      needs.arch.result != 'failure' && needs.arch.result != 'cancelled' &&
+      needs.debian.result != 'failure' && needs.debian.result != 'cancelled' &&
+      needs.fedora.result != 'failure' && needs.fedora.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Upload packages to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          set -e
+          shopt -s nullglob
+          FILES=(dist/*)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No package files found in dist/" >&2
+            exit 1
+          fi
+          gh release upload "$TAG" "${FILES[@]}" --clobber
