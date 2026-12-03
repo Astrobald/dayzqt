@@ -13,7 +13,7 @@ from typing import TypeVar
 T = TypeVar("T")
 
 
-async def retry_with_backoff(
+async def retry_with_backoff[T](
     operation: Callable[[int], Awaitable[T]],
     *,
     max_attempts: int,

@@ -15,14 +15,14 @@ Classes:
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, TypeAlias
+from typing import Any
 
 from core.types.mod_progress import ModProgress
 from core.types.required_mods_report import RequiredModsReport
 from core.utils.cancellation import CancellationToken
 
-ModBatchProgressCallback: TypeAlias = Callable[[int, int, str], None]
-ModDownloadProgressCallback: TypeAlias = Callable[[ModProgress], None]
+type ModBatchProgressCallback = Callable[[int, int, str], None]
+type ModDownloadProgressCallback = Callable[[ModProgress], None]
 
 
 class IModDownloader(ABC):

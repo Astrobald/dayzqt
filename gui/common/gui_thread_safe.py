@@ -55,7 +55,7 @@ def qobject_references(func: Callable[..., Any]) -> list[QObject]:
     return refs
 
 
-def guard_deleted_qobjects(func: Callable[[], T]) -> Callable[[], T]:
+def guard_deleted_qobjects[T](func: Callable[[], T]) -> Callable[[], T]:
     """Return a wrapper raising RuntimeError if a captured QObject died.
 
     Deferred GUI calls (queued signals, timers) can fire after the widget
@@ -191,7 +191,7 @@ def _log_future_exception(future: concurrent.futures.Future[Any]) -> None:
         logger.error("GUI-thread callback failed: %s", error)
 
 
-def gui_thread_safe(method: Callable[..., T]) -> Callable[..., T]:
+def gui_thread_safe[T](method: Callable[..., T]) -> Callable[..., T]:
     """Ensure GUI operations execute in the main GUI thread.
 
     This decorator checks if the current thread is the GUI thread.

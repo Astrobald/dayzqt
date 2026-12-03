@@ -35,7 +35,7 @@ class FutureCancelledError(Exception):
     """Raised when a concurrent future completed as cancelled."""
 
 
-def unwrap_future_result(future: Future[T]) -> T:
+def unwrap_future_result[T](future: Future[T]) -> T:
     """Return the result of a completed :class:`concurrent.futures.Future`.
 
     Centralizes the ``cancelled()``/``exception()``/``result()`` sequence

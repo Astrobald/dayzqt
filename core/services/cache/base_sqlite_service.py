@@ -12,7 +12,7 @@ import threading
 from abc import ABC, abstractmethod
 from contextlib import contextmanager, suppress
 from pathlib import Path
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 
 from core.utils.exceptions import EXPECTED_ERRORS
 from core.utils.safe_logging import get_safe_logger
@@ -35,7 +35,7 @@ VALID_TABLE_NAMES = frozenset(
 )
 
 
-class BaseSQLiteService(ABC, Generic[T]):
+class BaseSQLiteService[T](ABC):
     """Base class for SQLite-based services with built-in best practices.
 
     Provides thread-safe operations with RLock, proper connection management

@@ -25,7 +25,7 @@ from pathlib import Path
 # Validate Python version before importing project modules: they (and this
 # file's own annotations) require 3.12+ syntax, so the check must run first
 # for the friendly error message to be reachable on older interpreters.
-if sys.version_info[:2] < (3, 12):
+if sys.version_info[:2] < (3, 12):  # noqa: UP036
     print(f"Error: Python 3.12 or higher is required. Current version: {sys.version}")
     print("Please upgrade your Python installation.")
     sys.exit(1)
