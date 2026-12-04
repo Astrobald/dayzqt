@@ -9,7 +9,6 @@ import asyncio
 import gzip
 import json
 import sqlite3
-import sys
 import threading
 import time
 import zlib
@@ -141,26 +140,16 @@ class ServersCacheBase:
                 and not self._cleanup_task.done()
             ):
                 self._cleanup_task.cancel()
-            if (
-                sys.meta_path is not None
-            ):  # pyright: ignore[reportUnnecessaryComparison]
                 self.logger.debug("ServersCacheBase cleanup task cancelled")
 
             try:
                 with self._connection() as conn:
                     conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-                if (
-                    sys.meta_path is not None
-                ):  # pyright: ignore[reportUnnecessaryComparison]
-                    self.logger.info(
-                        f"ServersCacheBase database closed cleanly: {self.db_path}"
-                    )
+                self.logger.info(
+                    f"ServersCacheBase database closed cleanly: {self.db_path}"
+                )
             except sqlite3.Error as e:
-                if (
-                    sys.meta_path is None
-                ):  # pyright: ignore[reportUnnecessaryComparison]
-                    pass
-                elif "unable to open database file" in str(
+                if "unable to open database file" in str(
                     e
                 ) or "database is locked" in str(e):
                     self.logger.debug(
