@@ -65,7 +65,7 @@ help:
 	@echo "  make rebuild-env          Clean and rebuild the entire development environment"
 	@echo "  make icons-update         Generate application icons from the source image"
 	@echo "  make update-version       Synchronize version numbers across packaging files and About"
-	@echo "  make lock                 Generate requirements.lock from the current environment"
+	@echo "  make requirements         Regenerate requirements.txt and requirements-dev.txt"
 	@echo "  make update-maps          Regenerate map filter constants from server APIs"
 
 check-python-version:
@@ -228,15 +228,11 @@ update-version: check-python-version
 	$(ENV_PYTHON) scripts/update_version/update_version.py
 	@echo "Version synchronization complete (About reads the version from pyproject.toml)."
 
-lock: check-python-version
-	@echo "Generating locked, reproducible requirements.lock (exact transitive pins)..."
-	$(ENV_PYTHON) -m pip freeze 2>/dev/null \
-		| grep -v '^# ' \
-		| grep -vi '^dayzqt' \
-		| grep -v '^-e ' \
-		| sort > requirements.lock
-	@echo "Locked $(shell wc -l < requirements.lock | tr -d ' ') dependencies into requirements.lock."
-	@echo "Install reproducibly with: pip install -r requirements.lock"
+requirements:
+	@echo "Generating requirements.txt (runtime) and requirements-dev.txt (dev)..."
+	uv pip compile pyproject.toml --no-deps -o requirements.txt
+	uv pip compile pyproject.toml --extra=dev -o requirements-dev.txt
+	@echo "Done. Install with: pip install -r requirements.txt (users) or -r requirements-dev.txt (devs)"
 
 pkgbuild: check-python-version
 	@echo "Generating PKGBUILD template for Arch Linux..."
