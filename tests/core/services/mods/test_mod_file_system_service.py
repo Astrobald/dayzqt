@@ -86,6 +86,20 @@ def test_symlink_dir_with_external_link(tmp_path: Path) -> None:
     assert safe is False
 
 
+def test_symlink_dir_sibling_prefix_rejected(tmp_path: Path) -> None:
+    """A sibling dir sharing a name prefix must not be treated as inside."""
+    d = tmp_path / "d"
+    d.mkdir()
+    sibling = tmp_path / "d2"
+    sibling.mkdir()
+    secret = sibling / "secret"
+    secret.write_text("x", encoding="utf-8")
+    (d / "inner").symlink_to(secret)
+    safe, msg = check_for_dangerous_symlinks(d)
+    assert safe is False
+    assert msg is not None
+
+
 def test_symlink_regular_dir_is_safe(tmp_path: Path) -> None:
     d = tmp_path / "d"
     d.mkdir()

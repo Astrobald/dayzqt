@@ -97,7 +97,7 @@ def check_for_dangerous_symlinks(path: Path) -> tuple[bool, str | None]:
                 Path.home(),
                 AppConfig.get_user_data_dir(),
             ]
-            if not any(str(target).startswith(str(root)) for root in safe_roots):
+            if not any(target.is_relative_to(root) for root in safe_roots):
                 return False, f"Symlink points outside safe directories: {target}"
         except OSError:
             return False, "Cannot resolve symlink target"
@@ -108,7 +108,7 @@ def check_for_dangerous_symlinks(path: Path) -> tuple[bool, str | None]:
                 if item.is_symlink():
                     try:
                         target = item.resolve()
-                        if not str(target).startswith(str(path.resolve())):
+                        if not target.is_relative_to(path.resolve()):
                             return False, f"External symlink detected: {item.name}"
                     except OSError:
                         return False, f"Cannot resolve symlink: {item.name}"
@@ -259,7 +259,7 @@ class ModFileSystemService(IModFileSystem):
 
             mod_source_path = (content_dir / mod_id).resolve()
 
-            if not str(mod_source_path).startswith(str(content_dir)):
+            if not mod_source_path.is_relative_to(content_dir):
                 logger.error(
                     "Security Alert: Blocked path traversal attempt for mod ID %s",
                     mod_id,
@@ -473,7 +473,7 @@ class ModFileSystemService(IModFileSystem):
 
             mod_source_path = (content_dir / mod_id).resolve()
 
-            if not str(mod_source_path).startswith(str(content_dir)):
+            if not mod_source_path.is_relative_to(content_dir):
                 logger.error(
                     "Security Alert: Blocked path traversal attempt for mod ID %s",
                     mod_id,
