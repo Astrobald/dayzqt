@@ -36,8 +36,8 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
     - Connection timeout management
     - Database integrity checks
 
-    Note on P3-M4 (cache fallback): This service does not implement an
-    in-memory fallback. On SQLite errors, operations return None/False.
+    Cache fallback: This service does not implement an in-memory fallback.
+    On SQLite errors, operations return None/False.
 
     Cache versioning:
         ``CACHE_VERSION`` is bumped whenever the on-disk format of a cached

@@ -177,7 +177,7 @@ class AsyncHttpClient:
         return self._rate_limiters[domain]
 
     async def _get_session(self) -> aiohttp.ClientSession:
-        """Create or retrieves the aiohttp session (P2-H10: close on error)."""
+        """Create or retrieves the aiohttp session, closed on error."""
         current_loop = asyncio.get_running_loop()
 
         # \U0001f534 CRITICAL CHECK:
@@ -196,7 +196,7 @@ class AsyncHttpClient:
         if self._session_lock is None:
             self._session_lock = asyncio.Lock()
 
-        # P1-C4: Protect session creation with lock to prevent race condition
+        # Protect session creation with lock to prevent race condition
         async with self._session_lock:
             if self._session is None or self._session.closed:
                 connector = aiohttp.TCPConnector(
@@ -227,7 +227,7 @@ class AsyncHttpClient:
                         f"\u2705 Created new HTTP session attached to loop {id(current_loop)}"
                     )
                 except EXPECTED_ERRORS:
-                    # P2-H10: Close session on error to prevent connection leaks
+                    # Close session on error to prevent connection leaks
                     if session_to_close and not session_to_close.closed:
                         await session_to_close.close()
                     raise
@@ -285,7 +285,7 @@ class AsyncHttpClient:
                     if cancellation_token.is_cancelled:
                         raise asyncio.CancelledError("Request cancelled during headers")
 
-                    # Read content with cancellation support (P1-C11: use token.create_task for propagation)
+                    # Read content with cancellation support (token.create_task for propagation)
                     content_task = cancellation_token.create_task(response.text())
                     cancel_task = cancellation_token.create_task(
                         cancellation_token.wait()

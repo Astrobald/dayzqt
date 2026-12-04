@@ -101,7 +101,7 @@ def sanitize_error_message(message: str) -> str:
         url_placeholders[placeholder] = match.group()
 
     # Redact Steam ID patterns (64-bit numeric IDs)
-    # Issue #18: Make pattern more specific to avoid false positives
+    # Make pattern more specific to avoid false positives
     # Steam IDs typically start with 7656 (SteamID64 universe identifier)
     if "7656" in sanitized:
         sanitized = re.sub(
@@ -127,7 +127,7 @@ def sanitize_error_message(message: str) -> str:
             flags=re.IGNORECASE,
         )
 
-    # Issue #17: Session IDs and JWT tokens
+    # Session IDs and JWT tokens
     # UUID pattern (session IDs)
     if "-" in sanitized:
         sanitized = re.sub(
@@ -144,7 +144,7 @@ def sanitize_error_message(message: str) -> str:
             sanitized,
         )
 
-    # Issue #21: Phone number patterns
+    # Phone number patterns
     # International format: +33 6 12 34 56 78, +33-6-12-34-56-78, +33(6)12 34 56 78
     if "+" in sanitized:
         sanitized = re.sub(
@@ -186,7 +186,7 @@ def sanitize_error_message(message: str) -> str:
         sanitized = re.sub(r"/var/lib/flatpak/[^/]+", "[FLATPAK_PATH]", sanitized)
 
         # Redact Snap paths (sensitive - user-specific snap data)
-        # Issue #19: Add additional Snap path patterns
+        # Add additional Snap path patterns
         sanitized = re.sub(r"/var/lib/snap/[^/]+", "[SNAP_PATH]", sanitized)
         sanitized = re.sub(r"/home/[^/]+/snap/[^/]+", "~/snap", sanitized)
         # Root-level Snap paths
@@ -199,7 +199,7 @@ def sanitize_error_message(message: str) -> str:
             r"[A-Za-z]:\\Users\\[^\\]+", r"%HOMEDRIVE%%HOMEPATH%\\", sanitized
         )
 
-        # Issue #16: Additional Windows path patterns (UNC paths)
+        # Additional Windows path patterns (UNC paths)
         sanitized = re.sub(
             r"\\[^\\]+\\[^\\]+\\Users\\[^\\]+",
             r"%HOMEDRIVE%%HOMEPATH%\\",
@@ -208,7 +208,7 @@ def sanitize_error_message(message: str) -> str:
 
     # Optionally redact deep paths (3+ segments) - less aggressive
     # Only redact paths that start with / and are NOT immediately after [USER_HOME]
-    # Issue #15: Use whitelist for non-sensitive application paths
+    # Use whitelist for non-sensitive application paths
     # Every pattern in this block requires a path separator.
     if redact_paths and ("/" in sanitized or "\\" in sanitized):
         # Initialize protected paths dict
@@ -315,7 +315,7 @@ def sanitize_error_message(message: str) -> str:
     for placeholder, original_url in url_placeholders.items():
         sanitized = sanitized.replace(placeholder, original_url)
 
-    # Sanitize URL query parameters after restoration (Issue #14)
+    # Sanitize URL query parameters after restoration
     if "=" in sanitized and ("?" in sanitized or "&" in sanitized):
         sanitized = re.sub(
             r"([?&](api[_-]?key|token|secret|password|bearer|auth|credential)=)\S+",

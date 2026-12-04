@@ -137,7 +137,7 @@ class CustomTitleBar(QWidget, ITitleBarController):
         # fragile attribute-based state management.
         self._drag_start_pos: QPoint | None = None
         self._window_start_pos: QPoint | None = None
-        # P1-PERF-03: Cache QSS content to avoid repeated file I/O
+        # Cache QSS content to avoid repeated file I/O
         self._qss_cache: dict[str, str] = {}
         # Store direct reference to main window for drag functionality
         self._main_window: QWidget | None = None
@@ -400,7 +400,7 @@ class CustomTitleBar(QWidget, ITitleBarController):
                 Path(__file__).parent.parent / "resources" / "styles" / "title_bar.qss"
             )
             if qss_path.exists():
-                # P1-PERF-03: Use cached QSS content to avoid repeated file I/O
+                # Use cached QSS content to avoid repeated file I/O
                 qss_file_key = str(qss_path)
                 if qss_file_key not in self._qss_cache:
                     with open(qss_path, encoding="utf-8") as f:

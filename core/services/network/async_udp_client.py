@@ -89,11 +89,11 @@ class AsyncUDPClient:
         _protocol: Datagram protocol for handling responses.
         _pending_requests: Dictionary of pending requests keyed by request ID.
         _pending_headers: Dictionary of expected response headers keyed by request ID.
-        _max_payload_size: Maximum UDP payload size (P3-M9).
+        _max_payload_size: Maximum UDP payload size.
 
     """
 
-    # P3-M9: Maximum UDP payload size (A2S protocol limit)
+    # Maximum UDP payload size (A2S protocol limit)
     MAX_PAYLOAD_SIZE = 1400  # bytes (safe for most networks, avoids fragmentation)
 
     def __init__(self, runtime: Any | None = None):
@@ -111,7 +111,7 @@ class AsyncUDPClient:
         self._pending_requests: dict[str, asyncio.Future[bytes]] = {}
         # New: Track expected headers for each request to avoid race conditions
         self._pending_headers: dict[str, tuple[int, ...]] = {}
-        # P1-C5: Lock for thread-safe access to _pending_requests dict
+        # Lock for thread-safe access to _pending_requests dict
         self._pending_lock = asyncio.Lock()
         # New: Lock for connection initialization to avoid creating multiple endpoints
         self._init_lock = asyncio.Lock()
@@ -177,7 +177,7 @@ class AsyncUDPClient:
                 ) from None
 
             logger.debug(f"Creating UDP endpoint (family={family})...")
-            # P1-C5: Pass the pending lock and headers to the protocol
+            # Pass the pending lock and headers to the protocol
             self._transport, self._protocol = await self._loop.create_datagram_endpoint(
                 lambda: AsyncUDPProtocol(
                     self._pending_requests, self._pending_headers, self._pending_lock
@@ -213,10 +213,10 @@ class AsyncUDPClient:
             Response received
 
         Raises:
-            ValueError: If payload exceeds maximum size (P3-M9).
+            ValueError: If payload exceeds maximum size.
 
         """
-        # P3-M9: Validate payload size
+        # Validate payload size
         if len(payload) > self.MAX_PAYLOAD_SIZE:
             raise ValueError(
                 f"UDP payload too large: {len(payload)} bytes (max {self.MAX_PAYLOAD_SIZE})"
@@ -228,7 +228,7 @@ class AsyncUDPClient:
         request_id = f"{address[0]}:{address[1]}:{uuid.uuid4().hex[:8]}"
         future: asyncio.Future[bytes] = asyncio.Future()
 
-        # P1-C5: Protect pending_requests dict access with lock
+        # Protect pending_requests dict access with lock
         async with self._pending_lock:
             self._pending_requests[request_id] = future
             if expected_headers:
@@ -252,7 +252,7 @@ class AsyncUDPClient:
             logger.error(f"UDP error for {address}: {e}")
             raise
         finally:
-            # P1-C5: Protect pending_requests dict access with lock
+            # Protect pending_requests dict access with lock
             async with self._pending_lock:
                 if request_id in self._pending_requests:
                     del self._pending_requests[request_id]
@@ -285,8 +285,8 @@ class AsyncUDPClient:
         self._all_protocols.clear()
 
     def __del__(self) -> None:
-        """Cleanup on destruction (P2-H11: safe check)."""
-        # P2-H11: Safe check - only close if transport exists and not already closing
+        """Cleanup on destruction (safe check)."""
+        # Safe check - only close if transport exists and not already closing
         if self._transport is not None and not self._transport.is_closing():
             try:
                 self._transport.close()
@@ -376,8 +376,8 @@ class AsyncUDPProtocol(asyncio.DatagramProtocol):
             logger.debug("Fragment cleanup task cancelled")
 
     def connection_lost(self, exc: Exception | None) -> None:
-        """Handle connection loss (P2-H12: ensure cleanup task is cancelled)."""
-        # P2-H12: Cancel cleanup task to prevent orphaned tasks
+        """Handle connection loss (ensure cleanup task is cancelled)."""
+        # Cancel cleanup task to prevent orphaned tasks
         if self._cleanup_task and not self._cleanup_task.done():
             self._cleanup_task.cancel()
             logger.debug("Cleanup task cancelled in connection_lost")
@@ -552,7 +552,7 @@ class AsyncUDPProtocol(asyncio.DatagramProtocol):
 
         header = payload[0]
 
-        # P1-C5: Protect access to pending_requests with lock
+        # Protect access to pending_requests with lock
         # Note: Future.set_result must be called from the loop thread.
         # We are already on the loop thread in datagram_received.
         async def _complete() -> None:

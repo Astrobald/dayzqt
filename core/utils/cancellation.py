@@ -24,7 +24,7 @@ class CancellationToken:
 
     Thread-safe and Asyncio-compatible.
 
-    P1-C11: Child tasks created via create_task() are automatically cancelled
+    Child tasks created via create_task() are automatically cancelled
     when this token is cancelled, ensuring structured concurrency.
     """
 
@@ -37,7 +37,7 @@ class CancellationToken:
         self._async_event: asyncio.Event | None = None
         # Loop to ensure the event is created on the correct loop
         self._loop: asyncio.AbstractEventLoop | None = None
-        # P1-C11: Track child tasks for cancellation propagation
+        # Track child tasks for cancellation propagation
         self._child_tasks: list[asyncio.Task[Any]] = []
         self._child_tasks_lock = threading.Lock()
 
@@ -51,7 +51,7 @@ class CancellationToken:
                 return
             self._is_cancelled = True
 
-        # P1-C11: Cancel all child tasks first. Task.cancel() is not
+        # Cancel all child tasks first. Task.cancel() is not
         # thread-safe: marshal it onto each task's own loop.
         self._cancel_all_child_tasks()
 
@@ -85,7 +85,7 @@ class CancellationToken:
     def create_task(self, coro: Coroutine[Any, Any, T]) -> asyncio.Task[T]:
         """Create an asyncio task that will be automatically cancelled when.
 
-        this token is cancelled. Ensures structured concurrency (P1-C11).
+        this token is cancelled. Ensures structured concurrency.
 
         Args:
             coro: Coroutine to execute as a task.

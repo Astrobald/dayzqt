@@ -52,7 +52,7 @@ class AsyncSignal:
 
     Attributes:
         _slots: List of connected callback functions.
-        _lock: Lock for thread-safe access to _slots (P2-H17).
+        _lock: Lock for thread-safe access to _slots.
 
     """
 
@@ -60,24 +60,24 @@ class AsyncSignal:
         """Initialize the AsyncSignal."""
         super().__init__()
         self._slots: list[Callable[..., Any]] = []
-        # P2-H17: Use threading.Lock for connect/disconnect (sync)
+        # Use threading.Lock for connect/disconnect (sync)
         # and asyncio.Lock for emit (async)
         self._lock = threading.Lock()
 
     def connect(self, slot: Callable[..., Any]) -> None:
-        """Connect a slot to the signal (P2-H17: sync with threading lock)."""
+        """Connect a slot to the signal (sync with threading lock)."""
         with self._lock:
             if slot not in self._slots:
                 self._slots.append(slot)
 
     def disconnect(self, slot: Callable[..., Any]) -> None:
-        """Disconnect a slot from the signal (P2-H17: sync with threading lock)."""
+        """Disconnect a slot from the signal (sync with threading lock)."""
         with self._lock:
             if slot in self._slots:
                 self._slots.remove(slot)
 
     def emit(self, *args: Any, **kwargs: Any) -> None:
-        """Emit the signal to all connected slots (P2-H17: sync)."""
+        """Emit the signal to all connected slots (sync)."""
         with self._lock:
             slots_copy = list(self._slots)  # Copy for safe iteration
 
@@ -127,5 +127,5 @@ class AsyncSignal:
     emit_sync = emit
 
     def __call__(self, *args: Any, **kwargs: Any) -> None:
-        """Alias for emit (P2-H17: sync)."""
+        """Alias for emit (sync)."""
         self.emit(*args, **kwargs)

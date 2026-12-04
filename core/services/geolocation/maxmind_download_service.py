@@ -121,7 +121,7 @@ class MaxMindDownloadService:
         progress_callback: Callable[[int, int, str], None] | None = None,
         on_complete: Callable[[], None] | None = None,
     ) -> tuple[bool, str]:
-        """Download the MaxMind database file (P1-C8: converted to async with aiohttp).
+        """Download the MaxMind database file asynchronously with aiohttp.
 
         Args:
             progress_callback: Optional callback function for progress updates.
@@ -221,7 +221,7 @@ class MaxMindDownloadService:
                     f"Downloading (attempt {attempt + 1}/{MAX_RETRIES})...",
                 )
 
-            # P1-C8: Use aiohttp for async download
+            # Use aiohttp for async download
             async with (
                 aiohttp.ClientSession() as session,
                 session.get(
