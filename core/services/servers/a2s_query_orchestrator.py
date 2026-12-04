@@ -935,16 +935,18 @@ class A2SQueryOrchestrator(BaseAsyncService):
         """Tell whether a server is currently blacklisted.
 
         Entries older than ``BLACKLIST_TTL_SECONDS`` are ignored and dropped
-        so the server is retried on the next query.
+        so the server is retried on the next query. An entry without a
+        failure timestamp is treated as expired so a server can never stay
+        blacklisted forever.
         """
         if self._a2s_rules_blacklist.get(server_key, 0) < self.MAX_A2S_FAILURES:
             return False
         last_failure = self._a2s_rules_blacklist_ts.get(server_key)
-        if last_failure is not None and (
+        if last_failure is None or (
             time.time() - last_failure > self.BLACKLIST_TTL_SECONDS
         ):
-            del self._a2s_rules_blacklist[server_key]
-            del self._a2s_rules_blacklist_ts[server_key]
+            self._a2s_rules_blacklist.pop(server_key, None)
+            self._a2s_rules_blacklist_ts.pop(server_key, None)
             return False
         return True
 

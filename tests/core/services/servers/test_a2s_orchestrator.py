@@ -7,6 +7,7 @@ services/servers/ from 46% to >90% coverage on these files.
 
 import asyncio
 import logging
+import time
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -1157,6 +1158,7 @@ class TestA2SOrchestratorRemainingBranches:
         orchestrator._a2s_rules_blacklist["1.2.3.4:27015"] = (
             orchestrator.MAX_A2S_FAILURES
         )
+        orchestrator._a2s_rules_blacklist_ts["1.2.3.4:27015"] = time.time()
         with patch.object(
             orchestrator,
             "_try_battlemetrics_fallback",
@@ -1175,6 +1177,7 @@ class TestA2SOrchestratorRemainingBranches:
         orchestrator._a2s_rules_blacklist["1.2.3.4:27015"] = (
             orchestrator.MAX_A2S_FAILURES
         )
+        orchestrator._a2s_rules_blacklist_ts["1.2.3.4:27015"] = time.time()
         fake_mods = [DayzMod(hash=0, workshop_id_len=0, workshop_id=111, name="")]
         with patch.object(
             orchestrator,
@@ -1194,6 +1197,7 @@ class TestA2SOrchestratorRemainingBranches:
         orchestrator._a2s_rules_blacklist["1.2.3.4:27015"] = (
             orchestrator.MAX_A2S_FAILURES
         )
+        orchestrator._a2s_rules_blacklist_ts["1.2.3.4:27015"] = time.time()
         orchestrator.cache.cache_result("1.2.3.4:27015", ["111"])
         with patch.object(
             orchestrator,
@@ -1216,6 +1220,7 @@ class TestA2SOrchestratorRemainingBranches:
         orchestrator._a2s_rules_blacklist["1.2.3.4:27015"] = (
             orchestrator.MAX_A2S_FAILURES
         )
+        orchestrator._a2s_rules_blacklist_ts["1.2.3.4:27015"] = time.time()
         fake_mods = [DayzMod(hash=0, workshop_id_len=0, workshop_id=111, name="")]
         with patch.object(
             orchestrator,
@@ -1231,6 +1236,16 @@ class TestA2SOrchestratorRemainingBranches:
         assert first == (fake_mods, "API")
         fb.assert_awaited_once()
         assert second[1] == "CACHE"
+
+    def test_blacklist_without_timestamp_expires(
+        self, orchestrator: A2SQueryOrchestrator
+    ) -> None:
+        """A blacklist entry without a timestamp is treated as expired."""
+        key = "1.2.3.4:27015"
+        orchestrator._a2s_rules_blacklist[key] = orchestrator.MAX_A2S_FAILURES
+        assert orchestrator._is_blacklisted(key) is False
+        assert key not in orchestrator._a2s_rules_blacklist
+        assert key not in orchestrator._a2s_rules_blacklist_ts
 
     @pytest.mark.asyncio
     async def test_mods_vanilla_info_response_cached_empty(
