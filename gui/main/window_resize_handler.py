@@ -404,18 +404,20 @@ class WindowResizeHandler:
                     if self._manual_resize_zone != ResizeZone.NONE:
                         self._manual_resize_start_pos = global_pos
                     return True
-        elif event.type() == QEvent.Type.MouseButtonDblClick:
-            if event.button() == Qt.MouseButton.LeftButton:
-                global_pos = event.globalPosition().toPoint()
-                window_pos = self.main_window.mapFromGlobal(global_pos)
-                zone = self.get_resize_zone(window_pos)
-                # Double-click on top edge maximizes/restores the window
-                if zone in (ResizeZone.TOP, ResizeZone.TOP_LEFT, ResizeZone.TOP_RIGHT):
-                    if self.main_window.isMaximized():
-                        self.main_window.showNormal()
-                    else:
-                        self.main_window.showMaximized()
-                    return True
+        elif (
+            event.type() == QEvent.Type.MouseButtonDblClick
+            and event.button() == Qt.MouseButton.LeftButton
+        ):
+            global_pos = event.globalPosition().toPoint()
+            window_pos = self.main_window.mapFromGlobal(global_pos)
+            zone = self.get_resize_zone(window_pos)
+            # Double-click on top edge maximizes/restores the window
+            if zone in (ResizeZone.TOP, ResizeZone.TOP_LEFT, ResizeZone.TOP_RIGHT):
+                if self.main_window.isMaximized():
+                    self.main_window.showNormal()
+                else:
+                    self.main_window.showMaximized()
+                return True
         return False
 
     def install_event_filter_on_children(self, widget: QWidget) -> None:
