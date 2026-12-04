@@ -86,7 +86,9 @@ class ServerManagerService(IServerManagerService):
         server_name = server_data.get("name", "")
         if server_name and canonical_id:
             for fav in self.favorites_store.get_favorites():
-                if fav.get("name", "").strip().lower() == server_name.strip().lower():
+                if (
+                    fav.get("name") or ""
+                ).strip().lower() == server_name.strip().lower():
                     fav_id = fav.get("id") or self._get_canonical_id(fav)
                     if fav_id and fav_id != canonical_id:
                         logger.info(

@@ -213,6 +213,19 @@ class TestAddFavoriteBranches:
         assert service.add_favorite_server(server) is True
         mock_store.add_favorite.assert_called_once_with(server)
 
+    def test_favorite_with_null_name_does_not_crash(
+        self, service: ServerManagerService, mock_store: MagicMock
+    ) -> None:
+        """A favorite whose name is None must not break the duplicate scan."""
+        server = {"ip": "1.2.3.4", "port": 2302, "name": "My Server"}
+        mock_store.is_favorite.return_value = False
+        mock_store.get_favorites.return_value = [
+            {"id": "9.9.9.9:2302", "name": None, "ip": "9.9.9.9", "port": 2302}
+        ]
+        mock_store.add_favorite.return_value = True
+        assert service.add_favorite_server(server) is True
+        mock_store.add_favorite.assert_called_once_with(server)
+
     def test_no_name_match_logs_new_favorite(
         self, service: ServerManagerService, mock_store: MagicMock
     ) -> None:
