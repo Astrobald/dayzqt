@@ -238,35 +238,11 @@ lock: check-python-version
 pkgbuild: check-python-version
 	@echo "Generating PKGBUILD template for Arch Linux..."
 	@if [ ! -f "PKGBUILD" ]; then \
-		echo "# Auto-generated PKGBUILD template for dayzqt" > PKGBUILD; \
-		echo "# This file was created by 'make pkgbuild'" >> PKGBUILD; \
-		echo "# Edit manually as needed for your Arch Linux packaging needs" >> PKGBUILD; \
-		echo "" >> PKGBUILD; \
-		echo "# Maintainer: DayZQt Team" >> PKGBUILD; \
-		echo "pkgname=dayzqt" >> PKGBUILD; \
-		echo "pkgver=$$($(ENV_PYTHON) -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")" >> PKGBUILD; \
-		echo "pkgrel=1" >> PKGBUILD; \
-		echo "pkgdesc='A modern launcher for DayZ with server browser and mod management'" >> PKGBUILD; \
-		echo "arch=('any')" >> PKGBUILD; \
-		echo "url='https://github.com/Astrobald/dayzqt'" >> PKGBUILD; \
-		echo "license=('GPL-3.0-or-later')" >> PKGBUILD; \
-		echo "depends=(" >> PKGBUILD; \
-		echo "    'python'" >> PKGBUILD; \
-		echo ")" >> PKGBUILD; \
-		echo "makedepends=(" >> PKGBUILD; \
-		echo "    'python-setuptools'" >> PKGBUILD; \
-		echo ")" >> PKGBUILD; \
-		echo "source=(\"git+https://github.com/Astrobald/dayzqt.git#tag=v\$${pkgver}\")" >> PKGBUILD; \
-		echo "sha256sums=('SKIP')" >> PKGBUILD; \
-		echo "" >> PKGBUILD; \
-		echo "package() {" >> PKGBUILD; \
-		echo "    cd \"$${srcdir}/$${pkgname}-$${pkgver}\"" >> PKGBUILD; \
-		echo "    python -m pip install --root=\"$${pkgdir}\" --no-deps ." >> PKGBUILD; \
-		echo "}" >> PKGBUILD; \
-		echo "" >> PKGBUILD; \
+		PKG_VER=$$($(ENV_PYTHON) -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"); \
+		sed "s/__PKGVER__/$${PKG_VER}/" scripts/PKGBUILD.template > PKGBUILD; \
 		echo "PKGBUILD template created successfully."; \
 	else \
-		echo "PKGBUILD already exists. Edit its depends= section manually."; \
+		echo "PKGBUILD already exists. Edit it manually for your packaging needs."; \
 	fi
 
 # Build Arch Linux package
