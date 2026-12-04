@@ -178,7 +178,8 @@ class MaxMindLookup:
             return None
 
         try:
-            self._lookup_count += 1
+            with MaxMindLookup._lock:
+                self._lookup_count += 1
             result = reader.get(ip_address)
 
             if result and isinstance(result, dict):
@@ -186,7 +187,8 @@ class MaxMindLookup:
                 if isinstance(country_data, dict):
                     country = country_data.get("iso_code")
                     if isinstance(country, str):
-                        self._cache_hits += 1
+                        with MaxMindLookup._lock:
+                            self._cache_hits += 1
                         self.logger.trace(
                             f"MaxMind lookup success for IP: {ip_address} -> {country}"
                         )
