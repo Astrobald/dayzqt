@@ -6,18 +6,21 @@
 
 ```bash
 # Arch Linux
-sudo pacman -S python python-pip python-pyqt6 python-aiohttp python-psutil \
-  python-vdf python-keyring python-cryptography python-maxminddb \
-  python-requests
+sudo pacman -S python python-pip python-pyqt6 python-aiohttp python-aiofiles \
+  python-psutil python-vdf python-keyring python-cryptography \
+  python-maxminddb python-requests python-qasync hicolor-icon-theme
 
 # Ubuntu/Debian
 sudo apt install python3 python3-pip python3-pyqt6 python3-aiohttp \
-  python3-psutil python3-vdf python3-keyring \
+  python3-aiofiles python3-psutil python3-vdf python3-keyring \
   python3-cryptography python3-maxminddb python3-requests
+# python3-qasync is only in recent Debian/Ubuntu releases; if apt cannot
+# find it, run: pip install --user qasync
 
-# Fedora
+# Fedora (python3-qasync is not packaged: use the RPM, or
+# `pip install --user qasync` after installing the packages below)
 sudo dnf install python3 python3-pip python3-qt6 python3-aiohttp \
-  python3-psutil python3-vdf python3-keyring \
+  python3-aiofiles python3-psutil python3-vdf python3-keyring \
   python3-cryptography python3-maxminddb python3-requests
 ```
 

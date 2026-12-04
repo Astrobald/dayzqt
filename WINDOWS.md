@@ -112,7 +112,7 @@ C:\Python311\python.exe -m main
 #### Import errors
 ```cmd
 # Install all dependencies
-pip install PyQt6 requests urllib3 chardet charset_normalizer pyqt6-sip qasync vdf psutil aiohttp
+pip install PyQt6 requests urllib3 chardet charset_normalizer pyqt6-sip qasync vdf psutil aiohttp aiofiles cryptography keyring maxminddb
 
 # Or install from requirements
 pip install -r requirements.txt

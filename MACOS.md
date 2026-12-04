@@ -127,7 +127,7 @@ export PATH="/usr/local/bin:$PATH"
 #### Import errors
 ```bash
 # Install all dependencies
-pip install PyQt6 requests urllib3 chardet charset_normalizer pyqt6-sip qasync vdf psutil aiohttp
+pip install PyQt6 requests urllib3 chardet charset_normalizer pyqt6-sip qasync vdf psutil aiohttp aiofiles cryptography keyring maxminddb
 
 # Install with macOS extras
 pip install -e .[macos]
