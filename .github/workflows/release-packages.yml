@@ -70,7 +70,7 @@ jobs:
             hicolor-icon-theme \
             python-pip python-setuptools python-wheel \
             python-aiofiles python-aiohttp python-cryptography \
-            python-keyring python-psutil python-pyqt6 python-pyqt6-sip \
+            python-keyring python-maxminddb python-psutil python-pyqt6 python-pyqt6-sip \
             python-qasync python-requests python-vdf
           # makepkg refuses to run as root: build as an unprivileged user.
           useradd -m builder
