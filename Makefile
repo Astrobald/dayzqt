@@ -31,7 +31,7 @@ RSYNC_EXCLUDES := --exclude=.git --exclude=.idea --exclude=.vscode \
 # baseline as files are split (entries that drop under 500 lines are reported).
 LINE_LIMIT_BASELINE := scripts/quality_gates_baseline.txt
 
-.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates pkgbuild pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
+.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates lock pkgbuild pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
 
 help:
 	@echo "dayzqt Makefile"
@@ -42,6 +42,7 @@ help:
 	@echo "  make run                  Run the application from the local source"
 	@echo "  make test                 Run all tests with pytest"
 	@echo "  make coverage             Run tests with coverage report (HTML in htmlcov/)"
+	@echo "  make coverage-ci          Run tests with coverage for CI (term + xml, 90% gate)"
 	@echo "  make i18n                 Extract strings and update .po/.mo catalogs"
 	@echo "  make i18n-status          Show translation coverage per locale"
 	@echo "  make i18n-translate       Export untranslated/fuzzy strings to i18n-work/*.json"
@@ -55,6 +56,7 @@ help:
 	@echo "  make pylint               Lint code with pylint for quality checks"
 	@echo "  make pylint-lite          Lint code with pylint for quality checks (lighter)"
 	@echo "  make quality              Run all quality checks (black, flake8, mypy, pylint)"
+	@echo "  make quality-gates        Run quality gates (file length ratchet, resolve() audit)"
 	@echo "  make pkgbuild             Generate PKGBUILD template for Arch Linux"
 	@echo "  make pkg                  Build and install the Arch Linux package (clean chroot)"
 	@echo "  make pkg-local            Build the Arch Linux package locally (faster, no chroot)"
@@ -63,6 +65,7 @@ help:
 	@echo "  make rebuild-env          Clean and rebuild the entire development environment"
 	@echo "  make icons-update         Generate application icons from the source image"
 	@echo "  make update-version       Synchronize version numbers across packaging files and About"
+	@echo "  make lock                 Generate requirements.lock from the current environment"
 	@echo "  make update-maps          Regenerate map filter constants from server APIs"
 
 check-python-version:
@@ -352,6 +355,7 @@ pkg-local: check-python-version
 rebuild-env: clean
 	@echo "--- Rebuilding environment ---"
 	@echo "Creating new virtual environment..."
+	@rm -rf .venv/
 	@$(PYTHON) -m venv .venv
 
 	@echo "Installing project in editable mode with dev dependencies..."
