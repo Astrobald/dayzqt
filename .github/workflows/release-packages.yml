@@ -277,13 +277,15 @@ jobs:
 
   publish:
     needs: [resolve, arch, debian, fedora]
+    # Publish only when every format built successfully: a subset run
+    # (jobs=arch,debian) with publish=true must not ship a partial release.
     if: >-
       always() && needs.resolve.result == 'success' &&
       needs.resolve.outputs.tag != '' &&
       (github.event_name == 'release' || inputs.publish == true) &&
-      needs.arch.result != 'failure' && needs.arch.result != 'cancelled' &&
-      needs.debian.result != 'failure' && needs.debian.result != 'cancelled' &&
-      needs.fedora.result != 'failure' && needs.fedora.result != 'cancelled'
+      needs.arch.result == 'success' &&
+      needs.debian.result == 'success' &&
+      needs.fedora.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Download all build artifacts
