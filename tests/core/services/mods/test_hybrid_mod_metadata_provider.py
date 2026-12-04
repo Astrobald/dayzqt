@@ -583,6 +583,26 @@ class TestHybridModMetadataProvider:
             await task
 
     @pytest.mark.asyncio
+    async def test_single_flight_waiter_timeout_does_not_break_owner(self) -> None:
+        """A waiter timing out must not cancel the shared future (owner succeeds)."""
+
+        async def slow_coro() -> str:
+            await asyncio.sleep(0.1)
+            return "done"
+
+        owner = asyncio.create_task(
+            self.hybrid._execute_with_single_flight("shared_op", slow_coro)
+        )
+        await asyncio.sleep(0.02)
+
+        with pytest.raises(asyncio.TimeoutError):
+            await self.hybrid._execute_with_single_flight(
+                "shared_op", slow_coro, max_wait=0.02
+            )
+
+        assert await owner == "done"
+
+    @pytest.mark.asyncio
     async def test_force_refresh_fetch_all_success(self) -> None:
         """Test force refresh with successful API fetch."""
         api_data = {"123": {"title": "Fresh Mod"}}

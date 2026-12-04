@@ -230,14 +230,17 @@ class HybridModMetadataProvider(IModMetadataProvider):
                         "Operation %s already in progress, waiting",
                         operation_key,
                     )
-                    return await asyncio.wait_for(existing_future, timeout=max_wait)
+                    return await asyncio.wait_for(
+                        asyncio.shield(existing_future), timeout=max_wait
+                    )
 
             future: asyncio.Future[Any] = asyncio.Future()
             self._ongoing_operations[operation_key] = future
 
         try:
             result = await coro_factory()
-            future.set_result(result)
+            if not future.done():
+                future.set_result(result)
             return result
         except EXPECTED_ERRORS as e:
             if not future.done():
