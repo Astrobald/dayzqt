@@ -221,8 +221,7 @@ class IServerHeuristics(ABC):
 
         """
         # Default implementation checks for mod count
-        mods = server.get("mods", 0)
-        return bool(mods > 0)
+        return bool(server.get("mods", 0))
 
     @property
     def provides_api_rank(self) -> bool:
