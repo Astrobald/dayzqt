@@ -235,6 +235,32 @@ class TestA2SParserServiceParsing:
         assert result.island == "chernarus"
         assert result.platform == "pc"
 
+    def test_decode_dayz_rules_malformed_text_fields_keep_mods(
+        self, parser: A2SParserService
+    ) -> None:
+        """A malformed text rule does not discard the decoded mods."""
+        bin_value = struct.pack("<BBH", 2, 0, 0)  # protocol, overflow, dlc
+        bin_value += struct.pack("<B", 1)  # 1 mod
+        bin_value += struct.pack("<I", 123456)  # mod hash
+        bin_value += struct.pack("<B", 4)  # workshop id length
+        bin_value += struct.pack("<I", 111)  # workshop id
+        bin_value += struct.pack("<B", 3) + b"abc"  # name
+        bin_value += struct.pack("<B", 0)  # 0 signatures
+
+        rules_resp = {
+            struct.pack("<H", 0): bin_value,
+            b"language": b"",
+            b"timeLeft": b"",
+        }
+
+        result = parser.decode_dayz_rules(rules_resp)
+
+        assert result is not None
+        assert result.mods is not None
+        assert len(result.mods) == 1
+        assert result.language == 0
+        assert result.time_left == 0
+
     # ==========================================================================
     # Binary Reading Helpers
     # ==========================================================================
@@ -822,9 +848,11 @@ class TestParserFinalBranches:
         assert result is not None
         assert result.signatures == []
 
-    def test_text_field_bad_int_returns_none(self, parser: A2SParserService) -> None:
-        # language=b"abc" -> int() ValueError -> outer except -> None
+    def test_text_field_bad_int_uses_default(self, parser: A2SParserService) -> None:
+        # language=b"abc" -> _safe_int falls back to 0, decoding still succeeds
         payload = struct.pack("<BBH", 2, 0, 0) + b"\x00" + b"\x00"
         rules = self._bin(payload)
         rules[b"language"] = b"abc"
-        assert parser.decode_dayz_rules(rules) is None
+        result = parser.decode_dayz_rules(rules)
+        assert result is not None
+        assert result.language == 0

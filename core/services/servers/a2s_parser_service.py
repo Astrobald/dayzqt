@@ -385,6 +385,18 @@ class A2SParserService:
             return None
 
     @staticmethod
+    def _safe_int(value: bytes, default: int = 0) -> int:
+        """Decode a byte string as an int, falling back to ``default``.
+
+        A present-but-malformed text rule (e.g. an empty ``language``) must
+        not abort the whole DayZ rules decoding and discard the mods.
+        """
+        try:
+            return int(value)
+        except (ValueError, TypeError):
+            return default
+
+    @staticmethod
     def decode_dayz_rules(
         rules_resp: dict[bytes, bytes],
         ip: str = "unknown",
@@ -528,10 +540,14 @@ class A2SParserService:
                 pass  # Description is optional, ignore errors
 
             # Section 6: Read text fields from non-binary rules
-            allowed_build = bool(int(rules_resp.get(b"allowedBuild", b"0")))
-            dedicated = bool(int(rules_resp.get(b"dedicated", b"0")))
+            allowed_build = bool(
+                A2SParserService._safe_int(rules_resp.get(b"allowedBuild", b"0"))
+            )
+            dedicated = bool(
+                A2SParserService._safe_int(rules_resp.get(b"dedicated", b"0"))
+            )
             island = rules_resp.get(b"island", b"").decode("utf-8", errors="replace")
-            language = int(rules_resp.get(b"language", b"0"))
+            language = A2SParserService._safe_int(rules_resp.get(b"language", b"0"))
             platform = rules_resp.get(b"platform", b"").decode(
                 "utf-8", errors="replace"
             )
@@ -541,7 +557,7 @@ class A2SParserService:
             required_version = rules_resp.get(b"requiredVersion", b"").decode(
                 "utf-8", errors="replace"
             )
-            time_left = int(rules_resp.get(b"timeLeft", b"0"))
+            time_left = A2SParserService._safe_int(rules_resp.get(b"timeLeft", b"0"))
 
             logger.debug(
                 f"Decoded {len(mods)} DayZ mods, {len(signatures)} signatures, "
