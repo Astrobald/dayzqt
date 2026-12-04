@@ -355,6 +355,22 @@ class TestServerFilterService:
 
         self.filter_service = ServerFilterService()
 
+    def test_unhashable_keywords_does_not_crash(self) -> None:
+        """A non-hashable field value (e.g. list keywords) must not crash."""
+        servers = [
+            {
+                "id": "1",
+                "name": "Alpha",
+                "ip": "1.2.3.4",
+                "port": 27015,
+                "keywords": ["a", "b"],
+            }
+        ]
+
+        result = self.filter_service.filter_servers(servers, {"search_text": "a"})
+
+        assert isinstance(result, list)
+
     def test_multiple_filters_combined(self) -> None:
         """Test multiple filters applied together."""
         filters = {"country": "US", "min_players": 25, "perspective": "3PP"}

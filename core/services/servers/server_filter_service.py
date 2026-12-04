@@ -547,7 +547,10 @@ class ServerFilterService(IServerFilterService):
         )
         _servers_hash = hash(
             tuple(
-                (s.get("id", ""), *(s.get(field) for field in fingerprint_fields))
+                (
+                    s.get("id", ""),
+                    *(repr(s.get(field)) for field in fingerprint_fields),
+                )
                 for s in all_items
             )
         )
