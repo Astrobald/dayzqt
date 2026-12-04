@@ -11,6 +11,7 @@ This script reads the version from pyproject.toml and updates:
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 
@@ -65,7 +66,7 @@ def update_debian_changelog(new_version: str) -> None:
         )
         print("\u2705 Updated debian/changelog via dch")
     except (subprocess.CalledProcessError, FileNotFoundError):
-        # Fallback: manual update
+        # Fallback: prepend a new entry manually (dch is Debian-only).
         changelog_path = Path(__file__).parent.parent.parent / "debian" / "changelog"
 
         if not changelog_path.exists():
@@ -74,22 +75,32 @@ def update_debian_changelog(new_version: str) -> None:
 
         content = changelog_path.read_text(encoding="utf-8")
 
-        # Update first line: package (VERSION-1) ...
-        # count=1: only the latest changelog entry gets the new version;
-        # older entries must keep their own version.
-        new_content = re.sub(
-            r"^(\w+)\s*\(\S+\)",
-            rf"\1 ({new_version}-1)",
-            content,
-            count=1,
-            flags=re.MULTILINE,
+        name_match = re.match(r"^(\S+)\s*\(", content)
+        name = name_match.group(1) if name_match else "dayzqt"
+        versioned = f"{name} ({new_version}-1)"
+        if content.startswith(versioned):
+            print("[i]  debian/changelog already up to date")
+            return
+
+        # Reuse the maintainer identity from the latest entry's trailer.
+        trailer = re.search(r"^ -- (.+ <[^>]+>)\s+.+$", content, re.MULTILINE)
+        maintainer = (
+            trailer.group(1)
+            if trailer
+            else "DayZQt Team <Astrobald@users.noreply.github.com>"
+        )
+        date = datetime.now().astimezone().strftime("%a, %d %b %Y %H:%M:%S %z")
+        entry = (
+            f"{versioned} unstable; urgency=medium\n"
+            "\n"
+            "  * New upstream release\n"
+            "\n"
+            f" -- {maintainer}  {date}\n"
+            "\n"
         )
 
-        if new_content != content:
-            changelog_path.write_text(new_content, encoding="utf-8")
-            print(f"\u2705 Updated debian/changelog to version {new_version}")
-        else:
-            print("[i]  debian/changelog already up to date")
+        changelog_path.write_text(entry + content, encoding="utf-8")
+        print(f"\u2705 Updated debian/changelog to version {new_version}")
 
 
 def update_rpm_spec(new_version: str) -> None:
