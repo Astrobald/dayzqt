@@ -233,6 +233,7 @@ class TestApiSettingsPageValidation:
             ("", True),
             ("abc123", True),
             ("key-with_underscore", True),
+            ("key.with.dot", True),
             ("bad key!", False),
             ("key space", False),
         ],

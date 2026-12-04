@@ -15,6 +15,7 @@ Note:
 """
 
 import asyncio
+import re
 import time
 from typing import Any
 
@@ -28,6 +29,10 @@ from core.utils.safe_logging import get_safe_logger
 
 # Create a module-level safe logger
 logger = get_safe_logger(__name__)
+
+# Allowed characters for API keys (alphanumeric plus ``_``, ``-`` and ``.``).
+# Shared with the settings UI so both layers accept the same character set.
+_API_KEY_CHARS_RE = re.compile(r"^[a-zA-Z0-9_\-\.]+$")
 
 
 class RequestError(Exception):
@@ -149,9 +154,23 @@ class BattleMetricsAPIClientAsync(IBattleMetricsAPIClientAsync):
             return False
 
         # Check for valid characters (alphanumeric and some special chars)
-        import re
+        return BattleMetricsAPIClientAsync.is_valid_api_key_chars(api_key)
 
-        return re.match(r"^[a-zA-Z0-9_\-\.]+$", api_key) is not None
+    @staticmethod
+    def is_valid_api_key_chars(api_key: str) -> bool:
+        """Return True if the key uses the allowed character set.
+
+        Checks only the character set (no length requirement), so callers
+        that need a stricter format check can add their own length rule.
+
+        Args:
+            api_key: API key to validate.
+
+        Returns:
+            True if the key is non-empty and only uses allowed characters.
+
+        """
+        return bool(_API_KEY_CHARS_RE.match(api_key.strip()))
 
     @staticmethod
     def _get_format_error() -> str:

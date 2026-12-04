@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import QCheckBox, QFormLayout, QGroupBox, QLabel, QWidget
 
 from core.config.default_config import DefaultConfig
 from core.i18n import _
+from core.services.servers.battlemetrics_api_client import BattleMetricsAPIClientAsync
 from gui.common.password_line_edit import PasswordLineEdit
 
 from ...common.base_settings_page import BaseSettingsPage
@@ -335,5 +336,5 @@ class ApiSettingsPage(BaseSettingsPage):
         """
         if not api_key:
             return True  # Empty keys are allowed
-        # API keys are typically alphanumeric with possible hyphens/underscores
-        return api_key.replace("-", "").replace("_", "").isalnum()
+        # Reuse the client's character set so both layers stay aligned.
+        return BattleMetricsAPIClientAsync.is_valid_api_key_chars(api_key)
