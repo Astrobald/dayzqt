@@ -86,9 +86,10 @@ class SteamExecutableFinderMacOS(ISteamExecutableFinder):
                 )
 
         # Check PATH as fallback
-        if shutil.which("steam"):
+        steam_path = shutil.which("steam")
+        if steam_path:
             logger.info("Found 'steam' executable in PATH")
-            return "steam"
+            return str(steam_path)
 
         logger.warning("Steam not found on macOS")
         return None

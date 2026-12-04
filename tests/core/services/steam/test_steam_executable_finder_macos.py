@@ -83,7 +83,27 @@ class TestFindSteamExecutable:
             result = await finder.find_steam_executable()
 
         mock_which.assert_called_once_with("steam")
-        assert result == "steam"
+        assert result == "/usr/local/bin/steam"
+
+    @pytest.mark.asyncio
+    async def test_path_fallback_returns_absolute_path(
+        self, finder: SteamExecutableFinderMacOS
+    ) -> None:
+        """PATH fallback returns an absolute path (launch_steam requires it)."""
+        with (
+            patch(
+                "core.services.steam.steam_executable_finder_macos.os.path.exists",
+                return_value=False,
+            ),
+            patch(
+                "core.services.steam.steam_executable_finder_macos.shutil.which",
+                return_value="/opt/steam/bin/steam",
+            ),
+        ):
+            result = await finder.find_steam_executable()
+
+        assert result == "/opt/steam/bin/steam"
+        assert Path(result).is_absolute()
 
     @pytest.mark.asyncio
     async def test_lowercase_steam_app_bundle_is_checked(
