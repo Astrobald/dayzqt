@@ -8,14 +8,18 @@ attrs==26.1.0
 black==26.10.1
 certifi==2026.11.20
 cffi==2.1.1
+cfgv==3.5.0
 charset-normalizer==3.5.3
 click==8.5.1
 coverage==7.18.0
 cryptography==51.0.1
 dill==0.4.1
+distlib==0.4.4
 execnet==2.1.2
+filelock==4.3.2
 flake8==7.5.0
 frozenlist==1.8.0
+identify==2.6.20
 idna==3.21
 iniconfig==2.3.1
 isort==9.0.2
@@ -36,6 +40,7 @@ packaging==26.4
 pathspec==1.1.1
 platformdirs==4.14.9
 pluggy==1.7.0
+pre_commit==4.7.0
 propcache==0.5.4
 psutil==7.2.2
 pycodestyle==2.15.0
@@ -54,7 +59,9 @@ pytest-mock==3.17.0
 pytest-qt==4.5.0
 pytest-timeout==2.4.0
 pytest-xdist==3.8.0
+python-discovery==1.9.10
 pytokens==0.4.1
+PyYAML==6.0.4
 qasync==0.28.0
 requests==2.34.2
 ruff==0.17.6
@@ -70,5 +77,6 @@ types-requests==2.33.0.20261030
 typing_extensions==4.16.0
 urllib3==2.8.0
 vdf==3.4
+virtualenv==21.15.14
 wheel==0.48.0
 yarl==1.25.1
