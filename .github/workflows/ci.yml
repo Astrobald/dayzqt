@@ -35,6 +35,8 @@ jobs:
           # of errors against them.
           pip install "black==26.5.1" "mypy==2.3.1" \
             "ruff==0.16.4" "PyQt6==6.11.0"
+      - name: Version sync
+        run: python scripts/check_version_sync.py
       - name: Black
         run: python -m black --check core/ gui/ tests/ main.py
       - name: ruff
