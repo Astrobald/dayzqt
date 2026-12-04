@@ -104,18 +104,18 @@ self.threadpool = threadpool
   Revisit this pin together with the quality one when upstream fixes
   land.
 - **`pyproject.toml`**: `PyQt6>=6.5.0,<6.12` — the cap applies to every
-  install path (pip, requirements.txt, requirements.lock), not just CI,
-  so `mypy --strict` cannot regress on a machine that resolved 6.12.x.
-  `requirements.txt` carries the same bound.
-- **Local env**: `.venv` and `requirements-dev.txt`/`requirements.lock`
-  are on 6.11.x, matching CI.
+  install path (pip, requirements.txt, requirements-dev.txt), not just
+  CI, so `mypy --strict` cannot regress on a machine that resolved
+  6.12.x. `requirements.txt` carries the same bound.
+- **Local env**: `.venv` and `requirements-dev.txt` are on 6.11.x,
+  matching CI.
 
 ## Remaining work when upstream fixes the stubs
 
 1. Remove the `PyQt6==6.11.0` pins from the `quality` and `test` CI jobs.
-2. Widen `PyQt6>=6.5.0,<6.12` back to `PyQt6>=6.5.0` in `pyproject.toml`
-   (and `requirements.txt`), then regenerate `requirements-dev.txt`
-   and `requirements.lock` (`make lock`).
+2. Widen `PyQt6>=6.5.0,<6.12` back to `PyQt6>=6.5.0` in `pyproject.toml`,
+   then regenerate `requirements.txt` and `requirements-dev.txt`
+   (`make requirements`).
 3. Re-run `mypy --strict`; expected residual errors:
    - `var-annotated`: none (already fixed).
    - `unused-ignore` (21): remove the stale `# type: ignore` comments —
