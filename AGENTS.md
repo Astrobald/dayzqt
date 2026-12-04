@@ -24,7 +24,8 @@ launcher for DayZ with server browser and mod management, built on PyQt6 + async
 - **flake8**: Ignores E203, W503, E501 (line length for logs/docstrings)
 - **Type hint example**: `def calculate_hash(path: Path) -> Optional[str]:`
 - **Icons**: Icon glyphs are written as Unicode escapes (`"\u2705"`, `"\U0001f4e5"`) so the sources stay ASCII-only; guarded by `tests/test_no_literal_icon_glyphs.py`.
-- **Docstrings**: Describe current behavior only. No historical context, no `(compatibility)`, no `for API compatibility`, no references to internal audit documents by path/date. Kept shims must have factual docstrings; internal aliases get a neutral one-line description.
+- **Docstrings**: Describe current behavior only. No historical context, no `(compatibility)`, no `for API compatibility`, no references to internal audit documents by path/date, issue numbers, or audit identifiers (P1/P2/P3...). This applies to inline comments too. Kept shims must have factual docstrings; internal aliases get a neutral one-line description.
+- **Comments**: Describe current behavior only. Do not reference audit items, issue numbers, or refactoring history — the history is not kept, so such references are orphaned and must not be added.
 
 ### Performance
 - **SQLite**: Unified cache, queries <100ms, data freshness prioritized
@@ -53,7 +54,8 @@ launcher for DayZ with server browser and mod management, built on PyQt6 + async
 ### Documentation
 - **When**: Update docs for public API changes, new modules, or breaking changes
 - **Format**: Google-style docstrings, README.md for project overview
-- **Docstrings**: Describe the current behavior only. No historical context, no `(compatibility)`, no `for API compatibility`, no references to internal audit documents by path/date. Kept shims must have factual docstrings; internal aliases get a neutral one-line description.
+- **Docstrings**: Describe the current behavior only. No historical context, no `(compatibility)`, no `for API compatibility`, no references to internal audit documents by path/date, issue numbers, or audit identifiers (P1/P2/P3...). This applies to inline comments too. Kept shims must have factual docstrings; internal aliases get a neutral one-line description.
+- **Comments**: Describe current behavior only. Do not reference audit items, issue numbers, or refactoring history — the history is not kept, so such references are orphaned and must not be added.
 
 ### Tests
 - **Coverage**: >90% of code, prioritize critical paths
