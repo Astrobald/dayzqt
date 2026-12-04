@@ -664,8 +664,8 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
             try:
                 return ip, int(parts[1])
             except (ValueError, IndexError):
-                return ip, server_data.get("gameport", 0) + 1
-        return None, server_data.get("gameport", 0) + 1
+                return ip, int(server_data.get("gameport") or 0) + 1
+        return None, int(server_data.get("gameport") or 0) + 1
 
     @staticmethod
     def _parse_gametype_metadata(gametype: str, version: str = "") -> dict[str, Any]:

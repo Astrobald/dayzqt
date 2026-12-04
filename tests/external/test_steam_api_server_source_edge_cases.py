@@ -398,6 +398,24 @@ class TestParseServerAddressEdgeCases:
         assert ip == "1.2.3.4"
         assert query_port == 2303  # gameport + 1
 
+    def test_addr_with_bad_port_string_gameport(
+        self, steam_source: SteamAPIServerSource
+    ) -> None:
+        """String gameport in the fallback path is converted, not dropped."""
+        data: dict[str, Any] = {"addr": "1.2.3.4:not-a-port", "gameport": "2302"}
+        ip, query_port = steam_source._parse_server_address(data)
+        assert ip == "1.2.3.4"
+        assert query_port == 2303
+
+    def test_addr_with_bad_port_null_gameport(
+        self, steam_source: SteamAPIServerSource
+    ) -> None:
+        """None gameport in the fallback path yields 1 without raising."""
+        data: dict[str, Any] = {"addr": "1.2.3.4:not-a-port", "gameport": None}
+        ip, query_port = steam_source._parse_server_address(data)
+        assert ip == "1.2.3.4"
+        assert query_port == 1
+
 
 # get_server_by_id — legacy ID parse error
 
