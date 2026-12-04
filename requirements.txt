@@ -10,7 +10,7 @@
 # Core dependencies
 requests>=2.32.0
 urllib3>=2.2.3
-PyQt6>=6.5.0
+PyQt6>=6.5.0,<6.12
 pyqt6-sip>=13.6.0
 qasync>=0.27.0
 vdf>=3.4
@@ -20,24 +20,3 @@ aiofiles>=23.0.0
 maxminddb>=2.6.0
 cryptography>=48.0.0
 keyring>=25.0.0
-
-# Dev dependencies
-pytest-qt
-pytest-asyncio
-pytest-cov
-pytest-mock
-pytest-xdist
-mypy
-pyright
-pylint
-types-requests
-types-psutil
-types-aiofiles
-flake8
-ruff
-setuptools
-wheel
-black
-tomli-w
-snakeviz
-

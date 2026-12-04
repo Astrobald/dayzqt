@@ -103,14 +103,20 @@ self.threadpool = threadpool
   or runtime regression on 6.12.x cannot slip in through the test job.
   Revisit this pin together with the quality one when upstream fixes
   land.
-- **`pyproject.toml`**: `PyQt6>=6.5.0` — no constraint change needed.
-- **Local env**: `.venv` and `requirements-dev.txt` are on 6.11.0,
-  matching CI.
+- **`pyproject.toml`**: `PyQt6>=6.5.0,<6.12` — the cap applies to every
+  install path (pip, requirements.txt, requirements.lock), not just CI,
+  so `mypy --strict` cannot regress on a machine that resolved 6.12.x.
+  `requirements.txt` carries the same bound.
+- **Local env**: `.venv` and `requirements-dev.txt`/`requirements.lock`
+  are on 6.11.x, matching CI.
 
 ## Remaining work when upstream fixes the stubs
 
-1. Remove the `PyQt6==6.11.0` pin from the `quality` job.
-2. Re-run `mypy --strict`; expected residual errors:
+1. Remove the `PyQt6==6.11.0` pins from the `quality` and `test` CI jobs.
+2. Widen `PyQt6>=6.5.0,<6.12` back to `PyQt6>=6.5.0` in `pyproject.toml`
+   (and `requirements.txt`), then regenerate `requirements-dev.txt`
+   and `requirements.lock` (`make lock`).
+3. Re-run `mypy --strict`; expected residual errors:
    - `var-annotated`: none (already fixed).
    - `unused-ignore` (21): remove the stale `# type: ignore` comments —
      they are still required under 6.11, so this must happen in the same
@@ -118,7 +124,7 @@ self.threadpool = threadpool
    - `arg-type`/`call-overload`/`type-var`/`union-attr`/
      `comparison-overlap` (~46): review individually; most should
      disappear with corrected stubs, a few may be real issues exposed.
-3. Consider whether the project still supports PyQt6 6.11 — if not,
+4. Consider whether the project still supports PyQt6 6.11 — if not,
    bump the floor in `pyproject.toml` and drop the pin entirely.
 
 ## References
