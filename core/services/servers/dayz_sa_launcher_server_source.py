@@ -102,8 +102,8 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
         super().__init__(
             servers_cache=servers_cache,
             cache_service=cache_service,
-            cache_domain="dayzsa_servers",
-            cache_key="dayzsa_servers",
+            cache_domain="dayz_sa_servers",
+            cache_key="dayz_sa_servers",
         )
 
         self.logger = get_safe_logger(__name__)
@@ -210,9 +210,7 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
                 # Get servers from cache
                 if self.servers_cache:
                     try:
-                        cached_servers = self.servers_cache.get_servers(
-                            "dayz_sa_servers"
-                        )
+                        cached_servers = self.servers_cache.get_servers(self.cache_key)
                         if cached_servers:
                             self.logger.info(
                                 f"ServersCache hit: {len(cached_servers)} servers"
@@ -265,7 +263,7 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
             if use_cache and self.servers_cache:
                 try:
                     cached_servers = self.servers_cache.get_servers(
-                        "dayz_sa_servers", include_expired=True
+                        self.cache_key, include_expired=True
                     )
                     if cached_servers:
                         self.logger.info(
@@ -306,7 +304,7 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
             if use_cache and self.servers_cache:
                 try:
                     cached_servers = self.servers_cache.get_servers(
-                        "dayz_sa_servers", include_expired=True
+                        self.cache_key, include_expired=True
                     )
                     if cached_servers:
                         self.logger.info(
@@ -392,9 +390,7 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
                 cache_ttl = self._get_cache_ttl()
                 if self.servers_cache:
                     try:
-                        self.servers_cache.set_servers(
-                            "dayz_sa_servers", mapped_servers
-                        )
+                        self.servers_cache.set_servers(self.cache_key, mapped_servers)
                         self.logger.info(
                             f"Cached {len(mapped_servers)} servers via ServersCache"
                         )
