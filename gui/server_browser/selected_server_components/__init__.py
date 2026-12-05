@@ -8,7 +8,6 @@ from .distance import DistanceCalculator, IDistanceCalculator
 from .favorites import FavoritesManager, IFavoritesManager
 from .launch import ILaunchManager, LaunchManager
 from .mod_query import IServerModQueryService, ServerModQueryService
-from .preferences import IPreferencesManager, PreferencesManager
 
 __all__ = [
     "DistanceCalculator",
@@ -16,12 +15,10 @@ __all__ = [
     "IDistanceCalculator",
     "IFavoritesManager",
     "ILaunchManager",
-    "IPreferencesManager",
     "IServerDataRefresher",
     "IServerDisplayManager",
     "IServerModQueryService",
     "LaunchManager",
-    "PreferencesManager",
     "ServerDataRefresher",
     "ServerDisplayManager",
     "ServerModQueryService",

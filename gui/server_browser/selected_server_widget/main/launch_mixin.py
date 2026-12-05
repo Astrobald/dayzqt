@@ -51,7 +51,10 @@ class LaunchMixin(SelectedServerWidgetBase):
             server["final_mod_ids"] = self._final_mod_ids
 
         # Always prepare launch and wait for user to click "Connect to Server"
-        self.launch_manager.launch_dayz_preparation(server, force_check=False)
+        force_check = bool(
+            self.preferences_controller.get("force_mod_verification", False)
+        )
+        self.launch_manager.launch_dayz_preparation(server, force_check=force_check)
 
     def request_final_connect(self) -> None:
         """Execute the final game launch (user clicked 'Connect to Server')."""

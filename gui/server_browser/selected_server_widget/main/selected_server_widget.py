@@ -36,10 +36,8 @@ from gui.server_browser.selected_server_components import (
     IDistanceCalculator,
     IFavoritesManager,
     ILaunchManager,
-    IPreferencesManager,
     IServerDataRefresher,
     LaunchManager,
-    PreferencesManager,
     ServerDataRefresher,
     ServerDisplayManager,
     ServerModQueryService,
@@ -217,10 +215,6 @@ class SelectedServerWidget(
             self.workshop_display_service,
             steam_integration_service,
             current_palette(),
-        )
-
-        self.preferences_manager: IPreferencesManager = PreferencesManager(
-            preferences_controller
         )
 
         self.preferences_controller = preferences_controller

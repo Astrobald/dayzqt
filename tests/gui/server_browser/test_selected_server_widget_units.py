@@ -173,9 +173,12 @@ def test_request_launch_preparation(widget: SelectedServerWidget) -> None:
     widget._final_mod_ids = None
     server = {"id": "1", "name": "srv"}
     widget._current_selected_server_full_data = server
+    mock_prefs = cast(MagicMock, widget.preferences_controller)
+    mock_prefs.get.return_value = True
     with patch.object(widget.launch_manager, "launch_dayz_preparation") as prep:
         widget.request_launch_preparation()
-    prep.assert_called_once_with(server, force_check=False)
+    prep.assert_called_once_with(server, force_check=True)
+    mock_prefs.get.assert_called_once_with("force_mod_verification", False)
 
 
 def test_request_launch_preparation_works_on_copy(

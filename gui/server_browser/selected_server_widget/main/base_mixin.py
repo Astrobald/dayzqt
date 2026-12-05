@@ -44,7 +44,6 @@ if TYPE_CHECKING:
         IDistanceCalculator,
         IFavoritesManager,
         ILaunchManager,
-        IPreferencesManager,
         IServerDataRefresher,
         ServerDisplayManager,
         ServerModQueryService,
@@ -83,7 +82,6 @@ class SelectedServerWidgetBase:
     launch_manager: ILaunchManager
     favorites_manager: IFavoritesManager
     mod_info_manager: ModInfoManager
-    preferences_manager: IPreferencesManager
     _controller: SelectedServerController
     _mod_list_api_service: IModListApiService | None
     _cache: ISelectedServerCache

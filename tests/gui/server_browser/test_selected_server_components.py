@@ -1371,69 +1371,6 @@ class TestServerDataRefresher:
         assert result["country"] == "Brazil"
 
 
-class TestPreferencesManager:
-    """Cover PreferencesManager load/save round-trip."""
-
-    def test_load_config_to_ui_checked(self, qapp: QApplication) -> None:
-        from PyQt6.QtWidgets import QCheckBox
-
-        from gui.server_browser.selected_server_components import (
-            PreferencesManager,
-        )
-
-        prefs = MagicMock(spec=IPreferencesController)
-        prefs.get.return_value = True
-        checkbox = QCheckBox()
-        manager = PreferencesManager(prefs)
-        manager.load_config_to_ui(checkbox)
-        assert checkbox.isChecked() is True
-        prefs.get.assert_called_once_with("force_mod_verification", False)
-
-    def test_load_config_to_ui_unchecked(self, qapp: QApplication) -> None:
-        from PyQt6.QtWidgets import QCheckBox
-
-        from gui.server_browser.selected_server_components import (
-            PreferencesManager,
-        )
-
-        prefs = MagicMock(spec=IPreferencesController)
-        prefs.get.return_value = False
-        checkbox = QCheckBox()
-        checkbox.setChecked(True)
-        manager = PreferencesManager(prefs)
-        manager.load_config_to_ui(checkbox)
-        assert checkbox.isChecked() is False
-
-    def test_save_config_from_ui_checked(self, qapp: QApplication) -> None:
-        from PyQt6.QtWidgets import QCheckBox
-
-        from gui.server_browser.selected_server_components import (
-            PreferencesManager,
-        )
-
-        prefs = MagicMock(spec=IPreferencesController)
-        checkbox = QCheckBox()
-        checkbox.setChecked(True)
-        manager = PreferencesManager(prefs)
-        manager.save_config_from_ui(checkbox)
-        prefs.set.assert_called_once_with("force_mod_verification", True)
-        prefs.save_config.assert_called_once()
-
-    def test_save_config_from_ui_unchecked(self, qapp: QApplication) -> None:
-        from PyQt6.QtWidgets import QCheckBox
-
-        from gui.server_browser.selected_server_components import (
-            PreferencesManager,
-        )
-
-        prefs = MagicMock(spec=IPreferencesController)
-        checkbox = QCheckBox()
-        manager = PreferencesManager(prefs)
-        manager.save_config_from_ui(checkbox)
-        prefs.set.assert_called_once_with("force_mod_verification", False)
-        prefs.save_config.assert_called_once()
-
-
 class TestDisplayManagerUpdateTheme:
     """ServerDisplayManager.update_theme recolours labels from preferences."""
 
