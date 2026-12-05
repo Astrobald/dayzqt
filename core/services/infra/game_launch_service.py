@@ -446,7 +446,9 @@ class GameLaunchService(BaseAsyncService):
         """Revalidate prerequisites and mod freshness before final launch.
 
         Catches stale state that may have changed between preparation and
-        connection (Steam closed, mods removed, server changed).
+        connection (Steam closed, mods removed, server changed). The
+        outdated-mods check reuses the workshop metadata cached during
+        preparation instead of forcing a full API refetch on every launch.
         """
         try:
             if status_callback:
@@ -467,7 +469,6 @@ class GameLaunchService(BaseAsyncService):
                     await self._validator.find_missing_and_outdated_mods(
                         mod_ids,
                         workshop_base_path,
-                        force_validation=True,
                     )
                 )
                 missing = validation_result.get("missing_mods", [])
