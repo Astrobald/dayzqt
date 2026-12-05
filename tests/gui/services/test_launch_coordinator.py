@@ -1016,3 +1016,37 @@ class TestExecuteFinalLaunch:
             await asyncio.sleep(0.01)
 
         mock_progress_view.show_error.assert_called_once_with("Game crashed")
+
+    @pytest.mark.asyncio
+    async def test_execute_final_launch_ignores_duplicate_while_active(
+        self,
+        coordinator: LaunchCoordinator,
+    ) -> None:
+        """A second connect request while a launch runs is ignored."""
+        coordinator.launch_params = {"mod_info": {}}
+        launch_started = asyncio.Event()
+        calls: list[dict[str, Any]] = []
+
+        async def fake_launch_game(**kwargs: Any) -> Any:
+            calls.append(kwargs)
+            launch_started.set()
+            await asyncio.sleep(0.05)
+            mock_result = MagicMock()
+            mock_result.success = True
+            return mock_result
+
+        coordinator.launcher_controller.launch_game = fake_launch_game  # type: ignore[method-assign,assignment]
+
+        coordinator.execute_final_launch()
+        await asyncio.wait_for(launch_started.wait(), timeout=1)
+        # Duplicate request while launch_game is still in flight.
+        coordinator.execute_final_launch()
+        await asyncio.sleep(0.1)
+
+        assert len(calls) == 1
+        # After completion a new launch is allowed again (launch_params
+        # is consumed by a successful launch, so re-arm it).
+        coordinator.launch_params = {"mod_info": {}}
+        coordinator.execute_final_launch()
+        await asyncio.sleep(0.1)
+        assert len(calls) == 2

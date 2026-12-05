@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from core.config.default_config import DefaultConfig
 from core.services.infra.game_launch_service import (
     GameLaunchResult,
     GameLaunchService,
@@ -1186,6 +1187,9 @@ async def test_execute_launch_pipewire_exception() -> None:
     svc._executor._launch_dayz = MagicMock(  # type: ignore[method-assign]
         return_value=True
     )
+    svc._executor._wait_for_dayz_process = AsyncMock(  # type: ignore[method-assign]
+        return_value=True
+    )
     svc._executor._sync_steam_launch_options = AsyncMock()  # type: ignore[method-assign]
     svc._executor._schedule_pipewire_restoration = MagicMock()  # type: ignore[method-assign]
 
@@ -1563,6 +1567,9 @@ async def test_execute_launch_success() -> None:
     svc._executor._launch_dayz = MagicMock(  # type: ignore[method-assign]
         return_value=True
     )
+    svc._executor._wait_for_dayz_process = AsyncMock(  # type: ignore[method-assign]
+        return_value=True
+    )
     svc._executor._sync_steam_launch_options = AsyncMock()  # type: ignore[method-assign]
     svc._executor._schedule_pipewire_restoration = MagicMock()  # type: ignore[method-assign]
     with patch(
@@ -1573,6 +1580,74 @@ async def test_execute_launch_success() -> None:
             {"ip": "1.2.3.4", "port": 2302, "audio_env_dict": {}}
         )
     assert result.success is True
+
+
+@pytest.mark.asyncio
+async def test_execute_launch_cold_steam_waits_stabilization() -> None:
+    """A Steam cold start is followed by the stabilization delay."""
+    from unittest.mock import AsyncMock
+
+    steam = AsyncMock()
+    steam.is_steam_running.return_value = False
+    steam.ensure_steam_running.return_value = True
+    svc = _service(steam_service=steam, preferences=FakePrefs({}))
+    svc._executor._launch_dayz = MagicMock(  # type: ignore[method-assign]
+        return_value=True
+    )
+    svc._executor._wait_for_dayz_process = AsyncMock(  # type: ignore[method-assign]
+        return_value=True
+    )
+    svc._executor._sync_steam_launch_options = AsyncMock()  # type: ignore[method-assign]
+    svc._executor._schedule_pipewire_restoration = MagicMock()  # type: ignore[method-assign]
+    with (
+        patch(
+            "core.services.infra.launch.launch_executor.clean_dayz_logs_on_launch",
+            new_callable=AsyncMock,
+        ),
+        patch(
+            "core.services.infra.launch.launch_executor.asyncio.sleep",
+            new_callable=AsyncMock,
+        ) as sleep_mock,
+    ):
+        result = await svc._executor._execute_launch(
+            {"ip": "1.2.3.4", "port": 2302, "audio_env_dict": {}}
+        )
+    assert result.success is True
+    sleep_mock.assert_awaited_once_with(DefaultConfig.STEAM_LAUNCH_STABILIZATION_DELAY)
+
+
+@pytest.mark.asyncio
+async def test_execute_launch_warm_steam_skips_stabilization() -> None:
+    """An already-running Steam skips the stabilization delay."""
+    from unittest.mock import AsyncMock
+
+    steam = AsyncMock()
+    steam.is_steam_running.return_value = True
+    steam.ensure_steam_running.return_value = True
+    svc = _service(steam_service=steam, preferences=FakePrefs({}))
+    svc._executor._launch_dayz = MagicMock(  # type: ignore[method-assign]
+        return_value=True
+    )
+    svc._executor._wait_for_dayz_process = AsyncMock(  # type: ignore[method-assign]
+        return_value=True
+    )
+    svc._executor._sync_steam_launch_options = AsyncMock()  # type: ignore[method-assign]
+    svc._executor._schedule_pipewire_restoration = MagicMock()  # type: ignore[method-assign]
+    with (
+        patch(
+            "core.services.infra.launch.launch_executor.clean_dayz_logs_on_launch",
+            new_callable=AsyncMock,
+        ),
+        patch(
+            "core.services.infra.launch.launch_executor.asyncio.sleep",
+            new_callable=AsyncMock,
+        ) as sleep_mock,
+    ):
+        result = await svc._executor._execute_launch(
+            {"ip": "1.2.3.4", "port": 2302, "audio_env_dict": {}}
+        )
+    assert result.success is True
+    sleep_mock.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -1605,6 +1680,9 @@ async def test_execute_launch_pipewire_branch() -> None:
     steam.ensure_steam_running.return_value = True
     svc = _service(steam_service=steam, preferences=FakePrefs({}))
     svc._executor._launch_dayz = MagicMock(  # type: ignore[method-assign]
+        return_value=True
+    )
+    svc._executor._wait_for_dayz_process = AsyncMock(  # type: ignore[method-assign]
         return_value=True
     )
     svc._executor._sync_steam_launch_options = AsyncMock()  # type: ignore[method-assign]
@@ -1852,6 +1930,9 @@ async def test_execute_launch_steam_not_running(tmp_path: Path) -> None:
     svc._executor._launch_dayz = MagicMock(  # type: ignore[method-assign]
         return_value=True
     )
+    svc._executor._wait_for_dayz_process = AsyncMock(  # type: ignore[method-assign]
+        return_value=True
+    )
     svc._executor._sync_steam_launch_options = AsyncMock()  # type: ignore[method-assign]
     svc._executor._schedule_pipewire_restoration = MagicMock()  # type: ignore[method-assign]
     with patch(
@@ -1875,6 +1956,9 @@ async def test_execute_launch_steam_not_running_with_override(tmp_path: Path) ->
         preferences=FakePrefs({"allow_launch_without_steam": True}),
     )
     svc._executor._launch_dayz = MagicMock(  # type: ignore[method-assign]
+        return_value=True
+    )
+    svc._executor._wait_for_dayz_process = AsyncMock(  # type: ignore[method-assign]
         return_value=True
     )
     svc._executor._sync_steam_launch_options = AsyncMock()  # type: ignore
@@ -2012,3 +2096,55 @@ async def test_download_mods_outer_guard_does_not_preempt_the_budget(
     # The count-based timeout (300 s for a single mod) would abort a large mod
     # long before its size-based budget.
     assert captured["timeout"] > TimeoutConfig.calculate_download_timeout(1)
+
+
+# _wait_for_dayz_process
+
+
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_true_when_running() -> None:
+    """Returns True on the first poll; no launch retry is issued."""
+    svc = _service()
+    ex = svc._executor
+    ex._dayz_process_running = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 5
+    ex.GAME_MONITOR_INTERVAL = 0.01  # type: ignore[assignment]
+    assert await ex._wait_for_dayz_process({"ip": "1.2.3.4"}) is True
+    ex._launch_dayz.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_retry_then_appears() -> None:
+    """A swallowed launch request is re-issued once, then detected."""
+    svc = _service()
+    ex = svc._executor
+    state = {"retried": False}
+
+    def fake_launch(_params: Any) -> bool:
+        state["retried"] = True
+        return True
+
+    def fake_running() -> bool:
+        return state["retried"]
+
+    ex._dayz_process_running = fake_running  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(side_effect=fake_launch)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 0.2  # type: ignore[assignment]
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    assert await ex._wait_for_dayz_process({"ip": "1.2.3.4"}) is True
+    assert state["retried"] is True
+
+
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_times_out() -> None:
+    """Returns False after the appearance timeout; launch retried once."""
+    svc = _service()
+    ex = svc._executor
+    ex._dayz_process_running = MagicMock(return_value=False)  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 0.05  # type: ignore[assignment]
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    assert await ex._wait_for_dayz_process({"ip": "1.2.3.4"}) is False
+    # Only the mid-wait retry, not the initial launch.
+    ex._launch_dayz.assert_called_once()

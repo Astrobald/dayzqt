@@ -103,7 +103,7 @@ class LaunchExecutor:
         self._set_callbacks(status_callback, progress_callback)
         pipewire_settings_applied = False
         original_pipewire_settings: dict[str, str] = {}
-        dayz_launch_accepted = False
+        launch_command_accepted = False
         try:
             self._status(
                 _("Launching DayZ on {}:{}...").format(
@@ -130,6 +130,7 @@ class LaunchExecutor:
             self._progress(_("Steam launch options synced"), 97)
 
             self._status(_("Starting Steam..."))
+            steam_already_running = await self.steam_service.is_steam_running()
             steam_running = await self.steam_service.ensure_steam_running(
                 timeout=TimeoutConfig.STEAM_ENSURE_RUNNING_TIMEOUT
             )
@@ -153,20 +154,41 @@ class LaunchExecutor:
                         + _(" Set 'allow_launch_without_steam' to override."),
                     )
             else:
+                if not steam_already_running:
+                    # Steam was cold-started: the process exists well
+                    # before the client can honor -applaunch/steam://
+                    # requests, which would otherwise be swallowed.
+                    self._status(_("Waiting for Steam to initialize..."))
+                    await asyncio.sleep(DefaultConfig.STEAM_LAUNCH_STABILIZATION_DELAY)
                 self._status(_("Steam is running, launching DayZ..."))
 
             try:
                 success = await asyncio.to_thread(self._launch_dayz, launch_params)
 
-                if success:
-                    self._status(_("Game launched successfully"))
-                    self._progress(_("DayZ launched"), 100)
-                    dayz_launch_accepted = True
-                    return GameLaunchResult(True, _("Game launched"))
-                else:
+                if not success:
                     self._status(_("DayZ launch execution failed"))
                     self._progress(_("Launch failed"), 100)
                     return GameLaunchResult(False, _("DayZ launch execution failed"))
+                launch_command_accepted = True
+
+                # The launch command only means Steam accepted the
+                # request: the game process can take a while to appear
+                # (Steam startup, account selection, file verification).
+                if await self._wait_for_dayz_process(launch_params):
+                    self._status(_("Game launched successfully"))
+                    self._progress(_("DayZ launched"), 100)
+                    return GameLaunchResult(True, _("Game launched"))
+
+                self._status(_("DayZ did not start in time"))
+                self._progress(_("Launch failed"), 100)
+                return GameLaunchResult(
+                    False,
+                    _(
+                        "DayZ did not start — Steam may still be busy "
+                        "(account selection, file verification). "
+                        "Check the Steam client and try again."
+                    ),
+                )
 
             except (OSError, RuntimeError, TimeoutError) as e:
                 logger.error(f"Launch execution failed: {e}")
@@ -174,10 +196,12 @@ class LaunchExecutor:
                 return GameLaunchResult(False, str(e))
         finally:
             mods_file_path = launch_params.get("mods_file_path")
-            if dayz_launch_accepted:
+            if launch_command_accepted:
                 # DayZ reads the -mod file during startup, which can lag
                 # the launch command returning: defer removal until the
-                # game process exits instead of racing that read.
+                # game process exits instead of racing that read. The
+                # deferred cleanup also covers a process that appears
+                # after the launch wait timed out.
                 self._schedule_mods_file_cleanup(mods_file_path)
             else:
                 self._cleanup_mods_file(mods_file_path)
@@ -399,6 +423,40 @@ class LaunchExecutor:
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as e:
             logger.error(f"DayZ launch execution failed: {e}")
             return False
+
+    async def _wait_for_dayz_process(self, launch_params: dict[str, Any]) -> bool:
+        """Wait for the DayZ process to appear after a launch request.
+
+        Polls ``_dayz_process_running`` until ``GAME_APPEARANCE_TIMEOUT``.
+        Halfway through, the launch command is re-issued once: Steam can
+        swallow ``-applaunch``/``steam://`` requests issued while the
+        client is still starting up. Re-issuing is safe — Steam dedupes
+        launches of the same app and DayZ is single-instance.
+
+        Args:
+            launch_params: Launch parameters forwarded to ``_launch_dayz``
+                on the retry.
+
+        Returns:
+            True if the DayZ process appeared within the timeout.
+
+        """
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + self.GAME_APPEARANCE_TIMEOUT
+        retry_at = loop.time() + self.GAME_APPEARANCE_TIMEOUT / 2
+        retried = False
+        self._status(_("Waiting for DayZ to start..."))
+        while loop.time() < deadline:
+            if await asyncio.to_thread(self._dayz_process_running):
+                return True
+            if not retried and loop.time() >= retry_at:
+                retried = True
+                self._status(_("DayZ did not start yet — retrying launch..."))
+                retry_ok = await asyncio.to_thread(self._launch_dayz, launch_params)
+                if not retry_ok:
+                    logger.warning("DayZ launch retry command failed")
+            await asyncio.sleep(self.GAME_MONITOR_INTERVAL)
+        return False
 
     @staticmethod
     def _dayz_process_running() -> bool:

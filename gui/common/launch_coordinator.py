@@ -51,6 +51,7 @@ class LaunchCoordinator:
         self.signals = LaunchSignals()
         self.launch_params: dict[str, Any] | None = None
         self._launch_task: asyncio.Task[Any] | None = None
+        self._final_launch_active = False
         self.cancellation_token: CancellationToken | None = None
 
         # Task tracking for cleanup
@@ -379,6 +380,11 @@ class LaunchCoordinator:
         can be refused when the server changed since preparation.
         """
         if self.launch_params:
+            if self._final_launch_active:
+                logger.info(
+                    "Final launch already in progress, ignoring duplicate request"
+                )
+                return
             self._execute_final_launch(self.launch_params, server_data)
         else:
             self.progress_view.show_error(_("Launch parameters not available."))
@@ -432,7 +438,10 @@ class LaunchCoordinator:
             ) as e:  # pylint: disable=broad-exception-caught  # Launch boundary: any failure must reach launch_failed
                 logger.error("Launch failed: %s", e)
                 self.signals.launch_failed.emit(_("Launch failed: {}").format(e))
+            finally:
+                self._final_launch_active = False
 
+        self._final_launch_active = True
         try:
             asyncio.get_running_loop()
             from core.utils.async_helpers import safe_create_task
@@ -442,13 +451,15 @@ class LaunchCoordinator:
                 self._active_tasks.add(task)
                 task.add_done_callback(self._active_tasks.discard)
             else:
+                self._final_launch_active = False
                 logger.error("Failed to start final launch (no running event loop)")
                 self.signals.launch_failed.emit(_("Launch could not be started."))
         except RuntimeError:
             # No running loop - submit to AsyncRuntime if available
             runtime = AsyncRuntime()
             if runtime.is_running():
-                runtime.submit_coroutine(do_launch())
+                runtime.submit_coroutine(do_launch)
             else:
+                self._final_launch_active = False
                 logger.warning("AsyncRuntime not running, cannot start final launch")
                 self.signals.launch_failed.emit(_("Launch could not be started."))

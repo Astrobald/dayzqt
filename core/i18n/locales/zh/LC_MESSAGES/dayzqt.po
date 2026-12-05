@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 22:46+0100\n"
+"POT-Creation-Date: 2026-12-05 12:38+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -26,12 +26,12 @@ msgstr "DayZ 所有权验证失败：ownership_verifier 不可用。"
 #: core/controllers/mod_management_controller.py:368
 #: gui/main/main_window_operations/acf_management_handler.py:123
 #: gui/main/main_window_operations/acf_removal_state.py:485
-#: gui/main/settings/cache_settings_page.py:375
-#: gui/server_browser/server_mods_list_widget/main.py:611
+#: gui/main/settings/cache_settings_page.py:382
+#: gui/server_browser/server_mods_list_widget/main.py:609
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:482
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:498
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:526
-#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:91
+#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:290
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:450
 #: gui/server_browser/server_mods_list_widget/workshop_flow.py:108
@@ -56,177 +56,178 @@ msgstr "删除本地文件"
 msgid "Delete failed"
 msgstr "删除失败"
 
-#: core/services/infra/game_launch_service.py:155
-#: core/services/infra/game_launch_service.py:221
+#: core/services/infra/game_launch_service.py:156
+#: core/services/infra/game_launch_service.py:222
 msgid "Waiting for another launch to finish..."
 msgstr "等待另一个启动完成..."
 
-#: core/services/infra/game_launch_service.py:164
-#: core/services/infra/game_launch_service.py:289
+#: core/services/infra/game_launch_service.py:165
+#: core/services/infra/game_launch_service.py:290
 msgid "🚀 Initializing launch process..."
 msgstr "🚀 正在初始化启动流程……"
 
-#: core/services/infra/game_launch_service.py:186
+#: core/services/infra/game_launch_service.py:187
 msgid "✅ Launch prepared"
 msgstr "✅ 启动已准备就绪"
 
-#: core/services/infra/game_launch_service.py:189
+#: core/services/infra/game_launch_service.py:190
 msgid "Launch prepared"
 msgstr "启动已准备就绪"
 
-#: core/services/infra/game_launch_service.py:237
+#: core/services/infra/game_launch_service.py:238
 msgid "Prepared launch parameters do not match the selected server"
 msgstr "准备好的启动参数与所选服务器不匹配"
 
-#: core/services/infra/game_launch_service.py:241
+#: core/services/infra/game_launch_service.py:242
 msgid "🚀 Launching game..."
 msgstr "🚀 正在启动游戏……"
 
-#: core/services/infra/game_launch_service.py:242
+#: core/services/infra/game_launch_service.py:243
 msgid "Launching..."
 msgstr "正在启动……"
 
-#: core/services/infra/game_launch_service.py:264
-#: core/services/infra/game_launch_service.py:314
+#: core/services/infra/game_launch_service.py:265
+#: core/services/infra/game_launch_service.py:315
 msgid "✅ Game launched"
 msgstr "✅ 游戏已启动"
 
-#: core/services/infra/game_launch_service.py:272
-#: core/services/infra/game_launch_service.py:321
-#: core/services/infra/launch/launch_executor.py:165
+#: core/services/infra/game_launch_service.py:273
+#: core/services/infra/game_launch_service.py:322
+#: core/services/infra/launch/launch_executor.py:180
 msgid "Game launched"
 msgstr "游戏已启动"
 
-#: core/services/infra/game_launch_service.py:276
-#: core/services/infra/game_launch_service.py:324
+#: core/services/infra/game_launch_service.py:277
+#: core/services/infra/game_launch_service.py:325
 #: gui/common/launch_progress_panel.py:710
 msgid "❌ Launch failed"
 msgstr "启动失败"
 
-#: core/services/infra/game_launch_service.py:284
-#: core/services/infra/game_launch_service.py:332
-#: core/services/infra/launch/launch_executor.py:168
-#: gui/common/launch_coordinator.py:426
+#: core/services/infra/game_launch_service.py:285
+#: core/services/infra/game_launch_service.py:333
+#: core/services/infra/launch/launch_executor.py:170
+#: core/services/infra/launch/launch_executor.py:183
+#: gui/common/launch_coordinator.py:432
 msgid "Launch failed"
 msgstr "启动失败"
 
-#: core/services/infra/game_launch_service.py:368
+#: core/services/infra/game_launch_service.py:369
 msgid "Ownership verified"
 msgstr "所有权已验证"
 
-#: core/services/infra/game_launch_service.py:381
+#: core/services/infra/game_launch_service.py:382
 msgid "Mods verified"
 msgstr "模组已验证"
 
-#: core/services/infra/game_launch_service.py:391
+#: core/services/infra/game_launch_service.py:392
 #, python-brace-format
 msgid "Warning: {} mod(s) have no local files and will be missing"
 msgstr "警告：{} 模组没有本地文件将会丢失"
 
-#: core/services/infra/game_launch_service.py:396
+#: core/services/infra/game_launch_service.py:397
 msgid "Launch command ready"
 msgstr "启动命令已就绪"
 
-#: core/services/infra/game_launch_service.py:410
+#: core/services/infra/game_launch_service.py:411
 msgid "Launch parameters ready"
 msgstr "启动参数已就绪"
 
-#: core/services/infra/game_launch_service.py:452
+#: core/services/infra/game_launch_service.py:455
 msgid "Revalidating prerequisites..."
 msgstr "正在重新验证前提条件..."
 
-#: core/services/infra/game_launch_service.py:459
+#: core/services/infra/game_launch_service.py:462
 msgid "Workshop path no longer available"
 msgstr "Workshop 路径已不可用"
 
-#: core/services/infra/game_launch_service.py:476
+#: core/services/infra/game_launch_service.py:478
 #, python-brace-format
 msgid "Mods missing since preparation: {}"
 msgstr "自准备以来缺失的模组：{}"
 
-#: core/services/infra/game_launch_service.py:491
+#: core/services/infra/game_launch_service.py:493
 #, python-brace-format
 msgid "{} mods became outdated since preparation (threshold: {})"
 msgstr "自准备以来 {} 个模组已过时（阈值：{}）"
 
-#: core/services/infra/game_launch_service.py:501
+#: core/services/infra/game_launch_service.py:503
 msgid "Revalidation passed"
 msgstr "重新验证通过"
 
-#: core/services/infra/game_launch_service.py:505
+#: core/services/infra/game_launch_service.py:507
 #, python-brace-format
 msgid "Revalidation failed: {}"
 msgstr "重新验证失败：{}"
 
-#: core/services/infra/game_launch_service.py:523
+#: core/services/infra/game_launch_service.py:525
 msgid "Server IP/port not available"
 msgstr "服务器 IP/端口不可用"
 
-#: core/services/infra/game_launch_service.py:530
+#: core/services/infra/game_launch_service.py:532
 msgid "Force verification: Fetching fresh mod data from Steam Workshop..."
 msgstr "强制验证：正在从 Steam Workshop 获取最新模组数据……"
 
-#: core/services/infra/game_launch_service.py:535
+#: core/services/infra/game_launch_service.py:537
 msgid "Checking for mod updates..."
 msgstr "正在检查模组更新……"
 
-#: core/services/infra/game_launch_service.py:537
+#: core/services/infra/game_launch_service.py:539
 msgid "Checking mod versions..."
 msgstr "正在检查模组版本……"
 
-#: core/services/infra/game_launch_service.py:546
+#: core/services/infra/game_launch_service.py:548
 msgid "No mods required for this server"
 msgstr "此服务器无需模组"
 
-#: core/services/infra/game_launch_service.py:547
-#: gui/server_browser/server_mods_list_widget/main.py:334
+#: core/services/infra/game_launch_service.py:549
+#: gui/server_browser/server_mods_list_widget/main.py:332
 msgid "No mods required"
 msgstr "无需模组"
 
-#: core/services/infra/game_launch_service.py:556
+#: core/services/infra/game_launch_service.py:558
 #, python-brace-format
 msgid "Warning: {}"
 msgstr "警告：{}"
 
-#: core/services/infra/game_launch_service.py:565
+#: core/services/infra/game_launch_service.py:567
 #: core/services/infra/launch/launch_downloader.py:62
 msgid "Workshop path not available"
 msgstr "Workshop 路径不可用"
 
-#: core/services/infra/game_launch_service.py:585
+#: core/services/infra/game_launch_service.py:587
 #, python-brace-format
 msgid "Mod validation failed: {}"
 msgstr "模组验证失败：{}"
 
-#: core/services/infra/game_launch_service.py:594
+#: core/services/infra/game_launch_service.py:596
 #, python-brace-format
 msgid "Downloading {} mods..."
 msgstr "正在下载 {} 个模组……"
 
-#: core/services/infra/game_launch_service.py:614
+#: core/services/infra/game_launch_service.py:616
 msgid "All mods are up-to-date."
 msgstr "所有模组均已是最新。"
 
-#: core/services/infra/game_launch_service.py:618
+#: core/services/infra/game_launch_service.py:620
 #, python-brace-format
 msgid "Mods ready - {} total"
 msgstr "模组已就绪 - 共 {} 个"
 
-#: core/services/infra/game_launch_service.py:649
+#: core/services/infra/game_launch_service.py:651
 #, python-brace-format
 msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
 msgstr "检测到重复的模组：{}。请在启动前移除重复项。"
 
-#: core/services/infra/game_launch_service.py:677
+#: core/services/infra/game_launch_service.py:679
 #, python-brace-format
 msgid "Potential conflict: mod {} conflicts with {}"
 msgstr "潜在冲突：模组 {} 与 {} 冲突"
 
-#: core/services/infra/game_launch_service.py:717
+#: core/services/infra/game_launch_service.py:719
 msgid "Verifying DayZ ownership..."
 msgstr "正在验证 DayZ 所有权……"
 
-#: core/services/infra/game_launch_service.py:725
+#: core/services/infra/game_launch_service.py:727
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "您必须在 Steam 上拥有 DayZ 才能启动游戏。"
 
@@ -276,11 +277,11 @@ msgstr "Steam Launch Options 已同步"
 msgid "Starting Steam..."
 msgstr "正在启动 Steam……"
 
-#: core/services/infra/launch/launch_executor.py:138
+#: core/services/infra/launch/launch_executor.py:139
 msgid "Steam did not start within timeout"
 msgstr "Steam 未能及时启动。"
 
-#: core/services/infra/launch/launch_executor.py:145
+#: core/services/infra/launch/launch_executor.py:146
 #: core/services/mods/download/coordinator_steam_trigger.py:144
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
@@ -289,93 +290,118 @@ msgstr ""
 " 在 Linux 上，请确保已安装 Steam（例如 apt install steam 或 Flatpak），或在设置中指定 "
 "'steam_path'。"
 
-#: core/services/infra/launch/launch_executor.py:151
+#: core/services/infra/launch/launch_executor.py:152
 msgid "Steam could not be started — launch blocked."
 msgstr "无法启动 Steam —— 启动已被阻止。"
 
-#: core/services/infra/launch/launch_executor.py:153
+#: core/services/infra/launch/launch_executor.py:154
 msgid " Set 'allow_launch_without_steam' to override."
 msgstr " 设置 'allow_launch_without_steam' 以覆盖。"
 
-#: core/services/infra/launch/launch_executor.py:156
+#: core/services/infra/launch/launch_executor.py:161
+#, fuzzy
+msgid "Waiting for Steam to initialize..."
+msgstr "正在等待 Steam 启动……"
+
+#: core/services/infra/launch/launch_executor.py:163
 msgid "Steam is running, launching DayZ..."
 msgstr "Steam 正在运行，正在启动 DayZ……"
 
-#: core/services/infra/launch/launch_executor.py:162
-msgid "Game launched successfully"
-msgstr "游戏启动成功。"
-
-#: core/services/infra/launch/launch_executor.py:163
-msgid "DayZ launched"
-msgstr "DayZ 已启动"
-
-#: core/services/infra/launch/launch_executor.py:167
 #: core/services/infra/launch/launch_executor.py:169
+#: core/services/infra/launch/launch_executor.py:171
 msgid "DayZ launch execution failed"
 msgstr "DayZ 启动执行失败"
 
-#: core/services/infra/launch/launch_executor.py:173
+#: core/services/infra/launch/launch_executor.py:178
+msgid "Game launched successfully"
+msgstr "游戏启动成功。"
+
+#: core/services/infra/launch/launch_executor.py:179
+msgid "DayZ launched"
+msgstr "DayZ 已启动"
+
+#: core/services/infra/launch/launch_executor.py:182
+#, fuzzy
+msgid "DayZ did not start in time"
+msgstr "Steam 未能及时启动。"
+
+#: core/services/infra/launch/launch_executor.py:187
+msgid ""
+"DayZ did not start — Steam may still be busy (account selection, file "
+"verification). Check the Steam client and try again."
+msgstr ""
+
+#: core/services/infra/launch/launch_executor.py:195
 #, python-brace-format
 msgid "Launch error: {}"
 msgstr "启动错误：{}"
 
-#: core/services/infra/launch/launch_executor.py:256
+#: core/services/infra/launch/launch_executor.py:280
 #, python-brace-format
 msgid "PipeWire low-latency applied (48kHz, {} samples)"
 msgstr "已应用 PipeWire 低延迟（48kHz，{} 个采样）"
 
-#: core/services/infra/launch/launch_executor.py:272
+#: core/services/infra/launch/launch_executor.py:296
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr "PipeWire 低延迟不可用：{}"
 
-#: core/services/infra/launch/launch_executor.py:295
+#: core/services/infra/launch/launch_executor.py:319
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr "未找到 Steam 路径；无法同步 Launch Options"
 
-#: core/services/infra/launch/launch_executor.py:302
+#: core/services/infra/launch/launch_executor.py:326
 msgid "Could not read current Launch Options"
 msgstr "无法读取当前 Launch Options"
 
-#: core/services/infra/launch/launch_executor.py:313
+#: core/services/infra/launch/launch_executor.py:337
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr "Launch Options 由用户管理；保持不变"
 
-#: core/services/infra/launch/launch_executor.py:321
+#: core/services/infra/launch/launch_executor.py:345
 msgid "Syncing Steam Launch Options..."
 msgstr "正在同步 Steam Launch Options……"
 
-#: core/services/infra/launch/launch_executor.py:323
+#: core/services/infra/launch/launch_executor.py:347
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr "无法停止 Steam；Launch Options 未更新"
 
-#: core/services/infra/launch/launch_executor.py:338
+#: core/services/infra/launch/launch_executor.py:362
 msgid "Steam Launch Options synced and verified"
 msgstr "Steam Launch Options 已同步并验证"
 
-#: core/services/infra/launch/launch_executor.py:341
+#: core/services/infra/launch/launch_executor.py:365
 msgid "Steam Launch Options written but verification failed"
 msgstr "Steam Launch Options 已写入，但验证失败"
 
-#: core/services/infra/launch/launch_executor.py:349
+#: core/services/infra/launch/launch_executor.py:373
 msgid "Failed to write Steam Launch Options"
 msgstr "写入 Steam Launch Options 失败"
 
-#: core/services/infra/launch/launch_validator.py:97
+#: core/services/infra/launch/launch_executor.py:448
+#, fuzzy
+msgid "Waiting for DayZ to start..."
+msgstr "正在等待 Steam 启动……"
+
+#: core/services/infra/launch/launch_executor.py:454
+msgid "DayZ did not start yet — retrying launch..."
+msgstr ""
+
+#: core/services/infra/launch/launch_validator.py:98
 msgid "Checking prerequisites..."
 msgstr "正在检查前置条件……"
 
-#: core/services/infra/launch/launch_validator.py:109
+#: core/services/infra/launch/launch_validator.py:110
 #, python-brace-format
 msgid "Steam libraries found: {}"
 msgstr "找到的 Steam 库：{}"
 
-#: core/services/infra/launch/launch_validator.py:137
+#: core/services/infra/launch/launch_validator.py:138
 #, python-brace-format
 msgid "DayZ game path: {}"
 msgstr "DayZ 游戏路径：{}"
 
-#: core/services/infra/launch/launch_validator.py:138
+#: core/services/infra/launch/launch_validator.py:139
 msgid "Prerequisites verified"
 msgstr "前置条件已验证"
 
@@ -656,64 +682,64 @@ msgstr "最大化"
 msgid "Close"
 msgstr "关闭"
 
-#: gui/common/env_var_editor_widget.py:99
+#: gui/common/env_var_editor_widget.py:102
 msgid "Variable name cannot be empty"
 msgstr "变量名不能为空"
 
-#: gui/common/env_var_editor_widget.py:101
+#: gui/common/env_var_editor_widget.py:104
 msgid "Variable name cannot contain spaces"
 msgstr "变量名不能包含空格"
 
-#: gui/common/env_var_editor_widget.py:103
+#: gui/common/env_var_editor_widget.py:106
 msgid "Variable name cannot contain tabs"
 msgstr "变量名不能包含制表符"
 
-#: gui/common/env_var_editor_widget.py:113
+#: gui/common/env_var_editor_widget.py:116
 #, python-brace-format
 msgid "Variable '{}' is already defined"
 msgstr "变量“{}”已定义"
 
-#: gui/common/env_var_editor_widget.py:149
+#: gui/common/env_var_editor_widget.py:152
 msgid "Custom Environment Variables:"
 msgstr "自定义环境变量："
 
-#: gui/common/env_var_editor_widget.py:163
+#: gui/common/env_var_editor_widget.py:166
 msgid "Variable"
 msgstr "变量"
 
-#: gui/common/env_var_editor_widget.py:163
+#: gui/common/env_var_editor_widget.py:166
 msgid "Value"
 msgstr "值"
 
-#: gui/common/env_var_editor_widget.py:187
+#: gui/common/env_var_editor_widget.py:190
 msgid "+ Add"
 msgstr "+ 添加"
 
-#: gui/common/env_var_editor_widget.py:188
+#: gui/common/env_var_editor_widget.py:191
 msgid "Add a new environment variable"
 msgstr "添加新的环境变量"
 
-#: gui/common/env_var_editor_widget.py:192
+#: gui/common/env_var_editor_widget.py:195
 msgid "- Del"
 msgstr "- 删除"
 
-#: gui/common/env_var_editor_widget.py:193
+#: gui/common/env_var_editor_widget.py:196
 msgid "Remove selected environment variable(s)"
 msgstr "删除选中的环境变量"
 
-#: gui/common/env_var_editor_widget.py:316
+#: gui/common/env_var_editor_widget.py:328
 msgid "Choose directory"
 msgstr "选择目录"
 
-#: gui/common/env_var_editor_widget.py:329
+#: gui/common/env_var_editor_widget.py:341
 msgid "Select directory"
 msgstr "选择目录"
 
-#: gui/common/launch_coordinator.py:84 gui/common/launch_coordinator.py:92
-#: gui/common/launch_coordinator.py:93 gui/common/mod_info_manager.py:623
+#: gui/common/launch_coordinator.py:85 gui/common/launch_coordinator.py:93
+#: gui/common/launch_coordinator.py:94 gui/common/mod_info_manager.py:632
 #: gui/main/cleanup_unused_mods_dialog.py:502
 #: gui/main/main_window_components/tab_coordinator.py:143
-#: gui/main/settings/cache_settings_page.py:164
+#: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:343
 #: gui/server_browser/server_display_formatter.py:34
@@ -730,31 +756,31 @@ msgstr "选择目录"
 msgid "Unknown"
 msgstr "未知"
 
-#: gui/common/launch_coordinator.py:135 gui/common/launch_coordinator.py:446
-#: gui/common/launch_coordinator.py:454
+#: gui/common/launch_coordinator.py:136 gui/common/launch_coordinator.py:456
+#: gui/common/launch_coordinator.py:465
 msgid "Launch could not be started."
 msgstr "无法开始启动。"
 
-#: gui/common/launch_coordinator.py:158
+#: gui/common/launch_coordinator.py:159
 msgid ""
 "Force verification: Bypassing cache, fetching fresh data from Steam "
 "Workshop..."
 msgstr "强制验证：正在绕过缓存，从 Steam Workshop 获取最新数据……"
 
-#: gui/common/launch_coordinator.py:201
+#: gui/common/launch_coordinator.py:202
 msgid "Launch preparation failed"
 msgstr "启动准备失败"
 
-#: gui/common/launch_coordinator.py:209 gui/common/launch_coordinator.py:217
+#: gui/common/launch_coordinator.py:210 gui/common/launch_coordinator.py:218
 #, python-brace-format
 msgid "Launch preparation failed: {}"
 msgstr "启动准备失败：{}"
 
-#: gui/common/launch_coordinator.py:384
+#: gui/common/launch_coordinator.py:390
 msgid "Launch parameters not available."
 msgstr "启动参数不可用。"
 
-#: gui/common/launch_coordinator.py:434
+#: gui/common/launch_coordinator.py:440
 #, python-brace-format
 msgid "Launch failed: {}"
 msgstr "启动失败：{}"
@@ -873,7 +899,7 @@ msgstr "{} 待更新：{}"
 #: gui/common/launch_progress_panel.py:386
 #: gui/common/launch_progress_panel.py:654
 #: gui/common/mod_download_tracker.py:106 gui/common/mod_info_manager.py:277
-#: gui/server_browser/server_mods_list_widget/main.py:584
+#: gui/server_browser/server_mods_list_widget/main.py:582
 #: gui/server_browser/server_mods_list_widget/mod_table.py:376
 #: gui/server_browser/server_mods_list_widget/mod_table.py:398
 #: gui/server_browser/server_mods_list_widget/row_actions.py:93
@@ -1071,40 +1097,40 @@ msgstr "{} 警告：{}"
 msgid "✅ Completed: {}{}"
 msgstr "已完成：{}{}"
 
-#: gui/common/mod_download_tracker.py:157
+#: gui/common/mod_download_tracker.py:170
 msgid "Unknown size"
 msgstr "大小未知"
 
-#: gui/common/mod_download_tracker.py:160
+#: gui/common/mod_download_tracker.py:173
 #, python-brace-format
 msgid "⬇️ {} ({})"
 msgstr "⬇️ {}（{}）"
 
-#: gui/common/mod_download_tracker.py:224
+#: gui/common/mod_download_tracker.py:237
 #, python-brace-format
 msgid " · ~{}s left"
 msgstr " · 约剩 {} 秒"
 
-#: gui/common/mod_download_tracker.py:226
+#: gui/common/mod_download_tracker.py:239
 #, python-brace-format
 msgid " · ~{}m {}s left"
 msgstr " · 约剩 {} 分 {} 秒"
 
-#: gui/common/mod_download_tracker.py:229
+#: gui/common/mod_download_tracker.py:242
 #, python-brace-format
 msgid "📥 {} {}/{} · {}%{}"
 msgstr "{} {}/{} · {}%{}"
 
-#: gui/common/mod_download_tracker.py:233
+#: gui/common/mod_download_tracker.py:246
 #, python-brace-format
 msgid "📥 {} · {}%"
 msgstr "{} · {}%"
 
-#: gui/common/mod_info_manager.py:588
+#: gui/common/mod_info_manager.py:597
 msgid "✗ Not Installed"
 msgstr "未安装"
 
-#: gui/common/mod_info_manager.py:590
+#: gui/common/mod_info_manager.py:599
 msgid ""
 "Status: Not Installed\n"
 "This mod is not installed locally"
@@ -1112,11 +1138,11 @@ msgstr ""
 "状态：未安装\n"
 "此模组未在本地安装"
 
-#: gui/common/mod_info_manager.py:595
+#: gui/common/mod_info_manager.py:604
 msgid "🔄 Update"
 msgstr "🔄 更新"
 
-#: gui/common/mod_info_manager.py:597
+#: gui/common/mod_info_manager.py:606
 msgid ""
 "Status: Needs Update\n"
 "Your local version is outdated"
@@ -1124,11 +1150,11 @@ msgstr ""
 "状态：需要更新\n"
 "您的本地版本已过时"
 
-#: gui/common/mod_info_manager.py:602
+#: gui/common/mod_info_manager.py:611
 msgid "⚠️ Warning"
 msgstr "⚠️ 警告"
 
-#: gui/common/mod_info_manager.py:605
+#: gui/common/mod_info_manager.py:614
 msgid ""
 "Status: Installed (Version Warning)\n"
 "This mod was recently updated on Steam Workshop.\n"
@@ -1140,11 +1166,11 @@ msgstr ""
 "您的版本可能与此服务器不兼容。\n"
 "服务器可能仍在运行旧版本。"
 
-#: gui/common/mod_info_manager.py:614
+#: gui/common/mod_info_manager.py:623
 msgid "✓ Installed"
 msgstr "✓ 已安装"
 
-#: gui/common/mod_info_manager.py:616
+#: gui/common/mod_info_manager.py:625
 msgid ""
 "Status: Installed\n"
 "Your local version is up to date"
@@ -1165,12 +1191,12 @@ msgstr "隐藏密码"
 msgid "Starting download..."
 msgstr "正在开始下载……"
 
-#: gui/common/theme_manager.py:318
+#: gui/common/theme_manager.py:330
 #, python-brace-format
 msgid "Theme '{}' is not available; Dark is used instead."
 msgstr "主题 '{}' 不可用，使用暗黑主题代替。"
 
-#: gui/common/theme_manager.py:329
+#: gui/common/theme_manager.py:341
 #, python-brace-format
 msgid "Some theme files could not be loaded and were ignored: {}"
 msgstr "某些主题文件无法加载并已忽略：{}"
@@ -1191,98 +1217,98 @@ msgstr "关于"
 msgid "Third-Party Licenses"
 msgstr "第三方许可证"
 
-#: gui/main/about_dialog.py:168 gui/main/main_window.py:145
+#: gui/main/about_dialog.py:167 gui/main/main_window.py:145
 msgid "DayZQt (Beta)"
 msgstr "DayZQt（测试版）"
 
-#: gui/main/about_dialog.py:169
+#: gui/main/about_dialog.py:168
 msgid ""
 "A modern, open-source launcher for DayZ with server browser and mod "
 "management."
 msgstr "一款现代的开源 DayZ 启动器，带服务器浏览器和模组管理。"
 
-#: gui/main/about_dialog.py:170
+#: gui/main/about_dialog.py:169
 #: gui/server_browser/selected_server_widget/server_info_section.py:108
 msgid "Version:"
 msgstr "版本："
 
-#: gui/main/about_dialog.py:171
+#: gui/main/about_dialog.py:170
 msgid "License:"
 msgstr "许可证："
 
-#: gui/main/about_dialog.py:172
+#: gui/main/about_dialog.py:171
 msgid "Author:"
 msgstr "作者："
 
-#: gui/main/about_dialog.py:173
+#: gui/main/about_dialog.py:172
 msgid "GitHub Repository"
 msgstr "GitHub 仓库"
 
-#: gui/main/about_dialog.py:189
+#: gui/main/about_dialog.py:188
 msgid "Thank you to all donors supporting this project."
 msgstr "感谢所有支持本项目的捐赠者。"
 
-#: gui/main/about_dialog.py:197
+#: gui/main/about_dialog.py:196
 msgid "Ko-fi"
 msgstr "Ko-fi"
 
-#: gui/main/about_dialog.py:206
+#: gui/main/about_dialog.py:205
 msgid "PayPal"
 msgstr "PayPal"
 
-#: gui/main/about_dialog.py:235
+#: gui/main/about_dialog.py:234
 msgid "This application uses the following third-party libraries and services:"
 msgstr "本应用使用以下第三方库和服务："
 
-#: gui/main/about_dialog.py:237 gui/main/about_dialog.py:238
+#: gui/main/about_dialog.py:236 gui/main/about_dialog.py:237
 msgid "MIT License"
 msgstr "MIT 许可证"
 
-#: gui/main/about_dialog.py:237
+#: gui/main/about_dialog.py:236
 msgid "A2S protocol query library"
 msgstr "A2S 协议查询库"
 
-#: gui/main/about_dialog.py:238
+#: gui/main/about_dialog.py:237
 msgid "DayZ-specific A2S queries"
 msgstr "DayZ 专用 A2S 查询"
 
-#: gui/main/about_dialog.py:239
+#: gui/main/about_dialog.py:238
 msgid "Creative Commons Attribution 4.0"
 msgstr "知识共享署名 4.0"
 
-#: gui/main/about_dialog.py:239
+#: gui/main/about_dialog.py:238
 msgid "IP geolocation database"
 msgstr "IP 地理定位数据库"
 
-#: gui/main/about_dialog.py:240
+#: gui/main/about_dialog.py:239
 msgid "Terms of Service"
 msgstr "服务条款"
 
-#: gui/main/about_dialog.py:240
+#: gui/main/about_dialog.py:239
 msgid "Online geolocation API, non-commercial use"
 msgstr "在线地理定位 API，非商业用途"
 
-#: gui/main/about_dialog.py:242
+#: gui/main/about_dialog.py:241
 msgid ""
 "Full license texts are available in the <code>gui/vendor/licenses/</code>"
 " directory."
 msgstr "完整许可证文本可在 <code>gui/vendor/licenses/</code> 目录中找到。"
 
-#: gui/main/about_dialog.py:258
+#: gui/main/about_dialog.py:257
 msgid "License Files"
 msgstr "许可证文件"
 
-#: gui/main/about_dialog.py:279 gui/main/about_dialog.py:314
+#: gui/main/about_dialog.py:287 gui/main/about_dialog.py:322
 #, python-brace-format
 msgid "{} License"
 msgstr "{} 许可证"
 
-#: gui/main/about_dialog.py:317
+#: gui/main/about_dialog.py:325
 #, python-brace-format
 msgid "License file not found: {}"
 msgstr "未找到许可证文件：{}"
 
-#: gui/main/about_dialog.py:322
+#: gui/main/about_dialog.py:330
 #, python-brace-format
 msgid "Error loading license file: {}"
 msgstr "加载许可证文件出错：{}"
@@ -1514,7 +1540,7 @@ msgstr "服务器浏览器"
 msgid "Refreshing servers..."
 msgstr "正在刷新服务器……"
 
-#: gui/main/main_window.py:858
+#: gui/main/main_window.py:859
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1524,23 +1550,23 @@ msgid ""
 "server</td></tr></table>"
 msgstr "<b>键盘快捷键</b><br><br><table><tr><td><b>F11</b></td><td>全屏切换</td></tr><tr><td><b>Ctrl+M</b></td><td>最小化窗口</td></tr><tr><td><b>Esc</b></td><td>退出全屏</td></tr><tr><td><b>Ctrl+Q</b></td><td>退出应用</td></tr><tr><td><b>双击</b></td><td>启动服务器</td></tr></table>"
 
-#: gui/main/main_window.py:871
+#: gui/main/main_window.py:872
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: gui/main/main_window.py:887 gui/main/main_window_components/menu_bar.py:344
+#: gui/main/main_window.py:888 gui/main/main_window_components/menu_bar.py:344
 msgid "Save Diagnostic Report"
 msgstr "保存诊断报告"
 
-#: gui/main/main_window.py:892
+#: gui/main/main_window.py:893
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON 文件 (*.json);;所有文件 (*)"
 
-#: gui/main/main_window.py:905
+#: gui/main/main_window.py:906
 msgid "Diagnostic Report Saved"
 msgstr "诊断报告已保存"
 
-#: gui/main/main_window.py:906
+#: gui/main/main_window.py:907
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1549,11 +1575,11 @@ msgstr ""
 "诊断报告已保存到：\n"
 "{}"
 
-#: gui/main/main_window.py:913
+#: gui/main/main_window.py:914
 msgid "Diagnostic Report Failed"
 msgstr "诊断报告失败"
 
-#: gui/main/main_window.py:914
+#: gui/main/main_window.py:915
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "生成诊断报告失败。详情请查看日志。"
 
@@ -1606,7 +1632,7 @@ msgstr "验证"
 msgid "Filter categories…"
 msgstr "筛选类别……"
 
-#: gui/main/settings_window.py:432 gui/main/settings_window.py:594
+#: gui/main/settings_window.py:432 gui/main/settings_window.py:599
 msgid "Reset to Defaults"
 msgstr "恢复默认"
 
@@ -1620,12 +1646,12 @@ msgstr ""
 "这将使应用恢复到初始配置。\n"
 "如果您遇到问题或想重新开始，请使用此功能。"
 
-#: gui/main/settings/steam_settings_page.py:382 gui/main/settings_window.py:529
+#: gui/main/settings/steam_settings_page.py:381 gui/main/settings_window.py:529
 msgid "Invalid Steam ID"
 msgstr "Steam ID 无效"
 
-#: gui/main/settings/steam_settings_page.py:384
-#: gui/main/settings/steam_settings_page.py:422 gui/main/settings_window.py:530
+#: gui/main/settings/steam_settings_page.py:383
+#: gui/main/settings/steam_settings_page.py:421 gui/main/settings_window.py:530
 msgid "Steam ID must be a 17-digit number starting with 7656119."
 msgstr "Steam ID 必须是以 7656119 开头的 17 位数字。"
 
@@ -1633,11 +1659,11 @@ msgstr "Steam ID 必须是以 7656119 开头的 17 位数字。"
 msgid "Invalid Settings"
 msgstr "设置无效"
 
-#: gui/main/settings_window.py:576
+#: gui/main/settings_window.py:574 gui/main/settings_window.py:581
 msgid "Settings saved."
 msgstr "设置已保存。"
 
-#: gui/main/settings_window.py:596
+#: gui/main/settings_window.py:601
 msgid ""
 "This will reset ALL settings to their default values.\n"
 "\n"
@@ -1661,7 +1687,7 @@ msgstr ""
 "\n"
 "确定要继续吗？"
 
-#: gui/main/settings_window.py:622
+#: gui/main/settings_window.py:627
 msgid ""
 "Settings have been reset to their default values. Click Save to apply "
 "them."
@@ -1928,21 +1954,21 @@ msgstr "主题"
 msgid "Select application theme"
 msgstr "选择应用主题"
 
-#: gui/main/main_window_components/status_bar.py:166
+#: gui/main/main_window_components/status_bar.py:168
 msgid "Checking Steam connection..."
 msgstr "正在检查 Steam 连接……"
 
-#: gui/main/main_window_components/status_bar.py:177
+#: gui/main/main_window_components/status_bar.py:179
 msgid "Checking Steam status..."
 msgstr "正在检查 Steam 状态……"
 
-#: gui/main/main_window_components/status_bar.py:184
-#: gui/main/main_window_components/status_bar.py:336
-#: gui/main/main_window_components/status_bar.py:342
+#: gui/main/main_window_components/status_bar.py:186
+#: gui/main/main_window_components/status_bar.py:338
+#: gui/main/main_window_components/status_bar.py:344
 msgid "Address: —"
 msgstr "地址：—"
 
-#: gui/main/main_window_components/status_bar.py:187
+#: gui/main/main_window_components/status_bar.py:189
 msgid ""
 "IP address and port of the currently selected server.\n"
 "Select a server in the browser to see its address."
@@ -1950,13 +1976,13 @@ msgstr ""
 "当前所选服务器的 IP 地址和端口。\n"
 "在浏览器中选择服务器即可查看其地址。"
 
-#: gui/main/main_window_components/status_bar.py:195
-#: gui/main/main_window_components/status_bar.py:369
+#: gui/main/main_window_components/status_bar.py:197
+#: gui/main/main_window_components/status_bar.py:371
 msgid "Mods: —"
 msgstr "模组：—"
 
-#: gui/main/main_window_components/status_bar.py:198
-#: gui/main/main_window_components/status_bar.py:372
+#: gui/main/main_window_components/status_bar.py:200
+#: gui/main/main_window_components/status_bar.py:374
 msgid ""
 "Number of mods required by the selected server.\n"
 "Select a server in the browser to see its mod count."
@@ -1964,13 +1990,13 @@ msgstr ""
 "所选服务器所需的模组数量。\n"
 "在浏览器中选择服务器即可查看其模组数量。"
 
-#: gui/main/main_window_components/status_bar.py:206
-#: gui/main/main_window_components/status_bar.py:407
+#: gui/main/main_window_components/status_bar.py:208
+#: gui/main/main_window_components/status_bar.py:409
 msgid "Servers: —"
 msgstr "服务器：—"
 
-#: gui/main/main_window_components/status_bar.py:209
-#: gui/main/main_window_components/status_bar.py:410
+#: gui/main/main_window_components/status_bar.py:211
+#: gui/main/main_window_components/status_bar.py:412
 msgid ""
 "Number of servers displayed / total loaded.\n"
 "Use filters to narrow the list."
@@ -1978,13 +2004,13 @@ msgstr ""
 "当前显示的服务器数 / 已加载总数。\n"
 "使用筛选器可缩小列表范围。"
 
-#: gui/main/main_window_components/status_bar.py:217
-#: gui/main/main_window_components/status_bar.py:444
+#: gui/main/main_window_components/status_bar.py:219
+#: gui/main/main_window_components/status_bar.py:446
 msgid "Updates: —"
 msgstr "更新：—"
 
-#: gui/main/main_window_components/status_bar.py:220
-#: gui/main/main_window_components/status_bar.py:447
+#: gui/main/main_window_components/status_bar.py:222
+#: gui/main/main_window_components/status_bar.py:449
 msgid ""
 "Number of mods that need to be updated for the selected server.\n"
 "Select a server in the browser to see its update count."
@@ -1992,69 +2018,69 @@ msgstr ""
 "所选服务器需要更新的模组数量。\n"
 "在浏览器中选择服务器即可查看其更新数量。"
 
-#: gui/main/main_window_components/status_bar.py:228
+#: gui/main/main_window_components/status_bar.py:230
 msgid "Workers: 0"
 msgstr "工作线程：0"
 
-#: gui/main/main_window_components/status_bar.py:230
+#: gui/main/main_window_components/status_bar.py:232
 msgid "Number of background workers currently active."
 msgstr "当前活动的后台工作线程数量。"
 
-#: gui/main/main_window_components/status_bar.py:238
-#: gui/main/main_window_components/status_bar.py:500
+#: gui/main/main_window_components/status_bar.py:240
+#: gui/main/main_window_components/status_bar.py:503
 msgid "Cache: —"
 msgstr "缓存：—"
 
-#: gui/main/main_window_components/status_bar.py:240
+#: gui/main/main_window_components/status_bar.py:242
 msgid "Age of the cached server list (freshness)."
 msgstr "缓存服务器列表的存在时间（新鲜度）。"
 
-#: gui/main/main_window_components/status_bar.py:333
+#: gui/main/main_window_components/status_bar.py:335
 #, python-brace-format
 msgid "Address: {}"
 msgstr "地址：{}"
 
-#: gui/main/main_window_components/status_bar.py:354
+#: gui/main/main_window_components/status_bar.py:356
 #, python-brace-format
 msgid "Mods: {}"
 msgstr "模组：{}"
 
-#: gui/main/main_window_components/status_bar.py:356
+#: gui/main/main_window_components/status_bar.py:358
 #, python-brace-format
 msgid "{} mod(s) required by the selected server.\n"
 msgstr "所选服务器需要 {} 个模组。\n"
 
-#: gui/main/main_window_components/status_bar.py:357
+#: gui/main/main_window_components/status_bar.py:359
 msgid "Install missing mods from the server mods panel."
 msgstr "请在服务器模组面板中安装缺失的模组。"
 
-#: gui/main/main_window_components/status_bar.py:360
+#: gui/main/main_window_components/status_bar.py:362
 msgid "Mods: 0"
 msgstr "模组：0"
 
-#: gui/main/main_window_components/status_bar.py:362
+#: gui/main/main_window_components/status_bar.py:364
 msgid "The selected server requires no mods (vanilla)."
 msgstr "所选服务器无需模组（原版）。"
 
-#: gui/main/main_window_components/status_bar.py:389
+#: gui/main/main_window_components/status_bar.py:391
 #, python-brace-format
 msgid "Servers: {}/{}"
 msgstr "服务器：{}/{}"
 
-#: gui/main/main_window_components/status_bar.py:392
+#: gui/main/main_window_components/status_bar.py:394
 #, python-brace-format
 msgid "{} server(s) displayed out of {} total.\n"
 msgstr "共 {} 台服务器，当前显示 {} 台。\n"
 
-#: gui/main/main_window_components/status_bar.py:395
+#: gui/main/main_window_components/status_bar.py:397
 msgid "Use filters to narrow the list."
 msgstr "使用筛选器缩小列表范围。"
 
-#: gui/main/main_window_components/status_bar.py:398
+#: gui/main/main_window_components/status_bar.py:400
 msgid "Servers: 0"
 msgstr "服务器：0"
 
-#: gui/main/main_window_components/status_bar.py:400
+#: gui/main/main_window_components/status_bar.py:402
 msgid ""
 "No servers loaded.\n"
 "Check your server source configuration."
@@ -2062,57 +2088,57 @@ msgstr ""
 "未加载服务器。\n"
 "请检查您的服务器源配置。"
 
-#: gui/main/main_window_components/status_bar.py:426
+#: gui/main/main_window_components/status_bar.py:428
 #, python-brace-format
 msgid "Updates: {}"
 msgstr "更新：{}"
 
-#: gui/main/main_window_components/status_bar.py:429
+#: gui/main/main_window_components/status_bar.py:431
 #, python-brace-format
 msgid "{} mod(s) need to be updated for the selected server.\n"
 msgstr "所选服务器有 {} 个模组需要更新。\n"
 
-#: gui/main/main_window_components/status_bar.py:432
+#: gui/main/main_window_components/status_bar.py:434
 msgid "Click 'Update Required Mods' to download them."
 msgstr "点击“更新所需模组”进行下载。"
 
-#: gui/main/main_window_components/status_bar.py:435
+#: gui/main/main_window_components/status_bar.py:437
 msgid "Updates: 0"
 msgstr "更新：0"
 
-#: gui/main/main_window_components/status_bar.py:437
+#: gui/main/main_window_components/status_bar.py:439
 msgid "All mods for the selected server are up to date."
 msgstr "所选服务器的所有模组均已是最新。"
 
-#: gui/main/main_window_components/status_bar.py:486
+#: gui/main/main_window_components/status_bar.py:489
 #, python-brace-format
 msgid "Workers: {}"
 msgstr "工作线程：{}"
 
-#: gui/main/main_window_components/status_bar.py:488
+#: gui/main/main_window_components/status_bar.py:491
 #, python-brace-format
 msgid "{} background worker(s) currently active."
 msgstr "当前有 {} 个后台工作线程活动。"
 
-#: gui/main/main_window_components/status_bar.py:506
+#: gui/main/main_window_components/status_bar.py:509
 #, python-brace-format
 msgid "Cache: {}s"
 msgstr "缓存：{} 秒"
 
-#: gui/main/main_window_components/status_bar.py:516
+#: gui/main/main_window_components/status_bar.py:519
 msgid "No cached server list available."
 msgstr "无可用的缓存服务器列表。"
 
-#: gui/main/main_window_components/status_bar.py:519
+#: gui/main/main_window_components/status_bar.py:522
 #, python-brace-format
 msgid "Cached server list is {} second(s) old."
 msgstr "缓存的服务器列表已存在 {} 秒。"
 
-#: gui/main/main_window_components/status_bar.py:624
+#: gui/main/main_window_components/status_bar.py:628
 msgid "Running"
 msgstr "运行中"
 
-#: gui/main/main_window_components/status_bar.py:632
+#: gui/main/main_window_components/status_bar.py:636
 msgid ""
 "Steam client is running.\n"
 "• Steam client process detected (steamwebhelper)\n"
@@ -2124,11 +2150,11 @@ msgstr ""
 "• 已准备好进行游戏启动和 Workshop 下载\n"
 "• 游戏覆盖层和成就可用"
 
-#: gui/main/main_window_components/status_bar.py:641
+#: gui/main/main_window_components/status_bar.py:645
 msgid "Not Running"
 msgstr "未运行"
 
-#: gui/main/main_window_components/status_bar.py:649
+#: gui/main/main_window_components/status_bar.py:653
 msgid ""
 "Steam client is not running.\n"
 "• Start Steam to enable game launches and workshop downloads\n"
@@ -2138,13 +2164,13 @@ msgstr ""
 "• 启动 Steam 以启用游戏启动和 Workshop 下载\n"
 "• 部分功能可能不可用"
 
-#: gui/main/main_window_components/status_bar.py:675
+#: gui/main/main_window_components/status_bar.py:679
 #: gui/server_browser/server_display_formatter.py:208
 #: gui/server_browser/server_tooltip.py:180
 msgid "Online"
 msgstr "在线"
 
-#: gui/main/main_window_components/status_bar.py:684
+#: gui/main/main_window_components/status_bar.py:688
 msgid ""
 "Connected to Steam services.\n"
 "• Internet connectivity to Steam verified\n"
@@ -2156,7 +2182,7 @@ msgstr ""
 "• Workshop API 可用\n"
 "• 服务器浏览功能正常"
 
-#: gui/main/main_window_components/status_bar.py:692
+#: gui/main/main_window_components/status_bar.py:696
 #: gui/server_browser/server_display_formatter.py:210
 #: gui/server_browser/server_display_formatter.py:323
 #: gui/server_browser/server_table_model.py:293
@@ -2165,7 +2191,7 @@ msgstr ""
 msgid "Offline"
 msgstr "离线"
 
-#: gui/main/main_window_components/status_bar.py:701
+#: gui/main/main_window_components/status_bar.py:705
 msgid ""
 "Cannot reach Steam services.\n"
 "• Check internet connection\n"
@@ -2177,7 +2203,7 @@ msgstr ""
 "• Steam 服务可能不可用\n"
 "• Workshop 下载可能失败"
 
-#: gui/main/main_window_components/status_bar.py:744
+#: gui/main/main_window_components/status_bar.py:763
 msgid "Working..."
 msgstr "处理中……"
 
@@ -2568,15 +2594,15 @@ msgstr "⚙️ 设置已保存并实时应用"
 msgid "❌ Error applying settings: {}"
 msgstr "❌ 应用设置出错：{}"
 
-#: gui/main/settings/api_settings_page.py:72
+#: gui/main/settings/api_settings_page.py:73
 msgid "Configure API keys for external services."
 msgstr "配置外部服务的 API 密钥。"
 
-#: gui/main/settings/api_settings_page.py:77
+#: gui/main/settings/api_settings_page.py:78
 msgid "Steam API Key"
 msgstr "Steam API 密钥"
 
-#: gui/main/settings/api_settings_page.py:83
+#: gui/main/settings/api_settings_page.py:84
 msgid ""
 "<b>Steam API Key</b><br><br>Allows the launcher to access Steam's public "
 "web API.<br>This is used to fetch mod details from the Steam "
@@ -2597,20 +2623,20 @@ msgstr ""
 "href='https://steamcommunity.com/dev/apikey'>steamcommunity.com/dev/apikey</a>。<br>2."
 " 输入域名（可使用 'localhost'）。<br>3. 同意条款并注册。<br><br><i>强烈建议配置以获得可靠的模组信息。</i>"
 
-#: gui/main/settings/api_settings_page.py:97
-#: gui/main/settings/api_settings_page.py:179
+#: gui/main/settings/api_settings_page.py:98
+#: gui/main/settings/api_settings_page.py:180
 msgid "API Key:"
 msgstr "API 密钥："
 
-#: gui/main/settings/api_settings_page.py:101
+#: gui/main/settings/api_settings_page.py:102
 msgid "DZSA API"
 msgstr "DZSA API"
 
-#: gui/main/settings/api_settings_page.py:104
+#: gui/main/settings/api_settings_page.py:105
 msgid "Enable DZSA API"
 msgstr "启用 DZSA API"
 
-#: gui/main/settings/api_settings_page.py:107
+#: gui/main/settings/api_settings_page.py:108
 msgid ""
 "<b>Enable DZSA API</b><br><br>Master switch for every DayZSALauncher "
 "(dayzsalauncher.com) API usage:<br>• DZSA as the server-list source.<br>•"
@@ -2628,22 +2654,22 @@ msgstr ""
 "是推荐的替代方案:免费、无需 API 密钥、没有使用限制。代价是 DZSA API 是非官方的 — 封闭且文档匮乏 — "
 "因此可能在毫无预警的情况下变更或失效。<br><br>默认 <b>禁用</b>;仅当您更喜欢 DZSA 而非 Steam 来源时才启用。"
 
-#: gui/main/settings/api_settings_page.py:127
+#: gui/main/settings/api_settings_page.py:128
 msgid ""
 "Free, keyless alternative to the Steam API, but unofficial and poorly "
 "documented. Disabled by default; enable it only if you prefer DZSA."
 msgstr "Steam API 的免费免密钥替代方案,但非官方且文档匮乏。默认禁用;仅在您更喜欢 DZSA 时启用。"
 
-#: gui/main/settings/api_settings_page.py:138
-#: gui/main/settings/network_settings_page.py:87
+#: gui/main/settings/api_settings_page.py:139
+#: gui/main/settings/network_settings_page.py:86
 msgid "BattleMetrics API"
 msgstr "BattleMetrics API"
 
-#: gui/main/settings/api_settings_page.py:142
+#: gui/main/settings/api_settings_page.py:143
 msgid "Enable BattleMetrics API (requires paid subscription)"
 msgstr "启用 BattleMetrics API（需要付费订阅）"
 
-#: gui/main/settings/api_settings_page.py:146
+#: gui/main/settings/api_settings_page.py:147
 msgid ""
 "<b>Enable BattleMetrics API</b><br><br>Master switch for every "
 "BattleMetrics API usage:<br>• BattleMetrics as the server-list "
@@ -2661,7 +2687,7 @@ msgstr ""
 "API 现在需要付费订阅，<br>没有订阅则无法使用（密钥会被 HTTP 403 拒绝）。<br>除非您有有效订阅且在下方配置了 API "
 "密钥，否则请保持<b>禁用</b>。禁用时，DayZQt<br>将改用免费的 DZSA 和 Steam 源。"
 
-#: gui/main/settings/api_settings_page.py:164
+#: gui/main/settings/api_settings_page.py:165
 msgid ""
 "<b>BattleMetrics API Key</b><br><br>Provides access to the BattleMetrics "
 "API for fetching server data.<br>This is required if you set "
@@ -2687,34 +2713,34 @@ msgstr ""
 "href='https://www.battlemetrics.com/developers'>battlemetrics.com/developers</a>。<br>3."
 " 生成新令牌。<br><br><i>此密钥为可选：DZSA 作为主要来源。</i>"
 
-#: gui/main/settings/api_settings_page.py:191
+#: gui/main/settings/api_settings_page.py:192
 msgid ""
 "⚠ The BattleMetrics API now requires a paid subscription. Without one, "
 "this key is rejected and DayZQt automatically uses the free DZSA and "
 "Steam sources instead."
 msgstr "⚠ BattleMetrics API 现在需要付费订阅。没有订阅，此密钥会被拒绝，DayZQt 会自动改用免费的 DZSA 和 Steam 源。"
 
-#: gui/main/settings/api_settings_page.py:262
+#: gui/main/settings/api_settings_page.py:263
 msgid "BattleMetrics API key format is invalid (should be alphanumeric)"
 msgstr "BattleMetrics API 密钥格式无效（应为字母数字）"
 
-#: gui/main/settings/api_settings_page.py:267
+#: gui/main/settings/api_settings_page.py:268
 msgid "Steam API key format is invalid (should be alphanumeric)"
 msgstr "Steam API 密钥格式无效（应为字母数字）"
 
-#: gui/main/settings/cache_settings_page.py:77
+#: gui/main/settings/cache_settings_page.py:78
 msgid "Configure caching settings to optimize performance and data freshness."
 msgstr "配置缓存设置以优化性能和数据新鲜度。"
 
-#: gui/main/settings/cache_settings_page.py:83
+#: gui/main/settings/cache_settings_page.py:84
 msgid "Server Cache"
 msgstr "服务器缓存"
 
-#: gui/main/settings/cache_settings_page.py:86
+#: gui/main/settings/cache_settings_page.py:87
 msgid "Enable Server Cache"
 msgstr "启用服务器缓存"
 
-#: gui/main/settings/cache_settings_page.py:89
+#: gui/main/settings/cache_settings_page.py:90
 msgid ""
 "<b>Enable Server Cache</b><br><br>Stores server list locally to speed up "
 "application startup.<br>When disabled, launcher will fetch a fresh server"
@@ -2722,7 +2748,7 @@ msgid ""
 "faster startup experience.</i>"
 msgstr "<b>启用服务器缓存</b><br><br>在本地存储服务器列表以加快应用启动速度。<br>禁用后，每次启动启动器都会获取新的服务器列表。<br><br><i>建议保持启用以获得更快的启动体验。</i>"
 
-#: gui/main/settings/cache_settings_page.py:105
+#: gui/main/settings/cache_settings_page.py:106
 msgid ""
 "<b>Server Cache TTL</b><br><br>How long to keep cached server "
 "data.<br>Longer values provide better performance but may show outdated "
@@ -2732,15 +2758,15 @@ msgstr ""
 "TTL</b><br><br>缓存服务器数据的保存时长。<br>更长的值性能更好，但可能显示过期的服务器信息。<br><br><i>默认：60 "
 "分钟（1 小时）。</i>"
 
-#: gui/main/settings/cache_settings_page.py:111
+#: gui/main/settings/cache_settings_page.py:112
 msgid "Cache TTL:"
 msgstr "缓存 TTL："
 
-#: gui/main/settings/cache_settings_page.py:114
+#: gui/main/settings/cache_settings_page.py:115
 msgid "Server Info Cache"
 msgstr "服务器信息缓存"
 
-#: gui/main/settings/cache_settings_page.py:122
+#: gui/main/settings/cache_settings_page.py:123
 msgid ""
 "<b>Server Info Cache TTL</b><br><br>How long to keep dynamic server "
 "information (Ping, Players, Time) in memory before refreshing.<br>This "
@@ -2752,19 +2778,19 @@ msgstr ""
 "TTL</b><br><br>在刷新前，将动态服务器信息（Ping、玩家、时间）在内存中保留的时长。<br>这可以防止反复点击服务器时对其发送大量请求。<br><br><i>默认：60"
 " 秒。较小的值意味着更新的数据但更多网络流量。</i>"
 
-#: gui/main/settings/cache_settings_page.py:129
+#: gui/main/settings/cache_settings_page.py:130
 msgid "Server Info TTL:"
 msgstr "服务器信息 TTL："
 
-#: gui/main/settings/cache_settings_page.py:133
+#: gui/main/settings/cache_settings_page.py:134
 msgid "Auto-Refresh"
 msgstr "自动刷新"
 
-#: gui/main/settings/cache_settings_page.py:136
+#: gui/main/settings/cache_settings_page.py:137
 msgid "Enable Auto-Refresh"
 msgstr "启用自动刷新"
 
-#: gui/main/settings/cache_settings_page.py:139
+#: gui/main/settings/cache_settings_page.py:140
 msgid ""
 "<b>Enable Auto-Refresh</b><br><br>Automatically refreshes server list "
 "while application is running.<br>This keeps player counts and server "
@@ -2772,7 +2798,7 @@ msgid ""
 "monitoring servers over a session.</i>"
 msgstr "<b>启用自动刷新</b><br><br>应用运行时自动刷新服务器列表。<br>无需手动刷新即可保持玩家数量和服务器状态的最新。<br><br><i>便于在会话期间监控服务器。</i>"
 
-#: gui/main/settings/cache_settings_page.py:152
+#: gui/main/settings/cache_settings_page.py:153
 msgid ""
 "<b>Refresh Interval</b><br><br>How often the server list should be "
 "automatically refreshed (in minutes).<br><br><i>A shorter interval "
@@ -2781,46 +2807,46 @@ msgstr ""
 "<b>刷新间隔</b><br><br>自动刷新服务器列表的频率（分钟）。<br><br><i>较短的间隔提供更新的数据，但会增加网络和 API "
 "用量。</i>"
 
-#: gui/main/settings/cache_settings_page.py:158
+#: gui/main/settings/cache_settings_page.py:159
 msgid "Refresh Interval:"
 msgstr "刷新间隔："
 
-#: gui/main/settings/cache_settings_page.py:161
+#: gui/main/settings/cache_settings_page.py:162
 msgid "Cache Size"
 msgstr "缓存大小"
 
-#: gui/main/settings/cache_settings_page.py:167
+#: gui/main/settings/cache_settings_page.py:168
 msgid ""
 "<b>Cache Size</b><br><br>Approximate size of the whole application cache "
 "directory on disk, including the server cache and other cached data."
 msgstr "<b>缓存大小</b><br><br>应用程序整个缓存目录在磁盘上的近似大小，包括服务器缓存和其他缓存数据。"
 
-#: gui/main/settings/cache_settings_page.py:172
+#: gui/main/settings/cache_settings_page.py:173
 msgid "Current Size:"
 msgstr "当前大小："
 
-#: gui/main/settings/cache_settings_page.py:174
+#: gui/main/settings/cache_settings_page.py:175
 msgid "Refresh Size"
 msgstr "刷新大小"
 
-#: gui/main/settings/cache_settings_page.py:177
+#: gui/main/settings/cache_settings_page.py:178
 msgid ""
 "<b>Refresh Size</b><br><br>Recompute the current cache size from the "
 "cache directory."
 msgstr "<b>刷新大小</b><br><br>从缓存目录重新计算当前缓存大小。"
 
-#: gui/main/settings/cache_settings_page.py:184
-#: gui/main/settings/cache_settings_page.py:336
+#: gui/main/settings/cache_settings_page.py:185
+#: gui/main/settings/cache_settings_page.py:343
 msgid "Clear Cache"
 msgstr "清除缓存"
 
-#: gui/main/settings/cache_settings_page.py:187
+#: gui/main/settings/cache_settings_page.py:188
 msgid ""
 "<b>Clear Cache</b><br><br>Delete all cached server data. The next launch "
 "will rebuild the cache."
 msgstr "<b>清除缓存</b><br><br>删除所有缓存的服务器数据。下次启动将重建缓存。"
 
-#: gui/main/settings/cache_settings_page.py:338
+#: gui/main/settings/cache_settings_page.py:345
 msgid ""
 "Delete all cached server data?\n"
 "The next server list load will rebuild the cache from scratch."
@@ -2828,15 +2854,15 @@ msgstr ""
 "删除所有缓存的服务器数据？\n"
 "下次加载服务器列表将从头重新构建缓存。"
 
-#: gui/main/settings/cache_settings_page.py:352
+#: gui/main/settings/cache_settings_page.py:359
 msgid "Clear Cache Failed"
 msgstr "清除缓存失败"
 
-#: gui/main/settings/cache_settings_page.py:353
+#: gui/main/settings/cache_settings_page.py:360
 msgid "The cache could not be cleared. Please try again."
 msgstr "无法清除缓存，请重试。"
 
-#: gui/main/settings/general_settings_page.py:82
+#: gui/main/settings/general_settings_page.py:80
 msgid ""
 "Configure basic application settings and preferences.\n"
 "Set your player name, logging options, and UI preferences."
@@ -2844,7 +2870,7 @@ msgstr ""
 "配置基本应用设置和首选项。\n"
 "设置您的玩家名称、日志选项和界面首选项。"
 
-#: gui/main/settings/general_settings_page.py:91
+#: gui/main/settings/general_settings_page.py:89
 msgid ""
 "<b>Player Name</b><br><br>Sets the in-game name that will be visible to "
 "other players and on server lists.<br>If left empty, DayZ will use your "
@@ -2853,11 +2879,11 @@ msgstr ""
 "<b>玩家名称</b><br><br>设置游戏内名称，其他玩家和服务器列表可见。<br>留空则使用 Steam "
 "默认个人资料名称。<br><br><i>示例：Survivor</i>"
 
-#: gui/main/settings/general_settings_page.py:97
+#: gui/main/settings/general_settings_page.py:95
 msgid "Player Name:"
 msgstr "玩家名称："
 
-#: gui/main/settings/general_settings_page.py:103
+#: gui/main/settings/general_settings_page.py:101
 msgid ""
 "<b>Log Level</b><br><br>Controls the amount of information written to the"
 " application's log file.<br>This is useful for troubleshooting "
@@ -2874,15 +2900,15 @@ msgstr ""
 "<b>WARNING：</b>不影响应用运行的问题。<br>• <b>ERROR：</b>可能导致功能无法使用的问题。<br>• "
 "<b>CRITICAL：</b>可能导致应用崩溃的严重错误。<br><br><i>更改在应用重启后生效。</i>"
 
-#: gui/main/settings/general_settings_page.py:115
+#: gui/main/settings/general_settings_page.py:113
 msgid "Log Level:"
 msgstr "日志级别："
 
-#: gui/main/settings/general_settings_page.py:117
+#: gui/main/settings/general_settings_page.py:115
 msgid "Redact Sensitive Paths in Logs"
 msgstr "在日志中隐去敏感路径"
 
-#: gui/main/settings/general_settings_page.py:122
+#: gui/main/settings/general_settings_page.py:120
 msgid ""
 "<b>Redact Sensitive Paths in Logs</b><br><br>Controls whether sensitive "
 "user information in log messages is sanitized:<br>• When <b>enabled</b> "
@@ -2905,15 +2931,15 @@ msgstr ""
 "IP、应用路径（~/.config/dayzqt）<br><br><b>注意：</b><br>• 非 DEBUG "
 "模式下此设置始终启用以保证安全。<br>• DEBUG 模式下可禁用以便排查。<br><i>默认：启用</i>"
 
-#: gui/main/settings/general_settings_page.py:145
+#: gui/main/settings/general_settings_page.py:143
 msgid "Application UI"
 msgstr "应用界面"
 
-#: gui/main/settings/general_settings_page.py:148
+#: gui/main/settings/general_settings_page.py:146
 msgid "Use Custom Title Bar"
 msgstr "使用自定义标题栏"
 
-#: gui/main/settings/general_settings_page.py:152
+#: gui/main/settings/general_settings_page.py:150
 msgid ""
 "<b>Use Custom Title Bar</b><br><br>Enables a custom title bar that "
 "integrates with the application's theme.<br>The custom title bar provides"
@@ -2930,11 +2956,11 @@ msgstr ""
 "窗口控件（关闭、最小化、最大化）由自定义标题栏提供。<br>• 双击标题栏可最大化/还原窗口。<br>• "
 "拖动标题栏可移动窗口。<br><br><i>更改在应用重启后生效。</i>"
 
-#: gui/main/settings/general_settings_page.py:166
+#: gui/main/settings/general_settings_page.py:164
 msgid "Save Window Geometry"
 msgstr "保存窗口位置"
 
-#: gui/main/settings/general_settings_page.py:170
+#: gui/main/settings/general_settings_page.py:168
 msgid ""
 "<b>Save Window Geometry</b><br><br>Save the window's position, size, and "
 "maximized state when closing the application.<br>The window will be "
@@ -2948,11 +2974,11 @@ msgstr ""
 " 启用后，窗口将在相同位置和大小重新打开。<br>• 禁用后，窗口将以默认位置和大小打开。<br>• "
 "此设置仅适用于主窗口。<br><br><i>更改立即生效。</i>"
 
-#: gui/main/settings/general_settings_page.py:182
+#: gui/main/settings/general_settings_page.py:180
 msgid "Qt Platform:"
 msgstr "Qt 平台："
 
-#: gui/main/settings/general_settings_page.py:188
+#: gui/main/settings/general_settings_page.py:186
 msgid ""
 "<b>Qt Platform</b><br><br>Select the Qt platform backend for window "
 "rendering.<br><br><b>Options:</b><br>• <b>auto</b>: Let Qt automatically "
@@ -2969,30 +2995,30 @@ msgstr ""
 "合成器必需）。<br><br><b>注意：</b><br>• 更改需要完全重启应用。<br>• 混合系统上 'auto' 通常效果最好。<br>•"
 " 如遇显示问题，请尝试在 xcb 和 wayland 之间切换。<br><br><i>默认：auto</i>"
 
-#: gui/main/settings/general_settings_page.py:203
+#: gui/main/settings/general_settings_page.py:201
 msgid "Language:"
 msgstr "语言："
 
-#: gui/main/settings/general_settings_page.py:206
+#: gui/main/settings/general_settings_page.py:204
 msgid "System default"
 msgstr "跟随系统"
 
-#: gui/main/settings/general_settings_page.py:211
+#: gui/main/settings/general_settings_page.py:209
 msgid ""
 "<b>Language</b><br><br>Select the language used for the application "
 "interface.<br>'System default' follows your operating system "
 "locale.<br><br><i>Changes take effect on application restart.</i>"
 msgstr "<b>语言</b><br><br>选择应用界面使用的语言。<br>'跟随系统'将遵循您的操作系统区域设置。<br><br><i>更改在应用重启后生效。</i>"
 
-#: gui/main/settings/general_settings_page.py:222
+#: gui/main/settings/general_settings_page.py:220
 msgid "DayZ Launch Options"
 msgstr "DayZ 启动选项"
 
-#: gui/main/settings/general_settings_page.py:225
+#: gui/main/settings/general_settings_page.py:223
 msgid "Disable Steam Launcher (-nolauncher)"
 msgstr "禁用 Steam 启动器（-nolauncher）"
 
-#: gui/main/settings/general_settings_page.py:229
+#: gui/main/settings/general_settings_page.py:227
 msgid ""
 "<b>Disable Steam Launcher (-nolauncher)</b><br><br>Skips the official "
 "DayZQt and starts the game directly.<br>This is recommended for a faster "
@@ -3003,22 +3029,22 @@ msgstr ""
 "<b>禁用 Steam 启动器（-nolauncher）</b><br><br>跳过官方 DayZQt "
 "启动器，直接启动游戏。<br>推荐启用以获得更快的启动速度，并避免与此启动器的潜在冲突。<br><br><i>仅当您需要在游戏启动前使用官方启动器的功能时才取消勾选。</i>"
 
-#: gui/main/settings/general_settings_page.py:237
+#: gui/main/settings/general_settings_page.py:235
 msgid "Skip Splash Screen (-nosplash)"
 msgstr "跳过闪屏（-nosplash）"
 
-#: gui/main/settings/general_settings_page.py:241
+#: gui/main/settings/general_settings_page.py:239
 msgid ""
 "<b>Skip Splash Screen (-nosplash)</b><br><br>Skips the introductory "
 "splash screens when the game loads.<br>This helps you get to the main "
 "menu faster.<br><br><i>A purely cosmetic change for quicker startup.</i>"
 msgstr "<b>跳过闪屏（-nosplash）</b><br><br>跳过游戏加载时的开场闪屏。<br>帮助您更快进入主菜单。<br><br><i>纯粹的外观更改，可加快启动。</i>"
 
-#: gui/main/settings/general_settings_page.py:249
+#: gui/main/settings/general_settings_page.py:247
 msgid "Skip Intro Videos (-skipintro)"
 msgstr "跳过开场动画（-skipintro）"
 
-#: gui/main/settings/general_settings_page.py:253
+#: gui/main/settings/general_settings_page.py:251
 msgid ""
 "<b>Skip Intro Videos (-skipintro)</b><br><br>Skips the cinematic intro "
 "videos at the start of the game.<br>This significantly speeds up the time"
@@ -3026,11 +3052,11 @@ msgid ""
 "launch the game frequently.</i>"
 msgstr "<b>跳过开场动画（-skipintro）</b><br><br>跳过游戏开始时的电影式开场动画。<br>可显著缩短进入主菜单的时间。<br><br><i>推荐经常启动游戏的玩家使用。</i>"
 
-#: gui/main/settings/general_settings_page.py:262
+#: gui/main/settings/general_settings_page.py:260
 msgid "Auto-connect when launch preparation completes"
 msgstr "启动准备完成后自动连接"
 
-#: gui/main/settings/general_settings_page.py:267
+#: gui/main/settings/general_settings_page.py:265
 msgid ""
 "<b>Auto-Connect When Ready</b><br><br>Automatically launches the game and"
 " connects to the selected server as soon as the launch preparation "
@@ -3043,15 +3069,15 @@ msgstr ""
 "启用后，点击'🎮 Play DayZ'将一步完成所有操作。<br>• 禁用后，您需要查看启动计划并自行点击'🚀 Connect to "
 "Server'。<br><br><i>默认：禁用</i>"
 
-#: gui/main/settings/general_settings_page.py:282
+#: gui/main/settings/general_settings_page.py:280
 msgid "Game Performance"
 msgstr "游戏性能"
 
-#: gui/main/settings/general_settings_page.py:289
+#: gui/main/settings/general_settings_page.py:287
 msgid "Auto"
 msgstr "自动"
 
-#: gui/main/settings/general_settings_page.py:292
+#: gui/main/settings/general_settings_page.py:290
 msgid ""
 "<b>CPU Core Count (-cpuCount)</b><br><br>Specifies the number of CPU "
 "cores the game should use.<br>Set to 'Auto' to let the game decide, which"
@@ -3063,11 +3089,11 @@ msgstr ""
 "让游戏自行决定，通常效果最好。<br><br><b>何时更改：</b><br>• 如果遇到卡顿，请尝试设为 CPU 的物理核心数（例如 6 或 "
 "8）。<br>• 不要计算超线程/虚拟核心。"
 
-#: gui/main/settings/general_settings_page.py:300
+#: gui/main/settings/general_settings_page.py:298
 msgid "CPU Core Count:"
 msgstr "CPU 核心数："
 
-#: gui/main/settings/general_settings_page.py:307
+#: gui/main/settings/general_settings_page.py:305
 msgid ""
 "<b>Extension Threads (-exThreads)</b><br><br>Configures threading for "
 "game data loading (files, textures, geometry).<br>The value is a bitmask,"
@@ -3083,15 +3109,15 @@ msgstr ""
 "7？</b><br>它启用三个专用加载线程（1+2+4），这是游戏引擎设计上能有效利用的最大数量。<br>使用更多线程不会提升性能，甚至可能引发问题。<br><br><i>强烈建议保持为"
 " 7。</i>"
 
-#: gui/main/settings/general_settings_page.py:316
+#: gui/main/settings/general_settings_page.py:314
 msgid "Extension Threads:"
 msgstr "扩展线程："
 
-#: gui/main/settings/general_settings_page.py:324
+#: gui/main/settings/general_settings_page.py:322
 msgid "System Memory Allocator (-malloc=system)"
 msgstr "系统内存分配器（-malloc=system）"
 
-#: gui/main/settings/general_settings_page.py:329
+#: gui/main/settings/general_settings_page.py:327
 msgid ""
 "<b>System Memory Allocator (-malloc=system)</b><br><br>Forces the game to"
 " use the operating system's default memory allocator instead of its "
@@ -3104,11 +3130,11 @@ msgstr ""
 " 如果遇到与内存相关的频繁崩溃，可尝试启用。<br>• "
 "在某些系统配置下有时能提高稳定性。<br><br><i>除非在排查崩溃问题，否则请保持禁用。</i>"
 
-#: gui/main/settings/general_settings_page.py:339
+#: gui/main/settings/general_settings_page.py:337
 msgid "Windows XP Compatibility (-winxp)"
 msgstr "Windows XP 兼容模式（-winxp）"
 
-#: gui/main/settings/general_settings_page.py:343
+#: gui/main/settings/general_settings_page.py:341
 msgid ""
 "<b>Windows XP Compatibility (-winxp)</b><br><br>This is a legacy option "
 "and should not be used on modern systems.<br>It can cause more problems "
@@ -3118,11 +3144,11 @@ msgstr ""
 "<b>Windows XP "
 "兼容模式（-winxp）</b><br><br>这是一个遗留选项，不应用于现代系统。<br>它造成的问题可能多于解决的问题。<br><br><i>仅在非常老旧的硬件上作为最后手段考虑。</i>"
 
-#: gui/main/settings/general_settings_page.py:354
+#: gui/main/settings/general_settings_page.py:352
 msgid "Disable Game Logs (-nologs)"
 msgstr "禁用游戏日志（-nologs）"
 
-#: gui/main/settings/general_settings_page.py:358
+#: gui/main/settings/general_settings_page.py:356
 msgid ""
 "<b>Disable Game Logs (-nologs)</b><br><br>Prevents the game from writing "
 "log files to your disk during gameplay.<br>This can provide a minor "
@@ -3133,11 +3159,11 @@ msgstr ""
 "<b>禁用游戏日志（-nologs）</b><br><br>阻止游戏在游玩期间向磁盘写入日志文件。<br>通过减少磁盘 I/O "
 "可带来轻微的性能提升。<br><br><b>注意：</b><br>禁用日志会使崩溃或其他问题的诊断困难得多。<br>此启动器的日志不受影响。"
 
-#: gui/main/settings/general_settings_page.py:370
+#: gui/main/settings/general_settings_page.py:368
 msgid "Clean DayZ logs on launch (AppData\\Local\\DayZ)"
 msgstr "启动时清理 DayZ 日志（AppData\\Local\\DayZ）"
 
-#: gui/main/settings/general_settings_page.py:375
+#: gui/main/settings/general_settings_page.py:373
 msgid ""
 "<b>Clean DayZ Logs on Launch</b><br><br>Automatically deletes DayZ client"
 " log files (*.rpt, *.mdmp, *.log) from the DayZ logs folder before the "
@@ -3153,15 +3179,15 @@ msgstr ""
 " Windows 上目标为 %LOCALAPPDATA%\\DayZ。<br>• Linux（Proton）上目标为游戏的 Proton "
 "前缀（compatdata/221100/.../steamuser/AppData/Local/DayZ）。<br><i>默认：禁用</i>"
 
-#: gui/main/settings/general_settings_page.py:389
+#: gui/main/settings/general_settings_page.py:387
 msgid "Additional launch parameters:"
 msgstr "其他启动参数："
 
-#: gui/main/settings/general_settings_page.py:392
+#: gui/main/settings/general_settings_page.py:390
 msgid "e.g., -maxMem=8192 -maxVRAM=4096"
 msgstr "例如 -maxMem=8192 -maxVRAM=4096"
 
-#: gui/main/settings/general_settings_page.py:395
+#: gui/main/settings/general_settings_page.py:393
 msgid ""
 "<b>Additional Launch Parameters</b><br><br>Enter any other command-line "
 "parameters to pass to the DayZ executable.<br>Use this for advanced "
@@ -3178,20 +3204,20 @@ msgstr ""
 "4GB）<br>• <b>-hugepages</b>（在 Linux "
 "上可能提升性能）<br><br><i>参数之间用空格分隔。请勿添加上方复选框已管理的参数。</i>"
 
-#: gui/main/settings/general_settings_page.py:682
+#: gui/main/settings/general_settings_page.py:684
 msgid "Player name must be 32 characters or less"
 msgstr "玩家名称不能超过 32 个字符"
 
-#: gui/main/settings/general_settings_page.py:687
+#: gui/main/settings/general_settings_page.py:689
 msgid "Additional launch parameters must be 256 characters or less"
 msgstr "其他启动参数不能超过 256 个字符"
 
-#: gui/main/settings/general_settings_page.py:711
+#: gui/main/settings/general_settings_page.py:713
 #, python-brace-format
 msgid "Launch parameters contain potentially dangerous characters: {}"
 msgstr "启动参数包含潜在危险字符：{}"
 
-#: gui/main/settings/geolocation_settings_page.py:90
+#: gui/main/settings/geolocation_settings_page.py:91
 msgid ""
 "Configure geolocation settings to enhance server browsing experience.\n"
 "Enable location-based features and customize distance calculations."
@@ -3199,15 +3225,15 @@ msgstr ""
 "配置地理定位设置以增强服务器浏览体验。\n"
 "启用基于位置的功能并自定义距离计算。"
 
-#: gui/main/settings/geolocation_settings_page.py:97
+#: gui/main/settings/geolocation_settings_page.py:98
 msgid "Your Location"
 msgstr "您的位置"
 
-#: gui/main/settings/geolocation_settings_page.py:102
+#: gui/main/settings/geolocation_settings_page.py:103
 msgid "e.g., 48.8566"
 msgstr "例如 48.8566"
 
-#: gui/main/settings/geolocation_settings_page.py:105
+#: gui/main/settings/geolocation_settings_page.py:106
 msgid ""
 "<b>Your Latitude</b><br><br>Your geographic latitude in decimal "
 "degrees.<br>This is used to calculate and display the distance to each "
@@ -3220,15 +3246,15 @@ msgstr ""
 " <a href='https://www.latlong.net/'>latlong.net</a> "
 "等在线服务。<br><br><i>示例：48.8566（巴黎）</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:113
+#: gui/main/settings/geolocation_settings_page.py:114
 msgid "Your Latitude:"
 msgstr "您的纬度："
 
-#: gui/main/settings/geolocation_settings_page.py:116
+#: gui/main/settings/geolocation_settings_page.py:117
 msgid "e.g., 2.3522"
 msgstr "例如 2.3522"
 
-#: gui/main/settings/geolocation_settings_page.py:119
+#: gui/main/settings/geolocation_settings_page.py:120
 msgid ""
 "<b>Your Longitude</b><br><br>Your geographic longitude in decimal "
 "degrees.<br>This is used to calculate and display the distance to each "
@@ -3241,19 +3267,19 @@ msgstr ""
 " <a href='https://www.latlong.net/'>latlong.net</a> "
 "等在线服务。<br><br><i>示例：2.3522（巴黎）</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:127
+#: gui/main/settings/geolocation_settings_page.py:128
 msgid "Your Longitude:"
 msgstr "您的经度："
 
-#: gui/main/settings/geolocation_settings_page.py:134
+#: gui/main/settings/geolocation_settings_page.py:135
 msgid "GeoIP Services"
 msgstr "GeoIP 服务"
 
-#: gui/main/settings/geolocation_settings_page.py:139
+#: gui/main/settings/geolocation_settings_page.py:140
 msgid "Use Online Geolocation (ip-api.com)"
 msgstr "使用在线地理定位（ip-api.com）"
 
-#: gui/main/settings/geolocation_settings_page.py:144
+#: gui/main/settings/geolocation_settings_page.py:145
 msgid ""
 "<b>Use Online Geolocation (ip-api.com)</b><br><br>Use ip-api.com for "
 "online geolocation lookup:<br><br><b>Benefits:</b><br>• <b>High "
@@ -3271,7 +3297,7 @@ msgstr ""
 "<b>需要联网</b>——离线不可用<br>• <b>较慢</b>——每次查询有网络延迟<br>• <b>有速率限制</b>——每分钟 45 "
 "次请求（免费层）<br>• <b>隐私顾虑</b>——IP 数据发送给第三方<br><br><i>启用后，本地地理定位选项将被禁用。</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:163
+#: gui/main/settings/geolocation_settings_page.py:164
 msgid ""
 "Online geolocation powered by <a href='https://ip-api.com'>ip-"
 "api.com</a>. Data provided by <a "
@@ -3280,13 +3306,13 @@ msgstr ""
 "在线地理定位由 <a href='https://ip-api.com'>ip-api.com</a> 提供支持。数据由 <a "
 "href='https://www.maxmind.com'>MaxMind</a>（GeoLite2）提供。"
 
-#: gui/main/settings/geolocation_settings_page.py:187
+#: gui/main/settings/geolocation_settings_page.py:188
 msgid "Use Local Geolocation (DB-IP Country Lite)"
 msgstr "使用本地地理定位（DB-IP Country Lite）"
 
-#: gui/main/settings/geolocation_settings_page.py:193
-#: gui/main/settings/geolocation_settings_page.py:502
-#: gui/main/settings/geolocation_settings_page.py:575
+#: gui/main/settings/geolocation_settings_page.py:194
+#: gui/main/settings/geolocation_settings_page.py:509
+#: gui/main/settings/geolocation_settings_page.py:582
 #, python-format
 msgid ""
 "<b>Use Local Geolocation (DB-IP Country Lite)</b><br><br>Fast offline "
@@ -3313,7 +3339,7 @@ msgstr ""
 "Lite<br><br><b>性能：</b><br>• 每个 IP 总处理时间：<1ms<br>• 15,000 台服务器约 10 "
 "秒处理完<br>• 内存高效：SQLite 缓存 + 预编译网络<br><br><i>如遇问题或不需要地理定位，可禁用此选项。</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:217
+#: gui/main/settings/geolocation_settings_page.py:218
 msgid ""
 "DB-IP database licensed under <a "
 "href='http://creativecommons.org/licenses/by/4.0/'>Creative Commons "
@@ -3323,14 +3349,14 @@ msgstr ""
 "DB-IP 数据库采用 <a href='http://creativecommons.org/licenses/by/4.0/'>知识共享署名 "
 "4.0</a> 许可。数据由 <a href='https://db-ip.com'>DB-IP</a> 提供。"
 
-#: gui/main/settings/geolocation_settings_page.py:242
+#: gui/main/settings/geolocation_settings_page.py:243
 msgid "Use Offline Geolocation Cache"
 msgstr "使用离线地理定位缓存"
 
-#: gui/main/settings/geolocation_settings_page.py:246
-#: gui/main/settings/geolocation_settings_page.py:558
-#: gui/main/settings/geolocation_settings_page.py:650
-#: gui/main/settings/geolocation_settings_page.py:667
+#: gui/main/settings/geolocation_settings_page.py:247
+#: gui/main/settings/geolocation_settings_page.py:565
+#: gui/main/settings/geolocation_settings_page.py:657
+#: gui/main/settings/geolocation_settings_page.py:674
 msgid ""
 "<b>Use Offline Geolocation Cache</b><br><br>Stores server IP-to-country "
 "mappings locally to improve performance and reduce API calls.<br>This "
@@ -3347,25 +3373,25 @@ msgstr ""
 "缓存填充后服务器列表加载更快<br>• 减少对在线服务的网络请求<br>• "
 "对之前见过的服务器具备离线能力<br><br><b>存储：</b><br>缓存文件位置：~/.cache/dayzqt/geo_cache.db<br><br><i>无论使用哪种地理定位方式（在线或本地），都会使用此缓存。</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:332
+#: gui/main/settings/geolocation_settings_page.py:339
 msgid "Invalid Coordinates"
 msgstr "坐标无效"
 
-#: gui/main/settings/geolocation_settings_page.py:416
+#: gui/main/settings/geolocation_settings_page.py:423
 msgid "Coordinates must be numeric values."
 msgstr "坐标必须为数值。"
 
-#: gui/main/settings/geolocation_settings_page.py:421
+#: gui/main/settings/geolocation_settings_page.py:428
 #, python-brace-format
 msgid "Latitude {} is invalid. Must be between -90 and 90."
 msgstr "纬度 {} 无效。必须在 -90 到 90 之间。"
 
-#: gui/main/settings/geolocation_settings_page.py:427
+#: gui/main/settings/geolocation_settings_page.py:434
 #, python-brace-format
 msgid "Longitude {} is invalid. Must be between -180 and 180."
 msgstr "经度 {} 无效。必须在 -180 到 180 之间。"
 
-#: gui/main/settings/geolocation_settings_page.py:484
+#: gui/main/settings/geolocation_settings_page.py:491
 msgid ""
 "<b>Use Local Geolocation (DB-IP Country Lite)</b><br><br><b>Disabled:</b>"
 " BattleMetrics API provides its own server geolocation "
@@ -3375,7 +3401,7 @@ msgstr ""
 "<b>使用本地地理定位（DB-IP Country Lite）</b><br><br><b>已禁用：</b>BattleMetrics API "
 "提供自己的服务器地理定位数据。<br><br><i>使用 BattleMetrics API 作为服务器源时无需此选项。</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:492
+#: gui/main/settings/geolocation_settings_page.py:499
 msgid ""
 "<b>Use Online Geolocation (ip-api.com)</b><br><br><b>Disabled:</b> "
 "BattleMetrics API provides its own server geolocation "
@@ -3385,8 +3411,8 @@ msgstr ""
 "<b>使用在线地理定位（ip-api.com）</b><br><br><b>已禁用：</b>BattleMetrics API "
 "提供自己的服务器地理定位数据。<br><br><i>使用 BattleMetrics API 作为服务器源时无需此选项。</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:525
-#: gui/main/settings/geolocation_settings_page.py:617
+#: gui/main/settings/geolocation_settings_page.py:532
+#: gui/main/settings/geolocation_settings_page.py:624
 msgid ""
 "<b>Use Online Geolocation (ip-api.com)</b><br><br>Use ip-api.com for "
 "online geolocation lookup:<br><br><b>Benefits:</b><br>• <b>High "
@@ -3405,7 +3431,7 @@ msgstr ""
 "<b>有速率限制</b>——每分钟 15 次请求，每次 100 个 IP<br>• <b>隐私顾虑</b>——IP "
 "数据发送给第三方<br><br><i>启用后，本地地理定位选项将被禁用。</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:549
+#: gui/main/settings/geolocation_settings_page.py:556
 msgid ""
 "<b>Use Local Geolocation (DB-IP Country Lite)</b><br><br><b>Disabled:</b>"
 " Online Geolocation (ip-api.com) is enabled.<br><br><i>Disable 'Use "
@@ -3414,7 +3440,7 @@ msgstr ""
 "<b>使用本地地理定位（DB-IP Country Lite）</b><br><br><b>已禁用：</b>在线地理定位（ip-"
 "api.com）已启用。<br><br><i>禁用“使用在线地理定位（ip-api.com）”以使用本地地理定位。</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:607
+#: gui/main/settings/geolocation_settings_page.py:614
 msgid ""
 "<b>Use Online Geolocation (ip-api.com)</b><br><br><b>Disabled:</b> Local "
 "Geolocation is enabled.<br><br><i>Disable 'Use Local Geolocation' to use "
@@ -3423,7 +3449,7 @@ msgstr ""
 "<b>使用在线地理定位（ip-"
 "api.com）</b><br><br><b>已禁用：</b>本地地理定位已启用。<br><br><i>禁用“使用本地地理定位”以使用在线地理定位。</i>"
 
-#: gui/main/settings/mod_settings_page.py:88
+#: gui/main/settings/mod_settings_page.py:90
 msgid ""
 "Configure mod management preferences and cache options.\n"
 "Control update behavior and storage settings for workshop mods."
@@ -3431,15 +3457,15 @@ msgstr ""
 "配置模组管理首选项和缓存选项。\n"
 "控制 workshop 模组的更新行为和存储设置。"
 
-#: gui/main/settings/mod_settings_page.py:95
+#: gui/main/settings/mod_settings_page.py:97
 msgid "Mod Data Caching"
 msgstr "模组数据缓存"
 
-#: gui/main/settings/mod_settings_page.py:99
+#: gui/main/settings/mod_settings_page.py:101
 msgid "Enable Mod Details Cache"
 msgstr "启用模组详情缓存"
 
-#: gui/main/settings/mod_settings_page.py:103
+#: gui/main/settings/mod_settings_page.py:105
 msgid ""
 "<b>Enable Mod Details Cache</b><br><br>Stores mod information (name, "
 "author, etc.) from the Steam Workshop locally.<br>This significantly "
@@ -3453,23 +3479,23 @@ msgstr ""
 "的请求数。<br><br><b>优点：</b><br>• 模组列表加载更快。<br>• 降低触发 Steam API "
 "速率限制的概率。<br><br><i>强烈建议保持启用以获得最佳体验。</i>"
 
-#: gui/main/settings/mod_settings_page.py:115
+#: gui/main/settings/mod_settings_page.py:117
 msgid "Cache Time-to-Live (TTL):"
 msgstr "缓存生存时间（TTL）："
 
-#: gui/main/settings/mod_settings_page.py:122
+#: gui/main/settings/mod_settings_page.py:124
 msgid "1 hour - Faster updates, more API calls"
 msgstr "1 小时——更新更快，API 调用更多"
 
-#: gui/main/settings/mod_settings_page.py:123
+#: gui/main/settings/mod_settings_page.py:125
 msgid "2 hours - Balanced performance (default)"
 msgstr "2 小时——性能均衡（默认）"
 
-#: gui/main/settings/mod_settings_page.py:124
+#: gui/main/settings/mod_settings_page.py:126
 msgid "6 hours - Maximum performance, less updates"
 msgstr "6 小时——性能最佳，更新更少"
 
-#: gui/main/settings/mod_settings_page.py:129
+#: gui/main/settings/mod_settings_page.py:131
 msgid ""
 "<b>Cache Time-to-Live (TTL)</b><br><br>How long mod details are stored "
 "before being automatically refreshed.<br><br><b>Options:</b><br>• <b>1 "
@@ -3484,11 +3510,11 @@ msgstr ""
 "小时：</b>适合正在制作模组、需要频繁更新的情况。<br>• <b>2 小时：</b>性能与数据新鲜度的良好平衡（推荐）。<br>• <b>6 "
 "小时：</b>使用稳定模组组合时性能最佳。<br><br>⚠️ 在模组管理器中使用“更新所需模组”始终会获取最新数据，忽略缓存。"
 
-#: gui/main/settings/mod_settings_page.py:143
+#: gui/main/settings/mod_settings_page.py:145
 msgid "Advanced Settings"
 msgstr "高级设置"
 
-#: gui/main/settings/mod_settings_page.py:149
+#: gui/main/settings/mod_settings_page.py:151
 msgid ""
 "⚠️ These settings are for advanced users only.\n"
 "Changing them may affect mod compatibility."
@@ -3496,11 +3522,11 @@ msgstr ""
 "⚠️ 这些设置仅供高级用户使用。\n"
 "更改它们可能影响模组兼容性。"
 
-#: gui/main/settings/mod_settings_page.py:166
+#: gui/main/settings/mod_settings_page.py:168
 msgid "Enable custom Game AppID (experimental)"
 msgstr "启用自定义游戏 AppID（实验性）"
 
-#: gui/main/settings/mod_settings_page.py:176
+#: gui/main/settings/mod_settings_page.py:178
 msgid ""
 "<b>Enable custom Game AppID (experimental)</b><br><br>When enabled, the "
 "Game AppID field above can be edited to target another Steam game that "
@@ -3518,29 +3544,29 @@ msgstr ""
 "Workshop 模组下载/订阅层使用 AppID；地图、A2S <i>dayzquery</i> 服务器查询、DayZ 专用启动标志和 DayZ"
 " 日志路径仍为 DayZ 专用，无法用于其他游戏。<br>启用或更改 AppID 后建议重启。"
 
-#: gui/main/settings/mod_settings_page.py:192
+#: gui/main/settings/mod_settings_page.py:194
 msgid "Game AppID:"
 msgstr "游戏 AppID："
 
-#: gui/main/settings/network_settings_page.py:70
+#: gui/main/settings/network_settings_page.py:69
 msgid ""
 "Configure network-related settings for server browsing and server source "
 "selection."
 msgstr "配置与服务器浏览和服务器源选择相关的网络设置。"
 
-#: gui/main/settings/network_settings_page.py:77
+#: gui/main/settings/network_settings_page.py:76
 msgid "Server Source Selection"
 msgstr "服务器源选择"
 
-#: gui/main/settings/network_settings_page.py:85
+#: gui/main/settings/network_settings_page.py:84
 msgid "Steam API"
 msgstr "Steam API"
 
-#: gui/main/settings/network_settings_page.py:86
+#: gui/main/settings/network_settings_page.py:85
 msgid "DayZ SALauncher"
 msgstr "DayZ SALauncher"
 
-#: gui/main/settings/network_settings_page.py:90
+#: gui/main/settings/network_settings_page.py:89
 msgid ""
 "<b>Server Source</b><br><br>Select the server source to use:<br><br>• "
 "<b>Steam API:</b> Direct Steam server list (recommended)<br>• <b>DayZ "
@@ -3552,11 +3578,11 @@ msgstr ""
 "服务器列表（推荐）<br>• <b>DayZ SALauncher：</b>官方启动器服务器<br>• <b>BattleMetrics "
 "API：</b>带详细统计的社区服务器浏览器<br><br><i>大多数用户推荐使用 Steam API。</i>"
 
-#: gui/main/settings/network_settings_page.py:98
+#: gui/main/settings/network_settings_page.py:97
 msgid "Server Source:"
 msgstr "服务器源："
 
-#: gui/main/settings/network_settings_page.py:106
+#: gui/main/settings/network_settings_page.py:105
 msgid ""
 "<b>Server Page Size</b><br><br>The number of servers to fetch in a single"
 " request from the API.<br>A smaller page loads faster initially but "
@@ -3568,11 +3594,11 @@ msgstr ""
 "单次请求获取的服务器数量。<br>较小的页面初始加载更快，但浏览所有服务器需要更多请求。<br>较大的页面减少请求数，但每页等待时间增加。<br><br><i>API"
 " 限制：每页 200。默认：50 以获得快速首次加载。</i>"
 
-#: gui/main/settings/network_settings_page.py:113
+#: gui/main/settings/network_settings_page.py:112
 msgid "Server Page Size:"
 msgstr "服务器每页数量："
 
-#: gui/main/settings/network_settings_page.py:121
+#: gui/main/settings/network_settings_page.py:120
 msgid ""
 "<b>Max Pages to Fetch</b><br><br>Limit the number of pages to fetch from "
 "the server source.<br>Increasing this allows loading more servers but "
@@ -3582,15 +3608,15 @@ msgstr ""
 "<b>最大获取页数</b><br><br>限制从服务器源获取的页数。<br>增加此值可加载更多服务器，但耗时更长。<br><br><i>默认：200（约"
 " 20,000 台服务器）。如果加载太慢请减小。</i>"
 
-#: gui/main/settings/network_settings_page.py:127
+#: gui/main/settings/network_settings_page.py:126
 msgid "Max Pages Limit:"
 msgstr "最大页数限制："
 
-#: gui/main/settings/network_settings_page.py:130
+#: gui/main/settings/network_settings_page.py:129
 msgid "A2S Query Options"
 msgstr "A2S 查询选项"
 
-#: gui/main/settings/network_settings_page.py:138
+#: gui/main/settings/network_settings_page.py:137
 msgid ""
 "<b>A2S Max Retries</b><br><br>Number of retry attempts for A2S server "
 "queries.<br>Lower values reduce waiting time for unresponsive "
@@ -3599,11 +3625,11 @@ msgstr ""
 "<b>A2S 最大重试次数</b><br><br>A2S "
 "服务器查询的重试次数。<br>较小的值可减少对无响应服务器的等待时间。<br><br><i>默认：1。范围：1-4。</i>"
 
-#: gui/main/settings/network_settings_page.py:144
+#: gui/main/settings/network_settings_page.py:143
 msgid "Max Retries:"
 msgstr "最大重试次数："
 
-#: gui/main/settings/network_settings_page.py:152
+#: gui/main/settings/network_settings_page.py:151
 #, python-brace-format
 msgid ""
 "<b>A2S Query Timeout</b><br><br>Timeout in seconds for A2S server "
@@ -3613,19 +3639,19 @@ msgstr ""
 "<b>A2S 查询超时</b><br><br>A2S "
 "服务器查询的超时时间（秒）。<br>连接较慢时调大，快速检测失败时调小。<br><br><i>默认：{}s。范围：1-30s。</i>"
 
-#: gui/main/settings/network_settings_page.py:158
+#: gui/main/settings/network_settings_page.py:157
 msgid "Query Timeout:"
 msgstr "查询超时："
 
-#: gui/main/settings/network_settings_page.py:164
+#: gui/main/settings/network_settings_page.py:162
 msgid "Steam API Options"
 msgstr "Steam API 选项"
 
-#: gui/main/settings/network_settings_page.py:167
+#: gui/main/settings/network_settings_page.py:165
 msgid "Exclude Empty Servers"
 msgstr "排除空服务器"
 
-#: gui/main/settings/network_settings_page.py:170
+#: gui/main/settings/network_settings_page.py:168
 msgid ""
 "If checked, servers with 0 players will not be fetched from Steam.\n"
 "Uncheck to see all servers, including empty ones."
@@ -3633,21 +3659,21 @@ msgstr ""
 "如果勾选，将不会从 Steam 获取 0 玩家服务器。\n"
 "取消勾选可查看所有服务器，包括空服务器。"
 
-#: gui/main/settings/network_settings_page.py:176
+#: gui/main/settings/network_settings_page.py:174
 msgid "Secure (VAC) Only"
 msgstr "仅安全（VAC）服务器"
 
-#: gui/main/settings/network_settings_page.py:179
+#: gui/main/settings/network_settings_page.py:177
 msgid ""
 "If checked, only servers protected by Valve Anti-Cheat (VAC) will be "
 "fetched."
 msgstr "如果勾选，将只获取受 Valve Anti-Cheat（VAC）保护的服务器。"
 
-#: gui/main/settings/network_settings_page.py:188
+#: gui/main/settings/network_settings_page.py:186
 msgid "BattleMetrics API Options"
 msgstr "BattleMetrics API 选项"
 
-#: gui/main/settings/network_settings_page.py:199
+#: gui/main/settings/network_settings_page.py:197
 msgid ""
 "<b>BattleMetrics Max Servers</b><br><br>Limit the number of servers to "
 "fetch from BattleMetrics for enrichment.<br>Higher values provide more "
@@ -3657,80 +3683,80 @@ msgstr ""
 "<b>BattleMetrics 最大服务器数</b><br><br>限制从 BattleMetrics "
 "获取用于补充信息的服务器数量。<br>较大的值为更多服务器提供更详细信息（排名、国家），但会增加加载时间。<br><br><i>默认：1000。</i>"
 
-#: gui/main/settings/network_settings_page.py:206
+#: gui/main/settings/network_settings_page.py:204
 msgid "Max Servers to Fetch:"
 msgstr "最大获取服务器数："
 
-#: gui/main/settings/network_settings_page.py:209
+#: gui/main/settings/network_settings_page.py:207
 msgid "Exclude Offline Servers"
 msgstr "排除离线服务器"
 
-#: gui/main/settings/network_settings_page.py:211
+#: gui/main/settings/network_settings_page.py:209
 msgid "If checked, offline servers will be filtered out by BattleMetrics."
 msgstr "如果勾选，离线服务器将被 BattleMetrics 过滤掉。"
 
-#: gui/main/settings/network_settings_page.py:216
+#: gui/main/settings/network_settings_page.py:214
 msgid "Rank (Default)"
 msgstr "排名（默认）"
 
-#: gui/main/settings/network_settings_page.py:217
+#: gui/main/settings/network_settings_page.py:215
 #: gui/server_browser/server_filters_widget.py:218
 msgid "Player Count"
 msgstr "玩家数量"
 
-#: gui/main/settings/network_settings_page.py:219
+#: gui/main/settings/network_settings_page.py:217
 msgid "Choose how BattleMetrics should sort the results."
 msgstr "选择 BattleMetrics 排序结果的方式。"
 
-#: gui/main/settings/network_settings_page.py:221
+#: gui/main/settings/network_settings_page.py:219
 msgid "Sort By:"
 msgstr "排序方式："
 
-#: gui/main/settings/network_settings_page.py:224
+#: gui/main/settings/network_settings_page.py:222
 msgid "Anywhere (Default)"
 msgstr "任意地区（默认）"
 
-#: gui/main/settings/network_settings_page.py:225
+#: gui/main/settings/network_settings_page.py:223
 msgid "Europe"
 msgstr "欧洲"
 
-#: gui/main/settings/network_settings_page.py:226
+#: gui/main/settings/network_settings_page.py:224
 msgid "North America"
 msgstr "北美"
 
-#: gui/main/settings/network_settings_page.py:227
+#: gui/main/settings/network_settings_page.py:225
 msgid "South America"
 msgstr "南美"
 
-#: gui/main/settings/network_settings_page.py:228
+#: gui/main/settings/network_settings_page.py:226
 msgid "Asia"
 msgstr "亚洲"
 
-#: gui/main/settings/network_settings_page.py:229
+#: gui/main/settings/network_settings_page.py:227
 msgid "Oceania"
 msgstr "大洋洲"
 
-#: gui/main/settings/network_settings_page.py:230
+#: gui/main/settings/network_settings_page.py:228
 msgid "Filter servers by region."
 msgstr "按地区筛选服务器。"
 
-#: gui/main/settings/network_settings_page.py:231
+#: gui/main/settings/network_settings_page.py:229
 msgid "Region Filter:"
 msgstr "地区筛选："
 
-#: gui/main/settings/steam_settings_page.py:83
+#: gui/main/settings/steam_settings_page.py:82
 msgid "Configure Steam integration and installation paths."
 msgstr "配置 Steam 集成和安装路径。"
 
-#: gui/main/settings/steam_settings_page.py:88
+#: gui/main/settings/steam_settings_page.py:87
 msgid "Steam Account"
 msgstr "Steam 账户"
 
-#: gui/main/settings/steam_settings_page.py:93
+#: gui/main/settings/steam_settings_page.py:92
 msgid "e.g., 76561198000000000"
 msgstr "例如 76561198000000000"
 
-#: gui/main/settings/steam_settings_page.py:96
+#: gui/main/settings/steam_settings_page.py:95
 msgid ""
 "<b>SteamID64</b><br><br>Your unique 17-digit Steam identifier.<br>This is"
 " required for features that use the Steam API, such as verifying game "
@@ -3746,15 +3772,15 @@ msgstr ""
 "href='https://steamid.io/'>steamid.io</a> 等工具中查找您的 "
 "SteamID64。<br><br><i>它应以 '7656119' 开头。</i>"
 
-#: gui/main/settings/steam_settings_page.py:106
+#: gui/main/settings/steam_settings_page.py:105
 msgid "Steam ID:"
 msgstr "Steam ID："
 
-#: gui/main/settings/steam_settings_page.py:110
+#: gui/main/settings/steam_settings_page.py:109
 msgid "Installation Paths"
 msgstr "安装路径"
 
-#: gui/main/settings/steam_settings_page.py:123
+#: gui/main/settings/steam_settings_page.py:122
 msgid ""
 "<b>Steam Directory</b><br><br>The main installation folder for your Steam"
 " client.<br>The launcher will attempt to auto-detect this, but you can "
@@ -3769,17 +3795,17 @@ msgstr ""
 "<b>Linux：</b>/home/<i>your_user</i>/.steam/steam<br><br><i>此路径用于查找您的游戏库和 "
 "Workshop 内容。</i>"
 
-#: gui/main/settings/steam_settings_page.py:134
-#: gui/main/settings/steam_settings_page.py:154
-#: gui/main/settings/steam_settings_page.py:175
+#: gui/main/settings/steam_settings_page.py:133
+#: gui/main/settings/steam_settings_page.py:153
+#: gui/main/settings/steam_settings_page.py:174
 msgid "Browse"
 msgstr "浏览"
 
-#: gui/main/settings/steam_settings_page.py:138
+#: gui/main/settings/steam_settings_page.py:137
 msgid "Steam Directory:"
 msgstr "Steam 目录："
 
-#: gui/main/settings/steam_settings_page.py:144
+#: gui/main/settings/steam_settings_page.py:143
 msgid ""
 "<b>Steamapps Directory</b><br><br>The folder where your games and "
 "workshop content are installed.<br>It's usually located inside your main "
@@ -3792,11 +3818,11 @@ msgstr ""
 "目录内。<br><br><b>何时手动设置：</b><br>仅当您将 `steamapps` "
 "文件夹移动到其他驱动器或自定义位置时才需设置此路径。<br><br><i>留空则让启动器根据 Steam 目录自动查找。</i>"
 
-#: gui/main/settings/steam_settings_page.py:158
+#: gui/main/settings/steam_settings_page.py:157
 msgid "Steamapps Directory:"
 msgstr "Steamapps 目录："
 
-#: gui/main/settings/steam_settings_page.py:165
+#: gui/main/settings/steam_settings_page.py:164
 msgid ""
 "<b>DayZ Game Directory</b><br><br>The specific installation folder for "
 "DayZ.<br>It's usually located in `steamapps/common/DayZ`.<br><br><b>When "
@@ -3808,19 +3834,19 @@ msgstr ""
 "`steamapps/common/DayZ`。<br><br><b>何时手动设置：</b><br>仅当您将 DayZ 安装在自定义 Steam "
 "库或非标准位置时才需设置此路径。<br><br><i>留空则让启动器自动查找。</i>"
 
-#: gui/main/settings/steam_settings_page.py:179
+#: gui/main/settings/steam_settings_page.py:178
 msgid "DayZ Game Directory:"
 msgstr "DayZ 游戏目录："
 
-#: gui/main/settings/steam_settings_page.py:183
+#: gui/main/settings/steam_settings_page.py:182
 msgid "Launch Behavior"
 msgstr "启动行为"
 
-#: gui/main/settings/steam_settings_page.py:187
+#: gui/main/settings/steam_settings_page.py:186
 msgid "Use Direct Launch (Bypass Steam Confirmation)"
 msgstr "使用直接启动（绕过 Steam 确认）"
 
-#: gui/main/settings/steam_settings_page.py:191
+#: gui/main/settings/steam_settings_page.py:190
 msgid ""
 "<b>Use Direct Launch</b><br><br>If enabled, the launcher will try to "
 "start DayZ by calling the Steam executable directly.<br>This usually "
@@ -3834,11 +3860,11 @@ msgstr ""
 "安全确认对话框（“允许游戏启动？”）。<br><br>如果禁用或失败，启动器将回退到标准 URL 方式（steam://run/），使用系统 "
 "URL 处理程序（如 Linux 上的 xdg-open），可能触发确认弹窗。<br><br><i>默认：启用</i>"
 
-#: gui/main/settings/steam_settings_page.py:201
+#: gui/main/settings/steam_settings_page.py:200
 msgid "Show Steam Output in DayZQt"
 msgstr "在 DayZQt 中显示 Steam 输出"
 
-#: gui/main/settings/steam_settings_page.py:205
+#: gui/main/settings/steam_settings_page.py:204
 msgid ""
 "<b>Show Steam Output in DayZQt</b><br><br>If enabled, Steam client logs "
 "will appear interleaved with DayZQt logs.<br>This is useful for debugging"
@@ -3848,36 +3874,36 @@ msgstr ""
 "<b>在 DayZQt 中显示 Steam 输出</b><br><br>启用后，Steam 客户端日志将与 DayZQt "
 "日志交错显示。<br>便于调试 Steam 相关问题。<br><br><i>默认：禁用（隐藏 Steam 输出）</i>"
 
-#: gui/main/settings/steam_settings_page.py:220
+#: gui/main/settings/steam_settings_page.py:219
 msgid "Select Steam Directory"
 msgstr "选择 Steam 目录"
 
-#: gui/main/settings/steam_settings_page.py:229
+#: gui/main/settings/steam_settings_page.py:228
 msgid "Select Steamapps Directory"
 msgstr "选择 Steamapps 目录"
 
-#: gui/main/settings/steam_settings_page.py:238
+#: gui/main/settings/steam_settings_page.py:237
 msgid "Select DayZ Game Directory"
 msgstr "选择 DayZ 游戏目录"
 
-#: gui/main/settings/steam_settings_page.py:427
+#: gui/main/settings/steam_settings_page.py:426
 msgid "Steam Directory"
 msgstr "Steam 目录"
 
-#: gui/main/settings/steam_settings_page.py:428
+#: gui/main/settings/steam_settings_page.py:427
 msgid "Steamapps Directory"
 msgstr "Steamapps 目录"
 
-#: gui/main/settings/steam_settings_page.py:429
+#: gui/main/settings/steam_settings_page.py:428
 msgid "DayZ Game Directory"
 msgstr "DayZ 游戏目录"
 
-#: gui/main/settings/steam_settings_page.py:452
+#: gui/main/settings/steam_settings_page.py:451
 #, python-brace-format
 msgid "{} contains invalid null bytes"
 msgstr "{} 包含无效的空字节"
 
-#: gui/main/settings/steam_settings_page.py:458
+#: gui/main/settings/steam_settings_page.py:457
 #, python-brace-format
 msgid "{} contains invalid path traversal sequences"
 msgstr "{} 包含无效的路径遍历序列"
@@ -4040,35 +4066,35 @@ msgstr ""
 "<b>PipeWire Quantum</b><br><br>缓冲区大小：{} 个采样 = 48kHz 下 "
 "{:.1f}ms<br><br><i>2 的幂值最稳定（256、512、1024、2048）。</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:131
+#: gui/main/settings/environment_settings_page/main.py:129
 msgid "Configure environment variables for audio, Steam, and system settings."
 msgstr "为音频、Steam 和系统设置配置环境变量。"
 
-#: gui/main/settings/environment_settings_page/main.py:142
+#: gui/main/settings/environment_settings_page/main.py:140
 msgid "Audio Settings"
 msgstr "音频设置"
 
-#: gui/main/settings/environment_settings_page/main.py:146
+#: gui/main/settings/environment_settings_page/main.py:144
 msgid "Default (System)"
 msgstr "默认（系统）"
 
-#: gui/main/settings/environment_settings_page/main.py:147
+#: gui/main/settings/environment_settings_page/main.py:145
 msgid "PulseAudio (Default)"
 msgstr "PulseAudio（默认）"
 
-#: gui/main/settings/environment_settings_page/main.py:148
+#: gui/main/settings/environment_settings_page/main.py:146
 msgid "ALSA (Low Latency)"
 msgstr "ALSA（低延迟）"
 
-#: gui/main/settings/environment_settings_page/main.py:149
+#: gui/main/settings/environment_settings_page/main.py:147
 msgid "PipeWire (Modern)"
 msgstr "PipeWire（现代）"
 
-#: gui/main/settings/environment_settings_page/main.py:150
+#: gui/main/settings/environment_settings_page/main.py:148
 msgid "Custom"
 msgstr "自定义"
 
-#: gui/main/settings/environment_settings_page/main.py:153
+#: gui/main/settings/environment_settings_page/main.py:151
 msgid ""
 "<b>Audio Preset</b><br><br>Select a preset to automatically configure "
 "audio environment variables.<br><br><b>Presets:</b><br>• <b>Default</b>: "
@@ -4093,15 +4119,15 @@ msgstr ""
 " winepulse → PulseAudio/PipeWire。只有 PULSE_LATENCY_MSEC 和 PipeWire "
 "守护进程设置有已验证的效果；按设备选择（AUDIODEV/PULSE_SINK）不受 Wine/Proton 支持。</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:173
+#: gui/main/settings/environment_settings_page/main.py:171
 msgid "Audio Preset:"
 msgstr "音频预设："
 
-#: gui/main/settings/environment_settings_page/main.py:176
+#: gui/main/settings/environment_settings_page/main.py:174
 msgid "Enable PulseAudio Latency"
 msgstr "启用 PulseAudio 延迟"
 
-#: gui/main/settings/environment_settings_page/main.py:179
+#: gui/main/settings/environment_settings_page/main.py:177
 msgid ""
 "<b>Enable PulseAudio Latency</b><br><br>If enabled, sets the "
 "PULSE_LATENCY_MSEC environment variable.<br>This can help reduce audio "
@@ -4113,7 +4139,7 @@ msgstr ""
 "环境变量。<br>可帮助减少音频爆音或提高稳定性。<br><b>已验证有效</b>：winepulse（Proton 下游戏的音频路径）是 "
 "libpulse 客户端并识别此变量。<br><br><i>仅在使用 PulseAudio 后端时适用。</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:194
+#: gui/main/settings/environment_settings_page/main.py:192
 msgid ""
 "<b>PulseAudio Latency</b><br><br>Sets the audio buffer latency in "
 "milliseconds (30-200).<br><br><b>Recommended:</b> 60ms for gaming "
@@ -4123,15 +4149,15 @@ msgstr ""
 "<b>PulseAudio 延迟</b><br><br>以毫秒为单位设置音频缓冲延迟（30-200）。<br><br><b>推荐：</b>60ms"
 " 用于游戏（稳定）<br><i>低于约 20ms 有缓冲区欠载和爆音风险。</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:210
+#: gui/main/settings/environment_settings_page/main.py:209
 msgid "PulseAudio Latency:"
 msgstr "PulseAudio 延迟："
 
-#: gui/main/settings/environment_settings_page/main.py:220
+#: gui/main/settings/environment_settings_page/main.py:219
 msgid "Enable PipeWire Ultra-Low Latency"
 msgstr "启用 PipeWire 超低延迟"
 
-#: gui/main/settings/environment_settings_page/main.py:224
+#: gui/main/settings/environment_settings_page/main.py:223
 msgid ""
 "<b>PipeWire Ultra-Low Latency</b><br><br>Applies 48kHz clock rate and the"
 " configured quantum (buffer size) to the <b>whole PipeWire daemon</b> — "
@@ -4145,7 +4171,7 @@ msgstr ""
 "DayZ——并在游戏退出时恢复先前的值。<br><b>注意：</b>如果 DayZQt 在游戏退出前被终止，PipeWire "
 "设置可能保持修改状态，直到手动重置。<br><br><i>仅在选择 PipeWire 后端时可用。</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:243
+#: gui/main/settings/environment_settings_page/main.py:242
 msgid ""
 "<b>PipeWire Quantum</b><br><br>Sets the audio buffer size in "
 "samples.<br><b>Latency = quantum / 48000 Hz</b><br>• 512 samples = "
@@ -4155,20 +4181,20 @@ msgstr ""
 "<b>PipeWire Quantum</b><br><br>以采样数设置音频缓冲区大小。<br><b>延迟 = quantum / 48000 "
 "Hz</b><br>• 512 采样 = 10.7ms<br>• 256 采样 = 5.3ms<br><br><i>2 的幂值最稳定。</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:257
+#: gui/main/settings/environment_settings_page/main.py:256
 msgid "PipeWire Quantum:"
 msgstr "PipeWire Quantum："
 
-#: gui/main/settings/environment_settings_page/main.py:272
+#: gui/main/settings/environment_settings_page/main.py:271
 msgid "Steam Options"
 msgstr "Steam 选项"
 
-#: gui/main/settings/environment_settings_page/main.py:278
+#: gui/main/settings/environment_settings_page/main.py:277
 #, python-format
 msgid "e.g., gamescope -f -w 1920 -h 1080 -- %command%"
 msgstr "例如 gamescope -f -w 1920 -h 1080 -- %command%"
 
-#: gui/main/settings/environment_settings_page/main.py:282
+#: gui/main/settings/environment_settings_page/main.py:281
 #, python-format
 msgid ""
 "<b>Launch Wrapper Command</b><br><br>Wraps the <b>game executable</b> "
@@ -4189,23 +4215,23 @@ msgstr ""
 "<code>mangohud %command%</code><br><br>通过 Steam 在每次启动方式（直接或 steam:// "
 "URL）时应用。此字段为空时，绝不覆盖 Steam 中手动设置的启动选项。<br><br><i>默认：空（无包装器）</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:297
+#: gui/main/settings/environment_settings_page/main.py:296
 msgid "Launch Wrapper:"
 msgstr "启动包装器："
 
-#: gui/main/settings/environment_settings_page/main.py:301
+#: gui/main/settings/environment_settings_page/main.py:300
 msgid "Auto (detect session)"
 msgstr "自动（检测会话）"
 
-#: gui/main/settings/environment_settings_page/main.py:302
+#: gui/main/settings/environment_settings_page/main.py:301
 msgid "Wayland"
 msgstr "Wayland"
 
-#: gui/main/settings/environment_settings_page/main.py:303
+#: gui/main/settings/environment_settings_page/main.py:302
 msgid "X11 / XWayland"
 msgstr "X11 / XWayland"
 
-#: gui/main/settings/environment_settings_page/main.py:306
+#: gui/main/settings/environment_settings_page/main.py:305
 msgid ""
 "<b>Steam Display Backend</b><br><br>Display backend forced on the "
 "<b>Steam client</b> (SDL_VIDEODRIVER, QT_QPA_PLATFORM, GDK_BACKEND).<br>•"
@@ -4218,15 +4244,15 @@ msgstr ""
 "<b>自动</b>：检测到 Wayland 会话时使用 Wayland，否则使用系统默认。<br>• <b>Wayland</b> / "
 "<b>X11</b>：强制使用该后端。<br><br><i>仅在 DayZQt 自己启动 Steam 时适用。</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:315
+#: gui/main/settings/environment_settings_page/main.py:314
 msgid "Display Backend:"
 msgstr "显示后端："
 
-#: gui/main/settings/environment_settings_page/main.py:320
+#: gui/main/settings/environment_settings_page/main.py:319
 msgid "e.g., gamescope -e -f -h 1080 --filter fsr --fsr-sharpness 3 --"
 msgstr "例如 gamescope -e -f -h 1080 --filter fsr --fsr-sharpness 3 --"
 
-#: gui/main/settings/environment_settings_page/main.py:324
+#: gui/main/settings/environment_settings_page/main.py:323
 msgid ""
 "<b>Steam Client Wrapper</b><br><br>Applies to the <b>Steam client</b> "
 "itself (not the game), only when DayZQt starts Steam. Two uses, "
@@ -4261,19 +4287,19 @@ msgstr ""
 "格式错误的命令会被忽略并给出警告。<br><br><i>提示：对于显示后端，建议使用专用的“显示后端”选择器，它会设置一致的三元组。</i><br><i>默认：空（正常启动"
 " Steam）</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:353
+#: gui/main/settings/environment_settings_page/main.py:352
 msgid "Client Wrapper:"
 msgstr "客户端包装器："
 
-#: gui/main/settings/environment_settings_page/main.py:357
+#: gui/main/settings/environment_settings_page/main.py:356
 msgid "e.g., SDL_AUDIODRIVER=alsa AUDIODEV=hw:0"
 msgstr "例如 SDL_AUDIODRIVER=alsa AUDIODEV=hw:0"
 
-#: gui/main/settings/environment_settings_page/main.py:362
+#: gui/main/settings/environment_settings_page/main.py:361
 msgid "Disable Steam Overlay"
 msgstr "禁用 Steam 覆盖层"
 
-#: gui/main/settings/environment_settings_page/main.py:365
+#: gui/main/settings/environment_settings_page/main.py:364
 msgid ""
 "<b>Disable Steam Overlay</b><br><br>If enabled, the Steam in-game overlay"
 " will be disabled when launching DayZ.<br>This can improve performance "
@@ -4283,17 +4309,17 @@ msgstr ""
 "<b>禁用 Steam 覆盖层</b><br><br>启用后，启动 DayZ 时将禁用 Steam "
 "游戏内覆盖层。<br>可提高性能并修复兼容性问题。<br><br><i>默认：禁用（覆盖层启用）</i>"
 
-#: gui/main/settings/environment_settings_page/main.py:621
+#: gui/main/settings/environment_settings_page/main.py:623
 #, python-brace-format
 msgid "Malformed custom variables: {}"
 msgstr "自定义变量格式错误：{}"
 
-#: gui/main/settings/environment_settings_page/main.py:627
+#: gui/main/settings/environment_settings_page/main.py:629
 #, python-brace-format
 msgid "Invalid custom variable '{}': expected KEY=VALUE"
 msgstr "自定义变量“{}”无效：应为 KEY=VALUE"
 
-#: gui/main/settings/environment_settings_page/main.py:635
+#: gui/main/settings/environment_settings_page/main.py:637
 #, python-brace-format
 msgid "Invalid variable name '{}': must match "
 msgstr "变量名“{}”无效：必须匹配 "
@@ -4335,7 +4361,7 @@ msgstr "原版"
 
 #: gui/server_browser/mod_count_utils.py:67
 #: gui/server_browser/selected_server_components/distance.py:200
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:270
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:271
 #: gui/server_browser/server_data_manager.py:299
 #: gui/server_browser/server_display_formatter.py:85
 #: gui/server_browser/server_table_model.py:248
@@ -4674,15 +4700,15 @@ msgid "All Maps"
 msgstr "所有地图"
 
 #: gui/server_browser/components/pagination_manager.py:65
-#: gui/server_browser/server_list_state.py:88
-#: gui/server_browser/server_sorting_pagination_manager.py:225
+#: gui/server_browser/server_list_state.py:89
+#: gui/server_browser/server_sorting_pagination_manager.py:226
 #, python-brace-format
 msgid "Page {} of {}"
 msgstr "第 {} 页，共 {} 页"
 
 #: gui/server_browser/components/pagination_manager.py:68
-#: gui/server_browser/server_list_state.py:89
-#: gui/server_browser/server_sorting_pagination_manager.py:228
+#: gui/server_browser/server_list_state.py:90
+#: gui/server_browser/server_sorting_pagination_manager.py:229
 msgid "Page 1 of 1"
 msgstr "第 1 页，共 1 页"
 
@@ -4977,7 +5003,7 @@ msgstr "{}x 黑夜"
 msgid "Time accel"
 msgstr "时间加速"
 
-#: gui/server_browser/components/favorites_manager.py:505
+#: gui/server_browser/components/favorites_manager.py:506
 #, python-brace-format
 msgid "Error refreshing favorites: {}"
 msgstr "刷新收藏出错：{}"
@@ -4996,41 +5022,41 @@ msgstr "地理定位完成。"
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "服务器筛选失败；正在显示未筛选的列表。"
 
-#: gui/server_browser/components/server_loader.py:693
+#: gui/server_browser/components/server_loader.py:690
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "刷新服务器出错：{}"
 
-#: gui/server_browser/components/server_loader.py:738
+#: gui/server_browser/components/server_loader.py:735
 msgid "Critical error loading servers."
 msgstr "加载服务器时发生严重错误。"
 
-#: gui/server_browser/components/server_loader.py:758
+#: gui/server_browser/components/server_loader.py:755
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
 msgstr "网络连接不可用。正在显示缓存数据（只读）。连接和下载将无法使用。"
 
-#: gui/server_browser/components/server_loader.py:767
+#: gui/server_browser/components/server_loader.py:764
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr "网络连接不可用。正在显示缓存数据（只读）。"
 
-#: gui/server_browser/components/server_loader.py:775
-#: gui/server_browser/components/server_loader.py:785
+#: gui/server_browser/components/server_loader.py:772
+#: gui/server_browser/components/server_loader.py:782
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
 msgstr "网络连接不可用且无可用缓存。无法显示服务器。"
 
-#: gui/server_browser/components/server_loader.py:791
+#: gui/server_browser/components/server_loader.py:788
 msgid "No cache available"
 msgstr "无可用缓存"
 
-#: gui/server_browser/components/server_loader.py:797
+#: gui/server_browser/components/server_loader.py:794
 msgid "Server List Load Failed"
 msgstr "服务器列表加载失败"
 
-#: gui/server_browser/components/server_loader.py:799
+#: gui/server_browser/components/server_loader.py:796
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5038,12 +5064,12 @@ msgstr ""
 "服务器列表无法加载且无可用缓存数据。\n"
 "请检查您的连接和服务器源设置。"
 
-#: gui/server_browser/components/server_loader.py:813
+#: gui/server_browser/components/server_loader.py:810
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "加载服务器失败：{}"
 
-#: gui/server_browser/components/server_loader.py:821
+#: gui/server_browser/components/server_loader.py:818
 msgid "Failed to load servers and the fallback cache."
 msgstr "加载服务器和备用缓存均失败。"
 
@@ -5160,7 +5186,7 @@ msgstr "服务器密码"
 msgid "'{}' requires a password:"
 msgstr "“{}”需要密码："
 
-#: gui/server_browser/selected_server_components/mod_query.py:104
+#: gui/server_browser/selected_server_components/mod_query.py:105
 msgid "Querying via A2S..."
 msgstr "正在通过 A2S 查询……"
 
@@ -5168,31 +5194,31 @@ msgstr "正在通过 A2S 查询……"
 msgid "A2S query failed, trying BattleMetrics API fallback..."
 msgstr "A2S 查询失败，正在尝试 BattleMetrics API 备用方案……"
 
-#: gui/server_browser/selected_server_components/mod_query.py:229
+#: gui/server_browser/selected_server_components/mod_query.py:227
 #, python-format
 msgid "Retrieved %d mod via cached data (server offline)"
 msgid_plural "Retrieved %d mods via cached data (server offline)"
 msgstr[0] "已通过缓存数据获取 %d 个模组（服务器离线）"
 
-#: gui/server_browser/selected_server_components/mod_query.py:427
+#: gui/server_browser/selected_server_components/mod_query.py:414
 #, python-brace-format
 msgid "The server {} did not respond to A2S queries after {} attempt(s)."
 msgstr "服务器 {} 在 {} 次尝试后未响应 A2S 查询。"
 
-#: gui/server_browser/selected_server_components/mod_query.py:431
+#: gui/server_browser/selected_server_components/mod_query.py:418
 msgid "This likely means the server is offline or experiencing technical issues."
 msgstr "这可能意味着服务器离线或出现技术问题。"
 
-#: gui/server_browser/selected_server_components/mod_query.py:434
+#: gui/server_browser/selected_server_components/mod_query.py:421
 msgid "The server status has been updated to 'Offline'."
 msgstr "服务器状态已更新为“离线”。"
 
-#: gui/server_browser/selected_server_components/mod_query.py:436
+#: gui/server_browser/selected_server_components/mod_query.py:423
 msgid "Server Status"
 msgstr "服务器状态"
 
-#: gui/server_browser/selected_server_components/mod_query.py:437
-#: gui/server_browser/selected_server_components/mod_query.py:457
+#: gui/server_browser/selected_server_components/mod_query.py:424
+#: gui/server_browser/selected_server_components/mod_query.py:444
 msgid "Server appears to be offline"
 msgstr "服务器似乎已离线"
 
@@ -5211,12 +5237,12 @@ msgstr ""
 "API 源）。<br>在服务器设置更改或显示数据看似过期时使用。</div>"
 
 #: gui/server_browser/selected_server_widget/actions_section.py:108
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:89
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:90
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:140
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:167
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:194
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:305
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:185
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:302
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:187
 #: gui/server_browser/selected_server_widget/mod_section.py:178
 msgid "Find Mods"
 msgstr "查找模组"
@@ -5248,7 +5274,7 @@ msgstr ""
 "<div><b>启动 Steam 客户端</b><br>启动 Steam 客户端——通过 Steam 启动 DayZ 以及 Workshop "
 "模组下载进度所必需。</div>"
 
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:67
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:68
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:241
 #: gui/server_browser/selected_server_widget/mod_section.py:158
 msgid "Querying..."
@@ -5320,11 +5346,11 @@ msgstr "时间:"
 msgid "VAC:"
 msgstr "VAC:"
 
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:42
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:43
 msgid "Refreshing..."
 msgstr "正在刷新……"
 
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:91
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:92
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:142
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:169
 msgid "Query mods"
@@ -5353,20 +5379,20 @@ msgid "Failed to query server mods."
 msgstr "查询服务器模组失败。"
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:183
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:366
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:367
 msgid "Please try again."
 msgstr "请重试。"
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:185
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:367
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:368
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:529
-#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:91
+#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
 #, python-brace-format
 msgid "Error: {}"
 msgstr "错误：{}"
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:210
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:312
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:309
 msgid "Mod Query Error"
 msgstr "模组查询错误"
 
@@ -5388,31 +5414,31 @@ msgstr "{} 无法找到此服务器。"
 msgid "The server may not be listed in this API source."
 msgstr "该服务器可能未收录在此 API 源中。"
 
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:282
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:294
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:279
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:291
 msgid "Mods Found"
 msgstr "已找到模组"
 
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:284
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:281
 #, python-brace-format
 msgid "{} found {} mod for this server."
 msgid_plural "{} found {} mods for this server."
 msgstr[0] "{} 为此服务器找到了 {} 个模组。"
 
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:295
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:292
 #, python-brace-format
 msgid "{} reports this server is vanilla (no mods)."
 msgstr "{} 报告此服务器为原版（无模组）。"
 
-#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:313
+#: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:310
 msgid "An error occurred while querying mods:"
 msgstr "查询模组时发生错误："
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:363
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:364
 msgid "Server Update Failed"
 msgstr "服务器更新失败"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:364
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:365
 msgid "Failed to update server information."
 msgstr "更新服务器信息失败。"
 
@@ -5632,15 +5658,15 @@ msgstr "隐藏模组列表"
 msgid "Loading…"
 msgstr "加载中……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:235
+#: gui/server_browser/server_mods_list_widget/main.py:236
 msgid "Server Mods"
 msgstr "服务器模组"
 
-#: gui/server_browser/server_mods_list_widget/main.py:244
+#: gui/server_browser/server_mods_list_widget/main.py:245
 msgid "Refresh"
 msgstr "刷新"
 
-#: gui/server_browser/server_mods_list_widget/main.py:247
+#: gui/server_browser/server_mods_list_widget/main.py:248
 msgid ""
 "<div><b>Refresh mod status</b><br>Re-checks the <b>displayed</b> mod "
 "list: fetches fresh metadata from the Steam Workshop (ignoring cache) and"
@@ -5652,11 +5678,11 @@ msgstr ""
 "获取最新元数据（忽略缓存），并检测在 DayZQt 之外更新或安装的模组。<br>不会重新查询服务器——请在已选服务器面板中使用 <b>Find "
 "Mods</b>。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:259
+#: gui/server_browser/server_mods_list_widget/main.py:260
 msgid "Repair"
 msgstr "修复"
 
-#: gui/server_browser/server_mods_list_widget/main.py:262
+#: gui/server_browser/server_mods_list_widget/main.py:263
 msgid ""
 "<div><b>Repair server mods</b><br>Targets the server mods most recently "
 "updated on the Workshop (the usual cause of a version mismatch "
@@ -5667,56 +5693,56 @@ msgstr ""
 "<div><b>修复服务器模组</b><br>针对 Workshop 上最近更新的服务器模组（版本不匹配拒绝的常见原因）：删除其本地文件和 "
 "Steam ACF 条目，然后重新下载以强制干净的重新验证。<br>同时安装本地缺失的服务器模组。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:275
+#: gui/server_browser/server_mods_list_widget/main.py:276
 msgid "Search mods..."
 msgstr "搜索模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:277
+#: gui/server_browser/server_mods_list_widget/main.py:278
 msgid "<div><b>Search mods</b><br>Filter the mod list by name or ID.</div>"
 msgstr "<div><b>搜索模组</b><br>按名称或 ID 筛选模组列表。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:301
+#: gui/server_browser/server_mods_list_widget/main.py:302
 msgid "Loading mods..."
 msgstr "正在加载模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:319
+#: gui/server_browser/server_mods_list_widget/main.py:317
 msgid "Mods unknown (server unreachable)"
 msgstr "模组未知（服务器不可达）"
 
-#: gui/server_browser/server_mods_list_widget/main.py:323
+#: gui/server_browser/server_mods_list_widget/main.py:321
 msgid "mod"
 msgid_plural "mods"
 msgstr[0] "模组"
 
-#: gui/server_browser/server_mods_list_widget/main.py:330
+#: gui/server_browser/server_mods_list_widget/main.py:328
 #, python-brace-format
 msgid "Mod metadata unavailable{} (A2S did not provide workshop IDs)"
 msgstr "模组元数据不可用{}（A2S 未提供 workshop ID）"
 
-#: gui/server_browser/server_mods_list_widget/main.py:350
+#: gui/server_browser/server_mods_list_widget/main.py:348
 #, python-brace-format
 msgid "Loading {} mod…"
 msgid_plural "Loading {} mods…"
 msgstr[0] "正在加载 {} 个模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:551
+#: gui/server_browser/server_mods_list_widget/main.py:549
 #: gui/server_browser/server_mods_list_widget/mod_table.py:238
 msgid "No Server Selected"
 msgstr "未选择服务器"
 
-#: gui/server_browser/server_mods_list_widget/main.py:575
+#: gui/server_browser/server_mods_list_widget/main.py:573
 msgid "Not Installed"
 msgstr "未安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:578
+#: gui/server_browser/server_mods_list_widget/main.py:576
 msgid "Status: Not Installed"
 msgstr "状态：未安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:578
+#: gui/server_browser/server_mods_list_widget/main.py:576
 msgid "This mod is not installed locally"
 msgstr "此模组未在本地安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:612
+#: gui/server_browser/server_mods_list_widget/main.py:610
 #, python-brace-format
 msgid "An error occurred: {}"
 msgstr "发生错误：{}"
@@ -5894,7 +5920,7 @@ msgstr "……（还有 {} 行）"
 msgid "<b>{}</b><br><b>Workshop ID: {}</b>"
 msgstr "<b>{}</b><br><b> ID：{}</b>"
 
-#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:116
+#: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:117
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:113
 msgid "Downloading..."
 msgstr "正在下载……"
@@ -5922,17 +5948,17 @@ msgid "Download error: {}"
 msgstr "下载错误：{}"
 
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:328
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:579
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:574
 msgid "No Updates Needed"
 msgstr "无需更新"
 
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:329
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:580
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:575
 msgid "All server mods are already installed and up-to-date."
 msgstr "所有服务器模组均已安装且为最新。"
 
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:336
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:514
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:509
 #, python-brace-format
 msgid "Successfully installed/updated {} mod"
 msgid_plural "Successfully installed/updated {} mods"
@@ -5979,50 +6005,40 @@ msgstr "请检查您的 Steam 连接后重试。"
 msgid "Mod operation aborted. Check disk space and try again."
 msgstr "模组操作已中止。请检查磁盘空间后重试。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:485
-#, python-brace-format
-msgid "Operation failed: {}"
-msgstr "操作失败：{}"
-
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:489
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:486
 #, python-brace-format
 msgid "All {} mod failed"
 msgid_plural "All {} mods failed"
 msgstr[0] "全部 {} 个模组失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:495
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:492
 #, python-brace-format
 msgid "{} succeeded, {} failed"
 msgstr "{} 个成功，{} 个失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:509
-#, python-brace-format
-msgid "Operation failed with error code {}"
-msgstr "操作失败，错误代码 {}"
-
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:511
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:506
 msgid "No mods were updated"
 msgstr "没有模组被更新"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:520
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:515
 #, python-brace-format
 msgid "All {} mod failed to install"
 msgid_plural "All {} mods failed to install"
 msgstr[0] "全部 {} 个模组安装失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:526
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:521
 #, python-brace-format
 msgid "Completed: {} mod installed"
 msgid_plural "Completed: {} mods installed"
 msgstr[0] "完成：已安装 {} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:531
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:526
 #, python-brace-format
 msgid "Failed: {} mod"
 msgid_plural "Failed: {} mods"
 msgstr[0] "失败：{} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:539
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:534
 #, python-brace-format
 msgid "Requested: {} mod"
 msgid_plural "Requested: {} mods"
@@ -6229,4 +6245,10 @@ msgstr ""
 #~ "(map/mod/country). Favorites filtering still "
 #~ "works."
 #~ msgstr "部分服务器过滤器不可用（地图/模组/国家）。收藏夹过滤仍可用。"
+
+#~ msgid "Operation failed: {}"
+#~ msgstr "操作失败：{}"
+
+#~ msgid "Operation failed with error code {}"
+#~ msgstr "操作失败，错误代码 {}"
 
