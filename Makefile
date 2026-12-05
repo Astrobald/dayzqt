@@ -115,9 +115,22 @@ i18n: check-python-version
 			pybabel init -D dayzqt -i core/i18n/dayzqt.pot -d core/i18n/locales -l $$lang; \
 		fi; \
 	done
+	@echo "Checking for fuzzy translations..."
+	@fuzzy=0; \
+	for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
+		count=$$(grep -c '^#, fuzzy' "$$po" || true); \
+		if [ "$$count" -gt 0 ]; then \
+			echo "  $$po: $$count fuzzy entr(ies) need review"; \
+			fuzzy=$$((fuzzy + count)); \
+		fi; \
+	done; \
+	if [ "$$fuzzy" -gt 0 ]; then \
+		echo "WARNING: $$fuzzy fuzzy translation(s) not reviewed; they fall back to English in the .mo."; \
+		echo "  Review them or run 'make i18n-translate' / 'make i18n-apply'."; \
+	fi
 	@echo "Compiling .mo catalogs..."
 	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
-		msgfmt --use-fuzzy -o "$${po%.po}.mo" "$$po" || exit 1; \
+		msgfmt -o "$${po%.po}.mo" "$$po" || exit 1; \
 	done
 	@echo "Done. Edit the .po files under core/i18n/locales/, then re-run 'make i18n'."
 
@@ -131,7 +144,7 @@ i18n-apply:
 	$(ENV_PYTHON) scripts/i18n/i18n_exchange.py import --dir i18n-work $(if $(I18N_LANG),--lang $(I18N_LANG),)
 	@echo "Compiling .mo catalogs..."
 	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
-		msgfmt --use-fuzzy -o "$${po%.po}.mo" "$$po" || exit 1; \
+		msgfmt -o "$${po%.po}.mo" "$$po" || exit 1; \
 	done
 	@echo "Done. Verify coverage with 'make i18n-status'."
 
