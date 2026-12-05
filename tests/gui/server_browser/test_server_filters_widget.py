@@ -98,24 +98,24 @@ class TestGetCurrentFilters:
         assert filters["search_text"] == "valid text"
 
     def test_search_text_invalid_chars(self, widget: ServerFiltersWidget) -> None:
-        """Search text with invalid chars is sanitized on emit, not on read."""
-        widget.search_edit.setText("test!@#text")
+        """Control chars are sanitized on emit, not on read; punctuation is kept."""
+        widget.search_edit.setText("test\x00text")
         filters = widget.get_current_filters()
         # Getter is pure: sanitized value in dict, widget text untouched
-        assert filters["search_text"] == "test@#text"
-        assert widget.search_edit.text() == "test!@#text"
+        assert filters["search_text"] == "testtext"
+        assert widget.search_edit.text() == "test\x00text"
         # Emission path rewrites the field in place
         widget._emit_filters()
-        assert widget.search_edit.text() == "test@#text"
+        assert widget.search_edit.text() == "testtext"
 
     def test_mod_search_invalid_chars(self, widget: ServerFiltersWidget) -> None:
-        """Mod search with invalid chars is sanitized on emit, not on read."""
-        widget.mod_search_edit.setText("mod!@#name")
+        """Control chars are sanitized on emit, not on read; punctuation is kept."""
+        widget.mod_search_edit.setText("mod\x00name")
         filters = widget.get_current_filters()
-        assert filters["mod_filter"] == "mod@#name"
-        assert widget.mod_search_edit.text() == "mod!@#name"
+        assert filters["mod_filter"] == "modname"
+        assert widget.mod_search_edit.text() == "mod\x00name"
         widget._emit_filters()
-        assert widget.mod_search_edit.text() == "mod@#name"
+        assert widget.mod_search_edit.text() == "modname"
 
     def test_get_current_filters_does_not_fetch_favorites(
         self, widget: ServerFiltersWidget, mock_server_mgr_svc: MagicMock

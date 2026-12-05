@@ -258,21 +258,18 @@ class TestInputValidator:
             sanitized == valid_chars
         ), f"Valid characters should be preserved: '{valid_chars}'"
 
-        # Brackets are now allowed; parentheses/braces/colon remain blocked.
-        unsafe_chars = "test(){}:"
-        sanitized, is_valid = InputValidator.validate_search_input(unsafe_chars)
-        assert "test" in sanitized, "Safe characters should be preserved"
-        assert not any(
-            char in sanitized for char in "(){}:"
-        ), "Unsafe characters should be removed for security"
+        # Quotes and ampersands are common in server names and must be kept.
+        name_chars = "Bob's A&B"
+        sanitized, is_valid = InputValidator.validate_search_input(name_chars)
+        assert is_valid, "Quotes and ampersands should be allowed"
+        assert sanitized == name_chars, "Server name punctuation should be preserved"
 
-        # Test search pattern blocks invalid characters
-        invalid_chars = "abc<>?`~"
-        sanitized, is_valid = InputValidator.validate_search_input(invalid_chars)
-        assert "abc" in sanitized, "Valid characters should be preserved"
-        assert not any(
-            char in sanitized for char in "<>?`~"
-        ), "Invalid characters should be removed"
+        # Punctuation common in server names is preserved: safety is handled
+        # by parameterized SQL, not by stripping characters.
+        punctuation = "test(){}:<>?`~*'&"
+        sanitized, is_valid = InputValidator.validate_search_input(punctuation)
+        assert is_valid, "Punctuation should be allowed"
+        assert sanitized == punctuation, "Server name punctuation should be preserved"
 
     def test_empty_and_whitespace_handling(self) -> None:
         """Test handling of empty and whitespace-only inputs."""

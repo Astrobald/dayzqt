@@ -19,12 +19,7 @@ from core.utils.mod_id_rules import (
 class InputValidator:
     """Utility class for validating and sanitizing GUI input."""
 
-    # Patterns for different input types
-    # Brackets, slashes and pipes are allowed for server-name searches;
-    # the sanitized text is never used as a regex.
-    SEARCH_PATTERN = re.compile(r"^[a-zA-Z0-9\s\-_@#./\[\]|]+$")
     MOD_ID_PATTERN = MOD_ID_PATTERN  # re-exported for callers/tests
-    SERVER_NAME_PATTERN = re.compile(r"^[a-zA-Z0-9\s\-_.@#]+$")
 
     # Limits for different input types
     MAX_SEARCH_LENGTH = 100
@@ -50,12 +45,16 @@ class InputValidator:
         if len(text) > InputValidator.MAX_SEARCH_LENGTH:
             return text[: InputValidator.MAX_SEARCH_LENGTH], False
 
-        # Remove problematic characters but keep most valid ones
-        # Allow letters, numbers, spaces, and common search symbols
-        sanitized = re.sub(r"[^\w\s\-_@#./\[\]|]", "", text)
-
-        # Remove zero-width characters
-        sanitized = re.sub(r"[\u200B\u200C\u200D\uFEFF]", "", sanitized)
+        # Keep printable characters: server and mod names commonly contain
+        # quotes, ampersands, asterisks, colons, parentheses, ... Only
+        # control and zero-width characters are dropped. Safety against
+        # injection is handled by parameterized SQL and the absence of any
+        # shell use, not by stripping characters.
+        sanitized = "".join(
+            ch
+            for ch in text
+            if ch.isprintable() and ch not in "\u200b\u200c\u200d\ufeff"
+        )
 
         # Check if sanitized text is reasonable
         if len(sanitized.strip()) < 1:

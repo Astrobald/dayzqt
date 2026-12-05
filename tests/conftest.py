@@ -88,7 +88,7 @@ def sample_search_inputs() -> dict[str, Any]:
             "   spaced   ",
         ],
         "sanitized": [
-            ("dayz<script>", "dayzscript"),
+            ("dayz<script>", "dayz<script>"),
             ("mod\x00test", "modtest"),
             ("test\u200b", "test"),  # Zero-width space removed correctly
             ("test\200B", "testB"),  # \x80 control char removed
