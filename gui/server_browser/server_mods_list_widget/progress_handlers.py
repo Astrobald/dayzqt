@@ -8,6 +8,7 @@ This module owns:
 
 from __future__ import annotations
 
+import time
 from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import Qt
@@ -15,7 +16,10 @@ from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QMessageBox
 
 from core.i18n import _, ngettext
-from core.types.mod_download_status import translate_download_status
+from core.types.mod_download_status import (
+    ModDownloadStatus,
+    translate_download_status,
+)
 from core.types.mod_operation_result import ModOperationResult
 from core.utils.safe_logging import get_safe_logger
 from gui.common.gui_thread_safe import single_shot
@@ -33,6 +37,10 @@ from gui.server_browser.server_mods_list_widget.progress_model import (
 )
 
 logger = get_safe_logger(__name__)
+
+# A 99 % download whose byte count has not moved for this many seconds is
+# reported as "Finalizing..." instead of looking frozen.
+_FINALIZING_STALL_SECONDS = 3.0
 
 
 def _tooltip_has_mod_id(tooltip: str, mod_id: str) -> bool:
@@ -142,6 +150,16 @@ class ProgressHandlers:
         # status labels arrive in English and are translated here, at the
         # display boundary.
         message = translate_download_status(message)
+        entry = self._model.get(mod_id)
+        if (
+            entry is not None
+            and percentage == 99
+            and time.monotonic() - entry.last_size_change_time
+            > _FINALIZING_STALL_SECONDS
+        ):
+            # The last percent has not moved for a while: tell the user the
+            # download is being finalized instead of leaving 99 % frozen.
+            message = translate_download_status(ModDownloadStatus.FINALIZING)
         if (
             self._model.record(
                 mod_id,

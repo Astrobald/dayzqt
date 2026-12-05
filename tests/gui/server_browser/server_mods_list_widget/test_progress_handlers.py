@@ -178,6 +178,40 @@ class TestUpdateModProgress:
         handlers.update_mod_progress("m1", 50, "", 2 * 1024 * 1024, 1000)
         widget.update_progress.assert_called_once_with(50, "", 2 * 1024 * 1024, 1000)
 
+    def test_finalizing_message_after_stall_at_99(
+        self, handlers: ProgressHandlers
+    ) -> None:
+        """A 99% download whose bytes stall >3s shows 'Finalizing...'."""
+        import time as _time
+
+        widget = _make_widget_mock(maximum=100)
+        handlers._progress_widgets["m1"] = cast(ProgressCellWidget, widget)
+        handlers.update_mod_progress("m1", 99, "Downloading", 1000, 1000)
+        widget.update_progress.reset_mock()
+
+        # Simulate 4 s without byte progress.
+        entry = handlers._model.get("m1")
+        assert entry is not None
+        entry.last_size_change_time = _time.monotonic() - 4.0
+
+        handlers.update_mod_progress("m1", 99, "Downloading", 1000, 1000)
+        widget.update_progress.assert_called_once_with(99, "Finalizing...", 1000, 1000)
+
+    def test_no_finalizing_message_before_stall(
+        self, handlers: ProgressHandlers
+    ) -> None:
+        """A 99% download still moving bytes keeps its normal message."""
+        widget = _make_widget_mock(maximum=100)
+        handlers._progress_widgets["m1"] = cast(ProgressCellWidget, widget)
+        handlers.update_mod_progress("m1", 99, "Downloading", 1000, 1000)
+        widget.update_progress.reset_mock()
+
+        # Bytes just moved: the stall clock is fresh, no finalizing message.
+        handlers.update_mod_progress("m1", 99, "Downloading", 400 * 1024, 1000)
+        widget.update_progress.assert_called_once_with(
+            99, "Downloading", 400 * 1024, 1000
+        )
+
     def test_r17_unchanged_zero_percentage_is_emitted_once(
         self, handlers: ProgressHandlers
     ) -> None:

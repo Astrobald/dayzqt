@@ -22,6 +22,8 @@ class ModDownloadStatus:
         VERIFYING_FILES: The Steam client is verifying installed files
             before it stages the download.
         DOWNLOADING: The download is in progress.
+        FINALIZING: The bytes are on disk but the last percent is still
+            being written; shown when progress stalls near completion.
         INSTALLING: The bytes are transferred; Steam is verifying and
             moving the files into the workshop content folder.
         COMPLETED: The download finished and the mod was validated.
@@ -37,6 +39,7 @@ class ModDownloadStatus:
     WAITING_FOR_STEAM = "Waiting for Steam..."
     VERIFYING_FILES = "Verifying installed files..."
     DOWNLOADING = "Downloading"
+    FINALIZING = "Finalizing..."
     INSTALLING = "Installing..."
     COMPLETED = "Completed"
     FAILED = "Download failed"
@@ -82,6 +85,7 @@ def translate_download_status(status: str) -> str:
         ModDownloadStatus.WAITING_FOR_STEAM: _("Waiting for Steam..."),
         ModDownloadStatus.VERIFYING_FILES: _("Steam is verifying installed files..."),
         ModDownloadStatus.DOWNLOADING: _("Downloading"),
+        ModDownloadStatus.FINALIZING: _("Finalizing..."),
         ModDownloadStatus.INSTALLING: _("Installing..."),
         ModDownloadStatus.COMPLETED: _("Completed"),
         ModDownloadStatus.FAILED: _("Download failed"),

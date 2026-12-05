@@ -8,10 +8,19 @@ global progress bar is computed from this model instead of reading
 
 from __future__ import annotations
 
+import time
 from collections.abc import Collection
 from dataclasses import dataclass
 
 _PERCENT_MAX = 100
+
+# A throttled update is dropped when the percentage moved by less than 1 and
+# the byte count by less than this threshold. Near completion (percent >= 95)
+# the threshold is lowered so the final megabytes are still reported instead
+# of leaving the bar frozen at 99 %.
+_SIZE_THRESHOLD = 1024 * 1024
+_FINALIZING_SIZE_THRESHOLD = 256 * 1024
+_FINALIZING_PERCENT = 95
 
 
 @dataclass
@@ -27,6 +36,8 @@ class ModProgressEntry:
     reported: bool = False
     last_emitted_percentage: int | None = None
     last_emitted_size: int = 0
+    last_seen_size: int = 0
+    last_size_change_time: float = 0.0
 
 
 class DownloadProgressModel:
@@ -59,27 +70,44 @@ class DownloadProgressModel:
         """Store an emitted progress update for ``mod_id``.
 
         Returns the updated entry, or ``None`` when the update is throttled:
-        emissions require at least a 1% change or 1 MiB of transferred data.
-        A change of display message always passes (a phase transition such
-        as DOWNLOADING → INSTALLING carries the same percentage and byte
-        counts) and an unchanged 0% ("Steam has not started yet") is emitted
-        only once.  Repeated identical 100% reports are throttled too: the
-        temp-folder probe holds 100% for the whole INSTALLING phase, so
-        letting every cycle through would spam the UI and the logs.
+        emissions require at least a 1% change or a transferred-data change
+        of ``_SIZE_THRESHOLD`` (``_FINALIZING_SIZE_THRESHOLD`` once
+        ``percentage >= _FINALIZING_PERCENT``). A change of display message
+        always passes (a phase transition such as DOWNLOADING → INSTALLING
+        carries the same percentage and byte counts) and an unchanged 0%
+        ("Steam has not started yet") is emitted only once.  Repeated
+        identical 100% reports are throttled too: the temp-folder probe
+        holds 100% for the whole INSTALLING phase, so letting every cycle
+        through would spam the UI and the logs.
+
+        The byte-change timestamp is refreshed on every call, even when the
+        emission is throttled, so callers can detect a stalled final percent.
         """
         entry = self._entries.get(mod_id)
-        if entry is not None:
+        now = time.monotonic()
+        if entry is None:
+            entry = self.entry(mod_id)
+            entry.last_seen_size = current_size
+            entry.last_size_change_time = now
+        else:
+            if current_size != entry.last_seen_size:
+                entry.last_size_change_time = now
+                entry.last_seen_size = current_size
             last_percentage = entry.last_emitted_percentage
             last_size = entry.last_emitted_size
+            size_threshold = (
+                _FINALIZING_SIZE_THRESHOLD
+                if percentage >= _FINALIZING_PERCENT
+                else _SIZE_THRESHOLD
+            )
             if (
                 last_percentage is not None
                 and message == entry.message
                 and abs(percentage - last_percentage) < 1
-                and abs(current_size - last_size) < 1024 * 1024
+                and abs(current_size - last_size) < size_threshold
             ):
                 return None
 
-        entry = self.entry(mod_id)
         entry.percentage = percentage
         entry.message = message
         entry.current_size = current_size

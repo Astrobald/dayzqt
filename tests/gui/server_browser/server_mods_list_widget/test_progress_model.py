@@ -80,6 +80,31 @@ class TestThrottle:
         assert model.record("m1", 50, "Installing...", 100, 1000) is not None
         assert model.record("m1", 50, "Installing...", 100, 1000) is None
 
+    def test_finalizing_threshold_lowers_to_256kib_near_completion(self) -> None:
+        """At >=95% a 256 KiB..1 MiB delta is no longer throttled."""
+        model = DownloadProgressModel()
+        model.record("m1", 95, "", 0, 1000)
+        # 300 KiB > 256 KiB threshold: passes even though < 1 MiB.
+        assert model.record("m1", 95, "", 300 * 1024, 1000) is not None
+
+    def test_sub_finalizing_threshold_throttled_near_completion(self) -> None:
+        """Below 256 KiB at >=95% the update is still throttled."""
+        model = DownloadProgressModel()
+        model.record("m1", 95, "", 0, 1000)
+        assert model.record("m1", 95, "", 200 * 1024, 1000) is None
+
+    def test_size_change_time_refreshed_even_when_throttled(self) -> None:
+        """The stall clock advances on every byte change, throttled or not."""
+        model = DownloadProgressModel()
+        model.record("m1", 50, "", 0, 1000)
+        entry = model.get("m1")
+        assert entry is not None
+        first_change = entry.last_size_change_time
+        # A sub-threshold change is throttled but must still refresh the clock.
+        assert model.record("m1", 50, "", 100, 1000) is None
+        assert entry.last_size_change_time >= first_change
+        assert entry.last_seen_size == 100
+
 
 class TestGlobalAverage:
     def test_nothing_to_count_returns_none(self) -> None:

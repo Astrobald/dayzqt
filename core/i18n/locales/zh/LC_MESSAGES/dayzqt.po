@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 12:38+0100\n"
+"POT-Creation-Date: 2026-12-05 16:28+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -32,8 +32,8 @@ msgstr "DayZ 所有权验证失败：ownership_verifier 不可用。"
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:498
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:526
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:290
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:450
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:308
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:468
 #: gui/server_browser/server_mods_list_widget/workshop_flow.py:108
 msgid "Error"
 msgstr "错误"
@@ -299,7 +299,6 @@ msgid " Set 'allow_launch_without_steam' to override."
 msgstr " 设置 'allow_launch_without_steam' 以覆盖。"
 
 #: core/services/infra/launch/launch_executor.py:161
-#, fuzzy
 msgid "Waiting for Steam to initialize..."
 msgstr "正在等待 Steam 启动……"
 
@@ -321,15 +320,14 @@ msgid "DayZ launched"
 msgstr "DayZ 已启动"
 
 #: core/services/infra/launch/launch_executor.py:182
-#, fuzzy
 msgid "DayZ did not start in time"
-msgstr "Steam 未能及时启动。"
+msgstr "DayZ 未能及时启动。"
 
 #: core/services/infra/launch/launch_executor.py:187
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
-msgstr ""
+msgstr "DayZ 未能启动——Steam 可能仍在忙（帐户选择、文件验证）。请检查 Steam 客户端后重试。"
 
 #: core/services/infra/launch/launch_executor.py:195
 #, python-brace-format
@@ -379,13 +377,12 @@ msgid "Failed to write Steam Launch Options"
 msgstr "写入 Steam Launch Options 失败"
 
 #: core/services/infra/launch/launch_executor.py:448
-#, fuzzy
 msgid "Waiting for DayZ to start..."
-msgstr "正在等待 Steam 启动……"
+msgstr "正在等待 DayZ 启动……"
 
 #: core/services/infra/launch/launch_executor.py:454
 msgid "DayZ did not start yet — retrying launch..."
-msgstr ""
+msgstr "DayZ 尚未启动——正在重试……"
 
 #: core/services/infra/launch/launch_validator.py:98
 msgid "Checking prerequisites..."
@@ -509,44 +506,48 @@ msgstr "Steam 推迟了下次创意工坊更新"
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "模组 {}：约剩 {}m {}s"
 
-#: core/types/mod_download_status.py:80
+#: core/types/mod_download_status.py:83
 msgid "Pending"
 msgstr "待处理"
 
-#: core/types/mod_download_status.py:81
+#: core/types/mod_download_status.py:84
 msgid "Initializing Steam download..."
 msgstr "正在初始化 Steam 下载..."
 
-#: core/types/mod_download_status.py:82
+#: core/types/mod_download_status.py:85
 msgid "Waiting for Steam..."
 msgstr "正在等待 Steam"
 
-#: core/types/mod_download_status.py:83
+#: core/types/mod_download_status.py:86
 msgid "Steam is verifying installed files..."
 msgstr "Steam 正在验证已安装的文件……"
 
-#: core/types/mod_download_status.py:84
+#: core/types/mod_download_status.py:87
 msgid "Downloading"
 msgstr "正在下载……"
 
-#: core/types/mod_download_status.py:85
+#: core/types/mod_download_status.py:88
+msgid "Finalizing..."
+msgstr "正在完成..."
+
+#: core/types/mod_download_status.py:89
 msgid "Installing..."
 msgstr "安装中"
 
-#: core/types/mod_download_status.py:86
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:306
+#: core/types/mod_download_status.py:90
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:324
 msgid "Completed"
 msgstr "已完成"
 
-#: core/types/mod_download_status.py:87
+#: core/types/mod_download_status.py:91
 msgid "Download failed"
 msgstr "下载失败"
 
-#: core/types/mod_download_status.py:88
+#: core/types/mod_download_status.py:92
 msgid "Integrity Error"
 msgstr "完整性错误"
 
-#: core/types/mod_download_status.py:89
+#: core/types/mod_download_status.py:93
 msgid "Structure issues"
 msgstr "结构问题"
 
@@ -563,23 +564,23 @@ msgstr ""
 "发生意外错误。详情如下，并已写入日志。\n"
 "\n"
 
-#: gui/composition_root.py:693
+#: gui/composition_root.py:696
 msgid "server list cache"
 msgstr "服务器缓存"
 
-#: gui/composition_root.py:694
+#: gui/composition_root.py:697
 msgid "mods cache"
 msgstr "模组缓存"
 
-#: gui/composition_root.py:695
+#: gui/composition_root.py:698
 msgid "configuration store"
 msgstr "配置存储"
 
-#: gui/composition_root.py:696
+#: gui/composition_root.py:699
 msgid "preferences"
 msgstr "首选项……"
 
-#: gui/composition_root.py:701
+#: gui/composition_root.py:704
 #, python-brace-format
 msgid ""
 "Some services failed to initialize ({}). Some features may not work "
@@ -5921,124 +5922,124 @@ msgid "<b>{}</b><br><b>Workshop ID: {}</b>"
 msgstr "<b>{}</b><br><b> ID：{}</b>"
 
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:117
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:113
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:121
 msgid "Downloading..."
 msgstr "正在下载……"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:233
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:251
 msgid "Installed"
 msgstr "已安装"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:236
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:254
 msgid "Status: Installed"
 msgstr "状态：已安装"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:238
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:256
 msgid "The mod was just downloaded and installed"
 msgstr "该模组刚刚下载并安装"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:254
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:272
 #, python-brace-format
 msgid "Global: {}%"
 msgstr "全局：{}%"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:291
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:309
 #, python-brace-format
 msgid "Download error: {}"
 msgstr "下载错误：{}"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:328
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:574
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:346
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:592
 msgid "No Updates Needed"
 msgstr "无需更新"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:329
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:575
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:347
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:593
 msgid "All server mods are already installed and up-to-date."
 msgstr "所有服务器模组均已安装且为最新。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:336
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:509
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:354
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:527
 #, python-brace-format
 msgid "Successfully installed/updated {} mod"
 msgid_plural "Successfully installed/updated {} mods"
 msgstr[0] "已成功安装/更新 {} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:342
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:360
 msgid "Installed/Updated Mods:"
 msgstr "已安装/更新的模组："
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:349
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
 msgid "All mods are ready to use with this server."
 msgstr "所有模组已可用于此服务器。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:353
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:371
 msgid "Update Complete"
 msgstr "更新完成"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:365
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:388
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:383
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:406
 msgid "Update Partially Failed"
 msgstr "更新部分失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:385
 msgid "Some mods failed to download:"
 msgstr "部分模组下载失败："
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:368
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:386
 msgid "Unknown error occurred"
 msgstr "发生未知错误"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:370
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:388
 msgid "Successfully installed/updated:"
 msgstr "已成功安装/更新："
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:377
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:395
 msgid "None"
 msgstr "无"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:382
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:400
 msgid "Please check your Steam connection and try again."
 msgstr "请检查您的 Steam 连接后重试。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:451
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:469
 msgid "Mod operation aborted. Check disk space and try again."
 msgstr "模组操作已中止。请检查磁盘空间后重试。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:486
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:504
 #, python-brace-format
 msgid "All {} mod failed"
 msgid_plural "All {} mods failed"
 msgstr[0] "全部 {} 个模组失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:492
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:510
 #, python-brace-format
 msgid "{} succeeded, {} failed"
 msgstr "{} 个成功，{} 个失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:506
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:524
 msgid "No mods were updated"
 msgstr "没有模组被更新"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:515
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:533
 #, python-brace-format
 msgid "All {} mod failed to install"
 msgid_plural "All {} mods failed to install"
 msgstr[0] "全部 {} 个模组安装失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:521
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:539
 #, python-brace-format
 msgid "Completed: {} mod installed"
 msgid_plural "Completed: {} mods installed"
 msgstr[0] "完成：已安装 {} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:526
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:544
 #, python-brace-format
 msgid "Failed: {} mod"
 msgid_plural "Failed: {} mods"
 msgstr[0] "失败：{} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:534
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:552
 #, python-brace-format
 msgid "Requested: {} mod"
 msgid_plural "Requested: {} mods"

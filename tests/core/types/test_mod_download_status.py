@@ -1,6 +1,9 @@
 """Tests for the canonical mod download status identifiers."""
 
-from core.types.mod_download_status import ModDownloadStatus
+from core.types.mod_download_status import (
+    ModDownloadStatus,
+    translate_download_status,
+)
 
 
 class TestModDownloadStatus:
@@ -11,6 +14,7 @@ class TestModDownloadStatus:
         assert ModDownloadStatus.PENDING == "Pending"
         assert ModDownloadStatus.INITIALIZING == "Initializing Steam download..."
         assert ModDownloadStatus.DOWNLOADING == "Downloading"
+        assert ModDownloadStatus.FINALIZING == "Finalizing..."
         assert ModDownloadStatus.COMPLETED == "Completed"
         assert ModDownloadStatus.FAILED == "Download failed"
         assert ModDownloadStatus.INTEGRITY_ERROR == "Integrity Error"
@@ -20,5 +24,12 @@ class TestModDownloadStatus:
         assert ModDownloadStatus.is_failure(ModDownloadStatus.FAILED) is True
         assert ModDownloadStatus.is_failure(ModDownloadStatus.INTEGRITY_ERROR) is True
         assert ModDownloadStatus.is_failure(ModDownloadStatus.DOWNLOADING) is False
+        assert ModDownloadStatus.is_failure(ModDownloadStatus.FINALIZING) is False
         assert ModDownloadStatus.is_failure(ModDownloadStatus.COMPLETED) is False
         assert ModDownloadStatus.is_failure(ModDownloadStatus.PENDING) is False
+
+    def test_finalizing_is_translated(self) -> None:
+        """The finalizing label maps to a display string."""
+        assert (
+            translate_download_status(ModDownloadStatus.FINALIZING) == "Finalizing..."
+        )

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 12:38+0100\n"
+"POT-Creation-Date: 2026-12-05 16:28+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -34,8 +34,8 @@ msgstr ""
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:498
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:526
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:290
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:450
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:308
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:468
 #: gui/server_browser/server_mods_list_widget/workshop_flow.py:108
 msgid "Error"
 msgstr "Fehler"
@@ -306,7 +306,6 @@ msgid " Set 'allow_launch_without_steam' to override."
 msgstr " Legen Sie 'allow_launch_without_steam' fest, um dies zu überschreiben."
 
 #: core/services/infra/launch/launch_executor.py:161
-#, fuzzy
 msgid "Waiting for Steam to initialize..."
 msgstr "Warten auf den Start von Steam..."
 
@@ -328,15 +327,17 @@ msgid "DayZ launched"
 msgstr "DayZ gestartet"
 
 #: core/services/infra/launch/launch_executor.py:182
-#, fuzzy
 msgid "DayZ did not start in time"
-msgstr "Steam wurde nicht rechtzeitig gestartet."
+msgstr "DayZ wurde nicht rechtzeitig gestartet."
 
 #: core/services/infra/launch/launch_executor.py:187
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
 msgstr ""
+"DayZ wurde nicht gestartet — Steam ist möglicherweise noch beschäftigt "
+"(Kontenauswahl, Dateiprüfung). Überprüfen Sie den Steam-Client und "
+"versuchen Sie es erneut."
 
 #: core/services/infra/launch/launch_executor.py:195
 #, python-brace-format
@@ -388,13 +389,12 @@ msgid "Failed to write Steam Launch Options"
 msgstr "Steam Launch Options konnten nicht geschrieben werden"
 
 #: core/services/infra/launch/launch_executor.py:448
-#, fuzzy
 msgid "Waiting for DayZ to start..."
-msgstr "Warten auf den Start von Steam..."
+msgstr "Warten auf den Start von DayZ..."
 
 #: core/services/infra/launch/launch_executor.py:454
 msgid "DayZ did not start yet — retrying launch..."
-msgstr ""
+msgstr "DayZ wurde noch nicht gestartet — Start wird wiederholt..."
 
 #: core/services/infra/launch/launch_validator.py:98
 msgid "Checking prerequisites..."
@@ -533,44 +533,48 @@ msgstr "Steam hat das nächste Workshop-Update verschoben"
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "Mod {}: ~{}m {}s verbleibend"
 
-#: core/types/mod_download_status.py:80
+#: core/types/mod_download_status.py:83
 msgid "Pending"
 msgstr "Ausstehend"
 
-#: core/types/mod_download_status.py:81
+#: core/types/mod_download_status.py:84
 msgid "Initializing Steam download..."
 msgstr "Steam-Download wird initialisiert..."
 
-#: core/types/mod_download_status.py:82
+#: core/types/mod_download_status.py:85
 msgid "Waiting for Steam..."
 msgstr "Warten auf Steam..."
 
-#: core/types/mod_download_status.py:83
+#: core/types/mod_download_status.py:86
 msgid "Steam is verifying installed files..."
 msgstr "Steam überprüft die installierten Dateien..."
 
-#: core/types/mod_download_status.py:84
+#: core/types/mod_download_status.py:87
 msgid "Downloading"
 msgstr "Wird heruntergeladen..."
 
-#: core/types/mod_download_status.py:85
+#: core/types/mod_download_status.py:88
+msgid "Finalizing..."
+msgstr "Finalisierung..."
+
+#: core/types/mod_download_status.py:89
 msgid "Installing..."
 msgstr "Installation..."
 
-#: core/types/mod_download_status.py:86
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:306
+#: core/types/mod_download_status.py:90
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:324
 msgid "Completed"
 msgstr "Abgeschlossen"
 
-#: core/types/mod_download_status.py:87
+#: core/types/mod_download_status.py:91
 msgid "Download failed"
 msgstr "Download fehlgeschlagen"
 
-#: core/types/mod_download_status.py:88
+#: core/types/mod_download_status.py:92
 msgid "Integrity Error"
 msgstr "Integritätsfehler"
 
-#: core/types/mod_download_status.py:89
+#: core/types/mod_download_status.py:93
 msgid "Structure issues"
 msgstr "Strukturprobleme"
 
@@ -588,23 +592,23 @@ msgstr ""
 "wurden ins Protokoll geschrieben.\n"
 "\n"
 
-#: gui/composition_root.py:693
+#: gui/composition_root.py:696
 msgid "server list cache"
 msgstr "Serverlisten-Cache"
 
-#: gui/composition_root.py:694
+#: gui/composition_root.py:697
 msgid "mods cache"
 msgstr "Mod-Cache"
 
-#: gui/composition_root.py:695
+#: gui/composition_root.py:698
 msgid "configuration store"
 msgstr "Konfigurationsspeicher"
 
-#: gui/composition_root.py:696
+#: gui/composition_root.py:699
 msgid "preferences"
 msgstr "Einstellungen"
 
-#: gui/composition_root.py:701
+#: gui/composition_root.py:704
 #, python-brace-format
 msgid ""
 "Some services failed to initialize ({}). Some features may not work "
@@ -6413,131 +6417,131 @@ msgid "<b>{}</b><br><b>Workshop ID: {}</b>"
 msgstr "<b>{}</b><br><b>Workshop-ID: {}</b>"
 
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:117
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:113
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:121
 msgid "Downloading..."
 msgstr "Wird heruntergeladen..."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:233
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:251
 msgid "Installed"
 msgstr "Installiert"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:236
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:254
 msgid "Status: Installed"
 msgstr "Status: Installiert"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:238
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:256
 msgid "The mod was just downloaded and installed"
 msgstr "Der Mod wurde gerade heruntergeladen und installiert"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:254
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:272
 #, python-brace-format
 msgid "Global: {}%"
 msgstr "Gesamt: {}%"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:291
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:309
 #, python-brace-format
 msgid "Download error: {}"
 msgstr "Download-Fehler: {}"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:328
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:574
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:346
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:592
 msgid "No Updates Needed"
 msgstr "Keine Updates erforderlich"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:329
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:575
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:347
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:593
 msgid "All server mods are already installed and up-to-date."
 msgstr "Alle Server-Mods sind bereits installiert und aktuell."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:336
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:509
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:354
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:527
 #, python-brace-format
 msgid "Successfully installed/updated {} mod"
 msgid_plural "Successfully installed/updated {} mods"
 msgstr[0] "Erfolgreich installiert/aktualisiert: {} Mod"
 msgstr[1] "Erfolgreich installiert/aktualisiert: {} Mods"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:342
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:360
 msgid "Installed/Updated Mods:"
 msgstr "Installierte/aktualisierte Mods:"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:349
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
 msgid "All mods are ready to use with this server."
 msgstr "Alle Mods sind bereit zur Verwendung mit diesem Server."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:353
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:371
 msgid "Update Complete"
 msgstr "Update abgeschlossen"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:365
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:388
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:383
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:406
 msgid "Update Partially Failed"
 msgstr "Update teilweise fehlgeschlagen"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:385
 msgid "Some mods failed to download:"
 msgstr "Einige Mods konnten nicht heruntergeladen werden:"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:368
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:386
 msgid "Unknown error occurred"
 msgstr "Unbekannter Fehler aufgetreten"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:370
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:388
 msgid "Successfully installed/updated:"
 msgstr "Erfolgreich installiert/aktualisiert:"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:377
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:395
 msgid "None"
 msgstr "Keine"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:382
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:400
 msgid "Please check your Steam connection and try again."
 msgstr "Bitte überprüfen Sie Ihre Steam-Verbindung und versuchen Sie es erneut."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:451
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:469
 msgid "Mod operation aborted. Check disk space and try again."
 msgstr ""
 "Mod-Vorgang abgebrochen. Überprüfen Sie den Speicherplatz und versuchen "
 "Sie es erneut."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:486
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:504
 #, python-brace-format
 msgid "All {} mod failed"
 msgid_plural "All {} mods failed"
 msgstr[0] "Fehlgeschlagen: {} Mod"
 msgstr[1] "Fehlgeschlagen: {} Mods"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:492
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:510
 #, python-brace-format
 msgid "{} succeeded, {} failed"
 msgstr "{} erfolgreich, {} fehlgeschlagen"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:506
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:524
 msgid "No mods were updated"
 msgstr "Keine Mods wurden aktualisiert"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:515
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:533
 #, python-brace-format
 msgid "All {} mod failed to install"
 msgid_plural "All {} mods failed to install"
 msgstr[0] "Fehlgeschlagen bei Installation: {} Mod"
 msgstr[1] "Fehlgeschlagen bei Installation: {} Mods"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:521
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:539
 #, python-brace-format
 msgid "Completed: {} mod installed"
 msgid_plural "Completed: {} mods installed"
 msgstr[0] "Abgeschlossen: {} Mod installiert"
 msgstr[1] "Abgeschlossen: {} Mods installiert"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:526
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:544
 #, python-brace-format
 msgid "Failed: {} mod"
 msgid_plural "Failed: {} mods"
 msgstr[0] "Fehlgeschlagen: {} Mod"
 msgstr[1] "Fehlgeschlagen: {} Mods"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:534
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:552
 #, python-brace-format
 msgid "Requested: {} mod"
 msgid_plural "Requested: {} mods"
