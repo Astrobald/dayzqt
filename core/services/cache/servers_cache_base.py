@@ -84,6 +84,7 @@ class ServersCacheBase:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self._cleanup_orphaned_wal_files()
         self._cleanup_task: asyncio.Task[None] | None = None
+        self._cleanup_task_threadsafe = False
         self._cleanup_started = False
         self._start_periodic_cleanup()
         self._create_tables()
@@ -92,16 +93,55 @@ class ServersCacheBase:
         self.logger.info(f"ServersCacheBase initialized with database: {self.db_path}")
 
     def _start_periodic_cleanup(self) -> None:
-        """Start periodic cleanup task in background."""
+        """Start periodic cleanup task in background.
+
+        The service is usually constructed before any event loop is
+        running, so when no loop is available locally the cleanup is
+        submitted to the shared AsyncRuntime loop instead. The attempt is
+        retried on each database access until scheduling succeeds.
+        """
         if self._cleanup_started:
             return
         try:
             loop = asyncio.get_running_loop()
-            if self._cleanup_task is None or self._cleanup_task.done():
-                self._cleanup_task = loop.create_task(self._periodic_cleanup())
-            self._cleanup_started = True
         except RuntimeError:
+            loop = None
+        if loop is None:
+            self._submit_cleanup_to_runtime()
+            return
+        if self._cleanup_task is None or self._cleanup_task.done():
+            self._cleanup_task = loop.create_task(self._periodic_cleanup())
+            self._cleanup_task_threadsafe = False
+        self._cleanup_started = True
+
+    def _submit_cleanup_to_runtime(self) -> None:
+        """Schedule the periodic cleanup on the shared AsyncRuntime loop."""
+        try:
+            from core.async_runtime import async_runtime
+        except ImportError:
+            return
+        if not async_runtime.is_running():
             self.logger.debug("No event loop available for periodic cleanup")
+            return
+        try:
+            async_runtime.submit_coroutine(self._run_periodic_cleanup)
+        except RuntimeError as e:
+            self.logger.debug(f"Could not schedule periodic cleanup: {e}")
+            return
+        self._cleanup_started = True
+
+    async def _run_periodic_cleanup(self) -> None:
+        """Run the cleanup loop and expose its task for shutdown.
+
+        Executed inside the AsyncRuntime wrapper task, so the tracked
+        task lives on the runtime loop and must be cancelled via
+        ``call_soon_threadsafe``.
+        """
+        task = asyncio.current_task()
+        if task is not None:
+            self._cleanup_task = task
+            self._cleanup_task_threadsafe = True
+        await self._periodic_cleanup()
 
     async def _periodic_cleanup(self) -> None:
         """Periodic cleanup task that runs every hour."""
@@ -134,12 +174,15 @@ class ServersCacheBase:
         Also cancels any background cleanup tasks.
         """
         with self._lock:
-            if (
-                hasattr(self, "_cleanup_task")
-                and self._cleanup_task
-                and not self._cleanup_task.done()
-            ):
-                self._cleanup_task.cancel()
+            task = self._cleanup_task
+            if task is not None and not task.done():
+                if self._cleanup_task_threadsafe:
+                    # The task lives on the AsyncRuntime loop: Task.cancel()
+                    # is not thread-safe, marshal it onto that loop.
+                    with suppress(RuntimeError):
+                        task.get_loop().call_soon_threadsafe(task.cancel)
+                else:
+                    task.cancel()
                 self.logger.debug("ServersCacheBase cleanup task cancelled")
 
             try:
