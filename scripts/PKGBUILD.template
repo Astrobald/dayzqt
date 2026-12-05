@@ -53,8 +53,10 @@ package() {
     cd "${srcdir}/${_pkgname}-${pkgver}" 2>/dev/null \
         || cd "${srcdir}/${_pkgname}" || return 1
 
-    # Install Python package with --no-deps
-    python -m pip install --root="${pkgdir}" --prefix=/usr --no-deps --ignore-installed --no-warn-script-location .
+    # Install Python package with --no-deps.
+    # Use the absolute system interpreter so a dev venv on PATH cannot
+    # leak its path into the generated console-script shebang.
+    /usr/bin/python3 -m pip install --root="${pkgdir}" --prefix=/usr --no-deps --ignore-installed --no-warn-script-location .
 
     # Remove __pycache__ directories from the package
     find "${pkgdir}" -type d -name "__pycache__" -exec rm -rf {} +
