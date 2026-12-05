@@ -15,6 +15,7 @@ from core.utils.cache_exceptions import (
     CacheError,
     CacheSerializationError,
 )
+from core.utils.memory_utils import get_process_rss_bytes
 
 __all__ = ["ServersReadService"]
 
@@ -348,6 +349,7 @@ class ServersReadService(ServersCacheBase):
                     "oldest_entry": julian_to_timestamp(oldest_entry),
                     "newest_entry": julian_to_timestamp(newest_entry),
                     "cache_type": "servers",
+                    "process_rss_bytes": get_process_rss_bytes(),
                 }
 
             except sqlite3.Error as e:
@@ -360,6 +362,7 @@ class ServersReadService(ServersCacheBase):
                     "oldest_entry": None,
                     "newest_entry": None,
                     "cache_type": "servers",
+                    "process_rss_bytes": get_process_rss_bytes(),
                 }
 
     def get_domain(

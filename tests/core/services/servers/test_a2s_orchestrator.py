@@ -1112,7 +1112,9 @@ class TestA2SQueryServiceDelegations:
             service._orchestrator, "get_query_stats", return_value={"total": 0}
         ) as mock_get:
             result = service.get_query_stats()
-            assert result == {"total": 0}
+            assert result["total"] == 0
+            assert "query_cache_entries" in result
+            assert "process_rss_bytes" in result
             mock_get.assert_called_once()
 
     def test_log_query_stats_delegates(self, service: AsyncA2SQueryService) -> None:

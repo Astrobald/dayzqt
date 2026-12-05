@@ -20,6 +20,7 @@ from typing import Any, cast
 
 from core.services.cache.base_sqlite_service import BaseSQLiteService
 from core.utils.exceptions import EXPECTED_ERRORS
+from core.utils.memory_utils import get_process_rss_bytes
 
 
 class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
@@ -551,6 +552,7 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
                     "database_size_bytes": database_size_bytes,
                     "oldest_entry": oldest,
                     "newest_entry": newest,
+                    "process_rss_bytes": get_process_rss_bytes(),
                 }
 
         except sqlite3.Error as e:

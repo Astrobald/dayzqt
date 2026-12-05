@@ -73,6 +73,16 @@ class A2SCacheService:
         self._info_cache: OrderedDict[str, tuple[float, ServerInfo]] = OrderedDict()
         self._offline_cache: dict[str, float] = {}
         self._offline_failures: dict[str, int] = {}
+        # Access counters per cache kind, exposed via get_cache_stats so
+        # cache hit rates are visible in diagnostics.
+        self._access_stats: dict[str, int] = {
+            "query_hits": 0,
+            "query_misses": 0,
+            "info_hits": 0,
+            "info_misses": 0,
+            "offline_hits": 0,
+            "offline_misses": 0,
+        }
         self._lock = threading.Lock()
         self._async_lock = asyncio.Lock()
         logger.debug(
@@ -95,16 +105,19 @@ class A2SCacheService:
         with self._lock:
             try:
                 if cache_key not in self._query_cache:
+                    self._access_stats["query_misses"] += 1
                     return None
 
                 timestamp, result = self._query_cache[cache_key]
                 if time.time() - timestamp > self.cache_ttl:
                     # Expired - remove and return None
                     del self._query_cache[cache_key]
+                    self._access_stats["query_misses"] += 1
                     return None
 
                 # Move to end (LRU)
                 self._query_cache.move_to_end(cache_key)
+                self._access_stats["query_hits"] += 1
                 return result
             except (
                 AttributeError,
@@ -164,14 +177,17 @@ class A2SCacheService:
         with self._lock:
             try:
                 if cache_key not in self._info_cache:
+                    self._access_stats["info_misses"] += 1
                     return None
 
                 timestamp, result = self._info_cache[cache_key]
                 if time.time() - timestamp > self.cache_ttl:
                     del self._info_cache[cache_key]
+                    self._access_stats["info_misses"] += 1
                     return None
 
                 self._info_cache.move_to_end(cache_key)
+                self._access_stats["info_hits"] += 1
                 return result
             except EXPECTED_ERRORS:
                 return None
@@ -237,6 +253,7 @@ class A2SCacheService:
         with self._lock:
             try:
                 if cache_key not in self._offline_cache:
+                    self._access_stats["offline_misses"] += 1
                     return False
 
                 timestamp = self._offline_cache[cache_key]
@@ -244,8 +261,10 @@ class A2SCacheService:
                     # Expired - remove the entry but keep the failure
                     # counter so the next marking continues the backoff.
                     del self._offline_cache[cache_key]
+                    self._access_stats["offline_misses"] += 1
                     return False
 
+                self._access_stats["offline_hits"] += 1
                 return True
             except EXPECTED_ERRORS:
                 return False
@@ -276,6 +295,23 @@ class A2SCacheService:
                 TypeError,
             ) as e:  # pylint: disable=broad-exception-caught
                 logger.debug("Offline cache set error for %s: %s", cache_key, e)
+
+    def get_cache_stats(self) -> dict[str, int]:
+        """Return entry counts for all internal caches.
+
+        Returns:
+            Dictionary with the number of entries held by each cache.
+
+        """
+        with self._lock:
+            stats = {
+                "query_cache_entries": len(self._query_cache),
+                "info_cache_entries": len(self._info_cache),
+                "offline_cache_entries": len(self._offline_cache),
+                "offline_failures_entries": len(self._offline_failures),
+            }
+            stats.update(self._access_stats)
+            return stats
 
     def clear_cache(self) -> None:
         """Clear all regular, info and offline cache entries."""

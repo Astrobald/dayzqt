@@ -60,6 +60,7 @@ from core.types.a2s_data_classes import (
     DayzRules,
     ServerInfo,
 )
+from core.utils.memory_utils import get_process_rss_bytes
 from core.utils.safe_logging import get_safe_logger
 
 
@@ -377,10 +378,16 @@ class AsyncA2SQueryService(BaseAsyncService, IAsyncA2SQueryService):
         """Get query statistics.
 
         Returns:
-            Copy of query stats dictionary.
+            Copy of query stats dictionary, including A2S cache entry
+            counts and the process RSS for memory diagnostics.
 
         """
-        return self._orchestrator.get_query_stats()
+        stats = self._orchestrator.get_query_stats()
+        stats.update(self._cache.get_cache_stats())
+        rss_bytes = get_process_rss_bytes()
+        if rss_bytes is not None:
+            stats["process_rss_bytes"] = rss_bytes
+        return stats
 
     def log_query_stats(self) -> None:
         """Log query statistics."""

@@ -29,6 +29,7 @@ from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.services.cache.mods_cache_service import ModsCacheService
 from core.services.servers.circuit_breaker import CircuitBreaker
 from core.utils.exceptions import EXPECTED_ERRORS
+from core.utils.memory_utils import get_process_rss_bytes
 from core.utils.safe_logging import get_safe_logger
 
 logger = get_safe_logger(__name__)
@@ -703,14 +704,28 @@ class HybridModMetadataProvider(IModMetadataProvider):
         """Get comprehensive cache statistics.
 
         Returns:
-            Dict with cache performance and health metrics.
+            Dict with cache performance and health metrics, including
+            in-memory cache sizes and the process RSS for memory
+            diagnostics.
 
         """
+        stats_source: Any
         if self.mods_cache_service:
-            return self.mods_cache_service.get_cache_stats()
-        if self.cache:
-            return self.cache.get_domain_stats("mods")
-        return {}
+            stats_source = self.mods_cache_service.get_cache_stats()
+        elif self.cache:
+            stats_source = self.cache.get_domain_stats("mods")
+        else:
+            stats_source = {}
+        stats: dict[str, Any] = (
+            dict(stats_source) if isinstance(stats_source, dict) else {}
+        )
+        with self._sync_lock:
+            stats["recent_results_entries"] = len(self._recent_results)
+            stats["validation_cache_entries"] = len(self._validation_cache)
+        rss_bytes = get_process_rss_bytes()
+        if rss_bytes is not None:
+            stats["process_rss_bytes"] = rss_bytes
+        return stats
 
     def cleanup_expired_cache(self) -> int:
         """Clean up expired cache entries.

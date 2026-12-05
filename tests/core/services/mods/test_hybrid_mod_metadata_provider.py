@@ -906,12 +906,13 @@ class TestHybridModMetadataProvider:
         mock_cache_svc.get_cache_stats.assert_called_once()
 
     def test_get_cache_stats_no_cache_service(self) -> None:
-        """Test get_cache_stats returns empty dict when no cache available."""
+        """Test get_cache_stats returns instrumentation keys without cache."""
         hybrid = HybridModMetadataProvider(
             api_provider=MagicMock(), cache=cast(ICacheService, None), cache_ttl_hours=1
         )
         result = hybrid.get_cache_stats()
-        assert result == {}
+        assert result["recent_results_entries"] == 0
+        assert result["validation_cache_entries"] == 0
 
     def test_cleanup_expired_cache_with_mods_cache_service(self) -> None:
         """Test cleanup_expired_cache with mods_cache_service."""

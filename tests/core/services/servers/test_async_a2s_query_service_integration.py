@@ -428,11 +428,13 @@ class TestAsyncA2SQueryServiceIntegration:
             assert service._is_server_cached_offline("key") is True
 
     def test_wrapper_control_query_stats(self, service: AsyncA2SQueryService) -> None:
-        """get_query_stats delegates to orchestrator."""
+        """get_query_stats delegates to orchestrator and adds cache sizes."""
         with patch.object(
             service._orchestrator, "get_query_stats", return_value={"total": 10}
         ):
-            assert service.get_query_stats() == {"total": 10}
+            stats = service.get_query_stats()
+            assert stats["total"] == 10
+            assert "query_cache_entries" in stats
 
     def test_wrapper_control_log_stats(self, service: AsyncA2SQueryService) -> None:
         """log_query_stats delegates to orchestrator."""
