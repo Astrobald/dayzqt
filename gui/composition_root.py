@@ -279,12 +279,15 @@ def _create_mod_metadata_service(ctx: ApplicationContext) -> Any:
 
 
 def _create_hybrid_mod_metadata_provider(ctx: ApplicationContext) -> Any:
+    from core.config.default_config import DefaultConfig
     from core.services.mods.hybrid_mod_metadata_provider import (
         HybridModMetadataProvider,
     )
 
     preferences = ctx.get("preferences_controller")
-    mod_cache_ttl_seconds = preferences.get("mod_cache_ttl", 86400)
+    mod_cache_ttl_seconds = preferences.get(
+        "mod_cache_ttl", DefaultConfig.MOD_CACHE_TTL
+    )
     return HybridModMetadataProvider(
         ctx.get("mod_metadata_service"),
         cache=ctx.get("servers_cache_service"),

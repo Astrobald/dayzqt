@@ -1,8 +1,8 @@
 """Mod IDs resolver for favorite server refresh.
 
 Queries the configured server source (DZSA Launcher, BattleMetrics or Steam
-API) for the workshop mod list of a server, with a short TTL cache to avoid
-repeated API calls while keeping mod lists fresh.
+API) for the workshop mod list of a server, with a configurable TTL cache
+to avoid repeated API calls while keeping mod lists fresh.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ import time
 from typing import Any, cast
 
 from core.config.default_config import DefaultConfig
+from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 
 logger = get_safe_logger(__name__)
@@ -19,15 +20,25 @@ logger = get_safe_logger(__name__)
 class ModIdsResolver:
     """Resolve workshop mod IDs for servers via the active server source."""
 
-    # Cache TTL for mod IDs (default: 5 minutes)
-    # Short TTL ensures mod list freshness while reducing API calls
-    MOD_CACHE_TTL_SECONDS = 300
+    # Default TTL for cached mod IDs, used when the ``mod_cache_ttl``
+    # preference is unset. The effective TTL follows that preference so
+    # the cache survives at least one auto-refresh cycle instead of
+    # expiring before every scheduled refresh.
+    MOD_CACHE_TTL_SECONDS = DefaultConfig.MOD_CACHE_TTL
 
     def __init__(self, controller: Any) -> None:
         """Initialize with reference to the main controller for state access."""
         self._controller = controller
         # Mod query cache: {(ip, port): {"mod_ids": [...], "timestamp": float}}
         self.cache: dict[tuple[str, int], dict[str, Any]] = {}
+
+    def _cache_ttl_seconds(self) -> int:
+        """Return the effective mod-IDs cache TTL in seconds."""
+        return pref_int(
+            self._controller.preferences_controller,
+            "mod_cache_ttl",
+            self.MOD_CACHE_TTL_SECONDS,
+        )
 
     def get_cached_mod_ids(self, ip: str, port: int) -> list[str] | None:
         """Retrieve mod IDs from cache if valid.
@@ -42,10 +53,11 @@ class ModIdsResolver:
             return None
 
         # Check if cache is expired
+        ttl = self._cache_ttl_seconds()
         age = time.time() - cached["timestamp"]
-        if age > self.MOD_CACHE_TTL_SECONDS:
+        if age > ttl:
             logger.debug(
-                f"Mod cache expired for {ip}:{port} (age={age:.1f}s, TTL={self.MOD_CACHE_TTL_SECONDS}s)"
+                f"Mod cache expired for {ip}:{port} (age={age:.1f}s, TTL={ttl}s)"
             )
             del self.cache[cache_key]
             return None
