@@ -1,7 +1,7 @@
 """Menu bar management for the main window.
 
 This module owns the menu bar manager, including File, Settings, Tools,
-Theme, and Help menus with keyboard shortcuts and event handling.
+View, Theme, and Help menus with keyboard shortcuts and event handling.
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from collections.abc import Callable
 from typing import Any
 
 from PyQt6.QtGui import QAction, QActionGroup
-from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QMainWindow, QMenuBar, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QMenuBar, QWidget
 
 from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
@@ -105,7 +105,6 @@ class MenuBarManager(IMenuBarManager):
         self.theme_action_group: QActionGroup | None = None
         self.show_console_tab_action: QAction | None = None
         self.preferences_controller = preferences_controller
-        self.force_startup_refresh_checkbox: QCheckBox | None = None
         self.custom_menu_bar: QWidget | None = None
 
     def setup_menu_bar(
@@ -133,6 +132,7 @@ class MenuBarManager(IMenuBarManager):
         """Set up menus on the given menu bar (native or custom)."""
         file_menu = menubar.addMenu(_("File"))
         if file_menu is not None:
+            file_menu.setToolTipsVisible(True)
             exit_action = file_menu.addAction(_("Exit"))
             if exit_action is not None:
                 exit_action.setShortcut("Ctrl+Q")
@@ -150,12 +150,81 @@ class MenuBarManager(IMenuBarManager):
 
         settings_menu = menubar.addMenu(_("Settings"))
         if settings_menu is not None:
+            settings_menu.setToolTipsVisible(True)
             settings_action = settings_menu.addAction(_("Preferences..."))
-            if settings_action is not None and self.settings_handler:
-                settings_action.triggered.connect(self.settings_handler)
+            if settings_action is not None:
+                settings_action.setStatusTip(_("Open the DayZQt preferences"))
+                settings_action.setToolTip(
+                    _(
+                        "\u2699\ufe0f PREFERENCES\n"
+                        "• Opens the settings window\n"
+                        "• Configure launch, mods, interface and network options\n"
+                        "• Changes are applied and saved automatically"
+                    )
+                )
+                if self.settings_handler:
+                    settings_action.triggered.connect(self.settings_handler)
+
+            settings_menu.addSeparator()
+
+            force_mod_verification_action = settings_menu.addAction(
+                _("Force Mod Verification at Launch")
+            )
+            if force_mod_verification_action is not None:
+                force_mod_verification_action.setCheckable(True)
+                force_mod_verification_action.setStatusTip(
+                    _("Force mod verification on launch, bypassing cache")
+                )
+                force_mod_verification_action.setToolTip(
+                    _(
+                        "\U0001f50d FORCE MOD VERIFICATION AT LAUNCH\n"
+                        "• Bypasses local cache and fetches fresh data from Steam Workshop\n"
+                        "• Ensures maximum accuracy but significantly increases launch time\n"
+                        "• Requires stable internet connection\n"
+                        "• Updates local cache with latest mod information\n\n"
+                        "Use this when:\n"
+                        "• Experiencing mod-related launch failures\n"
+                        "• Suspecting cache corruption\n"
+                        "• After known Steam Workshop updates\n"
+                        "• First launch after system changes"
+                    )
+                )
+                if self.preferences_controller:
+                    force_mod_verification_action.setChecked(
+                        self.preferences_controller.get("force_mod_verification", False)
+                    )
+                    force_mod_verification_action.toggled.connect(
+                        self._on_force_mod_verification_toggled
+                    )
+
+            force_refresh_action = settings_menu.addAction(_("Force Startup Refresh"))
+            if force_refresh_action is not None:
+                force_refresh_action.setCheckable(True)
+                force_refresh_action.setStatusTip(
+                    _("Force refresh on startup, ignoring cache")
+                )
+                force_refresh_action.setToolTip(
+                    _(
+                        "\U0001f504 FORCE STARTUP REFRESH\n"
+                        "• Forces a complete refresh of all data on startup\n"
+                        "• Ignores cached server lists and mod information\n"
+                        "• Useful if you suspect data is stale or corrupted\n"
+                        "• May increase startup time temporarily"
+                    )
+                )
+                if self.preferences_controller:
+                    force_refresh_action.setChecked(
+                        self.preferences_controller.get(
+                            "force_refresh_on_startup", False
+                        )
+                    )
+                    force_refresh_action.toggled.connect(
+                        self._on_force_startup_refresh_toggled
+                    )
 
         tools_menu = menubar.addMenu(_("Tools"))
         if tools_menu is not None:
+            tools_menu.setToolTipsVisible(True)
             verify_action = tools_menu.addAction(_("Verify Game Files..."))
             if verify_action is not None:
                 verify_action.setStatusTip(
@@ -245,65 +314,10 @@ class MenuBarManager(IMenuBarManager):
                 if self.remove_acf_entry_handler:
                     remove_acf_action.triggered.connect(self.remove_acf_entry_handler)
 
-            tools_menu.addSeparator()
-
-            force_mod_verification_action = tools_menu.addAction(
-                _("Force Mod Verification")
-            )
-            if force_mod_verification_action is not None:
-                force_mod_verification_action.setCheckable(True)
-                force_mod_verification_action.setStatusTip(
-                    _("Force mod verification on launch, bypassing cache")
-                )
-                force_mod_verification_action.setToolTip(
-                    _(
-                        "\U0001f50d FORCE MOD VERIFICATION\n"
-                        "• Bypasses local cache and fetches fresh data from Steam Workshop\n"
-                        "• Ensures maximum accuracy but significantly increases launch time\n"
-                        "• Requires stable internet connection\n"
-                        "• Updates local cache with latest mod information\n\n"
-                        "Use this when:\n"
-                        "• Experiencing mod-related launch failures\n"
-                        "• Suspecting cache corruption\n"
-                        "• After known Steam Workshop updates\n"
-                        "• First launch after system changes"
-                    )
-                )
-                if self.preferences_controller:
-                    force_mod_verification_action.setChecked(
-                        self.preferences_controller.get("force_mod_verification", False)
-                    )
-                    force_mod_verification_action.toggled.connect(
-                        self._on_force_mod_verification_toggled
-                    )
-
-            force_refresh_action = tools_menu.addAction(_("Force Startup Refresh"))
-            if force_refresh_action is not None:
-                force_refresh_action.setCheckable(True)
-                force_refresh_action.setStatusTip(
-                    _("Force refresh on startup, ignoring cache")
-                )
-                force_refresh_action.setToolTip(
-                    _(
-                        "\U0001f504 FORCE STARTUP REFRESH\n"
-                        "• Forces a complete refresh of all data on startup\n"
-                        "• Ignores cached server lists and mod information\n"
-                        "• Useful if you suspect data is stale or corrupted\n"
-                        "• May increase startup time temporarily"
-                    )
-                )
-                if self.preferences_controller:
-                    force_refresh_action.setChecked(
-                        self.preferences_controller.get(
-                            "force_refresh_on_startup", False
-                        )
-                    )
-                    force_refresh_action.toggled.connect(
-                        self._on_force_startup_refresh_toggled
-                    )
-                tools_menu.addSeparator()
-
-            self.show_console_tab_action = tools_menu.addAction(_("Show Console Tab"))
+        view_menu = menubar.addMenu(_("View"))
+        if view_menu is not None:
+            view_menu.setToolTipsVisible(True)
+            self.show_console_tab_action = view_menu.addAction(_("Show Console Tab"))
             if self.show_console_tab_action is not None:
                 self.show_console_tab_action.setCheckable(True)
                 if self.preferences_controller:
@@ -329,21 +343,45 @@ class MenuBarManager(IMenuBarManager):
 
         help_menu = menubar.addMenu(_("Help"))
         if help_menu is not None:
+            help_menu.setToolTipsVisible(True)
             about_action = help_menu.addAction(_("About"))
             if about_action is not None:
                 about_action.setStatusTip(_("Show information about DayZQt"))
+                about_action.setToolTip(
+                    _(
+                        "\u2139\ufe0f ABOUT DAYZQT\n"
+                        "• Shows the application name, version and license\n"
+                        "• Displays the list of authors and contributors\n"
+                        "• Provides links to the project and issue tracker"
+                    )
+                )
                 if self.about_handler:
                     about_action.triggered.connect(self.about_handler)
 
             shortcuts_action = help_menu.addAction(_("Keyboard Shortcuts"))
             if shortcuts_action is not None:
                 shortcuts_action.setStatusTip(_("Show keyboard shortcuts"))
+                shortcuts_action.setToolTip(
+                    _(
+                        "\u2328\ufe0f KEYBOARD SHORTCUTS\n"
+                        "• Lists every keyboard shortcut available in DayZQt\n"
+                        "• Useful to navigate and trigger actions without the mouse"
+                    )
+                )
                 if self.keyboard_shortcuts_handler:
                     shortcuts_action.triggered.connect(self.keyboard_shortcuts_handler)
 
             diagnostic_action = help_menu.addAction(_("Save Diagnostic Report"))
             if diagnostic_action is not None:
                 diagnostic_action.setStatusTip(_("Save a diagnostic report to a file"))
+                diagnostic_action.setToolTip(
+                    _(
+                        "\U0001f4cb SAVE DIAGNOSTIC REPORT\n"
+                        "• Collects environment, configuration and log information\n"
+                        "• Saves everything to a text file you can share\n"
+                        "• Useful when reporting a bug or investigating an issue"
+                    )
+                )
                 if self.diagnostic_report_handler:
                     diagnostic_action.triggered.connect(self.diagnostic_report_handler)
 
@@ -351,6 +389,7 @@ class MenuBarManager(IMenuBarManager):
         """Set up the theme menu directly in the menu bar."""
         theme_menu = menubar.addMenu(_("Theme"))
         if theme_menu is not None:
+            theme_menu.setToolTipsVisible(True)
             self.theme_action_group = QActionGroup(theme_menu)
             self.theme_action_group.setExclusive(True)
             available_themes = get_available_themes()

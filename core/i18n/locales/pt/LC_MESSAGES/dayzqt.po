@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 16:28+0100\n"
+"POT-Creation-Date: 2026-12-05 18:15+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -1255,7 +1255,7 @@ msgstr "Erro desconhecido"
 msgid "About DayZQt (Beta)"
 msgstr "Sobre DayZQt (Beta)"
 
-#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:332
+#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:347
 msgid "About"
 msgstr "Sobre"
 
@@ -1365,7 +1365,7 @@ msgstr "Erro ao carregar arquivo de licença: {}"
 
 #: gui/main/cleanup_unused_mods_dialog.py:145
 #: gui/main/cleanup_unused_mods_dialog.py:188
-#: gui/main/main_window_components/menu_bar.py:212
+#: gui/main/main_window_components/menu_bar.py:281
 msgid "Clean Unused Mods"
 msgstr "Limpar Mods Não Utilizados"
 
@@ -1613,12 +1613,15 @@ msgid "Refreshing servers..."
 msgstr "Atualizando servidores..."
 
 #: gui/main/main_window.py:859
+#, fuzzy
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
 "window</td></tr><tr><td><b>Esc</b></td><td>Exit "
 "fullscreen</td></tr><tr><td><b>Ctrl+Q</b></td><td>Quit "
-"application</td></tr><tr><td><b>Double-click</b></td><td>Launch a "
+"application</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>Toggle left "
+"panel</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>Toggle mods "
+"list</td></tr><tr><td><b>Double-click</b></td><td>Launch a "
 "server</td></tr></table>"
 msgstr ""
 "<b>Atalhos de teclado</b><br><br><table><tr><td><b>F11</b></td><td>Mudar "
@@ -1628,23 +1631,23 @@ msgstr ""
 "aplicativo</td></tr><tr><td><b>Dois cliques</b></td><td>Iniciar um "
 "servidor</td></tr></table>"
 
-#: gui/main/main_window.py:872
+#: gui/main/main_window.py:874
 msgid "Keyboard shortcuts"
 msgstr "Teclas de Atalho"
 
-#: gui/main/main_window.py:888 gui/main/main_window_components/menu_bar.py:344
+#: gui/main/main_window.py:890 gui/main/main_window_components/menu_bar.py:374
 msgid "Save Diagnostic Report"
 msgstr "Salvar Relatório de Diagnóstico"
 
-#: gui/main/main_window.py:893
+#: gui/main/main_window.py:895
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "Arquivos JSON (*.json);;Todos os Arquivos (*)"
 
-#: gui/main/main_window.py:906
+#: gui/main/main_window.py:908
 msgid "Diagnostic Report Saved"
 msgstr "Relatório de Diagnóstico Salvo"
 
-#: gui/main/main_window.py:907
+#: gui/main/main_window.py:909
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1653,11 +1656,11 @@ msgstr ""
 "Relatório de diagnóstico salvo em:\n"
 "{}"
 
-#: gui/main/main_window.py:914
+#: gui/main/main_window.py:916
 msgid "Diagnostic Report Failed"
 msgstr "Falha no Relatório de Diagnóstico"
 
-#: gui/main/main_window.py:915
+#: gui/main/main_window.py:917
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "Falha ao gerar relatório de diagnóstico. Verifique os logs para detalhes."
 
@@ -1785,7 +1788,7 @@ msgstr "Movimentar"
 msgid "Size"
 msgstr "Tamanho"
 
-#: gui/main/main_window_components/menu_bar.py:134
+#: gui/main/main_window_components/menu_bar.py:133
 msgid "File"
 msgstr "Arquivo"
 
@@ -1809,141 +1812,35 @@ msgstr ""
 "• Salva as configurações atuais\n"
 "• Atalho: Ctrl+Q"
 
-#: gui/main/main_window_components/menu_bar.py:153
+#: gui/main/main_window_components/menu_bar.py:154
 msgid "Preferences..."
 msgstr "Preferências..."
 
-#: gui/main/main_window_components/menu_bar.py:157
-msgid "Tools"
-msgstr "Ferramentas"
+#: gui/main/main_window_components/menu_bar.py:156
+msgid "Open the DayZQt preferences"
+msgstr ""
 
 #: gui/main/main_window_components/menu_bar.py:159
-msgid "Verify Game Files..."
-msgstr "Verificar arquivos do jogo…"
-
-#: gui/main/main_window_components/menu_bar.py:162
-msgid "Verify DayZ game files integrity using Steam"
-msgstr "Verificar a integridade dos arquivos do DayZ usando o Steam"
-
-#: gui/main/main_window_components/menu_bar.py:166
 msgid ""
-"🔍 VERIFY DAYZ GAME FILES INTEGRITY\n"
-"• Opens Steam's file verification dialog for DayZ\n"
-"• Compares all game files with Steam's database\n"
-"• Downloads and repairs any corrupted or missing files\n"
-"• Useful if you experience crashes or game errors\n"
-"• Equivalent to: Steam → DayZ → Properties → Local Files → Verify "
-"integrity\n"
-"\n"
-"Note: Steam client must be running and DayZ must be installed."
+"⚙️ PREFERENCES\n"
+"• Opens the settings window\n"
+"• Configure launch, mods, interface and network options\n"
+"• Changes are applied and saved automatically"
 msgstr ""
-"🔍 VERIFICAR INTEGRIDADE DOS ARQUIVOS DO DAYZ\n"
-"• Abre o diálogo de verificação de arquivos do Steam para o DayZ\n"
-"• Compara todos os arquivos do jogo com a base de dados do Steam\n"
-"• Baixa e reparação de arquivos corrompidos ou ausentes\n"
-"• Útil se você experimentar crashes ou erros no jogo\n"
-"• Equivalente a: Steam → DayZ → Propriedades → Arquivos Locais → "
-"Verificar integridade\n"
-"\n"
-"Observação: O cliente do Steam deve estar em execução e o DayZ deve estar"
-" instalado."
 
-#: gui/main/main_window_components/menu_bar.py:178
-#: gui/main/main_window_operations/process_management_handler.py:117
-msgid "Stop DayZ Process"
-msgstr "Parar processo DayZ"
-
-#: gui/main/main_window_components/menu_bar.py:180
-msgid "Stop all running DayZ processes"
-msgstr "Parar todos os processos DayZ em execução"
-
-#: gui/main/main_window_components/menu_bar.py:183
-msgid ""
-"🛑 STOP DAYZ PROCESS\n"
-"• Stops all running DayZ processes (DayZ_x64.exe, DayZ_BE.exe)\n"
-"• Uses Steam's clean stop method when possible\n"
-"• Useful if the game is frozen or stuck in the background\n"
-"• Use with caution: Unsaved progress in-game will be lost"
-msgstr ""
-"🛑 PARAR PROCESSO DAYZ\n"
-"• Para todos os processos DayZ em execução (DayZ_x64.exe, DayZ_BE.exe)\n"
-"• Usa o método de parada limpa do Steam quando possível\n"
-"• Útil se o jogo estiver congelado ou preso no background\n"
-"• Use com cautela: Progresso não salvo no jogo será perdido"
-
-#: gui/main/main_window_components/menu_bar.py:195
-#: gui/main/main_window_operations/mod_operations_handler.py:124
-#: gui/main/main_window_operations/mod_operations_handler.py:177
-msgid "Force Update Local Mods"
-msgstr "Forçar atualização de mods locais"
-
-#: gui/main/main_window_components/menu_bar.py:198
-msgid "Force an update check for all installed mods"
-msgstr "Forçar uma verificação de atualização para todos os mods instalados"
-
-#: gui/main/main_window_components/menu_bar.py:202
-msgid ""
-"🔄 FORCE UPDATE LOCAL MODS\n"
-"Forces all installed mods to check for updates from Steam Workshop.\n"
-"This bypasses the normal timestamp caching."
-msgstr ""
-"🔄 FORÇAR ATUALIZAÇÃO DE MODS LOCAIS\n"
-"Força todos os mods instalados a verificar atualizações do Steam "
-"Workshop.\n"
-"Isto bypassa o cache normal de timestamps."
-
-#: gui/main/main_window_components/menu_bar.py:215
-msgid "Remove unused mods (not required by favorite servers)"
-msgstr "Remover mods não utilizados (não exigidos pelos servidores favoritos)"
-
-#: gui/main/main_window_components/menu_bar.py:219
-msgid ""
-"🧹 CLEAN UNUSED MODS\n"
-"• Scans your installed mods\n"
-"• Identifies mods not required by favorite servers\n"
-"• Removes unused mods (preserves dependencies)\n"
-"• Helps free up disk space"
-msgstr ""
-"🧹 LIMPAR MODS NÃO UTILIZADOS\n"
-"• Varre seus mods instalados\n"
-"• Identifica mods não requeridos pelos servidores favoritos\n"
-"• Remove mods não utilizados (preserva dependências)\n"
-"• Ajuda a liberar espaço em disco"
-
-#: gui/main/main_window_components/menu_bar.py:231
-#: gui/main/main_window_operations/acf_management_handler.py:141
-msgid "Remove ACF Entry"
-msgstr "Remover Entrada ACF"
-
-#: gui/main/main_window_components/menu_bar.py:234
-msgid "Remove a specific mod entry from the ACF file"
-msgstr "Remover uma entrada de mod específica do arquivo ACF"
-
-#: gui/main/main_window_components/menu_bar.py:238
-msgid ""
-"🗑️ REMOVE ACF ENTRY\n"
-"• Opens a dialog to enter a mod ID to remove from the ACF file\n"
-"• Creates a backup of the ACF file before modification\n"
-"• Useful for manually removing problematic mod entries\n"
-"• Requires the mod ID (numeric string)"
-msgstr ""
-"🗑️ REMOVER ENTRADA ACF\n"
-"• Abre um diálogo para inserir o ID do mod a ser removido do arquivo ACF\n"
-"• Cria uma cópia de backup do arquivo ACF antes da modificação\n"
-"• Útil para remover manualmente entradas de mod problemáticas\n"
-"• Requer o ID do mod (string numérica)"
-
-#: gui/main/main_window_components/menu_bar.py:251
-msgid "Force Mod Verification"
+#: gui/main/main_window_components/menu_bar.py:171
+#, fuzzy
+msgid "Force Mod Verification at Launch"
 msgstr "Forçar Verificação de Mod"
 
-#: gui/main/main_window_components/menu_bar.py:256
+#: gui/main/main_window_components/menu_bar.py:176
 msgid "Force mod verification on launch, bypassing cache"
 msgstr "Forçar verificação de mod ao iniciar, ignorando cache"
 
-#: gui/main/main_window_components/menu_bar.py:260
+#: gui/main/main_window_components/menu_bar.py:180
+#, fuzzy
 msgid ""
-"🔍 FORCE MOD VERIFICATION\n"
+"🔍 FORCE MOD VERIFICATION AT LAUNCH\n"
 "• Bypasses local cache and fetches fresh data from Steam Workshop\n"
 "• Ensures maximum accuracy but significantly increases launch time\n"
 "• Requires stable internet connection\n"
@@ -1968,15 +1865,15 @@ msgstr ""
 "• Após atualizações conhecidas da Steam Workshop\n"
 "• Primeiro lançamento após mudanças no sistema"
 
-#: gui/main/main_window_components/menu_bar.py:280
+#: gui/main/main_window_components/menu_bar.py:200
 msgid "Force Startup Refresh"
 msgstr "Forçar Refrescamento de Início"
 
-#: gui/main/main_window_components/menu_bar.py:284
+#: gui/main/main_window_components/menu_bar.py:204
 msgid "Force refresh on startup, ignoring cache"
 msgstr "Forçar refresco ao iniciar, ignorando cache"
 
-#: gui/main/main_window_components/menu_bar.py:288
+#: gui/main/main_window_components/menu_bar.py:208
 msgid ""
 "🔄 FORCE STARTUP REFRESH\n"
 "• Forces a complete refresh of all data on startup\n"
@@ -1990,15 +1887,139 @@ msgstr ""
 "• Útil se suspeitar que os dados estão obsoletos ou corrompidos\n"
 "• Pode aumentar temporariamente o tempo de inicialização"
 
-#: gui/main/main_window_components/menu_bar.py:306
+#: gui/main/main_window_components/menu_bar.py:225
+msgid "Tools"
+msgstr "Ferramentas"
+
+#: gui/main/main_window_components/menu_bar.py:228
+msgid "Verify Game Files..."
+msgstr "Verificar arquivos do jogo…"
+
+#: gui/main/main_window_components/menu_bar.py:231
+msgid "Verify DayZ game files integrity using Steam"
+msgstr "Verificar a integridade dos arquivos do DayZ usando o Steam"
+
+#: gui/main/main_window_components/menu_bar.py:235
+msgid ""
+"🔍 VERIFY DAYZ GAME FILES INTEGRITY\n"
+"• Opens Steam's file verification dialog for DayZ\n"
+"• Compares all game files with Steam's database\n"
+"• Downloads and repairs any corrupted or missing files\n"
+"• Useful if you experience crashes or game errors\n"
+"• Equivalent to: Steam → DayZ → Properties → Local Files → Verify "
+"integrity\n"
+"\n"
+"Note: Steam client must be running and DayZ must be installed."
+msgstr ""
+"🔍 VERIFICAR INTEGRIDADE DOS ARQUIVOS DO DAYZ\n"
+"• Abre o diálogo de verificação de arquivos do Steam para o DayZ\n"
+"• Compara todos os arquivos do jogo com a base de dados do Steam\n"
+"• Baixa e reparação de arquivos corrompidos ou ausentes\n"
+"• Útil se você experimentar crashes ou erros no jogo\n"
+"• Equivalente a: Steam → DayZ → Propriedades → Arquivos Locais → "
+"Verificar integridade\n"
+"\n"
+"Observação: O cliente do Steam deve estar em execução e o DayZ deve estar"
+" instalado."
+
+#: gui/main/main_window_components/menu_bar.py:247
+#: gui/main/main_window_operations/process_management_handler.py:117
+msgid "Stop DayZ Process"
+msgstr "Parar processo DayZ"
+
+#: gui/main/main_window_components/menu_bar.py:249
+msgid "Stop all running DayZ processes"
+msgstr "Parar todos os processos DayZ em execução"
+
+#: gui/main/main_window_components/menu_bar.py:252
+msgid ""
+"🛑 STOP DAYZ PROCESS\n"
+"• Stops all running DayZ processes (DayZ_x64.exe, DayZ_BE.exe)\n"
+"• Uses Steam's clean stop method when possible\n"
+"• Useful if the game is frozen or stuck in the background\n"
+"• Use with caution: Unsaved progress in-game will be lost"
+msgstr ""
+"🛑 PARAR PROCESSO DAYZ\n"
+"• Para todos os processos DayZ em execução (DayZ_x64.exe, DayZ_BE.exe)\n"
+"• Usa o método de parada limpa do Steam quando possível\n"
+"• Útil se o jogo estiver congelado ou preso no background\n"
+"• Use com cautela: Progresso não salvo no jogo será perdido"
+
+#: gui/main/main_window_components/menu_bar.py:264
+#: gui/main/main_window_operations/mod_operations_handler.py:124
+#: gui/main/main_window_operations/mod_operations_handler.py:177
+msgid "Force Update Local Mods"
+msgstr "Forçar atualização de mods locais"
+
+#: gui/main/main_window_components/menu_bar.py:267
+msgid "Force an update check for all installed mods"
+msgstr "Forçar uma verificação de atualização para todos os mods instalados"
+
+#: gui/main/main_window_components/menu_bar.py:271
+msgid ""
+"🔄 FORCE UPDATE LOCAL MODS\n"
+"Forces all installed mods to check for updates from Steam Workshop.\n"
+"This bypasses the normal timestamp caching."
+msgstr ""
+"🔄 FORÇAR ATUALIZAÇÃO DE MODS LOCAIS\n"
+"Força todos os mods instalados a verificar atualizações do Steam "
+"Workshop.\n"
+"Isto bypassa o cache normal de timestamps."
+
+#: gui/main/main_window_components/menu_bar.py:284
+msgid "Remove unused mods (not required by favorite servers)"
+msgstr "Remover mods não utilizados (não exigidos pelos servidores favoritos)"
+
+#: gui/main/main_window_components/menu_bar.py:288
+msgid ""
+"🧹 CLEAN UNUSED MODS\n"
+"• Scans your installed mods\n"
+"• Identifies mods not required by favorite servers\n"
+"• Removes unused mods (preserves dependencies)\n"
+"• Helps free up disk space"
+msgstr ""
+"🧹 LIMPAR MODS NÃO UTILIZADOS\n"
+"• Varre seus mods instalados\n"
+"• Identifica mods não requeridos pelos servidores favoritos\n"
+"• Remove mods não utilizados (preserva dependências)\n"
+"• Ajuda a liberar espaço em disco"
+
+#: gui/main/main_window_components/menu_bar.py:300
+#: gui/main/main_window_operations/acf_management_handler.py:141
+msgid "Remove ACF Entry"
+msgstr "Remover Entrada ACF"
+
+#: gui/main/main_window_components/menu_bar.py:303
+msgid "Remove a specific mod entry from the ACF file"
+msgstr "Remover uma entrada de mod específica do arquivo ACF"
+
+#: gui/main/main_window_components/menu_bar.py:307
+msgid ""
+"🗑️ REMOVE ACF ENTRY\n"
+"• Opens a dialog to enter a mod ID to remove from the ACF file\n"
+"• Creates a backup of the ACF file before modification\n"
+"• Useful for manually removing problematic mod entries\n"
+"• Requires the mod ID (numeric string)"
+msgstr ""
+"🗑️ REMOVER ENTRADA ACF\n"
+"• Abre um diálogo para inserir o ID do mod a ser removido do arquivo ACF\n"
+"• Cria uma cópia de backup do arquivo ACF antes da modificação\n"
+"• Útil para remover manualmente entradas de mod problemáticas\n"
+"• Requer o ID do mod (string numérica)"
+
+#: gui/main/main_window_components/menu_bar.py:317
+msgid "View"
+msgstr ""
+
+#: gui/main/main_window_components/menu_bar.py:320
 msgid "Show Console Tab"
 msgstr "Mostrar Guia de Console"
 
-#: gui/main/main_window_components/menu_bar.py:314
+#: gui/main/main_window_components/menu_bar.py:328
 msgid "Toggle visibility of the Console tab for application logs"
 msgstr "Alternar visibilidade da guia Console para logs do aplicativo"
 
-#: gui/main/main_window_components/menu_bar.py:318
+#: gui/main/main_window_components/menu_bar.py:332
 msgid ""
 "🖥️ SHOW CONSOLE TAB\n"
 "• Toggles the visibility of the Console tab.\n"
@@ -2011,31 +2032,54 @@ msgstr ""
 "• Quando desativado, os logs serão visíveis apenas no terminal/ prompt de"
 " comando."
 
-#: gui/main/main_window_components/menu_bar.py:330
+#: gui/main/main_window_components/menu_bar.py:344
 msgid "Help"
 msgstr "Ajuda"
 
-#: gui/main/main_window_components/menu_bar.py:334
+#: gui/main/main_window_components/menu_bar.py:349
 msgid "Show information about DayZQt"
 msgstr "Mostrar informações sobre DayZQt"
 
-#: gui/main/main_window_components/menu_bar.py:338
+#: gui/main/main_window_components/menu_bar.py:352
+msgid ""
+"ℹ️ ABOUT DAYZQT\n"
+"• Shows the application name, version and license\n"
+"• Displays the list of authors and contributors\n"
+"• Provides links to the project and issue tracker"
+msgstr ""
+
+#: gui/main/main_window_components/menu_bar.py:361
 msgid "Keyboard Shortcuts"
 msgstr "Teclas de Atalho"
 
-#: gui/main/main_window_components/menu_bar.py:340
+#: gui/main/main_window_components/menu_bar.py:363
 msgid "Show keyboard shortcuts"
 msgstr "Mostrar teclas de atalho"
 
-#: gui/main/main_window_components/menu_bar.py:346
+#: gui/main/main_window_components/menu_bar.py:366
+msgid ""
+"⌨️ KEYBOARD SHORTCUTS\n"
+"• Lists every keyboard shortcut available in DayZQt\n"
+"• Useful to navigate and trigger actions without the mouse"
+msgstr ""
+
+#: gui/main/main_window_components/menu_bar.py:376
 msgid "Save a diagnostic report to a file"
 msgstr "Salvar um relatório diagnóstico em um arquivo"
 
-#: gui/main/main_window_components/menu_bar.py:352
+#: gui/main/main_window_components/menu_bar.py:379
+msgid ""
+"📋 SAVE DIAGNOSTIC REPORT\n"
+"• Collects environment, configuration and log information\n"
+"• Saves everything to a text file you can share\n"
+"• Useful when reporting a bug or investigating an issue"
+msgstr ""
+
+#: gui/main/main_window_components/menu_bar.py:390
 msgid "Theme"
 msgstr "Tema"
 
-#: gui/main/main_window_components/menu_bar.py:370
+#: gui/main/main_window_components/menu_bar.py:409
 msgid "Select application theme"
 msgstr "Selecionar tema do aplicativo"
 
