@@ -93,9 +93,10 @@ def test_position_uses_parent_geometry(
     window_frame = window.frameGeometry()
     assert toast.x() < window_frame.right()
     assert toast.y() < window_frame.bottom()
-    # And it is bounded to the toast width so it can never become a huge block.
-    assert toast.minimumWidth() == 360
-    assert toast.maximumWidth() == 360
+    # The width adapts to the message and stays bounded so it can never
+    # become a huge block: short messages are narrow, long ones wrap.
+    assert toast.minimumWidth() == toast.maximumWidth()
+    assert 140 <= toast.width() <= 320
     parent.close()
 
 

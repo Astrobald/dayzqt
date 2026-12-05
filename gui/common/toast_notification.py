@@ -46,7 +46,8 @@ LEVEL_STYLES: dict[ToastLevel, dict[str, str]] = {
 
 _DEFAULT_DURATION_MS = 3000
 _STACK_OFFSET_PX = 8
-_STACK_WIDTH_PX = 360
+_TOAST_MIN_WIDTH_PX = 140
+_TOAST_MAX_WIDTH_PX = 320
 
 
 def _read_time_ms(message: str) -> int:
@@ -67,9 +68,9 @@ class _ToastWidget(QFrame):
         super().__init__()
         self.setObjectName("dayzqt-toast")
         self.setFrameShape(QFrame.Shape.StyledPanel)
-        # Bound the width so a long completion message cannot turn the toast
-        # into a huge opaque block over the UI.
-        self.setFixedWidth(_STACK_WIDTH_PX)
+        # Width adapts to the message: narrow for a short confirmation, capped
+        # so a long message wraps instead of becoming a huge opaque block over
+        # the UI. The exact width is set at the end of __init__ (after layout).
         self.setWindowFlags(
             Qt.WindowType.Tool
             | Qt.WindowType.FramelessWindowHint
@@ -112,6 +113,13 @@ class _ToastWidget(QFrame):
         text_label.setWordWrap(True)
         text_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         layout.addWidget(text_label, 1)
+
+        # Adaptive width: fit the content, but never smaller than MIN nor
+        # wider than MAX (a wider message wraps and grows vertically).
+        self.adjustSize()
+        self.setFixedWidth(
+            max(_TOAST_MIN_WIDTH_PX, min(self.width(), _TOAST_MAX_WIDTH_PX))
+        )
 
     def start(self) -> None:
         """Show the toast and start the auto-dismiss timer."""

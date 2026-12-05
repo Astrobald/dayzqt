@@ -568,6 +568,11 @@ class SettingsWindow(BaseDialog):
 
         self.settings_saved.emit()
 
+        # Feedback: a discreet status-bar message plus an (adaptive) toast.
+        status_bar_manager = getattr(self.parentWidget(), "status_bar_manager", None)
+        if status_bar_manager is not None:
+            status_bar_manager.show_message(_("Settings saved."))
+
         from gui.common.toast_notification import ToastLevel, show_toast
 
         # Anchor to the parent window: the dialog closes right after, which

@@ -138,6 +138,7 @@ class StatusBarManager(IStatusBarManager, QObject):
         self._worker_refresh_timer: QTimer | None = None
         self._cache_refresh_timer: QTimer | None = None
         self._cache_key: str | None = None
+        self._status_bar: QStatusBar | None = None
 
     @property
     def _update_in_progress(self) -> bool:
@@ -151,6 +152,7 @@ class StatusBarManager(IStatusBarManager, QObject):
 
     def setup_status_bar(self, status_bar: QStatusBar) -> None:
         """Populate the given status bar with the Steam status indicators."""
+        self._status_bar = status_bar
         # The application manages window resizing itself (custom title bar
         # in frameless mode, OS borders otherwise), so the status bar's own
         # size grip is disabled.
@@ -727,6 +729,21 @@ class StatusBarManager(IStatusBarManager, QObject):
             if not task.done():
                 task.cancel()
         self._pending_tasks.clear()
+
+    def show_message(self, message: str, timeout_ms: int = 4000) -> None:
+        """Show a transient message in the status bar.
+
+        A discreet, non-blocking alternative to a toast: the text appears in
+        the status bar and clears itself after ``timeout_ms``.
+
+        Args:
+            message: Text to display.
+            timeout_ms: Auto-clear delay in milliseconds.
+
+        """
+        status_bar = self._status_bar
+        if status_bar is not None:
+            status_bar.showMessage(message, timeout_ms)
 
     def begin_busy(self, message: str | None = None) -> None:
         """Show the spinner and a status message in the status bar.
