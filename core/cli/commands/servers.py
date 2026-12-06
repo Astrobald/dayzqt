@@ -85,7 +85,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         )
         first: list[Any] = next(pages, [])
         rows = [_to_dict(server) for server in first[: args.limit]]
-        print_table(rows, ["name", "ip", "port"])
+        print_table(rows, ["name", "ip", "port", "id"])
         return 0
 
     if args.servers_action == "info":

@@ -32,13 +32,74 @@ def _resolve_server(ctx: ApplicationContext, ref: str) -> dict[str, Any] | None:
     return resolved
 
 
+def _has_mod_info(server_data: dict[str, Any]) -> bool:
+    """Return True when the server record already carries mod information."""
+    details = server_data.get("details")
+    if isinstance(details, dict) and isinstance(details.get("modIds"), list):
+        return True
+    return bool(server_data.get("mods")) or "final_mod_ids" in server_data
+
+
+def _enrich_server_mods(ctx: ApplicationContext, server_data: dict[str, Any]) -> None:
+    """Populate ``details.modIds`` via an A2S query when missing.
+
+    Server lists carry no mod data; without this the launch validator
+    falls back to a vanilla launch on modded servers.
+    """
+    if _has_mod_info(server_data) or not ctx.has_service("a2s_query_service"):
+        return
+    ip = server_data.get("ip")
+    port = server_data.get("port")
+    if not ip or not port:
+        return
+    try:
+        port_int = int(port)
+    except (TypeError, ValueError):
+        return
+    query_port_raw = server_data.get("portQuery") or port_int
+    try:
+        query_port = int(query_port_raw)
+    except (TypeError, ValueError):
+        query_port = port_int
+
+    print("Querying server mods via A2S...")
+    a2s = ctx.get("a2s_query_service")
+    mods_list, _info, _source = a2s.get_full_server_data(
+        str(ip),
+        port_int,
+        query_port,
+        server_name=server_data.get("name"),
+    )
+    if mods_list is None:
+        print(
+            "warning: could not query server mods; launching without a mod list",
+            file=sys.stderr,
+        )
+        return
+    workshop_ids = [
+        str(mod.workshop_id) for mod in mods_list if getattr(mod, "workshop_id", 0)
+    ]
+    details = server_data.setdefault("details", {})
+    details["modIds"] = workshop_ids
+    if workshop_ids:
+        server_data["mods"] = workshop_ids
+    else:
+        server_data.pop("mods", None)
+    print(f"Server requires {len(workshop_ids)} mod(s)")
+
+
 def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     """Execute the ``launch`` command."""
     server_data = _resolve_server(ctx, args.server)
     if server_data is None:
-        print(f"server not found: {args.server}", file=sys.stderr)
+        print(
+            f"server not found: {args.server} "
+            "(use a server id or ip:port — see 'servers list')",
+            file=sys.stderr,
+        )
         return 1
 
+    _enrich_server_mods(ctx, server_data)
     controller = ctx.get("launcher_controller")
 
     def progress(message: str, percent: int) -> None:

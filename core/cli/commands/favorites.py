@@ -32,7 +32,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
 
     if args.favorites_action == "list":
         rows = manager.get_favorite_servers()
-        print_table(rows, ["name", "ip", "port"])
+        print_table(rows, ["name", "ip", "port", "id"])
         return 0
 
     if args.favorites_action == "add":

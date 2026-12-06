@@ -33,6 +33,8 @@ dayzqt --frontend cli servers list --json             # wrong: unrecognized
 
 ```bash
 # First page of servers (default limit: 50)
+# The "id" column is the key used by `servers info` and `launch`;
+# ip:port works for `launch` too.
 dayzqt servers list
 
 # More results, fresh data (bypass cache), filtered

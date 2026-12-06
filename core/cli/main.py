@@ -101,6 +101,25 @@ def _dispatch(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     return 1
 
 
+def _aclose_network_clients(ctx: ApplicationContext) -> None:
+    """Close shared aiohttp sessions before the runtime loop stops."""
+    if not async_runtime.is_running():
+        return
+    for service_name, method_name in (
+        ("steam_user_api_client", "shutdown"),
+        ("async_http_client", "close"),
+        ("battlemetrics_api_client", "close"),
+    ):
+        service = ctx.get_initialized(service_name)
+        close = getattr(service, method_name, None) if service is not None else None
+        if not callable(close):
+            continue
+        try:
+            async_runtime.submit_coroutine(close()).result(timeout=5.0)
+        except Exception as e:  # best-effort cleanup
+            logging.getLogger(__name__).debug("Failed to close %s: %s", service_name, e)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the CLI.
 
@@ -124,6 +143,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         return _dispatch(ctx, args)
     finally:
+        _aclose_network_clients(ctx)
         if async_runtime.is_running():
             async_runtime.stop()
 

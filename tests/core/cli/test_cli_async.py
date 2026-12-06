@@ -17,6 +17,8 @@ def _ctx(services: dict[str, Any]) -> MagicMock:
     ctx = MagicMock()
     ctx.get_service_names.return_value = list(services)
     ctx.get.side_effect = lambda name: services[name]
+    ctx.has_service.side_effect = lambda name: name in services
+    ctx.get_initialized.side_effect = lambda name: services.get(name)
     return ctx
 
 
@@ -34,6 +36,32 @@ def test_launch_success(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
 
     assert main(["launch", "srv1"]) == 0
     controller.launch_game.assert_called_once()
+
+
+def test_launch_enriches_mods_via_a2s(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    controller = MagicMock()
+    controller.find_server_by_ip_port.return_value = {
+        "name": "srv",
+        "ip": "1.2.3.4",
+        "port": 2302,
+    }
+    controller.launch_game.return_value = MagicMock(success=True, message="ok")
+    mod = MagicMock(workshop_id=12345)
+    a2s = MagicMock()
+    a2s.get_full_server_data.return_value = ([mod], None, "A2S")
+    monkeypatch.setattr(launch_mod, "run_async", lambda factory: factory())
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"launcher_controller": controller, "a2s_query_service": a2s}),
+    )
+
+    assert main(["launch", "1.2.3.4:2302"]) == 0
+    sent = controller.launch_game.call_args[0][0]
+    assert sent["details"]["modIds"] == ["12345"]
+    assert sent["mods"] == ["12345"]
 
 
 def test_launch_not_found(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
