@@ -34,11 +34,6 @@ keywords = [
 dependencies = [
     "requests>=2.32.0",
     "urllib3>=2.2.3",
-    # PyQt6 6.12 ships broken type stubs (pyqtSignal, QObject typing.Self);
-    # cap below 6.12 until upstream fixes them.
-    "PyQt6>=6.5.0,<6.12",
-    "pyqt6-sip>=13.6.0",
-    "qasync>=0.27.0",
     "vdf>=3.4",
     "psutil>=5.9.0",
     "aiohttp>=3.8.0",
@@ -59,6 +54,9 @@ dev = [
     "pytest-mock",
     "pytest-xdist",
     "pytest-timeout",
+    "PyQt6>=6.5.0,<6.12",
+    "pyqt6-sip>=13.6.0",
+    "qasync>=0.27.0",
     "mypy",
     "pyright",
     "pylint",
@@ -85,6 +83,14 @@ macos = [
 
 gtk = [
     "PyGObject",
+]
+
+qt = [
+    # PyQt6 6.12 ships broken type stubs (pyqtSignal, QObject typing.Self);
+    # cap below 6.12 until upstream fixes them.
+    "PyQt6>=6.5.0,<6.12",
+    "pyqt6-sip>=13.6.0",
+    "qasync>=0.27.0",
 ]
 
 [project.scripts]
