@@ -51,7 +51,7 @@ from core.utils.mod_state import (
 )
 from core.utils.safe_logging import get_safe_logger
 from core.utils.server_details import details_of
-from gui.common.gui_thread_safe import single_shot
+from gui.common.gui_thread_safe import marshal_to_gui_thread
 from gui.common.mod_info_manager import ModInfoManager
 from gui.common.progress_bar_style import apply_primary_progress_colors
 from gui.common.progress_manager import ProgressManager
@@ -512,14 +512,12 @@ class ServerModsListWidget(
         cache, then the refresh itself. The actor processes them in order.
 
         The signal is emitted synchronously from the AsyncRuntime background
-        thread (inside ``cleanup_unused_mods``). Queueing work on the
-        ``asyncio.Queue`` or creating the actor task from that thread targets
-        the wrong event loop (the sidecar loop instead of the qasync/Qt
-        main-thread loop), so the Qt widget updates never happen.
-        ``single_shot`` posts the work back to the Qt main thread
-        where the actor and qasync loop live.
+        thread (inside ``cleanup_unused_mods``). ``QTimer.singleShot`` would
+        fire on that thread's event loop — which does not exist — so the
+        work is marshalled back to the Qt main thread where the actor and
+        qasync loop live.
         """
-        single_shot(0, self._enqueue_unused_mods_refresh)
+        marshal_to_gui_thread(self._enqueue_unused_mods_refresh)
 
     def _enqueue_unused_mods_refresh(self) -> None:
         """Enqueue invalidate + refresh on the Qt main thread."""

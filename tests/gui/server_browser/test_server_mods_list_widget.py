@@ -1266,9 +1266,9 @@ class TestRefreshCancellation:
         widget._refresh_mod_list_after_operation()
         assert _drain_widget_queue(widget) == []
 
-    @patch("gui.server_browser.server_mods_list_widget.main.single_shot")
+    @patch("gui.server_browser.server_mods_list_widget.main.marshal_to_gui_thread")
     def test_unused_mods_cleaned_enqueues_invalidate_then_refresh(
-        self, mock_single_shot: MagicMock, qapp: QApplication
+        self, mock_marshal: MagicMock, qapp: QApplication
     ) -> None:
         widget = self._make_widget(qapp)
         widget._current_mod_ids = ["123"]
@@ -1276,8 +1276,8 @@ class TestRefreshCancellation:
 
         widget._on_unused_mods_cleaned()
 
-        mock_single_shot.assert_called_once()
-        callback = mock_single_shot.call_args.args[1]
+        mock_marshal.assert_called_once()
+        callback = mock_marshal.call_args.args[0]
         callback()
 
         events = _drain_widget_queue(widget)
