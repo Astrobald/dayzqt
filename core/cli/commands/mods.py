@@ -1,0 +1,90 @@
+"""``mods`` commands: manage workshop mods."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from typing import Any
+
+from core.application_context import ApplicationContext
+from core.cli.async_util import run as run_async
+from core.cli.render import print_json
+
+
+def register(subparsers: Any) -> None:
+    """Register the ``mods`` subcommands."""
+    parser = subparsers.add_parser("mods", help="Manage workshop mods")
+    mods_sub = parser.add_subparsers(dest="mods_action", required=True)
+
+    mods_sub.add_parser("list", help="List installed mods")
+
+    info_parser = mods_sub.add_parser("info", help="Show details for a mod")
+    info_parser.add_argument("mod_id")
+
+    sub_parser = mods_sub.add_parser("subscribe", help="Subscribe to a mod")
+    sub_parser.add_argument("mod_id")
+
+    unsub_parser = mods_sub.add_parser("unsubscribe", help="Unsubscribe from mods")
+    unsub_parser.add_argument("mod_ids", nargs="+")
+
+    mods_sub.add_parser("update", help="Update required mods")
+    mods_sub.add_parser("clean", help="Remove unused mods")
+
+    deps_parser = mods_sub.add_parser("deps", help="List dependencies of a mod")
+    deps_parser.add_argument("mod_id")
+
+
+def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
+    """Execute a ``mods`` subcommand."""
+    facade = ctx.get("mod_management_facade")
+
+    if args.mods_action == "list":
+        installed = run_async(facade.get_installed_mods)
+        details: dict[str, dict[str, Any]] = {}
+        try:
+            fetched = run_async(lambda: facade.get_mod_details(sorted(installed)))
+            if isinstance(fetched, dict):
+                details = fetched
+        except Exception:  # pylint: disable=broad-exception-caught
+            details = {}
+        for mod_id in sorted(installed):
+            name = (details.get(mod_id) or {}).get("name") or mod_id
+            print(f"{mod_id}\t{name}")
+        return 0
+
+    if args.mods_action == "info":
+        details = run_async(lambda: facade.get_mod_details([args.mod_id]))
+        print_json(details)
+        return 0
+
+    if args.mods_action == "subscribe":
+        ok = run_async(lambda: facade.subscribe_to_mod(args.mod_id))
+        print("subscribed" if ok else "failed", file=sys.stdout if ok else sys.stderr)
+        return 0 if ok else 1
+
+    if args.mods_action == "unsubscribe":
+        ok = run_async(lambda: facade.unsubscribe_from_mods(args.mod_ids))
+        print(
+            "unsubscribed" if ok else "failed",
+            file=sys.stdout if ok else sys.stderr,
+        )
+        return 0 if ok else 1
+
+    if args.mods_action == "update":
+        updated, failed = run_async(facade.update_all_required_mods)
+        print(f"updated={updated} failed={failed}")
+        return 0 if not failed else 1
+
+    if args.mods_action == "clean":
+        ok = run_async(facade.clean_unused_mods)
+        print("cleaned" if ok else "failed", file=sys.stdout if ok else sys.stderr)
+        return 0 if ok else 1
+
+    if args.mods_action == "deps":
+        resolver = ctx.get("mod_dependency_resolver")
+        deps = run_async(lambda: resolver.get_mod_dependencies([args.mod_id]))
+        for dep in sorted(deps):
+            print(dep)
+        return 0
+
+    return 1

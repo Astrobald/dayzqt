@@ -101,6 +101,25 @@ class PreferencesController(IPreferencesController):
         """
         self._config[key.upper()] = value
 
+    def unset(self, key: str) -> bool:
+        """Remove a preference from the in-memory configuration.
+
+        Args:
+            key: The key of the preference to remove.
+
+        Returns:
+            True if the key existed and was removed, False otherwise.
+
+        Note:
+            Changes are not persisted until save_config() is called.
+
+        """
+        try:
+            del self._config[key.upper()]
+        except KeyError:
+            return False
+        return True
+
     def save_config(self) -> None:
         """Save the current preferences to the underlying configuration store.
 

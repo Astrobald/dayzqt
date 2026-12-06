@@ -200,6 +200,17 @@ class IPreferencesController(ABC):
     def save_config(self) -> None:
         """Save the current preferences to the underlying configuration store."""
 
+    def unset(self, key: str) -> bool:
+        """Remove a preference.
+
+        Args:
+            key: The key of the preference to remove.
+
+        Returns:
+            True if the key existed and was removed, False otherwise.
+        """
+        raise NotImplementedError
+
     @abstractmethod
     def get_config(self) -> dict[str, Any]:
         """Return the entire configuration dictionary.
