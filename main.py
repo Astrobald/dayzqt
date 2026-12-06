@@ -214,8 +214,22 @@ elif _args.force_wayland:
 
 
 def _resolve_frontend() -> str:
-    """Determine which frontend to launch (CLI flag > env > default)."""
-    return _args.frontend or os.environ.get("FRONTEND") or "qt"
+    """Determine which frontend to launch.
+
+    Priority: ``--frontend`` flag > ``FRONTEND`` env var > CLI command
+    detection > default ``qt``. When no frontend is explicitly chosen and
+    the first positional argument matches a known CLI command, the CLI is
+    selected so ``dayzqt servers list`` does not silently open the GUI.
+    """
+    explicit = _args.frontend or os.environ.get("FRONTEND")
+    if explicit:
+        return explicit
+    if _unknown_args:
+        from core.cli.main import looks_like_cli_invocation
+
+        if looks_like_cli_invocation(_unknown_args):
+            return "cli"
+    return "qt"
 
 
 def main() -> int:

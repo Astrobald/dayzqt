@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 import pytest
 
 import core.cli.main as cli_main
-from core.cli.main import build_parser, main
+from core.cli.main import build_parser, command_names, looks_like_cli_invocation, main
 
 
 def _make_ctx(services: dict[str, Any]) -> MagicMock:
@@ -158,3 +158,35 @@ def test_servers_list_filter_coerces_values(
         filters={"min_players": 10, "favorites_only": True},
         force_refresh=False,
     )
+
+
+def test_command_names_cover_all_modules() -> None:
+    assert set(command_names()) == {
+        "config",
+        "favorites",
+        "cache",
+        "services",
+        "servers",
+        "steam",
+        "mods",
+        "launch",
+    }
+
+
+def test_looks_like_cli_invocation() -> None:
+    assert looks_like_cli_invocation(["servers", "list"])
+    assert looks_like_cli_invocation(["--json", "mods", "update"])
+    assert looks_like_cli_invocation(["favorites", "add", "1.2.3.4", "2302"])
+    assert not looks_like_cli_invocation([])
+    assert not looks_like_cli_invocation(["--verbose"])
+    assert not looks_like_cli_invocation(["notacommand"])
+
+
+def test_main_stops_async_runtime(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    runtime = MagicMock()
+    runtime.is_running.return_value = True
+    monkeypatch.setattr(cli_main, "async_runtime", runtime)
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
+
+    assert main(["services"]) == 0
+    runtime.stop.assert_called_once()

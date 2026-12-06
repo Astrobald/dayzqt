@@ -10,6 +10,7 @@ from types import ModuleType
 from typing import cast
 
 from core.application_context import ApplicationContext
+from core.async_runtime import async_runtime
 from core.cli import render
 from core.cli.commands import (
     cache,
@@ -42,6 +43,22 @@ def _version() -> str:
         return version("dayzqt")
     except PackageNotFoundError:
         return "unknown"
+
+
+def command_names() -> list[str]:
+    """Return the registered top-level command names."""
+    return [module.__name__.rsplit(".", 1)[-1] for module in _COMMAND_MODULES]
+
+
+def looks_like_cli_invocation(argv: Sequence[str]) -> bool:
+    """Return True when ``argv`` starts with a registered CLI command.
+
+    Used by the entry point to route ``dayzqt servers list``-style
+    invocations to the CLI frontend when none was explicitly chosen.
+    Flags are skipped; only the first positional argument is inspected.
+    """
+    positionals = [arg for arg in argv if not arg.startswith("-")]
+    return bool(positionals) and positionals[0] in command_names()
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -104,7 +121,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     render.set_json(args.json)
 
     ctx = create_cli_context()
-    return _dispatch(ctx, args)
+    try:
+        return _dispatch(ctx, args)
+    finally:
+        if async_runtime.is_running():
+            async_runtime.stop()
 
 
 if __name__ == "__main__":  # pragma: no cover
