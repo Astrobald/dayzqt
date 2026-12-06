@@ -490,3 +490,41 @@ def main_qt(
 
     with loop:
         sys.exit(loop.run_forever())
+
+
+# Frontend registry: maps a frontend name to its entry point (``module:attr``).
+# Resolution is lazy so importing ``gui`` never pulls in GTK/JS toolkits.
+_FRONTENDS: dict[str, str] = {
+    "qt": "gui:main_qt",
+    "gtk": "gui.gtk:main_gtk",
+    "js": "gui.js:main_js",
+}
+
+
+def list_frontends() -> list[str]:
+    """Return the sorted list of registered frontend names."""
+    return sorted(_FRONTENDS)
+
+
+def resolve(name: str) -> Any:
+    """Resolve a frontend entry point by name.
+
+    Args:
+        name: Frontend identifier (see :func:`list_frontends`).
+
+    Returns:
+        The frontend entry point callable.
+
+    Raises:
+        KeyError: If the frontend is not registered.
+
+    """
+    import importlib
+
+    if name not in _FRONTENDS:
+        raise KeyError(
+            f"Unknown frontend '{name}'. Available: {', '.join(list_frontends())}"
+        )
+    module_path, attr = _FRONTENDS[name].split(":")
+    module = importlib.import_module(module_path)
+    return getattr(module, attr)

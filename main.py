@@ -33,12 +33,11 @@ if sys.version_info[:2] < (3, 12):  # noqa: UP036
 from core.utils.global_excepthook import install_global_excepthooks
 from core.utils.process_name import set_process_name
 from core.utils.safe_logging import SanitizingLogFilter, get_safe_logger
-from gui.common.log_buffer import LogBuffer
 
 
 # Parse CLI arguments early to provide help and determine log level
-def _parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
+def _parse_args() -> tuple[argparse.Namespace, list[str]]:
+    """Parse CLI arguments, returning unknown args for the frontend."""
     parser = argparse.ArgumentParser(
         description="DayZQt - DayZ Server Browser and Mod Manager",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -96,10 +95,16 @@ Examples:
         help="Save logs to a file at the effective log level "
         "(useful for debugging or archiving)",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--frontend",
+        default=None,
+        metavar="NAME",
+        help="Frontend to use: qt, gtk, js or cli (default: qt)",
+    )
+    return parser.parse_known_args()
 
 
-_args = _parse_args()
+_args, _unknown_args = _parse_args()
 
 # Setup file logging if --log-file is provided.
 # The handler accepts every level, but records below the effective log
@@ -141,9 +146,7 @@ if _args.log_file:
 
 
 # Create and attach the log buffer immediately to capture startup logs
-startup_log_buffer = LogBuffer()
-startup_log_buffer.addFilter(SanitizingLogFilter())
-logging.getLogger().addHandler(startup_log_buffer)
+# (created lazily in the Qt branch so importing this module never needs Qt).
 
 # Determine log level from CLI flags (default: WARNING for production)
 TRACE_LEVEL = 5  # custom level below DEBUG
@@ -210,32 +213,58 @@ elif _args.force_wayland:
     _cli_platform = "wayland"
 
 
-def main() -> None:
+def _resolve_frontend() -> str:
+    """Determine which frontend to launch (CLI flag > env > default)."""
+    return _args.frontend or os.environ.get("FRONTEND") or "qt"
+
+
+def main() -> int:
     """Run the main entry point for the DayZQt application.
 
-    Performs final initialization and launches the Qt GUI application.
-    Captures all startup logs and passes them to the GUI layer for display.
+    Resolves the requested frontend and dispatches to it. Falls back to the
+    CLI when the chosen frontend is unavailable (e.g. Qt not installed).
 
-    Process:
-    1. Check GTK dependencies
-    2. Import Qt GUI module
-    3. Pass startup log buffer to GUI entry point
-    4. Launch application with captured logs
+    Returns:
+        Process exit code.
+
     """
     # Set process name for better system identification
     set_process_name("dayzqt")
 
-    # Import and run the application
-    from gui import main_qt
+    frontend = _resolve_frontend()
 
-    # Pass the startup buffer, CLI log level override and forced platform
-    # to the GUI entry point
-    main_qt(
-        startup_log_buffer,
-        log_level=_cli_log_level_override,
-        cli_platform=_cli_platform,
-    )
+    if frontend == "cli":
+        from core.cli.main import main as cli_main
+
+        return cli_main(_unknown_args)
+
+    try:
+        from gui import resolve
+
+        entry = resolve(frontend)
+    except ImportError as exc:
+        logger.warning(
+            "Frontend '%s' unavailable (%s); falling back to CLI", frontend, exc
+        )
+        from core.cli.main import main as cli_main
+
+        return cli_main(_unknown_args)
+
+    if frontend == "qt":
+        from gui.common.log_buffer import LogBuffer
+
+        startup_log_buffer = LogBuffer()
+        startup_log_buffer.addFilter(SanitizingLogFilter())
+        logging.getLogger().addHandler(startup_log_buffer)
+        entry(
+            startup_log_buffer,
+            log_level=_cli_log_level_override,
+            cli_platform=_cli_platform,
+        )
+    else:
+        entry()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
