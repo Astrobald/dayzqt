@@ -82,7 +82,11 @@ class IModManagementFacade(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def subscribe_to_mod(self, mod_id: str) -> bool:
+    async def subscribe_to_mod(
+        self,
+        mod_id: str,
+        progress_callback: ModDownloadProgressCallback | None = None,
+    ) -> bool:
         """Subscribe to and download a mod."""
         raise NotImplementedError
 
@@ -111,7 +115,10 @@ class IModManagementFacade(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def update_all_required_mods(self) -> tuple[int, int]:
+    async def update_all_required_mods(
+        self,
+        progress_callback: ModDownloadProgressCallback | None = None,
+    ) -> tuple[int, int]:
         """Update all mods required by favorite servers."""
         raise NotImplementedError
 
@@ -319,9 +326,13 @@ class ModManagementFacade(IModManagementFacade):
                 return title
         return cast(str, await self._local_mod_parser.get_local_mod_name(mod_id))
 
-    async def subscribe_to_mod(self, mod_id: str) -> bool:
+    async def subscribe_to_mod(
+        self,
+        mod_id: str,
+        progress_callback: ModDownloadProgressCallback | None = None,
+    ) -> bool:
         """Subscribe to and download a mod."""
-        return await self._operations.subscribe_to_mod(mod_id)
+        return await self._operations.subscribe_to_mod(mod_id, progress_callback)
 
     def unsubscribe_from_mods(
         self,
@@ -335,9 +346,12 @@ class ModManagementFacade(IModManagementFacade):
         """Permanently delete a mod's folder from disk and ACF entry."""
         return await self._operations.delete_mod_folder(mod_id)
 
-    async def update_all_required_mods(self) -> tuple[int, int]:
+    async def update_all_required_mods(
+        self,
+        progress_callback: ModDownloadProgressCallback | None = None,
+    ) -> tuple[int, int]:
         """Update all mods required by favorite servers."""
-        return await self._operations.update_all_required_mods()
+        return await self._operations.update_all_required_mods(progress_callback)
 
     async def update_server_mods(
         self,

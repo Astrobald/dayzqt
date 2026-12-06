@@ -47,7 +47,39 @@ def test_mods_subscribe(
     )
 
     assert main(["mods", "subscribe", "123"]) == 0
-    facade.subscribe_to_mod.assert_called_once_with("123")
+    facade.subscribe_to_mod.assert_called_once()
+    call = facade.subscribe_to_mod.call_args
+    assert call.args == ("123",)
+    assert callable(call.kwargs["progress_callback"])
+
+
+def test_mods_subscribe_progress_callback_renders(
+    monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
+) -> None:
+    from core.types.mod_progress import ModDownloadPhase, ModProgress
+
+    def fake_subscribe(mod_id: str, progress_callback: Any = None) -> bool:
+        assert progress_callback is not None
+        progress_callback(
+            ModProgress(
+                mod_id=mod_id,
+                phase=ModDownloadPhase.DOWNLOADING,
+                percent=42,
+                downloaded=500 * 1024 * 1024,
+                total=1024 * 1024 * 1024,
+            )
+        )
+        return True
+
+    facade.subscribe_to_mod.side_effect = fake_subscribe
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"mod_management_facade": facade})
+    )
+
+    assert main(["mods", "subscribe", "123"]) == 0
+    out = capsys.readouterr().out
+    assert "42%" in out
+    assert "500.0 MiB" in out
 
 
 def test_mods_update(

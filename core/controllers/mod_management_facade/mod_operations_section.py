@@ -38,11 +38,16 @@ class ModOperationsSection:
         """
         self.parent = parent
 
-    async def subscribe_to_mod(self, mod_id: str) -> bool:
+    async def subscribe_to_mod(
+        self,
+        mod_id: str,
+        progress_callback: ModDownloadProgressCallback | None = None,
+    ) -> bool:
         """Subscribe to and download a mod.
 
         Args:
             mod_id: Workshop mod ID
+            progress_callback: Optional callback for per-mod download progress.
 
         Returns:
             True if subscription succeeded, False otherwise
@@ -95,7 +100,9 @@ class ModOperationsSection:
                     )
 
             downloaded = await parent._mod_downloader.download_mods(
-                mod_ids=[mod_id], outdated_mods=outdated_mods
+                mod_ids=[mod_id],
+                outdated_mods=outdated_mods,
+                mod_progress_callback=progress_callback,
             )
 
             downloaded = downloaded or []
@@ -248,8 +255,14 @@ class ModOperationsSection:
         except (OSError, RuntimeError, AttributeError):
             return False, False
 
-    async def update_all_required_mods(self) -> tuple[int, int]:
+    async def update_all_required_mods(
+        self,
+        progress_callback: ModDownloadProgressCallback | None = None,
+    ) -> tuple[int, int]:
         """Update all mods required by favorite servers.
+
+        Args:
+            progress_callback: Optional callback for per-mod download progress.
 
         Returns:
             Tuple of (success_count, fail_count). Returns (-1, 0) if disk space insufficient.
@@ -322,6 +335,7 @@ class ModOperationsSection:
             successfully_downloaded = await parent._mod_downloader.download_mods(
                 mod_ids=mods_to_download,
                 outdated_mods=sorted(outdated_mod_ids),
+                mod_progress_callback=progress_callback,
             )
 
             parent._cache_section.invalidate_mod_caches(mod_ids=successfully_downloaded)
