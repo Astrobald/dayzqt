@@ -16,6 +16,7 @@ Note:
 """
 
 import contextlib
+import copy
 import inspect
 import os
 from pathlib import Path
@@ -415,3 +416,118 @@ class ACFFileService:
 
         except (OSError, ValueError, TypeError) as e:
             logger.warning("Failed to clean ACF file %s: %s", acf_file, e)
+
+    def get_installed_mod_ids(
+        self, steam_integration: Any = None, app_id: str | None = None
+    ) -> set[str]:
+        """Return every mod ID listed in the ACF files.
+
+        Args:
+            steam_integration: Optional injected SteamIntegrationService.
+            app_id: Steam application ID (default: the service's configured
+                app ID).
+
+        Returns:
+            Set of mod IDs found in ``WorkshopItemsInstalled`` across all
+            Steam libraries.
+
+        """
+        steam_integration = steam_integration or self._steam_integration
+        app_id = app_id or self._app_id
+
+        library_paths: list[Path] = []
+        if steam_integration is not None:
+            try:
+                paths = steam_integration.get_steam_library_paths()
+                if inspect.isawaitable(paths):
+                    from core.async_runtime import async_runtime
+
+                    paths = async_runtime.submit_coroutine(paths).result(timeout=10.0)
+                if paths:
+                    library_paths = [Path(p) for p in paths]
+            except (OSError, RuntimeError, ValueError, TypeError, TimeoutError) as e:
+                logger.warning(
+                    "Could not get Steam library paths for installed mods: %s", e
+                )
+                return set()
+        else:
+            logger.warning("No steam_integration available for installed mods")
+            return set()
+
+        installed: set[str] = set()
+        for library_path in library_paths:
+            acf_file = (
+                library_path / "steamapps" / "workshop" / f"appworkshop_{app_id}.acf"
+            )
+            if not acf_file.exists():
+                continue
+            data = self.read_acf_file(acf_file)
+            if not data:
+                continue
+            app_workshop = data.get("AppWorkshop", {})
+            if not isinstance(app_workshop, dict):
+                continue
+            items = app_workshop.get("WorkshopItemsInstalled", {})
+            if isinstance(items, dict):
+                installed.update(str(mod_id) for mod_id in items)
+        return installed
+
+    def remove_entries_from_acf(
+        self, acf_file: Path, mod_ids: list[str], app_id: str | None = None
+    ) -> tuple[list[str], bool]:
+        """Remove the given mod IDs from a single ACF file.
+
+        Removes the entries from both ``WorkshopItemsInstalled`` and
+        ``WorkshopItemDetails`` and writes the file atomically when it
+        changed.
+
+        Args:
+            acf_file: Path to the ACF file to edit.
+            mod_ids: Mod IDs to remove.
+            app_id: Steam application ID (default: the service's configured
+                app ID).
+
+        Returns:
+            A ``(removed, attempted)`` tuple: ``removed`` holds the mod IDs
+            actually persisted to disk (empty when the write failed), and
+            ``attempted`` is True when a write was attempted, meaning a
+            fresh backup of the file exists and it is safe to restore.
+
+        """
+        app_id = app_id or self._app_id
+        if not acf_file.exists():
+            return [], False
+
+        data = self.read_acf_file(acf_file)
+        if not data:
+            return [], False
+
+        app_workshop = data.get("AppWorkshop", {})
+        if not isinstance(app_workshop, dict):
+            return [], False
+        items = app_workshop.get("WorkshopItemsInstalled", {})
+        details = app_workshop.get("WorkshopItemDetails", {})
+        if not isinstance(items, dict):
+            return [], False
+
+        original_data = copy.deepcopy(data)
+        removed: list[str] = []
+        for mod_id in mod_ids:
+            if mod_id not in items:
+                continue
+            del items[mod_id]
+            removed.append(mod_id)
+            if isinstance(details, dict) and mod_id in details:
+                del details[mod_id]
+
+        if not removed:
+            return [], False
+
+        written = self.safe_update_acf(
+            acf_file, data, original_data, "remove_entries_from_acf", app_id
+        )
+        if written:
+            logger.info("Removed %d entries from ACF file %s", len(removed), acf_file)
+            return removed, True
+        logger.warning("Failed to write ACF entry removals to %s", acf_file)
+        return [], True

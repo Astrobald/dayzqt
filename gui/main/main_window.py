@@ -62,6 +62,7 @@ from gui.main.main_window_components.main import (
 )
 from gui.main.main_window_operations import (
     AcfManagementHandler,
+    AcfRepairHandler,
     GameVerificationHandler,
     KeyboardShortcutHandler,
     ModOperationsHandler,
@@ -267,6 +268,9 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         self.menu_bar_manager.connect_remove_acf_entry_handler(
             lambda: self._acf_handler.on_remove_acf_entry_clicked(self)
         )
+        self.menu_bar_manager.connect_repair_acf_handler(
+            lambda: self._acf_repair_handler.on_repair_acf_clicked(self)
+        )
         self.menu_bar_manager.connect_toggle_console_tab_handler(
             self.on_toggle_console_tab
         )
@@ -410,6 +414,20 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             launcher_controller=self.launcher_controller,
         )
         self._acf_handler = AcfManagementHandler(
+            mod_lock_service=self.mod_lock_service,
+            append_log=self.append_log,
+            gui_bridge_service=self.gui_bridge_service,
+            async_runtime=self._ctx.get("async_runtime"),
+            acf_manager=self.acf_manager,
+            steam_integration_service=self.steam_integration_service,
+            mod_business_logic_service=self.mod_business_logic_service,
+            mod_metadata_provider=self.mod_metadata_provider,
+            preferences_controller=self._ctx.get("preferences_controller"),
+            mod_management_facade=self._ctx.get("mod_management_facade"),
+            theme_manager=self.theme_manager,
+            launcher_controller=self.launcher_controller,
+        )
+        self._acf_repair_handler = AcfRepairHandler(
             mod_lock_service=self.mod_lock_service,
             append_log=self.append_log,
             gui_bridge_service=self.gui_bridge_service,

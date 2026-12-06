@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 18:15+0100\n"
+"POT-Creation-Date: 2026-12-06 12:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,6 +25,8 @@ msgstr ""
 #: core/controllers/mod_management_controller.py:368
 #: gui/main/main_window_operations/acf_management_handler.py:123
 #: gui/main/main_window_operations/acf_removal_state.py:485
+#: gui/main/main_window_operations/acf_repair_handler.py:112
+#: gui/main/main_window_operations/acf_repair_state.py:565
 #: gui/main/settings/cache_settings_page.py:382
 #: gui/server_browser/server_mods_list_widget/main.py:609
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:482
@@ -658,19 +660,19 @@ msgid "Resume"
 msgstr ""
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:357 gui/main/system_menu.py:42
+#: gui/main/main_window.py:361 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr ""
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/main/main_window.py:359 gui/main/system_menu.py:47
+#: gui/main/main_window.py:363 gui/main/system_menu.py:47
 #: gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr ""
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:484
-#: gui/main/main_window.py:361 gui/main/system_menu.py:57
+#: gui/main/main_window.py:365 gui/main/system_menu.py:57
 msgid "Close"
 msgstr ""
 
@@ -1195,7 +1197,7 @@ msgstr ""
 msgid "About DayZQt (Beta)"
 msgstr ""
 
-#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:347
+#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:370
 msgid "About"
 msgstr ""
 
@@ -1203,7 +1205,7 @@ msgstr ""
 msgid "Third-Party Licenses"
 msgstr ""
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:145
+#: gui/main/about_dialog.py:167 gui/main/main_window.py:146
 msgid "DayZQt (Beta)"
 msgstr ""
 
@@ -1301,7 +1303,7 @@ msgstr ""
 
 #: gui/main/cleanup_unused_mods_dialog.py:145
 #: gui/main/cleanup_unused_mods_dialog.py:188
-#: gui/main/main_window_components/menu_bar.py:281
+#: gui/main/main_window_components/menu_bar.py:286
 msgid "Clean Unused Mods"
 msgstr ""
 
@@ -1505,26 +1507,26 @@ msgid ""
 "  {}"
 msgstr ""
 
-#: gui/main/main_window.py:513
+#: gui/main/main_window.py:531
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
 msgstr ""
 
-#: gui/main/main_window.py:533
+#: gui/main/main_window.py:551
 msgid "Loading server browser..."
 msgstr ""
 
-#: gui/main/main_window.py:535
+#: gui/main/main_window.py:553
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr ""
 
-#: gui/main/main_window.py:613
+#: gui/main/main_window.py:631
 msgid "Refreshing servers..."
 msgstr ""
 
-#: gui/main/main_window.py:859
+#: gui/main/main_window.py:877
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1536,38 +1538,38 @@ msgid ""
 "server</td></tr></table>"
 msgstr ""
 
-#: gui/main/main_window.py:874
+#: gui/main/main_window.py:892
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: gui/main/main_window.py:890 gui/main/main_window_components/menu_bar.py:374
+#: gui/main/main_window.py:908 gui/main/main_window_components/menu_bar.py:397
 msgid "Save Diagnostic Report"
 msgstr ""
 
-#: gui/main/main_window.py:895
+#: gui/main/main_window.py:913
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr ""
 
-#: gui/main/main_window.py:908
+#: gui/main/main_window.py:926
 msgid "Diagnostic Report Saved"
 msgstr ""
 
-#: gui/main/main_window.py:909
+#: gui/main/main_window.py:927
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
 "{}"
 msgstr ""
 
-#: gui/main/main_window.py:916
+#: gui/main/main_window.py:934
 msgid "Diagnostic Report Failed"
 msgstr ""
 
-#: gui/main/main_window.py:917
+#: gui/main/main_window.py:935
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:151
+#: gui/main/main_window_components/menu_bar.py:156
 #: gui/main/settings_window.py:229
 msgid "Settings"
 msgstr ""
@@ -1676,19 +1678,19 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:133
+#: gui/main/main_window_components/menu_bar.py:138
 msgid "File"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:136
+#: gui/main/main_window_components/menu_bar.py:141
 msgid "Exit"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:139
+#: gui/main/main_window_components/menu_bar.py:144
 msgid "Exit the application"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:142
+#: gui/main/main_window_components/menu_bar.py:147
 msgid ""
 "🚪 EXIT APPLICATION\n"
 "• Closes DayZQt\n"
@@ -1696,15 +1698,15 @@ msgid ""
 "• Shortcut: Ctrl+Q"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:154
+#: gui/main/main_window_components/menu_bar.py:159
 msgid "Preferences..."
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:156
+#: gui/main/main_window_components/menu_bar.py:161
 msgid "Open the DayZQt preferences"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:159
+#: gui/main/main_window_components/menu_bar.py:164
 msgid ""
 "⚙️ PREFERENCES\n"
 "• Opens the settings window\n"
@@ -1712,15 +1714,15 @@ msgid ""
 "• Changes are applied and saved automatically"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:171
+#: gui/main/main_window_components/menu_bar.py:176
 msgid "Force Mod Verification at Launch"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:176
+#: gui/main/main_window_components/menu_bar.py:181
 msgid "Force mod verification on launch, bypassing cache"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:180
+#: gui/main/main_window_components/menu_bar.py:185
 msgid ""
 "🔍 FORCE MOD VERIFICATION AT LAUNCH\n"
 "• Bypasses local cache and fetches fresh data from Steam Workshop\n"
@@ -1735,15 +1737,15 @@ msgid ""
 "• First launch after system changes"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:200
+#: gui/main/main_window_components/menu_bar.py:205
 msgid "Force Startup Refresh"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:204
+#: gui/main/main_window_components/menu_bar.py:209
 msgid "Force refresh on startup, ignoring cache"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:208
+#: gui/main/main_window_components/menu_bar.py:213
 msgid ""
 "🔄 FORCE STARTUP REFRESH\n"
 "• Forces a complete refresh of all data on startup\n"
@@ -1752,19 +1754,19 @@ msgid ""
 "• May increase startup time temporarily"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:225
+#: gui/main/main_window_components/menu_bar.py:230
 msgid "Tools"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:228
+#: gui/main/main_window_components/menu_bar.py:233
 msgid "Verify Game Files..."
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:231
+#: gui/main/main_window_components/menu_bar.py:236
 msgid "Verify DayZ game files integrity using Steam"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:235
+#: gui/main/main_window_components/menu_bar.py:240
 msgid ""
 "🔍 VERIFY DAYZ GAME FILES INTEGRITY\n"
 "• Opens Steam's file verification dialog for DayZ\n"
@@ -1777,16 +1779,16 @@ msgid ""
 "Note: Steam client must be running and DayZ must be installed."
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:247
+#: gui/main/main_window_components/menu_bar.py:252
 #: gui/main/main_window_operations/process_management_handler.py:117
 msgid "Stop DayZ Process"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:249
+#: gui/main/main_window_components/menu_bar.py:254
 msgid "Stop all running DayZ processes"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:252
+#: gui/main/main_window_components/menu_bar.py:257
 msgid ""
 "🛑 STOP DAYZ PROCESS\n"
 "• Stops all running DayZ processes (DayZ_x64.exe, DayZ_BE.exe)\n"
@@ -1795,28 +1797,28 @@ msgid ""
 "• Use with caution: Unsaved progress in-game will be lost"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:264
+#: gui/main/main_window_components/menu_bar.py:269
 #: gui/main/main_window_operations/mod_operations_handler.py:124
 #: gui/main/main_window_operations/mod_operations_handler.py:177
 msgid "Force Update Local Mods"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:267
+#: gui/main/main_window_components/menu_bar.py:272
 msgid "Force an update check for all installed mods"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:271
+#: gui/main/main_window_components/menu_bar.py:276
 msgid ""
 "🔄 FORCE UPDATE LOCAL MODS\n"
 "Forces all installed mods to check for updates from Steam Workshop.\n"
 "This bypasses the normal timestamp caching."
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:284
+#: gui/main/main_window_components/menu_bar.py:289
 msgid "Remove unused mods (not required by favorite servers)"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:288
+#: gui/main/main_window_components/menu_bar.py:293
 msgid ""
 "🧹 CLEAN UNUSED MODS\n"
 "• Scans your installed mods\n"
@@ -1825,16 +1827,16 @@ msgid ""
 "• Helps free up disk space"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:300
+#: gui/main/main_window_components/menu_bar.py:305
 #: gui/main/main_window_operations/acf_management_handler.py:141
 msgid "Remove ACF Entry"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:303
+#: gui/main/main_window_components/menu_bar.py:308
 msgid "Remove a specific mod entry from the ACF file"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:307
+#: gui/main/main_window_components/menu_bar.py:312
 msgid ""
 "🗑️ REMOVE ACF ENTRY\n"
 "• Opens a dialog to enter a mod ID to remove from the ACF file\n"
@@ -1843,19 +1845,38 @@ msgid ""
 "• Requires the mod ID (numeric string)"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:317
+#: gui/main/main_window_components/menu_bar.py:322
+msgid "Repair ACF File..."
+msgstr ""
+
+#: gui/main/main_window_components/menu_bar.py:325
+msgid "Remove ghost mod entries from the ACF file automatically"
+msgstr ""
+
+#: gui/main/main_window_components/menu_bar.py:329
+msgid ""
+"🔧 REPAIR ACF FILE\n"
+"• Removes ghost mods from the ACF file automatically\n"
+"• A ghost mod is missing from disk and not required by your favorite "
+"servers\n"
+"• Dependencies of required mods are always preserved\n"
+"• Only the ACF file is edited; mod folders are left untouched\n"
+"• A backup of the ACF file is created before modification"
+msgstr ""
+
+#: gui/main/main_window_components/menu_bar.py:340
 msgid "View"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:320
+#: gui/main/main_window_components/menu_bar.py:343
 msgid "Show Console Tab"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:328
+#: gui/main/main_window_components/menu_bar.py:351
 msgid "Toggle visibility of the Console tab for application logs"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:332
+#: gui/main/main_window_components/menu_bar.py:355
 msgid ""
 "🖥️ SHOW CONSOLE TAB\n"
 "• Toggles the visibility of the Console tab.\n"
@@ -1863,15 +1884,15 @@ msgid ""
 "• When disabled, logs are only visible in the terminal/command prompt."
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:344
+#: gui/main/main_window_components/menu_bar.py:367
 msgid "Help"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:349
+#: gui/main/main_window_components/menu_bar.py:372
 msgid "Show information about DayZQt"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:352
+#: gui/main/main_window_components/menu_bar.py:375
 msgid ""
 "ℹ️ ABOUT DAYZQT\n"
 "• Shows the application name, version and license\n"
@@ -1879,26 +1900,26 @@ msgid ""
 "• Provides links to the project and issue tracker"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:361
+#: gui/main/main_window_components/menu_bar.py:384
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:363
+#: gui/main/main_window_components/menu_bar.py:386
 msgid "Show keyboard shortcuts"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:366
+#: gui/main/main_window_components/menu_bar.py:389
 msgid ""
 "⌨️ KEYBOARD SHORTCUTS\n"
 "• Lists every keyboard shortcut available in DayZQt\n"
 "• Useful to navigate and trigger actions without the mouse"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:376
+#: gui/main/main_window_components/menu_bar.py:399
 msgid "Save a diagnostic report to a file"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:379
+#: gui/main/main_window_components/menu_bar.py:402
 msgid ""
 "📋 SAVE DIAGNOSTIC REPORT\n"
 "• Collects environment, configuration and log information\n"
@@ -1906,11 +1927,11 @@ msgid ""
 "• Useful when reporting a bug or investigating an issue"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:390
+#: gui/main/main_window_components/menu_bar.py:413
 msgid "Theme"
 msgstr ""
 
-#: gui/main/main_window_components/menu_bar.py:409
+#: gui/main/main_window_components/menu_bar.py:432
 msgid "Select application theme"
 msgstr ""
 
@@ -2178,6 +2199,7 @@ msgstr ""
 
 #: gui/main/main_window_operations/acf_management_handler.py:179
 #: gui/main/main_window_operations/acf_management_handler.py:191
+#: gui/main/main_window_operations/acf_repair_handler.py:141
 #: gui/main/main_window_operations/mod_operations_handler.py:111
 #: gui/main/main_window_operations/mod_operations_handler.py:133
 #: gui/main/main_window_operations/mod_operations_handler.py:244
@@ -2191,6 +2213,7 @@ msgstr ""
 
 #: gui/main/main_window_operations/acf_management_handler.py:181
 #: gui/main/main_window_operations/acf_management_handler.py:193
+#: gui/main/main_window_operations/acf_repair_handler.py:143
 #: gui/main/main_window_operations/mod_operations_handler.py:113
 #: gui/main/main_window_operations/mod_operations_handler.py:246
 msgid ""
@@ -2235,6 +2258,8 @@ msgid ""
 msgstr ""
 
 #: gui/main/main_window_operations/acf_management_handler.py:408
+#: gui/main/main_window_operations/acf_repair_state.py:273
+#: gui/main/main_window_operations/acf_repair_state.py:426
 msgid "DayZ Is Running"
 msgstr ""
 
@@ -2243,6 +2268,7 @@ msgid "DayZ is running. Quit DayZ before removing a mod entry."
 msgstr ""
 
 #: gui/main/main_window_operations/acf_management_handler.py:417
+#: gui/main/main_window_operations/acf_repair_state.py:282
 msgid "Steam Is Running"
 msgstr ""
 
@@ -2300,6 +2326,7 @@ msgid "Mod '{}' (ID: {}) was removed from display but ACF update may have failed
 msgstr ""
 
 #: gui/main/main_window_operations/acf_removal_state.py:76
+#: gui/main/main_window_operations/acf_repair_state.py:114
 #: gui/main/main_window_operations/cleanup_fetch_state.py:76
 #: gui/main/main_window_operations/cleanup_fetch_state.py:132
 #: gui/main/main_window_operations/cleanup_fetch_state.py:183
@@ -2312,10 +2339,12 @@ msgid "ACF removal timed out"
 msgstr ""
 
 #: gui/main/main_window_operations/acf_removal_state.py:416
+#: gui/main/main_window_operations/acf_repair_state.py:472
 msgid "Steam Still Running"
 msgstr ""
 
 #: gui/main/main_window_operations/acf_removal_state.py:417
+#: gui/main/main_window_operations/acf_repair_state.py:473
 msgid "Steam could not be closed. Close it manually, then retry."
 msgstr ""
 
@@ -2323,6 +2352,112 @@ msgstr ""
 #, python-brace-format
 msgid "⚠️ Could not delete mod folder for {}: {}"
 msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_handler.py:107
+#: gui/main/main_window_operations/acf_repair_state.py:560
+#, python-brace-format
+msgid "Failed to repair ACF file: {}"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_handler.py:113
+#: gui/main/main_window_operations/acf_repair_state.py:566
+#, python-brace-format
+msgid "Failed to repair the ACF file: {}"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:134
+msgid "ACF manager is not available"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:137
+msgid "Mod business logic service is not available"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:215
+msgid "Cannot check mod folders on disk: Steam integration is unavailable"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:225
+msgid "Could not inspect the Steam workshop folders"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:274
+#: gui/main/main_window_operations/acf_repair_state.py:427
+msgid "DayZ is running. Quit DayZ before repairing the ACF file."
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:284
+msgid ""
+"Steam is running. It will overwrite the ACF change on exit.\n"
+"\n"
+"Close Steam now to complete the repair?"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:389
+#: gui/main/main_window_operations/acf_repair_state.py:402
+#: gui/main/main_window_operations/acf_repair_state.py:415
+#: gui/main/main_window_operations/acf_repair_state.py:436
+#: gui/main/main_window_operations/acf_repair_state.py:500
+#: gui/main/main_window_operations/acf_repair_state.py:509
+#: gui/main/main_window_operations/acf_repair_state.py:526
+msgid "Repair ACF File"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:391
+msgid ""
+"No favorite servers are configured, so no mod can be identified as a "
+"ghost. Add favorite servers first."
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:404
+msgid ""
+"Some favorite servers could not be resolved. Their mods are not counted "
+"as required, so the ACF was left untouched."
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:416
+msgid "The ACF file is already clean: no ghost entries found."
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:438
+#, python-brace-format
+msgid ""
+"{} ghost entries (mods missing from disk and not required by your "
+"favorite servers) will be removed from the ACF file. Dependencies of "
+"required mods are preserved.\n"
+"\n"
+"Continue?"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:491
+#, python-brace-format
+msgid "Removed {} ghost entries from ACF file"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:493
+#, python-brace-format
+msgid "Removed {} ghost entries from the ACF file."
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:510
+#, python-brace-format
+msgid "ACF repair failed: {}"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:510
+msgid "unknown error"
+msgstr ""
+
+#: gui/main/main_window_operations/acf_repair_state.py:528
+#, python-brace-format
+msgid ""
+"{} mod could not be unsubscribed from Steam (missing API key or API "
+"error). Steam may restore its ACF entry on next launch."
+msgid_plural ""
+"{} mods could not be unsubscribed from Steam (missing API key or API "
+"error). Steam may restore their ACF entries on next launch."
+msgstr[0] ""
+msgstr[1] ""
 
 #: gui/main/main_window_operations/cleanup_fetch_state.py:117
 #: gui/main/main_window_operations/cleanup_fetch_state.py:144

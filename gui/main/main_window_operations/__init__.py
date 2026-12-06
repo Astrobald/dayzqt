@@ -4,6 +4,7 @@ from gui.common.background_tasks import schedule_and_track
 from gui.common.dialog_factory import DialogFactory
 from gui.common.text_input_dialog import TextInputDialog
 from gui.main.main_window_operations.acf_management_handler import AcfManagementHandler
+from gui.main.main_window_operations.acf_repair_handler import AcfRepairHandler
 from gui.main.main_window_operations.cleanup_fetch_state import CleanupFetchState
 from gui.main.main_window_operations.game_verification_handler import (
     GameVerificationHandler,
@@ -22,6 +23,7 @@ from gui.main.settings_window import SettingsWindow
 
 __all__ = [
     "AcfManagementHandler",
+    "AcfRepairHandler",
     "CleanupFetchState",
     "DialogFactory",
     "GameVerificationHandler",

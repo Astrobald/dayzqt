@@ -364,6 +364,75 @@ class DialogFactory:
         return msg_box.exec()
 
     @staticmethod
+    def _message_with_checkbox(
+        icon: QMessageBox.Icon,
+        parent: Any,
+        theme_manager: IThemeManager | None,
+        preferences_controller: Any | None,
+        title: str,
+        text: str,
+        checkbox_text: str,
+        checkbox_tooltip: str | None,
+        checkbox_checked: bool,
+        buttons: QMessageBox.StandardButton,
+    ) -> tuple[int, bool]:
+        """Show a message dialog with an optional-action checkbox.
+
+        Args:
+            icon: QMessageBox icon type.
+            parent: Parent widget.
+            theme_manager: Theme manager for styling.
+            preferences_controller: Preferences controller for settings.
+            title: Dialog title.
+            text: Dialog text.
+            checkbox_text: Checkbox label.
+            checkbox_tooltip: Optional tooltip explaining the checkbox.
+            checkbox_checked: Initial checked state of the checkbox.
+            buttons: Standard buttons to show.
+
+        Returns:
+            Tuple of (dialog result, checkbox checked state). The checkbox
+            state is only meaningful when the dialog was accepted.
+        """
+        if DialogFactory.should_use_custom_dialogs(preferences_controller):
+            dialog = CustomMessageDialog(
+                theme_manager=theme_manager,
+                icon=icon,
+                title=title,
+                text=text,
+                buttons=buttons,
+                parent=parent,
+                preferences_controller=preferences_controller,
+                checkbox_text=checkbox_text,
+                checkbox_tooltip=checkbox_tooltip,
+                checkbox_checked=checkbox_checked,
+            )
+            result = dialog.exec()
+            return result, dialog.is_checkbox_checked
+
+        try:
+            msg_box = QMessageBox(parent)
+        except TypeError:
+            msg_box = QMessageBox(None)
+        msg_box.setIcon(icon)
+        msg_box.setWindowTitle(title)
+        msg_box.setText(text)
+        msg_box.setStandardButtons(buttons)
+
+        from PyQt6.QtWidgets import QCheckBox
+
+        checkbox = QCheckBox(checkbox_text)
+        if checkbox_tooltip:
+            checkbox.setToolTip(checkbox_tooltip)
+        checkbox.setChecked(checkbox_checked)
+        layout = msg_box.layout()
+        if layout is not None:
+            layout.addWidget(checkbox)
+
+        result = msg_box.exec()
+        return result, checkbox.isChecked()
+
+    @staticmethod
     def information_with_checkbox(
         parent: Any,
         theme_manager: IThemeManager | None,
@@ -392,43 +461,18 @@ class DialogFactory:
             Tuple of (dialog result, checkbox checked state). The checkbox
             state is only meaningful when the dialog was accepted.
         """
-        if DialogFactory.should_use_custom_dialogs(preferences_controller):
-            dialog = CustomMessageDialog(
-                theme_manager=theme_manager,
-                icon=QMessageBox.Icon.Information,
-                title=title,
-                text=text,
-                buttons=buttons,
-                parent=parent,
-                preferences_controller=preferences_controller,
-                checkbox_text=checkbox_text,
-                checkbox_tooltip=checkbox_tooltip,
-                checkbox_checked=checkbox_checked,
-            )
-            result = dialog.exec()
-            return result, dialog.is_checkbox_checked
-
-        try:
-            msg_box = QMessageBox(parent)
-        except TypeError:
-            msg_box = QMessageBox(None)
-        msg_box.setIcon(QMessageBox.Icon.Information)
-        msg_box.setWindowTitle(title)
-        msg_box.setText(text)
-        msg_box.setStandardButtons(buttons)
-
-        from PyQt6.QtWidgets import QCheckBox
-
-        checkbox = QCheckBox(checkbox_text)
-        if checkbox_tooltip:
-            checkbox.setToolTip(checkbox_tooltip)
-        checkbox.setChecked(checkbox_checked)
-        layout = msg_box.layout()
-        if layout is not None:
-            layout.addWidget(checkbox)
-
-        result = msg_box.exec()
-        return result, checkbox.isChecked()
+        return DialogFactory._message_with_checkbox(
+            QMessageBox.Icon.Information,
+            parent,
+            theme_manager,
+            preferences_controller,
+            title,
+            text,
+            checkbox_text,
+            checkbox_tooltip,
+            checkbox_checked,
+            buttons,
+        )
 
     @staticmethod
     def critical(

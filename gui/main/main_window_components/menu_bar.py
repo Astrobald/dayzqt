@@ -54,6 +54,10 @@ class IMenuBarManager:
         """Connect the remove acf entry action handler."""
         raise NotImplementedError
 
+    def connect_repair_acf_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the repair acf file action handler."""
+        raise NotImplementedError
+
     def connect_toggle_console_tab_handler(
         self, handler: Callable[[bool], None]
     ) -> None:
@@ -96,6 +100,7 @@ class MenuBarManager(IMenuBarManager):
         self.force_update_mods_handler: Callable[[], None] | None = None
         self.clean_unused_mods_handler: Callable[[], None] | None = None
         self.remove_acf_entry_handler: Callable[[], None] | None = None
+        self.repair_acf_handler: Callable[[], None] | None = None
         self.toggle_console_tab_handler: Callable[[bool], None] | None = None
         self.exit_handler: Callable[[], None] | None = None
         self.theme_change_handler: Callable[[str], None] | None = None
@@ -314,6 +319,24 @@ class MenuBarManager(IMenuBarManager):
                 if self.remove_acf_entry_handler:
                     remove_acf_action.triggered.connect(self.remove_acf_entry_handler)
 
+            repair_acf_action = tools_menu.addAction(_("Repair ACF File..."))
+            if repair_acf_action is not None:
+                repair_acf_action.setStatusTip(
+                    _("Remove ghost mod entries from the ACF file automatically")
+                )
+                repair_acf_action.setToolTip(
+                    _(
+                        "\U0001f527 REPAIR ACF FILE\n"
+                        "• Removes ghost mods from the ACF file automatically\n"
+                        "• A ghost mod is missing from disk and not required by your favorite servers\n"
+                        "• Dependencies of required mods are always preserved\n"
+                        "• Only the ACF file is edited; mod folders are left untouched\n"
+                        "• A backup of the ACF file is created before modification"
+                    )
+                )
+                if self.repair_acf_handler:
+                    repair_acf_action.triggered.connect(self.repair_acf_handler)
+
         view_menu = menubar.addMenu(_("View"))
         if view_menu is not None:
             view_menu.setToolTipsVisible(True)
@@ -442,6 +465,10 @@ class MenuBarManager(IMenuBarManager):
     def connect_remove_acf_entry_handler(self, handler: Callable[[], None]) -> None:
         """Connect the remove acf entry action handler."""
         self.remove_acf_entry_handler = handler
+
+    def connect_repair_acf_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the repair acf file action handler."""
+        self.repair_acf_handler = handler
 
     def connect_toggle_console_tab_handler(
         self, handler: Callable[[bool], None]

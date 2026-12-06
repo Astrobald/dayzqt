@@ -35,6 +35,8 @@ from core.interfaces.steam_interfaces import (
     ISteamIntegrationService,
     IWorkshopAPIClient,
 )
+from core.types.acf_repair_report import AcfRepairReport
+from core.utils.mod_id_rules import is_valid_mod_id_format
 from core.utils.safe_logging import get_safe_logger
 
 from .services import (
@@ -151,52 +153,84 @@ class ACFManager(IACFManager):
     ) -> bool:
         """Validate ACF file integrity after modifications.
 
+        Every existing ACF file is checked when library paths are
+        provided; without paths, only the first located ACF is checked.
+
         Args:
             steam_library_paths: Optional list of Steam library paths to use.
                 If not provided, will fetch from steam_integration.
 
         Returns:
-            True if ACF file is valid or not found, False if corrupted.
+            True if every located ACF file is valid or none was found,
+            False if any of them is corrupted.
 
         """
         try:
+            acf_paths: list[Path] = []
             if steam_library_paths is None:
                 acf_path = self._get_acf_path()
+                if acf_path is not None:
+                    acf_paths.append(acf_path)
             else:
-                acf_path = self._find_acf_path_from_libraries(steam_library_paths)
+                acf_paths = [
+                    library_path
+                    / "steamapps"
+                    / "workshop"
+                    / f"appworkshop_{self._game_app_id}.acf"
+                    for library_path in steam_library_paths
+                ]
 
-            if acf_path is None:
+            found = False
+            for acf_path in acf_paths:
+                if not acf_path.exists():
+                    continue
+                found = True
+                if not self._is_acf_file_valid(acf_path):
+                    return False
+
+            if not found:
                 logger.debug(
                     "Could not locate ACF file for validation (Steam paths unavailable)"
                 )
-                return True
-
-            if not acf_path.exists():
-                logger.debug(f"ACF file not found for validation: {acf_path}")
-                return True
-
-            data = self._file_service.read_acf_file(acf_path)
-            if data is None:
-                logger.error("ACF file corrupted after modification")
-                return False
-
-            # Validate that the ACF has the expected structure:
-            # AppWorkshop -> WorkshopItemsInstalled
-            app_workshop = data.get(ACF_APP_WORKSHOP, {})
-            if not isinstance(app_workshop, dict):
-                logger.error("ACF file missing or invalid AppWorkshop section")
-                return False
-
-            if ACF_WORKSHOP_ITEMS not in app_workshop:
-                logger.error("ACF file missing WorkshopItemsInstalled section")
-                return False
-
-            logger.debug("ACF file validated successfully after modification")
+            else:
+                logger.debug("ACF files validated successfully after modification")
             return True
 
         except (OSError, ValueError, TypeError) as e:
             logger.error(f"ACF validation failed: {e}")
             return False
+
+    def _is_acf_file_valid(self, acf_path: Path) -> bool:
+        """Check that an ACF file has the expected structure.
+
+        Args:
+            acf_path: Path to the ACF file to validate.
+
+        Returns:
+            True if the file parses and contains ``AppWorkshop`` with
+            ``WorkshopItemsInstalled``, False otherwise.
+
+        """
+        data = self._file_service.read_acf_file(acf_path)
+        if data is None:
+            logger.error("ACF file corrupted after modification: %s", acf_path)
+            return False
+
+        # Validate that the ACF has the expected structure:
+        # AppWorkshop -> WorkshopItemsInstalled
+        app_workshop = data.get(ACF_APP_WORKSHOP, {})
+        if not isinstance(app_workshop, dict):
+            logger.error(
+                "ACF file missing or invalid AppWorkshop section: %s", acf_path
+            )
+            return False
+
+        if ACF_WORKSHOP_ITEMS not in app_workshop:
+            logger.error(
+                "ACF file missing WorkshopItemsInstalled section: %s", acf_path
+            )
+            return False
+        return True
 
     def _get_acf_path(self) -> Path | None:
         """Get the ACF file path for the current app ID.
@@ -385,52 +419,131 @@ class ACFManager(IACFManager):
 
         return True
 
-    def _get_installed_mod_ids(self) -> set[str]:
-        """Get set of installed mod IDs from ACF files.
+    def get_installed_mod_ids(self) -> set[str]:
+        """Return every mod ID listed in the ACF files.
 
         Returns:
-            Set of installed mod IDs
+            Set of mod IDs found in ``WorkshopItemsInstalled`` across all
+            Steam libraries.
 
         """
-        installed_mods: set[str] = set()
+        return self._file_service.get_installed_mod_ids(
+            self.steam_integration, self._game_app_id
+        )
 
-        try:
-            from core.async_runtime import async_runtime
+    def repair_acf_file(
+        self, mod_ids: list[str], steam_library_paths: list[Path] | None = None
+    ) -> AcfRepairReport:
+        """Remove the given mod IDs from the ACF files.
 
-            future = async_runtime.submit_coroutine(
-                self.steam_integration.get_steam_library_paths()
+        Only the ACF entries are removed (from ``WorkshopItemsInstalled``
+        and ``WorkshopItemDetails``); mod folders on disk are untouched.
+
+        Args:
+            mod_ids: Mod IDs to remove from the ACF.
+            steam_library_paths: Optional Steam library paths (avoids an
+                async call).
+
+        Returns:
+            An :class:`AcfRepairReport` describing what was removed.
+
+        """
+        requested = list(dict.fromkeys(str(mod_id) for mod_id in mod_ids))
+        if not requested:
+            return AcfRepairReport()
+
+        if steam_library_paths is None:
+            try:
+                future = async_runtime.submit_coroutine(
+                    self.steam_integration.get_steam_library_paths()
+                )
+                result_list = future.result(timeout=10.0)
+                steam_library_paths = (
+                    [Path(p) for p in result_list] if result_list else []
+                )
+            except (OSError, ValueError, TypeError, TimeoutError) as e:
+                logger.warning("Failed to get Steam library paths: %s", e)
+                steam_library_paths = []
+
+        if not steam_library_paths:
+            return AcfRepairReport(
+                requested_mod_ids=requested,
+                ok=False,
+                error="Steam library paths unavailable",
             )
-            library_paths = future.result(timeout=5.0)
-        except (OSError, ValueError, TypeError, TimeoutError, RuntimeError) as e:
-            logger.warning("Could not get Steam library paths: %s", e)
-            return installed_mods
 
-        for library_path in library_paths:
-            acf_path = (
-                library_path / "steamapps" / "workshop" / "content" / self._game_app_id
-            )
-            if not acf_path.exists():
-                continue
-
+        removed: list[str] = []
+        touched_acf_files: list[Path] = []
+        for library_path in steam_library_paths:
             acf_file = (
                 library_path
                 / "steamapps"
                 / "workshop"
                 / f"appworkshop_{self._game_app_id}.acf"
             )
-            if not acf_file.exists():
-                continue
+            file_removed, attempted = self._file_service.remove_entries_from_acf(
+                acf_file, requested, self._game_app_id
+            )
+            removed.extend(file_removed)
+            if attempted:
+                touched_acf_files.append(acf_file)
 
-            try:
-                data = self._file_service.read_acf_file(acf_file)
-                if data:
-                    app_workshop = data.get(ACF_APP_WORKSHOP, {})
-                    workshop_items = app_workshop.get("WorkshopItemsInstalled", {})
-                    installed_mods.update(workshop_items.keys())
-            except (OSError, ValueError, TypeError) as e:
-                logger.warning("Failed to read ACF file %s: %s", acf_file, e)
+        if not self._validate_acf_after_modification(steam_library_paths):
+            # Restore backups only for ACF files where a write was attempted:
+            # each of them just received a fresh backup, while restoring an
+            # untouched ACF would copy an old backup over its current content.
+            for acf_file in touched_acf_files:
+                if acf_file.exists():
+                    restored = self._backup_service.restore_latest_backup(acf_file)
+                    if restored:
+                        logger.info(
+                            "ACF restored from backup after validation failure: %s",
+                            acf_file,
+                        )
+                    else:
+                        logger.error(
+                            "ACF validation failed and backup restore failed for %s",
+                            acf_file,
+                        )
+            return AcfRepairReport(
+                requested_mod_ids=requested,
+                removed_mod_ids=removed,
+                ok=False,
+                error="ACF validation failed after repair",
+            )
 
-        return installed_mods
+        return AcfRepairReport(
+            requested_mod_ids=requested, removed_mod_ids=removed, ok=True
+        )
+
+    def get_mods_on_disk(
+        self, mod_ids: list[str], steam_library_paths: list[Path]
+    ) -> set[str]:
+        """Return the subset of mod IDs whose workshop folder exists on disk.
+
+        A mod counts as on disk when its ``workshop/content/<app_id>/<mod>``
+        folder exists in at least one Steam library.
+
+        Args:
+            mod_ids: Mod IDs to look up.
+            steam_library_paths: Steam library roots to scan.
+
+        Returns:
+            Set of mod IDs found on disk.
+
+        """
+        present: set[str] = set()
+        valid_ids = [m for m in mod_ids if is_valid_mod_id_format(m)]
+        for library_path in steam_library_paths:
+            if len(present) == len(valid_ids):
+                break
+            content_dir = (
+                library_path / "steamapps" / "workshop" / "content" / self._game_app_id
+            )
+            for mod_id in valid_ids:
+                if mod_id not in present and (content_dir / mod_id).is_dir():
+                    present.add(mod_id)
+        return present
 
     async def get_mod_download_progress(self, mod_id: str) -> dict[str, Any] | None:
         """Get download progress status of a mod from ACF file.
