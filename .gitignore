@@ -81,3 +81,6 @@ AppDir/
 dayzqt.prof
 .qoderignore
 pyrightconfig.json
+
+# Architecture plans (local only, not committed)
+docs/plan/
