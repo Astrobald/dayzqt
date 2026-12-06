@@ -37,6 +37,20 @@ python main.py
 
 See [`scripts/install_windows.py`](scripts/install_windows.py) and [`WINDOWS.md`](WINDOWS.md) for Windows-specific instructions.
 
+## Command line
+
+DayZQt also ships a GUI-free CLI covering server browsing, favorites, mod
+management, Steam integration, game launch and preferences — usable without
+PyQt6 (`dayzqt --frontend cli`, or `python main_cli.py` from the sources):
+
+```bash
+dayzqt servers list --filter map=Chernarus --filter min_players=20
+dayzqt mods subscribe 1564026768
+dayzqt launch 1.2.3.4:2302
+```
+
+See [`core/cli/README.md`](core/cli/README.md) for the full command reference.
+
 ### Arch Linux (PKGBUILD)
 
 On Arch-based systems, build and install the package directly from the sources with `makepkg`:
@@ -62,6 +76,7 @@ python main.py
 ### Project layout
 
 - `core/` — services, controllers, interfaces, configuration and i18n catalogs
+- `core/cli/` — GUI-free command-line interface
 - `gui/` — PyQt6 widgets, theming and resources
 - `tests/` — pytest suite
 - `scripts/` — maintenance, packaging and audit helpers

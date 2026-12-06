@@ -1,0 +1,161 @@
+# DayZQt CLI
+
+DayZQt ships a command-line interface that drives the same business services
+as the Qt GUI, without any GUI toolkit. It is the fallback frontend when Qt
+is not installed (`dayzqt --frontend cli`).
+
+## Running
+
+```bash
+python main_cli.py <command> [args]
+# or, once installed:
+dayzqt --frontend cli <command> [args]
+```
+
+Global flags (`--json`, `-v/--verbose`, `--version`) must be placed **before**
+the subcommand:
+
+```bash
+dayzqt --frontend cli --json servers list --limit 5   # correct
+dayzqt --frontend cli servers list --json             # wrong: unrecognized
+```
+
+## Output conventions
+
+- Lists print an aligned table; single objects print JSON.
+- `--json` switches table output to machine-readable JSON arrays/objects —
+  handy for `jq` or scripts.
+- Errors go to **stderr**; results go to **stdout**.
+- Exit code is `0` on success, `1` on failure (server not found, Steam not
+  running check aside, failed mod operation, etc.).
+
+## Servers
+
+```bash
+# First page of servers (default limit: 50)
+dayzqt servers list
+
+# More results, fresh data (bypass cache), filtered
+dayzqt servers list --limit 200 --refresh \
+    --filter map=Chernarus --filter min_players=10
+
+# Full details for one server as JSON
+dayzqt servers info "server-id-or-key"
+
+# Live A2S query against a server address
+dayzqt servers a2s 1.2.3.4 2302
+```
+
+`--filter` accepts `KEY=VALUE` pairs (repeatable). Values are coerced
+automatically: `10` → int, `true` → bool, everything else stays a string.
+
+Filter keys: `map`, `search_text`, `country`, `server_type`, `perspective`,
+`min_players`, `max_players`, `mod_filter`, `favorites_only`, `hide_modded`.
+
+## Favorites
+
+```bash
+dayzqt favorites list
+dayzqt favorites add 1.2.3.4 2302 --name "My favorite server"
+dayzqt favorites remove <server-id>
+```
+
+## Mods
+
+```bash
+# Installed mods: "id<TAB>name"
+dayzqt mods list
+
+# Details for one mod (JSON)
+dayzqt mods info 1564026768
+
+# Subscribe / unsubscribe on the Steam Workshop
+dayzqt mods subscribe 1564026768   # live progress: id, %, bytes, phase
+dayzqt mods unsubscribe 1564026768 2116157322
+
+# Update all required mods, remove unused ones, inspect dependencies
+dayzqt mods update
+dayzqt mods clean
+dayzqt mods deps 1564026768
+```
+
+## Steam
+
+```bash
+# Is the Steam client running?
+dayzqt steam status
+
+# Verify DayZ ownership for a Steam ID (defaults to the configured one)
+dayzqt steam verify-ownership 76561198000000000
+
+# Read or write the game's Steam launch options
+dayzqt steam launch-options get
+dayzqt steam launch-options set "-nosplash -world=dayz.chernarusplus"
+```
+
+## Launch
+
+```bash
+# Launch the game on a server (by id or ip:port)
+dayzqt launch "server-id-or-key"
+dayzqt launch 1.2.3.4:2302 --force-mod-validation
+```
+
+Progress is printed as `[42%] message` lines; the exit code reflects whether
+the launch succeeded.
+
+## Config
+
+Preferences are stored as `UPPER_CASE` keys.
+
+```bash
+dayzqt config list                      # all preferences (JSON)
+dayzqt config get SERVER_PAGE_SIZE      # one value
+dayzqt config set SERVER_PAGE_SIZE 100  # auto-typed: stored as int 100
+dayzqt config set AUTO_CONNECT_WHEN_READY true --type bool
+dayzqt config set GAME_PATH "/games/dayz" --type str
+dayzqt config unset OLD_KEY             # remove a preference
+```
+
+`config set` coerces values automatically (`auto`): JSON literals become
+typed values, anything else stays a string. Use `--type` to force
+`str|int|float|bool|json`. Setting an unknown key prints a warning on
+stderr but still saves it.
+
+## Cache
+
+```bash
+# Clear timestamp caches and invalidate mod caches
+dayzqt cache clear
+
+# Invalidate only specific cache domains (repeatable)
+dayzqt cache clear --domain mods --domain mod_cache
+```
+
+## Services
+
+```bash
+# List every service registered in the application context
+dayzqt services
+
+# Only services already instantiated
+dayzqt services --initialized
+```
+
+## Typical workflows
+
+Find a Chernarus server with at least 20 players and launch on it:
+
+```bash
+dayzqt --json servers list --filter map=Chernarus --filter min_players=20
+# pick an "id" from the JSON output, then:
+dayzqt launch <id>
+```
+
+Install a mod and check its dependencies before subscribing:
+
+```bash
+dayzqt mods deps 1564026768
+dayzqt mods subscribe 1564026768
+dayzqt mods update
+```
