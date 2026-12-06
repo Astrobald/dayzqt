@@ -477,6 +477,41 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         )
         return mod_details
 
+    async def subscribe_mods(
+        self,
+        mod_ids: list[str],
+        progress_callback: Callable[[int, int], None] | None = None,
+    ) -> dict[str, Any]:
+        """Subscribe the user to Steam Workshop items.
+
+        The Steam client only downloads workshop content the account is
+        subscribed to; subscribing before triggering a download keeps
+        reinstalls working after a previous unsubscription.
+
+        Args:
+            mod_ids: Workshop item IDs to subscribe to.
+            progress_callback: Optional callback invoked as (done, total)
+                after each attempted item.
+
+        Returns:
+            Report with keys:
+                - "subscribed": mod IDs accepted by the Steam API.
+                - "failed": mapping of mod ID to error message.
+                - "skipped": mod IDs not attempted because the API key is
+                  missing or the ID format is invalid.
+
+        """
+        return await self._update_subscriptions(
+            mod_ids,
+            endpoint="IPublishedFileService/Subscribe/v1/",
+            action="Subscribe",
+            action_lower="subscribe",
+            success_message="Subscribed to mod {}",
+            error_verb="subscribe to",
+            report_key="subscribed",
+            progress_callback=progress_callback,
+        )
+
     async def unsubscribe_mods(
         self,
         mod_ids: list[str],
@@ -501,9 +536,48 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                   missing or the ID format is invalid.
 
         """
+        return await self._update_subscriptions(
+            mod_ids,
+            endpoint="IPublishedFileService/Unsubscribe/v1/",
+            action="Unsubscribe",
+            action_lower="unsubscribe",
+            success_message="Unsubscribed from mod {}",
+            error_verb="unsubscribe from",
+            report_key="unsubscribed",
+            progress_callback=progress_callback,
+        )
+
+    async def _update_subscriptions(
+        self,
+        mod_ids: list[str],
+        *,
+        endpoint: str,
+        action: str,
+        action_lower: str,
+        success_message: str,
+        error_verb: str,
+        report_key: str,
+        progress_callback: Callable[[int, int], None] | None,
+    ) -> dict[str, Any]:
+        """Call a Steam Workshop subscription endpoint for each mod ID.
+
+        Args:
+            mod_ids: Workshop item IDs to update.
+            endpoint: Steam Web API endpoint path.
+            action: Capitalized action name used in logs.
+            action_lower: Lowercase action name used in log messages.
+            success_message: Log template taking the mod ID.
+            error_verb: Verb phrase used in the failure log message.
+            report_key: Report key receiving the accepted mod IDs.
+            progress_callback: Optional callback invoked as (done, total).
+
+        Returns:
+            Report with the success key, "failed" and "skipped" keys.
+
+        """
         normalized = [str(mod_id) for mod_id in mod_ids]
         report: dict[str, Any] = {
-            "unsubscribed": [],
+            report_key: [],
             "failed": {},
             "skipped": [],
             "total": len(normalized),
@@ -512,7 +586,7 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         api_key = self.preferences_controller.get("steam_api_key")
         if not api_key:
             logger.warning(
-                "Cannot unsubscribe: Steam API key not configured "
+                f"Cannot {action_lower}: Steam API key not configured "
                 f"({len(normalized)} mod(s) skipped)"
             )
             report["skipped"] = normalized
@@ -527,14 +601,14 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
 
         for index, mod_id in enumerate(valid_mod_ids, start=1):
             try:
-                await SteamRateLimitService.acquire("workshop", "Unsubscribe")
+                await SteamRateLimitService.acquire("workshop", action)
 
                 async with self._api_semaphore:
                     if self.steam_api is None:
                         raise RuntimeError("Steam API client not available")
 
                     response = await self.steam_api.post(
-                        "IPublishedFileService/Unsubscribe/v1/",
+                        endpoint,
                         data={
                             "key": str(api_key),
                             "publishedfileid": mod_id,
@@ -545,23 +619,23 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                 if response.status_code != 200:
                     report["failed"][mod_id] = f"HTTP {response.status_code}"
                     logger.warning(
-                        f"Unsubscribe failed for mod {mod_id}: "
+                        f"{action} failed for mod {mod_id}: "
                         f"HTTP {response.status_code}"
                     )
                 else:
-                    report["unsubscribed"].append(mod_id)
-                    logger.info(f"Unsubscribed from mod {mod_id}")
+                    report[report_key].append(mod_id)
+                    logger.info(success_message.format(mod_id))
                     await asyncio.sleep(0.1)
 
             except (OSError, RuntimeError, ConnectionError) as e:
                 report["failed"][mod_id] = str(e)
-                logger.error(f"Failed to unsubscribe from mod {mod_id}: {e}")
+                logger.error(f"Failed to {error_verb} mod {mod_id}: {e}")
 
             if progress_callback:
                 progress_callback(index, len(valid_mod_ids))
 
         logger.info(
-            f"Unsubscribe report: {len(report['unsubscribed'])} ok, "
+            f"{action} report: {len(report[report_key])} ok, "
             f"{len(report['failed'])} failed, "
             f"{len(report['skipped'])} skipped"
         )

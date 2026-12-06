@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
 
+from core.config.app_config import TimeoutConfig
 from core.services.mods.download.download_monitor_service import (
     DownloadMonitorService,
     ModDirScan,
@@ -2690,3 +2691,105 @@ class TestSteamVerificationPhase:
         )
 
         assert any("acknowledged" in s for s in statuses)
+
+    @pytest.mark.asyncio
+    async def test_never_started_mod_dropped_early_for_retrigger(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A mod with no activity and no Steam ack leaves monitoring early.
+
+        The steam:// URL may have been lost while the Steam client was
+        starting; dropping the mod lets the coordinator re-issue the
+        trigger instead of waiting for the unresponsive timeout.
+        """
+        import core.services.mods.download.download_monitor_service as dms
+
+        monkeypatch.setattr(dms, "NEVER_STARTED_TIMEOUT", 1.0)
+
+        checker = Mock()
+        checker.check_mod_exists = AsyncMock(return_value=False)
+        resolver = Mock()
+        resolver.resolve_mod_path = AsyncMock(return_value=None)
+
+        monitor = DownloadMonitorService(
+            existence_checker=checker,
+            path_resolver=resolver,
+            timeout=30.0,
+            acf_manager=None,
+        )
+
+        statuses: list[str] = []
+        start = time.time()
+        result = await monitor.monitor_downloads(
+            ["12345"], [tmp_path / "lib"], {"12345": 1000}, statuses.append
+        )
+        elapsed = time.time() - start
+
+        assert result == []
+        assert elapsed < 15.0
+        assert any("re-issuing" in s for s in statuses)
+
+    @pytest.mark.asyncio
+    async def test_acked_mod_not_dropped_before_unresponsive_timeout(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """An acknowledged mod is queued by Steam, not lost: keep waiting."""
+        import asyncio
+
+        import core.services.mods.download.download_monitor_service as dms
+        from core.services.mods.download.steam_logs import SteamLogSnapshot
+
+        monkeypatch.setattr(dms, "NEVER_STARTED_TIMEOUT", 1.0)
+
+        checker = Mock()
+        checker.check_mod_exists = AsyncMock(return_value=False)
+        resolver = Mock()
+        resolver.resolve_mod_path = AsyncMock(return_value=None)
+
+        monitor = DownloadMonitorService(
+            existence_checker=checker,
+            path_resolver=resolver,
+            timeout=30.0,
+            acf_manager=None,
+        )
+        monitor._steam_snapshot = AsyncMock(  # type: ignore[method-assign]
+            return_value=SteamLogSnapshot(acked_mods=frozenset({"12345"}))
+        )
+
+        statuses: list[str] = []
+        token = CancellationToken()
+
+        async def cancel_soon() -> None:
+            await asyncio.sleep(3.0)
+            token.cancel()
+
+        canceller = asyncio.ensure_future(cancel_soon())
+        try:
+            await monitor.monitor_downloads(
+                ["12345"],
+                [tmp_path / "lib"],
+                {"12345": 1000},
+                statuses.append,
+                None,
+                token,
+            )
+        finally:
+            await canceller
+
+        assert not any("re-issuing" in s for s in statuses)
+
+
+def test_cold_start_retrigger_cadence_is_fast() -> None:
+    """A swallowed cold-start trigger is re-knocked within seconds.
+
+    The first ``workshop_download_item`` command is lost while the Steam
+    client is still starting.  The retry cadence must stay short so the
+    re-issued trigger reaches the client as soon as it is ready, instead of
+    leaving the download stuck at 0% for minutes — while leaving the client
+    enough time to start on its own.
+    """
+    import core.services.mods.download.download_monitor_service as dms
+
+    assert dms.NEVER_STARTED_TIMEOUT <= 60.0
+    assert TimeoutConfig.SILENT_TRIGGER_GRACE_PERIOD < dms.NEVER_STARTED_TIMEOUT
+    assert TimeoutConfig.STEAM_TRIGGER_RETRY_DELAY <= 10

@@ -462,6 +462,39 @@ class TestEnsureSteamRunningForDownloads:
         mock_steam.is_steam_connected.assert_awaited_once()
 
     @pytest.mark.asyncio
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_passes_download_commands_at_launch(
+        self, mock_sleep: AsyncMock, coordinator: DownloadCoordinator
+    ) -> None:
+        """Cold start passes workshop_download_item commands to the launch.
+
+        A second ``steam`` invocation racing a not-yet-ready client is
+        silently dropped, so the download command is queued at launch.
+        """
+        mock_steam = MagicMock()
+        mock_steam.is_steam_running = AsyncMock(return_value=False)
+        mock_steam.ensure_steam_running = AsyncMock(return_value=True)
+        mock_steam.is_steam_connected = AsyncMock(return_value=True)
+        coordinator._steam_integration = mock_steam
+        expected_commands = [
+            "+workshop_download_item",
+            "221100",
+            "123",
+            "+workshop_download_item",
+            "221100",
+            "456",
+        ]
+        trigger_mock = cast(MagicMock, coordinator._download_trigger)
+        trigger_mock.build_launch_commands.return_value = expected_commands
+
+        await coordinator._ensure_steam_running_for_downloads(["123", "456"], None)
+
+        trigger_mock.build_launch_commands.assert_called_once_with(["123", "456"])
+        mock_steam.ensure_steam_running.assert_awaited_once()
+        kwargs = mock_steam.ensure_steam_running.await_args.kwargs
+        assert kwargs["launch_commands"] == expected_commands
+
+    @pytest.mark.asyncio
     async def test_marks_failures_when_steam_running_but_not_connected(
         self, coordinator: DownloadCoordinator
     ) -> None:
@@ -863,6 +896,87 @@ class TestDownloadMods:
         combined = " ".join(status_messages)
         assert "account selection" in combined.lower()
         assert "123" in combined
+
+    @pytest.mark.asyncio
+    async def test_subscribes_mods_before_triggering(
+        self, coordinator: DownloadCoordinator
+    ) -> None:
+        """Mods are subscribed via the Workshop API before download trigger."""
+        library_paths = [Path("/tmp/steam")]
+        coordinator._path_resolver.get_library_paths = AsyncMock(  # type: ignore[method-assign]
+            return_value=library_paths
+        )
+        coordinator._existence_checker.check_mod_exists = AsyncMock(return_value=False)  # type: ignore[method-assign]
+        coordinator.mod_metadata_provider.get_workshop_mod_details = AsyncMock(  # type: ignore[method-assign]
+            return_value={"123": {"file_size": 1000}}
+        )
+        coordinator._download_monitor.monitor_downloads = AsyncMock(  # type: ignore[method-assign]
+            return_value=["123"]
+        )
+        api_client = MagicMock()
+        api_client.subscribe_mods = AsyncMock(
+            return_value={"subscribed": ["123"], "failed": {}, "skipped": []}
+        )
+        coordinator._workshop_api_client = api_client
+
+        result = await coordinator.download_mods(mod_ids=["123"])
+
+        assert "123" in result
+        api_client.subscribe_mods.assert_awaited_once_with(["123"])
+        coordinator._download_trigger.trigger_download.assert_called()  # type: ignore[attr-defined]
+
+    @pytest.mark.asyncio
+    async def test_subscriptions_not_repeated_across_retries(
+        self, coordinator: DownloadCoordinator
+    ) -> None:
+        """A mod subscription-checked once is not re-subscribed on retry."""
+        library_paths = [Path("/tmp/steam")]
+        coordinator._path_resolver.get_library_paths = AsyncMock(  # type: ignore[method-assign]
+            return_value=library_paths
+        )
+        coordinator._existence_checker.check_mod_exists = AsyncMock(return_value=False)  # type: ignore[method-assign]
+        coordinator.mod_metadata_provider.get_workshop_mod_details = AsyncMock(  # type: ignore[method-assign]
+            return_value={"123": {"file_size": 1000}}
+        )
+        coordinator._download_monitor.monitor_downloads = AsyncMock(  # type: ignore[method-assign]
+            side_effect=[[], ["123"]]
+        )
+        api_client = MagicMock()
+        api_client.subscribe_mods = AsyncMock(
+            return_value={"subscribed": ["123"], "failed": {}, "skipped": []}
+        )
+        coordinator._workshop_api_client = api_client
+
+        with patch("asyncio.sleep", new_callable=AsyncMock):
+            result = await coordinator.download_mods(mod_ids=["123"], max_retries=2)
+
+        assert "123" in result
+        api_client.subscribe_mods.assert_awaited_once_with(["123"])
+
+    @pytest.mark.asyncio
+    async def test_subscribe_failure_does_not_block_download(
+        self, coordinator: DownloadCoordinator
+    ) -> None:
+        """A failing subscription API never prevents the download attempt."""
+        library_paths = [Path("/tmp/steam")]
+        coordinator._path_resolver.get_library_paths = AsyncMock(  # type: ignore[method-assign]
+            return_value=library_paths
+        )
+        coordinator._existence_checker.check_mod_exists = AsyncMock(return_value=False)  # type: ignore[method-assign]
+        coordinator.mod_metadata_provider.get_workshop_mod_details = AsyncMock(  # type: ignore[method-assign]
+            return_value={"123": {"file_size": 1000}}
+        )
+        coordinator._download_monitor.monitor_downloads = AsyncMock(  # type: ignore[method-assign]
+            return_value=["123"]
+        )
+        api_client = MagicMock()
+        api_client.subscribe_mods = AsyncMock(side_effect=RuntimeError("api down"))
+        coordinator._workshop_api_client = api_client
+
+        result = await coordinator.download_mods(mod_ids=["123"])
+
+        assert "123" in result
+        coordinator._download_trigger.trigger_download.assert_called()  # type: ignore[attr-defined]
 
 
 class TestUpdateTimestamps:

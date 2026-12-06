@@ -17,6 +17,7 @@ from core.config.default_config import DefaultConfig
 from core.i18n import _
 from core.interfaces.download_interfaces import IDownloadTrigger
 from core.interfaces.steam_interfaces import ISteamIntegrationService
+from core.interfaces.steam_interfaces_async import IWorkshopAPIClientAsync
 from core.utils.cancellation import CancellationToken, sleep_with_cancellation
 from core.utils.safe_logging import get_safe_logger
 
@@ -28,6 +29,7 @@ class SteamTriggerMixin:
 
     _download_trigger: IDownloadTrigger
     _steam_integration: ISteamIntegrationService | None
+    _workshop_api_client: IWorkshopAPIClientAsync | None
     _steam_ready: bool
     _steam_trigger_failures: set[str]
 
@@ -109,8 +111,16 @@ class SteamTriggerMixin:
                 "Steam not running before download trigger — attempting to launch."
             )
 
+        # Pass the download command at launch: a cold-started Steam client
+        # silently drops a ``+workshop_download_item`` sent by a second
+        # ``steam`` invocation before its IPC is initialised.  Queuing it as a
+        # startup argument lets the client process it once ready.  The regular
+        # per-mod trigger below still runs as a fallback.
+        launch_commands = self._download_trigger.build_launch_commands(mod_ids)
+
         launched = await self._steam_integration.ensure_steam_running(
-            timeout=TimeoutConfig.STEAM_ENSURE_RUNNING_TIMEOUT
+            timeout=TimeoutConfig.STEAM_ENSURE_RUNNING_TIMEOUT,
+            launch_commands=launch_commands,
         )
         if launched:
             await asyncio.sleep(DefaultConfig.STEAM_LAUNCH_STABILIZATION_DELAY)
@@ -155,6 +165,55 @@ class SteamTriggerMixin:
             logger.warning(
                 "Steam could not be started; %d mods marked as trigger failures.",
                 len(mod_ids),
+            )
+
+    async def _ensure_mods_subscribed(
+        self,
+        mod_ids: list[str],
+        subscribed: set[str],
+    ) -> None:
+        """Best-effort Steam Workshop subscription before triggering downloads.
+
+        The Steam client ignores ``workshop_download_item`` for items the
+        account is not subscribed to, so mods previously unsubscribed (e.g.
+        by an ACF cleanup) would never start downloading.  Subscribing
+        through the Web API first keeps reinstalls working; failures are
+        logged and never block the download attempt.
+
+        Args:
+            mod_ids: Mods about to be triggered this attempt.
+            subscribed: Mods already subscription-checked this session;
+                updated in place so retries do not repeat the API calls.
+
+        """
+        client = self._workshop_api_client
+        if client is None:
+            return
+        pending = [mod_id for mod_id in mod_ids if mod_id not in subscribed]
+        if not pending:
+            return
+
+        try:
+            report = await client.subscribe_mods(pending)
+        except Exception as e:
+            logger.warning("Failed to subscribe mods before download: %s", e)
+            return
+
+        subscribed.update(report.get("subscribed", []))
+        subscribed.update(report.get("skipped", []))
+        failed = report.get("failed") or {}
+        if failed:
+            logger.warning(
+                "Could not subscribe %d mod(s) before download: %s",
+                len(failed),
+                sorted(failed),
+            )
+        skipped = report.get("skipped") or []
+        if skipped:
+            logger.warning(
+                "%d subscription(s) skipped (missing Steam API key or "
+                "invalid mod IDs); downloads may fail for unsubscribed mods",
+                len(skipped),
             )
 
     def _get_trigger_failures(self) -> set[str]:

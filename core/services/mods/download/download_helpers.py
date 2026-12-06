@@ -157,6 +157,25 @@ class SteamDownloadTrigger:
         self.external_links.open_url(download_url)
         logger.info(f"Triggered download URL for mod {mod_id}")
 
+    def build_launch_commands(self, mod_ids: list[str]) -> list[str]:
+        """Build Steam CLI tokens queueing downloads at client launch.
+
+        Args:
+            mod_ids: Mod IDs to queue.
+
+        Returns:
+            ``+workshop_download_item <app_id> <mod_id>`` token triples.
+
+        """
+        commands: list[str] = []
+        for mod_id in mod_ids:
+            commands += [
+                "+workshop_download_item",
+                str(self.url_builder.app_id),
+                mod_id,
+            ]
+        return commands
+
 
 class SteamWorkshopUrlBuilder:
     """Builds Steam Workshop download URLs for DayZ (AppID 221100)."""

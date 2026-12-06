@@ -11,6 +11,8 @@ Note:
 
 """
 
+from typing import Any
+
 from core.interfaces.infrastructure_interfaces import IExternalLinkService
 from core.interfaces.mod_interfaces import (
     IACFManager,
@@ -43,6 +45,7 @@ class ModDownloaderFactory:
         steam_integration_service: ISteamIntegrationService,
         acf_manager: IACFManager,
         mod_metadata_provider: IModMetadataProvider,
+        workshop_api_client: Any | None = None,
     ) -> None:
         """Initialize the mod downloader factory.
 
@@ -51,12 +54,15 @@ class ModDownloaderFactory:
             steam_integration_service: Service for Steam integration
             acf_manager: Manager for ACF file operations
             mod_metadata_provider: Provider for mod metadata
+            workshop_api_client: Optional Steam Workshop API client used to
+                subscribe mods before their download is triggered
 
         """
         self.external_link_service = external_link_service
         self.steam_integration_service = steam_integration_service
         self.acf_manager = acf_manager
         self.mod_metadata_provider = mod_metadata_provider
+        self.workshop_api_client = workshop_api_client
         self.logger = get_safe_logger(__name__)
         self._override_downloader: IModDownloader | None = None
 
@@ -75,6 +81,7 @@ class ModDownloaderFactory:
             self.acf_manager,
             self.mod_metadata_provider,
             int(self.steam_integration_service.app_id),
+            workshop_api_client=self.workshop_api_client,
         )
 
     def override_downloader(self, downloader: IModDownloader) -> None:

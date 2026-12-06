@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 12:14+0100\n"
+"POT-Creation-Date: 2026-12-06 12:15+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -288,7 +288,7 @@ msgid "Steam did not start within timeout"
 msgstr "O Steam não iniciou no tempo definido."
 
 #: core/services/infra/launch/launch_executor.py:146
-#: core/services/mods/download/coordinator_steam_trigger.py:144
+#: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
 " or set 'steam_path' in settings."
@@ -441,12 +441,12 @@ msgstr ""
 "⚠️ Espaço em disco insuficiente: são necessários {:.1f} GB, {:.1f} GB "
 "livres"
 
-#: core/services/mods/download/coordinator_steam_trigger.py:53
+#: core/services/mods/download/coordinator_steam_trigger.py:55
 #, python-brace-format
 msgid "🔗 Triggered download for mod {}"
 msgstr "🔗 Transferência ativada para o mod {}"
 
-#: core/services/mods/download/coordinator_steam_trigger.py:89
+#: core/services/mods/download/coordinator_steam_trigger.py:91
 #, python-brace-format
 msgid ""
 "⚠️ Steam is running but not connected — {} mod downloads cannot be "
@@ -456,13 +456,13 @@ msgstr ""
 "{} transferências de mods. Verifique a sua ligação à Internet e a sessão "
 "da Steam."
 
-#: core/services/mods/download/coordinator_steam_trigger.py:106
+#: core/services/mods/download/coordinator_steam_trigger.py:108
 msgid "Steam is not running, starting Steam to trigger downloads..."
 msgstr ""
 "A Steam não está em execução; a iniciar a Steam para ativar as "
 "transferências..."
 
-#: core/services/mods/download/coordinator_steam_trigger.py:122
+#: core/services/mods/download/coordinator_steam_trigger.py:132
 #, python-brace-format
 msgid ""
 "⚠︎ Steam was started but is not connected — {} mod downloads cannot be "
@@ -472,19 +472,19 @@ msgstr ""
 "transferências de mods. Verifique a sua ligação à Internet e a sessão da "
 "Steam."
 
-#: core/services/mods/download/coordinator_steam_trigger.py:150
+#: core/services/mods/download/coordinator_steam_trigger.py:160
 #, python-brace-format
 msgid "⚠︎ Steam could not be started — {} mod downloads cannot be triggered."
 msgstr ""
 "⚠︎ Não foi possível iniciar a Steam — não é possível ativar {} "
 "transferências de mods."
 
-#: core/services/mods/download/download_coordinator.py:275
+#: core/services/mods/download/download_coordinator.py:286
 #, python-brace-format
 msgid "⚠️ All {} mod(s) blocked from triggering — Steam not available"
 msgstr "⚠️ Todos os {} mod(s) bloqueados para ativação — Steam indisponível"
 
-#: core/services/mods/download/download_coordinator.py:331
+#: core/services/mods/download/download_coordinator.py:344
 #, python-brace-format
 msgid ""
 "⚠️ {} mod(s) completed on disk but Steam has not recorded the latest "
@@ -493,41 +493,46 @@ msgstr ""
 "⚠️ {} mod(s) concluídos em disco mas a Steam ainda não registou a versão "
 "mais recente do workshop; as marcas de data locais não foram atualizadas"
 
-#: core/services/mods/download/download_coordinator.py:435
+#: core/services/mods/download/download_coordinator.py:448
 #, python-brace-format
 msgid "🔗 Triggering download for mod {} (sequential mode)"
 msgstr "🔗 A ativar transferência para o mod {} (modo sequencial)"
 
-#: core/services/mods/download/download_coordinator.py:464
+#: core/services/mods/download/download_coordinator.py:477
 #, python-brace-format
 msgid "✅ Mod {} downloaded and validated"
 msgstr "✅ Mod {} descarregado e validado"
 
-#: core/services/mods/download/download_coordinator.py:469
+#: core/services/mods/download/download_coordinator.py:482
 #, python-brace-format
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ O mod {} não foi concluído — nova tentativa"
 
-#: core/services/mods/download/download_monitor_service.py:342
+#: core/services/mods/download/download_monitor_service.py:364
+#, python-brace-format
+msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
+msgstr ""
+
+#: core/services/mods/download/download_monitor_service.py:380
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ Mod {}: a Steam não respondeu após {:.0f} min - a abortar"
 
-#: core/services/mods/download/download_monitor_service.py:1057
+#: core/services/mods/download/download_monitor_service.py:1095
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Erro de download do Steam: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1095
+#: core/services/mods/download/download_monitor_service.py:1133
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "Mod {}: o Steam não confirmou o pedido de download"
 
-#: core/services/mods/download/download_monitor_service.py:1106
+#: core/services/mods/download/download_monitor_service.py:1144
 msgid "Steam postponed the next workshop update"
 msgstr "O Steam adiou a próxima atualização da workshop"
 
-#: core/services/mods/download/download_monitor_service.py:1282
+#: core/services/mods/download/download_monitor_service.py:1320
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "Mod {}: ~{}m {}s restantes"
@@ -591,23 +596,23 @@ msgstr ""
 "registo.\n"
 "\n"
 
-#: gui/composition_root.py:696
+#: gui/composition_root.py:698
 msgid "server list cache"
 msgstr "cache da lista de servidores"
 
-#: gui/composition_root.py:697
+#: gui/composition_root.py:699
 msgid "mods cache"
 msgstr "cache de mods"
 
-#: gui/composition_root.py:698
+#: gui/composition_root.py:700
 msgid "configuration store"
 msgstr "armazenamento de configuração"
 
-#: gui/composition_root.py:699
+#: gui/composition_root.py:701
 msgid "preferences"
 msgstr "preferências"
 
-#: gui/composition_root.py:704
+#: gui/composition_root.py:706
 #, python-brace-format
 msgid ""
 "Some services failed to initialize ({}). Some features may not work "

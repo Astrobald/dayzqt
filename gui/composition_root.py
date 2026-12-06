@@ -370,6 +370,7 @@ def _create_workshop_mod_downloader(ctx: ApplicationContext) -> Any:
         ctx.get("steam_integration_service"),
         acf_manager=ctx.get("acf_manager"),
         validator=validator,
+        workshop_api_client=ctx.get("workshop_api_client"),
     )
 
 
@@ -446,6 +447,7 @@ def _create_mod_downloader_factory(ctx: ApplicationContext) -> Any:
         steam_integration_service=ctx.get("steam_integration_service"),
         acf_manager=ctx.get("acf_manager"),
         mod_metadata_provider=ctx.get("mod_metadata_provider"),
+        workshop_api_client=ctx.get("workshop_api_client"),
     )
 
 

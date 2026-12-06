@@ -141,12 +141,16 @@ class ISteamIntegrationService(ABC):
         """Effective Steam Game AppID used to locate workshop content."""
 
     @abstractmethod
-    async def launch_steam(self) -> None:
+    async def launch_steam(self, extra_commands: list[str] | None = None) -> None:
         """Launch the Steam client with the base environment.
 
         Game-specific environment variables are applied through the per-app
         Launch Options in localconfig.vdf, not through the Steam process
         environment.
+
+        Args:
+            extra_commands: Optional Steam CLI tokens appended to the launch
+                command (e.g. ``+workshop_download_item <app> <mod>``).
         """
 
     @abstractmethod
@@ -163,11 +167,18 @@ class ISteamIntegrationService(ABC):
         """
 
     @abstractmethod
-    async def ensure_steam_running(self, timeout: int = 60) -> bool:
+    async def ensure_steam_running(
+        self,
+        timeout: int = 60,
+        launch_commands: list[str] | None = None,
+    ) -> bool:
         """Ensure Steam is running, launching it if necessary and waiting for it to start.
 
         Args:
             timeout (int): Maximum time to wait for Steam to start in seconds.
+            launch_commands: Optional Steam CLI tokens appended to the launch
+                command when Steam is not already running (e.g.
+                ``+workshop_download_item <app> <mod>``).
 
         Returns:
             bool: True if Steam is running, False otherwise.
@@ -260,6 +271,24 @@ class IWorkshopAPIClient(ABC):
 
         Args:
             mod_ids: List of mod IDs to clear from cache
+
+        """
+
+    @abstractmethod
+    async def subscribe_mods(
+        self,
+        mod_ids: list[str],
+        progress_callback: Callable[[int, int], None] | None = None,
+    ) -> dict[str, Any]:
+        """Subscribe the user to Steam Workshop items.
+
+        Args:
+            mod_ids (List[str]): Workshop item IDs to subscribe to.
+            progress_callback: Optional callback invoked as (done, total).
+
+        Returns:
+            Dict[str, Any]: Report with "subscribed", "failed" and
+                "skipped" keys.
 
         """
 

@@ -57,6 +57,7 @@ class WorkshopModDownloader(DownloadCoordinator):
         acf_manager: Any,
         mod_metadata_provider: IModMetadataProvider,
         app_id: int,
+        workshop_api_client: Any | None = None,
     ) -> "WorkshopModDownloader":
         """Create a WorkshopModDownloader instance with all dependencies injected.
 
@@ -69,6 +70,8 @@ class WorkshopModDownloader(DownloadCoordinator):
             acf_manager: Manager for ACF file operations
             mod_metadata_provider: Provider for mod metadata
             app_id: Steam AppID for workshop content
+            workshop_api_client: Optional Steam Workshop API client used to
+                subscribe mods before their download is triggered
 
         Returns:
             Configured WorkshopModDownloader instance
@@ -101,6 +104,7 @@ class WorkshopModDownloader(DownloadCoordinator):
             steam_integration=steam_integration,
             acf_manager=acf_manager,
             validator=validator,
+            workshop_api_client=workshop_api_client,
         )
 
     def __init__(
@@ -114,6 +118,7 @@ class WorkshopModDownloader(DownloadCoordinator):
         steam_integration: ISteamIntegrationService | None = None,
         acf_manager: Any | None = None,
         validator: ValidationService | None = None,
+        workshop_api_client: Any | None = None,
     ) -> None:
         """Initialize the workshop mod downloader.
 
@@ -129,6 +134,8 @@ class WorkshopModDownloader(DownloadCoordinator):
             acf_manager: Optional ACF manager used to verify that Steam
                 recorded the downloaded workshop version
             validator: Optional validation service shared with the monitor
+            workshop_api_client: Optional Steam Workshop API client used to
+                subscribe mods before their download is triggered
 
         """
         super().__init__(
@@ -141,6 +148,7 @@ class WorkshopModDownloader(DownloadCoordinator):
             steam_integration=steam_integration,
             acf_manager=acf_manager,
             validator=validator,
+            workshop_api_client=workshop_api_client,
         )
 
 

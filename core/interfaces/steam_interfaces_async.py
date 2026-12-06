@@ -110,6 +110,24 @@ class IWorkshopAPIClientAsync(ABC):
         """
 
     @abstractmethod
+    async def subscribe_mods(
+        self,
+        mod_ids: list[str],
+        progress_callback: Callable[[int, int], None] | None = None,
+    ) -> dict[str, Any]:
+        """Subscribe the user to Steam Workshop items.
+
+        Args:
+            mod_ids (List[str]): Workshop item IDs to subscribe to.
+            progress_callback: Optional callback invoked as (done, total).
+
+        Returns:
+            Dict[str, Any]: Report with "subscribed", "failed" and
+                "skipped" keys.
+
+        """
+
+    @abstractmethod
     async def unsubscribe_mods(
         self,
         mod_ids: list[str],

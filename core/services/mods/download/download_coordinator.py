@@ -35,6 +35,7 @@ from core.interfaces.mod_interfaces import (
     IModMetadataProvider,
 )
 from core.interfaces.steam_interfaces import ISteamIntegrationService
+from core.interfaces.steam_interfaces_async import IWorkshopAPIClientAsync
 from core.services.mods.download.coordinator_freshness import (
     DownloadFreshnessMixin,
 )
@@ -88,6 +89,7 @@ class DownloadCoordinator(
         steam_integration: ISteamIntegrationService | None = None,
         acf_manager: IACFManager | None = None,
         validator: ValidationService | None = None,
+        workshop_api_client: IWorkshopAPIClientAsync | None = None,
     ):
         """Initialize the download coordinator.
 
@@ -105,6 +107,10 @@ class DownloadCoordinator(
                 timestamps are updated
             validator: Optional validation service; a default instance is
                 created when omitted
+            workshop_api_client: Optional Steam Workshop API client used to
+                subscribe mods before their download is triggered; the
+                Steam client ignores download requests for unsubscribed
+                items
 
         """
         self._existence_checker = existence_checker
@@ -115,6 +121,7 @@ class DownloadCoordinator(
         self._workshop_display_service = workshop_display_service
         self._steam_integration = steam_integration
         self._acf_manager = acf_manager
+        self._workshop_api_client = workshop_api_client
         self._steam_ready: bool = False
         self._steam_trigger_failures: set[str] = set()
         self._validator = validator if validator is not None else ValidationService()
@@ -176,6 +183,10 @@ class DownloadCoordinator(
         # Track mods that already received an error status from the monitor so
         # the final failure propagation doesn't emit a duplicate failure status.
         reported_failures: set[str] = set()
+
+        # Mods already subscription-checked this session, so retries do not
+        # repeat the Steam Web API calls.
+        subscribed_mods: set[str] = set()
 
         def _tracking_callback(progress: ModProgress) -> None:
             if mod_progress_callback is not None:
@@ -286,6 +297,8 @@ class DownloadCoordinator(
                     )
                     continue
                 break
+
+            await self._ensure_mods_subscribed(mods_to_trigger, subscribed_mods)
 
             downloaded = await self._download_mods_sequentially(
                 mods_to_trigger,

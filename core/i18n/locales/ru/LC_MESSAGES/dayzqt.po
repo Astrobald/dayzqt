@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 12:14+0100\n"
+"POT-Creation-Date: 2026-12-06 12:15+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -287,7 +287,7 @@ msgid "Steam did not start within timeout"
 msgstr "Steam не запустился в течение таймаута"
 
 #: core/services/infra/launch/launch_executor.py:146
-#: core/services/mods/download/coordinator_steam_trigger.py:144
+#: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
 " or set 'steam_path' in settings."
@@ -435,12 +435,12 @@ msgstr ""
 msgid "⚠️ Insufficient disk space: {:.1f} GB required, {:.1f} GB free"
 msgstr "⚠️ Недостаточно места на диске: требуется {:.1f} ГБ, свободно {:.1f} ГБ"
 
-#: core/services/mods/download/coordinator_steam_trigger.py:53
+#: core/services/mods/download/coordinator_steam_trigger.py:55
 #, python-brace-format
 msgid "🔗 Triggered download for mod {}"
 msgstr "🔗 Загрузка мода {} запущена"
 
-#: core/services/mods/download/coordinator_steam_trigger.py:89
+#: core/services/mods/download/coordinator_steam_trigger.py:91
 #, python-brace-format
 msgid ""
 "⚠️ Steam is running but not connected — {} mod downloads cannot be "
@@ -449,11 +449,11 @@ msgstr ""
 "⚠️ Steam запущен, но не подключён — загрузку {} модов не удаётся "
 "запустить. Проверьте подключение к интернету и статус входа в Steam."
 
-#: core/services/mods/download/coordinator_steam_trigger.py:106
+#: core/services/mods/download/coordinator_steam_trigger.py:108
 msgid "Steam is not running, starting Steam to trigger downloads..."
 msgstr "Steam не запущен, запуск Steam для инициирования загрузок..."
 
-#: core/services/mods/download/coordinator_steam_trigger.py:122
+#: core/services/mods/download/coordinator_steam_trigger.py:132
 #, python-brace-format
 msgid ""
 "⚠︎ Steam was started but is not connected — {} mod downloads cannot be "
@@ -462,17 +462,17 @@ msgstr ""
 "⚠︎ Steam был запущен, но не подключён — {} загрузок модов не могут быть "
 "запущены. Проверьте подключение к интернету и вход в Steam."
 
-#: core/services/mods/download/coordinator_steam_trigger.py:150
+#: core/services/mods/download/coordinator_steam_trigger.py:160
 #, python-brace-format
 msgid "⚠︎ Steam could not be started — {} mod downloads cannot be triggered."
 msgstr "⚠︎ Не удалось запустить Steam — {} загрузок модов не могут быть запущены."
 
-#: core/services/mods/download/download_coordinator.py:275
+#: core/services/mods/download/download_coordinator.py:286
 #, python-brace-format
 msgid "⚠️ All {} mod(s) blocked from triggering — Steam not available"
 msgstr "⚠️ Все {} мод(ов) заблокированы для запуска — Steam недоступен"
 
-#: core/services/mods/download/download_coordinator.py:331
+#: core/services/mods/download/download_coordinator.py:344
 #, python-brace-format
 msgid ""
 "⚠️ {} mod(s) completed on disk but Steam has not recorded the latest "
@@ -481,41 +481,46 @@ msgstr ""
 "⚠️ {} мод(ов) завершены на диске, но Steam ещё не зафиксировал последнюю "
 "версию Workshop; локальные метки времени не обновлены"
 
-#: core/services/mods/download/download_coordinator.py:435
+#: core/services/mods/download/download_coordinator.py:448
 #, python-brace-format
 msgid "🔗 Triggering download for mod {} (sequential mode)"
 msgstr "🔗 Запуск загрузки мода {} (последовательный режим)"
 
-#: core/services/mods/download/download_coordinator.py:464
+#: core/services/mods/download/download_coordinator.py:477
 #, python-brace-format
 msgid "✅ Mod {} downloaded and validated"
 msgstr "✅ Мод {} загружен и проверен"
 
-#: core/services/mods/download/download_coordinator.py:469
+#: core/services/mods/download/download_coordinator.py:482
 #, python-brace-format
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ Мод {} не завершился — будет повтор"
 
-#: core/services/mods/download/download_monitor_service.py:342
+#: core/services/mods/download/download_monitor_service.py:364
+#, python-brace-format
+msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
+msgstr ""
+
+#: core/services/mods/download/download_monitor_service.py:380
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ Мод {}: Steam не ответил через {:.0f} мин - прерывание"
 
-#: core/services/mods/download/download_monitor_service.py:1057
+#: core/services/mods/download/download_monitor_service.py:1095
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Ошибка загрузки Steam: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1095
+#: core/services/mods/download/download_monitor_service.py:1133
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "Мод {}: Steam не подтвердил запрос на загрузку"
 
-#: core/services/mods/download/download_monitor_service.py:1106
+#: core/services/mods/download/download_monitor_service.py:1144
 msgid "Steam postponed the next workshop update"
 msgstr "Steam отложил следующее обновление мастерской"
 
-#: core/services/mods/download/download_monitor_service.py:1282
+#: core/services/mods/download/download_monitor_service.py:1320
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "Мод {}: осталось ~{}м {}с"
@@ -578,23 +583,23 @@ msgstr ""
 "Произошла непредвиденная ошибка. Подробности ниже и записаны в журнал.\n"
 "\n"
 
-#: gui/composition_root.py:696
+#: gui/composition_root.py:698
 msgid "server list cache"
 msgstr "Кэш серверов"
 
-#: gui/composition_root.py:697
+#: gui/composition_root.py:699
 msgid "mods cache"
 msgstr "кэш модов"
 
-#: gui/composition_root.py:698
+#: gui/composition_root.py:700
 msgid "configuration store"
 msgstr "хранилище конфигурации"
 
-#: gui/composition_root.py:699
+#: gui/composition_root.py:701
 msgid "preferences"
 msgstr "Параметры..."
 
-#: gui/composition_root.py:704
+#: gui/composition_root.py:706
 #, python-brace-format
 msgid ""
 "Some services failed to initialize ({}). Some features may not work "

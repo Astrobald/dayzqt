@@ -135,6 +135,22 @@ class TestSteamDownloadTrigger:
         assert "99999999" in called_url
         assert "123456" in called_url
 
+    def test_build_launch_commands_uses_url_builder_app_id(self) -> None:
+        """Launch commands target the same AppID as the download URLs."""
+        url_builder = SteamWorkshopUrlBuilder(app_id=123456)
+        trigger = SteamDownloadTrigger(MagicMock(), url_builder)
+
+        commands = trigger.build_launch_commands(["111", "222"])
+
+        assert commands == [
+            "+workshop_download_item",
+            "123456",
+            "111",
+            "+workshop_download_item",
+            "123456",
+            "222",
+        ]
+
 
 class TestSteamWorkshopUrlBuilder:
     """Tests for SteamWorkshopUrlBuilder."""

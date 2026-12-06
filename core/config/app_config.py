@@ -140,7 +140,9 @@ class TimeoutConfig:
     STEAM_API_TIMEOUT: int = 30  # 30 seconds for Steam API
     STEAM_ENSURE_RUNNING_TIMEOUT: int = 60  # 60 seconds for ensuring Steam is running
     STEAM_PROCESS_CHECK_TIMEOUT: int = 5  # 5 seconds for checking Steam process
-    STEAM_TRIGGER_RETRY_DELAY: int = 15  # Delay before retry if no download activity
+    STEAM_TRIGGER_RETRY_DELAY: int = (
+        4  # Delay before re-issuing a swallowed download trigger
+    )
     STEAM_URL_TRIGGER_INTERVAL: int = (
         3  # Delay between triggering individual mod download URLs
     )
@@ -153,7 +155,9 @@ class TimeoutConfig:
         # downloads that Steam was about to start.
     )
     SILENT_TRIGGER_GRACE_PERIOD: int = (
-        30  # Minimum delay after a trigger before declaring a silent trigger
+        8  # Minimum delay after a trigger before declaring a silent trigger.
+        # Kept well below NEVER_STARTED_TIMEOUT so the first re-trigger of a
+        # cold-started Steam client happens within seconds, not minutes.
     )
     PER_MOD_MINIMUM_BUDGET: int = (
         120  # Minimum budget reserved for each remaining mod of a batch

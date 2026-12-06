@@ -44,6 +44,18 @@ class IDownloadTrigger(Protocol):
         """Trigger a Steam Workshop download for the given mod."""
         ...
 
+    def build_launch_commands(self, mod_ids: list[str]) -> list[str]:
+        """Build Steam CLI tokens queueing downloads at client launch.
+
+        Args:
+            mod_ids: Mod IDs to queue.
+
+        Returns:
+            Steam CLI tokens (e.g. ``+workshop_download_item`` triples).
+
+        """
+        ...
+
 
 class IDownloadMonitor(Protocol):
     """Protocol for monitoring download progress until completion."""
@@ -80,6 +92,9 @@ class IDownloadMonitor(Protocol):
 
 class IWorkshopUrlBuilder(Protocol):
     """Protocol for building Steam Workshop download URLs."""
+
+    app_id: int
+    """Steam AppID the built URLs and launch commands target."""
 
     def build_download_url(self, mod_id: str) -> str:
         """Build the Steam Workshop download URL for the given mod."""

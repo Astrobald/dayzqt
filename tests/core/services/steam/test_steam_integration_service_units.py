@@ -1000,6 +1000,26 @@ async def test_launch_steam_success(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.asyncio
+async def test_launch_steam_with_extra_commands(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service = _service(steam_exe="/usr/bin/steam")
+    monkeypatch.setattr(service, "_build_base_steam_environment", lambda: {"TEST": "1"})
+    mock_popen = MagicMock()
+    monkeypatch.setattr("subprocess.Popen", mock_popen)
+    await service.launch_steam(
+        extra_commands=["+workshop_download_item", "221100", "123"]
+    )
+    args, _ = mock_popen.call_args
+    assert args[0] == [
+        "/usr/bin/steam",
+        "+workshop_download_item",
+        "221100",
+        "123",
+    ]
+
+
+@pytest.mark.asyncio
 async def test_launch_steam_show_steam_output(monkeypatch: pytest.MonkeyPatch) -> None:
     service = _service(
         steam_exe="/usr/bin/steam",
@@ -1292,6 +1312,24 @@ async def test_ensure_steam_running_default_timeout(
     service = _service()
     monkeypatch.setattr(service, "is_steam_running", AsyncMock(return_value=True))
     assert await service.ensure_steam_running() is True
+
+
+@pytest.mark.asyncio
+async def test_ensure_steam_running_passes_launch_commands(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service = _service(steam_exe="/usr/bin/steam")
+    monkeypatch.setattr(
+        service, "is_steam_running", AsyncMock(side_effect=[False, True])
+    )
+    launch = AsyncMock()
+    monkeypatch.setattr(service, "launch_steam", launch)
+    monkeypatch.setattr("asyncio.sleep", AsyncMock())
+    commands = ["+workshop_download_item", "221100", "123"]
+    assert (
+        await service.ensure_steam_running(timeout=5, launch_commands=commands) is True
+    )
+    launch.assert_awaited_once_with(extra_commands=commands)
 
 
 # stop_game_via_steam removed: the steam://stopgameid command does not

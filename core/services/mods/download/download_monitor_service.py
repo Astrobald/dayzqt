@@ -45,6 +45,12 @@ INITIALIZING_STATUS_DURATION = 30.0
 TEMP_PROGRESS_PROBE_INTERVAL = 1.0
 INSTALL_STABLE_SECONDS = 5.0
 STEAM_UNRESPONSIVE_TIMEOUT = 300.0
+# A cold-started Steam client swallows the first download URL for a while
+# and may spend tens of seconds in its initial file verification before
+# creating the first temporary folder.  Declaring the URL lost early lets
+# the coordinator re-issue it, but the threshold must leave Steam enough
+# time to start on its own.
+NEVER_STARTED_TIMEOUT = 45.0
 
 # Phases during which the Steam client may still be verifying installed
 # files before it stages the download; INSTALLING and later phases already
@@ -117,6 +123,7 @@ class _ModMonitorState:
     steam_busy_since: float | None = None
     steam_busy_logged: bool = False
     consecutive_no_activity: int = 0
+    ever_had_activity: bool = False
     acf_stale_since: float | None = None
     temp_plateau_since: float | None = None
     last_content_size: int = 0
@@ -305,6 +312,7 @@ class DownloadMonitorService:
                 )
                 if has_activity:
                     state.consecutive_no_activity = 0
+                    state.ever_had_activity = True
                 else:
                     state.consecutive_no_activity += 1
 
@@ -329,6 +337,36 @@ class DownloadMonitorService:
                                     total=total_size,
                                 )
                             )
+                    # The mod never showed any download activity and Steam
+                    # never acknowledged it in its workshop log: the
+                    # steam:// URL was likely lost (e.g. issued while the
+                    # Steam client was still starting).  Give up early so
+                    # the coordinator can re-issue the trigger instead of
+                    # waiting for the full unresponsive timeout.  An
+                    # acknowledged mod is queued by Steam, not lost.
+                    steam_acked = (
+                        steam_snapshot is not None
+                        and mod_id in steam_snapshot.acked_mods
+                    )
+                    if (
+                        not state.ever_had_activity
+                        and not steam_acked
+                        and busy_duration >= NEVER_STARTED_TIMEOUT
+                    ):
+                        logger.info(
+                            f"\u23f3 Mod {mod_id}: no download activity "
+                            f"{busy_duration:.0f}s after trigger — "
+                            f"treating the download URL as lost"
+                        )
+                        if status_callback:
+                            status_callback(
+                                _(
+                                    "\u26a0\ufe0f Mod {} has not started "
+                                    "downloading — re-issuing the "
+                                    "download trigger"
+                                ).format(mod_id)
+                            )
+                        timed_out_mods.add(mod_id)
                     # Steam unresponsive: abort after the timeout
                     if busy_duration >= STEAM_UNRESPONSIVE_TIMEOUT:
                         logger.error(

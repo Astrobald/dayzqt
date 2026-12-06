@@ -106,8 +106,38 @@ class TestCreateDownloader:
             mock_acf_manager,
             mock_metadata_provider,
             221100,
+            workshop_api_client=None,
         )
         assert result is mock_instance
+
+    @patch("core.services.mods.mod_downloader_factory.WorkshopModDownloader")
+    def test_create_downloader_forwards_workshop_api_client(
+        self,
+        mock_downloader_cls: MagicMock,
+        mock_external_links: MagicMock,
+        mock_steam_integration: MagicMock,
+        mock_acf_manager: MagicMock,
+        mock_metadata_provider: MagicMock,
+    ) -> None:
+        """create_downloader forwards the Workshop API client when set."""
+        api_client: MagicMock = MagicMock()
+        factory = ModDownloaderFactory(
+            external_link_service=mock_external_links,
+            steam_integration_service=mock_steam_integration,
+            acf_manager=mock_acf_manager,
+            mod_metadata_provider=mock_metadata_provider,
+            workshop_api_client=api_client,
+        )
+        mock_downloader_cls.legacy_constructor.return_value = MagicMock()
+
+        factory.create_downloader()
+
+        assert (
+            mock_downloader_cls.legacy_constructor.call_args.kwargs[
+                "workshop_api_client"
+            ]
+            is api_client
+        )
 
 
 class TestOverrideDownloader:

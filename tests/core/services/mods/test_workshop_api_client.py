@@ -1031,6 +1031,65 @@ async def test_unsubscribe_mods_reports_progress() -> None:
     assert progress == [(1, 2), (2, 2)]
 
 
+# subscribe_mods
+
+
+@pytest.mark.asyncio
+async def test_subscribe_mods_success() -> None:
+    client = make_workshop_client(
+        http_client=MagicMock(), prefs=FakePrefs({"steam_api_key": "k"})
+    )
+    with (
+        patch.object(
+            RestClient,
+            "post",
+            new_callable=AsyncMock,
+            return_value=FakeResponse({}),
+        ) as post_mock,
+        patch.object(SteamRateLimitService, "acquire", new_callable=AsyncMock),
+    ):
+        report = await client.subscribe_mods(["1559212036", "1565871491"])
+
+    assert report["subscribed"] == ["1559212036", "1565871491"]
+    assert report["failed"] == {}
+    assert report["skipped"] == []
+    assert report["total"] == 2
+    assert post_mock.call_count == 2
+    assert "Subscribe/v1" in post_mock.call_args_list[0].args[0]
+    payload = post_mock.call_args_list[0].kwargs["data"]
+    assert payload["publishedfileid"] == "1559212036"
+    assert payload["key"] == "k"
+
+
+@pytest.mark.asyncio
+async def test_subscribe_mods_without_api_key() -> None:
+    client = make_workshop_client(http_client=MagicMock(), prefs=FakePrefs())
+    report = await client.subscribe_mods(["1111111111", "2222222222"])
+    assert report["subscribed"] == []
+    assert report["skipped"] == ["1111111111", "2222222222"]
+    assert report["failed"] == {}
+
+
+@pytest.mark.asyncio
+async def test_subscribe_mods_partial_failure() -> None:
+    client = make_workshop_client(
+        http_client=MagicMock(), prefs=FakePrefs({"steam_api_key": "k"})
+    )
+    with (
+        patch.object(
+            RestClient,
+            "post",
+            new_callable=AsyncMock,
+            side_effect=[FakeResponse({}, status_code=500), FakeResponse({})],
+        ),
+        patch.object(SteamRateLimitService, "acquire", new_callable=AsyncMock),
+    ):
+        report = await client.subscribe_mods(["1111111111", "2222222222"])
+
+    assert report["subscribed"] == ["2222222222"]
+    assert "HTTP 500" in report["failed"]["1111111111"]
+
+
 # R23 — a forced refresh must also clear the mods cache service
 
 

@@ -251,12 +251,20 @@ class SteamIntegrationService(ISteamIntegrationService):
 
         return is_running
 
-    async def launch_steam(self) -> None:
+    async def launch_steam(self, extra_commands: list[str] | None = None) -> None:
         """Launch the Steam client with the base environment.
 
         Game-specific environment variables are NOT injected here: they are
         applied through the per-app Launch Options in localconfig.vdf (see
         SteamLaunchOptionsService), the only channel Steam reliably honors.
+
+        Args:
+            extra_commands: Optional Steam CLI tokens appended to the launch
+                command (e.g. ``+workshop_download_item <app> <mod>``).  When
+                Steam is cold-started, passing the command at launch lets the
+                client queue it once its IPC is initialised, instead of racing
+                a second ``steam`` invocation against a not-yet-ready client.
+
         """
         steam_executable = await self.find_steam_executable()
         if not steam_executable:
@@ -319,6 +327,7 @@ class SteamIntegrationService(ISteamIntegrationService):
                 cmd = wrapper_prefix + self._build_flatpak_command(
                     env, extra_env_keys=list(env_overrides)
                 )
+                cmd += extra_commands or []
                 logger.info(f"Flatpak command: {cmd}")
                 # For flatpak, env dict is ignored, so we pass None
                 await asyncio.to_thread(
@@ -331,6 +340,7 @@ class SteamIntegrationService(ISteamIntegrationService):
             else:
                 # Native Steam: use env dict
                 command = [*wrapper_prefix, str(steam_executable)]
+                command += extra_commands or []
                 show_steam_output = self._preferences_controller.get(
                     "show_steam_output", False
                 )
@@ -512,12 +522,22 @@ class SteamIntegrationService(ISteamIntegrationService):
         logger.warning(f"Steam did not stop within {timeout} seconds")
         return False
 
-    async def ensure_steam_running(self, timeout: int | None = None) -> bool:
+    async def ensure_steam_running(
+        self,
+        timeout: int | None = None,
+        launch_commands: list[str] | None = None,
+    ) -> bool:
         """Ensure Steam is running, launching it if necessary and waiting for it to start.
 
         Args:
-            timeout (int): Maximum time to wait for Steam to start in seconds.
-                          If None, uses DefaultConfig.STEAM_ENSURE_RUNNING_TIMEOUT (60s).
+            timeout: Maximum time to wait for Steam to start in seconds.
+                If None, uses DefaultConfig.STEAM_ENSURE_RUNNING_TIMEOUT (60s).
+            launch_commands: Optional Steam CLI tokens appended to the launch
+                command when Steam is not already running (e.g.
+                ``+workshop_download_item <app> <mod>``).  Passing the command
+                at launch avoids the race where a second ``steam`` invocation
+                reaches a client whose IPC is not yet initialised and is
+                silently dropped.
 
         Returns:
             bool: True if Steam is running, False otherwise.
@@ -530,7 +550,7 @@ class SteamIntegrationService(ISteamIntegrationService):
             return True
 
         try:
-            await self.launch_steam()
+            await self.launch_steam(extra_commands=launch_commands)
             # Wait for Steam to start with timeout
             loop = asyncio.get_running_loop()
             start_time = loop.time()

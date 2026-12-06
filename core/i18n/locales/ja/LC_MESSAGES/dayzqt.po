@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 12:14+0100\n"
+"POT-Creation-Date: 2026-12-06 12:15+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -284,7 +284,7 @@ msgid "Steam did not start within timeout"
 msgstr "Steam が時間内に起動しませんでした。"
 
 #: core/services/infra/launch/launch_executor.py:146
-#: core/services/mods/download/coordinator_steam_trigger.py:144
+#: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
 " or set 'steam_path' in settings."
@@ -434,12 +434,12 @@ msgstr ""
 msgid "⚠️ Insufficient disk space: {:.1f} GB required, {:.1f} GB free"
 msgstr "⚠️ ディスク容量不足: {:.1f} GB 必要、空き {:.1f} GB"
 
-#: core/services/mods/download/coordinator_steam_trigger.py:53
+#: core/services/mods/download/coordinator_steam_trigger.py:55
 #, python-brace-format
 msgid "🔗 Triggered download for mod {}"
 msgstr "🔗 MOD {} のダウンロードを開始しました"
 
-#: core/services/mods/download/coordinator_steam_trigger.py:89
+#: core/services/mods/download/coordinator_steam_trigger.py:91
 #, python-brace-format
 msgid ""
 "⚠️ Steam is running but not connected — {} mod downloads cannot be "
@@ -448,11 +448,11 @@ msgstr ""
 "⚠️ Steam は実行中ですが接続されていません - {} 個の MOD のダウンロードを開始できません。インターネット接続と Steam "
 "のログイン状態を確認してください。"
 
-#: core/services/mods/download/coordinator_steam_trigger.py:106
+#: core/services/mods/download/coordinator_steam_trigger.py:108
 msgid "Steam is not running, starting Steam to trigger downloads..."
 msgstr "Steam が実行されていません。ダウンロードを開始するため Steam を起動します..."
 
-#: core/services/mods/download/coordinator_steam_trigger.py:122
+#: core/services/mods/download/coordinator_steam_trigger.py:132
 #, python-brace-format
 msgid ""
 "⚠︎ Steam was started but is not connected — {} mod downloads cannot be "
@@ -461,17 +461,17 @@ msgstr ""
 "⚠︎ Steam は起動しましたが接続されていません - {} 個の MOD のダウンロードを開始できません。インターネット接続と Steam "
 "のログイン状態を確認してください。"
 
-#: core/services/mods/download/coordinator_steam_trigger.py:150
+#: core/services/mods/download/coordinator_steam_trigger.py:160
 #, python-brace-format
 msgid "⚠︎ Steam could not be started — {} mod downloads cannot be triggered."
 msgstr "⚠︎ Steam を起動できませんでした - {} 個の MOD のダウンロードを開始できません。"
 
-#: core/services/mods/download/download_coordinator.py:275
+#: core/services/mods/download/download_coordinator.py:286
 #, python-brace-format
 msgid "⚠️ All {} mod(s) blocked from triggering — Steam not available"
 msgstr "⚠️ {} 個すべての MOD のトリガーがブロックされました - Steam が利用できません"
 
-#: core/services/mods/download/download_coordinator.py:331
+#: core/services/mods/download/download_coordinator.py:344
 #, python-brace-format
 msgid ""
 "⚠️ {} mod(s) completed on disk but Steam has not recorded the latest "
@@ -480,41 +480,46 @@ msgstr ""
 "⚠️ {} 個の MOD はディスク上で完了していますが、Steam がまだ最新の Workshop "
 "バージョンを記録していません。ローカルのタイムスタンプは更新されていません"
 
-#: core/services/mods/download/download_coordinator.py:435
+#: core/services/mods/download/download_coordinator.py:448
 #, python-brace-format
 msgid "🔗 Triggering download for mod {} (sequential mode)"
 msgstr "🔗 MOD {} のダウンロードを開始します（シーケンシャルモード）"
 
-#: core/services/mods/download/download_coordinator.py:464
+#: core/services/mods/download/download_coordinator.py:477
 #, python-brace-format
 msgid "✅ Mod {} downloaded and validated"
 msgstr "✅ MOD {} をダウンロードし、検証しました"
 
-#: core/services/mods/download/download_coordinator.py:469
+#: core/services/mods/download/download_coordinator.py:482
 #, python-brace-format
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ MOD {} が完了しませんでした - 再試行します"
 
-#: core/services/mods/download/download_monitor_service.py:342
+#: core/services/mods/download/download_monitor_service.py:364
+#, python-brace-format
+msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
+msgstr ""
+
+#: core/services/mods/download/download_monitor_service.py:380
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ MOD {}: {:.0f} 分後に Steam が応答しませんでした - 中止します"
 
-#: core/services/mods/download/download_monitor_service.py:1057
+#: core/services/mods/download/download_monitor_service.py:1095
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Steam ダウンロードエラー: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1095
+#: core/services/mods/download/download_monitor_service.py:1133
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "MOD {}: Steam がダウンロードリクエストを確認していません"
 
-#: core/services/mods/download/download_monitor_service.py:1106
+#: core/services/mods/download/download_monitor_service.py:1144
 msgid "Steam postponed the next workshop update"
 msgstr "Steam が次のワークショップ更新を延期しました"
 
-#: core/services/mods/download/download_monitor_service.py:1282
+#: core/services/mods/download/download_monitor_service.py:1320
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "MOD {}: 残り約 {}分{}秒"
@@ -577,23 +582,23 @@ msgstr ""
 "予期しないエラーが発生しました。詳細は以下にあり、ログにも書き込まれています。\n"
 "\n"
 
-#: gui/composition_root.py:696
+#: gui/composition_root.py:698
 msgid "server list cache"
 msgstr "サーバーキャッシュ"
 
-#: gui/composition_root.py:697
+#: gui/composition_root.py:699
 msgid "mods cache"
 msgstr "モッドキャッシュ"
 
-#: gui/composition_root.py:698
+#: gui/composition_root.py:700
 msgid "configuration store"
 msgstr "設定ストア"
 
-#: gui/composition_root.py:699
+#: gui/composition_root.py:701
 msgid "preferences"
 msgstr "環境設定..."
 
-#: gui/composition_root.py:704
+#: gui/composition_root.py:706
 #, python-brace-format
 msgid ""
 "Some services failed to initialize ({}). Some features may not work "
