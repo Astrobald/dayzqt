@@ -9,6 +9,7 @@ from typing import Any
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
 from core.cli.favorite_prompt import maybe_prompt_add_favorite
+from core.i18n import _
 
 
 def _add_launch_args(parser: Any) -> None:
@@ -23,6 +24,12 @@ def _add_launch_args(parser: Any) -> None:
         "--add-favorite",
         action="store_true",
         help="Add the server to favorites without asking",
+    )
+    parser.add_argument(
+        "-y",
+        "--yes",
+        action="store_true",
+        help="Assume yes to prompts (add the server to favorites without asking)",
     )
 
 
@@ -75,7 +82,7 @@ def _enrich_server_mods(ctx: ApplicationContext, server_data: dict[str, Any]) ->
     except (TypeError, ValueError):
         query_port = port_int
 
-    print("Querying server mods via A2S...")
+    print(_("Querying server mods via A2S..."))
     a2s = ctx.get("a2s_query_service")
     mods_list, _info, _source = a2s.get_full_server_data(
         str(ip),
@@ -85,7 +92,7 @@ def _enrich_server_mods(ctx: ApplicationContext, server_data: dict[str, Any]) ->
     )
     if mods_list is None:
         print(
-            "warning: could not query server mods; launching without a mod list",
+            _("warning: could not query server mods; launching without a mod list"),
             file=sys.stderr,
         )
         return
@@ -98,7 +105,7 @@ def _enrich_server_mods(ctx: ApplicationContext, server_data: dict[str, Any]) ->
         server_data["mods"] = workshop_ids
     else:
         server_data.pop("mods", None)
-    print(f"Server requires {len(workshop_ids)} mod(s)")
+    print(_("Server requires {count} mod(s)").format(count=len(workshop_ids)))
 
 
 def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
@@ -106,18 +113,21 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     server_data = _resolve_server(ctx, args.server)
     if server_data is None:
         print(
-            f"server not found: {args.server} "
-            "(use a server id or ip:port — see 'servers list')",
+            _(
+                "server not found: {server} "
+                "(use a server id or ip:port — see 'servers list')"
+            ).format(server=args.server),
             file=sys.stderr,
         )
         return 1
 
     _enrich_server_mods(ctx, server_data)
-    maybe_prompt_add_favorite(ctx, server_data, force=args.add_favorite)
+    maybe_prompt_add_favorite(ctx, server_data, force=args.add_favorite or args.yes)
     controller = ctx.get("launcher_controller")
 
     def progress(message: str, percent: int) -> None:
-        print(f"[{percent}%] {message}")
+        sys.stdout.write(f"\r[{percent}%] {message}")
+        sys.stdout.flush()
 
     def status(message: str) -> None:
         print(message)

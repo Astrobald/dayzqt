@@ -8,6 +8,7 @@ from typing import Any
 
 from core.application_context import ApplicationContext
 from core.cli.render import print_table
+from core.i18n import _
 
 
 def register(subparsers: Any) -> None:
@@ -40,12 +41,12 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         if args.name:
             server_data["name"] = args.name
         ok = manager.add_favorite_server(server_data)
-        print("added" if ok else "failed", file=sys.stdout if ok else sys.stderr)
+        print(_("added") if ok else _("failed"), file=sys.stdout if ok else sys.stderr)
         return 0 if ok else 1
 
     if args.favorites_action == "remove":
         manager.remove_favorite_server_by_id(args.server_id)
-        print(f"removed {args.server_id}")
+        print(_("removed {server_id}").format(server_id=args.server_id))
         return 0
 
     return 1

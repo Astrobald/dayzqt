@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 18:31+0100\n"
+"POT-Creation-Date: 2026-12-07 22:24+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -20,31 +20,192 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: core/cli/favorite_prompt.py:59
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Add '{name}' to favorites? [y/N] "
-msgstr "إضافة إلى المفضلة"
+msgstr "هل تريد إضافة \"{name}\" إلى المفضلة؟ [y/N] "
 
 #: core/cli/favorite_prompt.py:71
 #, python-brace-format
 msgid "Could not add '{name}' to favorites: {error}"
-msgstr ""
+msgstr "تعذر إضافة \"{name}\" إلى المفضلة: {error}"
 
 #: core/cli/favorite_prompt.py:78
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Added '{name}' to favorites."
-msgstr "إضافة إلى المفضلة"
+msgstr "تمت إضافة \"{name}\" إلى المفضلة."
 
 #: core/cli/favorite_prompt.py:81
 #, python-brace-format
 msgid "Could not add '{name}' to favorites."
-msgstr ""
+msgstr "تعذر إضافة \"{name}\" إلى المفضلة."
 
-#: core/cli/commands/servers.py:437
+#: core/cli/render.py:88
+msgid "(no results)"
+msgstr "(لا نتائج)"
+
+#: core/cli/commands/cache.py:39
+msgid "cache cleared"
+msgstr "تم مسح ذاكرة التخزين المؤقت"
+
+#: core/cli/commands/config.py:45
+#, python-brace-format
+msgid "warning: unknown preference '{key}'"
+msgstr "تحذير: تفضيل غير معروف \"{key}\""
+
+#: core/cli/commands/config.py:64
+#, python-brace-format
+msgid "invalid value: {error}"
+msgstr "قيمة غير صالحة: {error}"
+
+#: core/cli/commands/config.py:69
+#, python-brace-format
+msgid "{key} = {value}"
+msgstr "{key} = {value}"
+
+#: core/cli/commands/config.py:74
+#, python-brace-format
+msgid "{key} is not set"
+msgstr "{key} غير معيّن"
+
+#: core/cli/commands/config.py:77
+#, python-brace-format
+msgid "{key} removed"
+msgstr "تمت إزالة {key}"
+
+#: core/cli/commands/favorites.py:44
+msgid "added"
+msgstr "تمت الإضافة"
+
+#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:110
+#: core/cli/commands/mods.py:123 core/cli/commands/mods.py:143
+#: core/cli/commands/steam.py:76
+msgid "failed"
+msgstr "فشل"
+
+#: core/cli/commands/favorites.py:49
+#, python-brace-format
+msgid "removed {server_id}"
+msgstr "تمت إزالة {server_id}"
+
+#: core/cli/commands/launch.py:85
+msgid "Querying server mods via A2S..."
+msgstr "جارٍ الاستعلام عن mods الخادم عبر A2S..."
+
+#: core/cli/commands/launch.py:95 core/cli/commands/servers.py:646
+msgid "warning: could not query server mods; launching without a mod list"
+msgstr "تحذير: تعذر الاستعلام عن mods الخادم؛ سيتم التشغيل بدون قائمة mods"
+
+#: core/cli/commands/launch.py:108 core/cli/commands/servers.py:641
+#, python-brace-format
+msgid "Server requires {count} mod(s)"
+msgstr "يتطلب الخادم {count} mod(s)"
+
+#: core/cli/commands/launch.py:117
+#, python-brace-format
+msgid ""
+"server not found: {server} (use a server id or ip:port — see 'servers "
+"list')"
+msgstr ""
+"الخادم غير موجود: {server} (استخدم معرّف الخادم أو ip:port — راجع "
+"'servers list')"
+
+#: core/cli/commands/mods.py:110
+msgid "subscribed"
+msgstr "تم الاشتراك"
+
+#: core/cli/commands/mods.py:123
+msgid "unsubscribed"
+msgstr "تم إلغاء الاشتراك"
+
+#: core/cli/commands/mods.py:134
+#, python-brace-format
+msgid "updated={updated} failed={failed}"
+msgstr "تم التحديث={updated} فشل={failed}"
+
+#: core/cli/commands/mods.py:143
+msgid "cleaned"
+msgstr "تم التنظيف"
+
+#: core/cli/commands/servers.py:388
+msgid "--modded and --vanilla are mutually exclusive"
+msgstr "--modded و --vanilla متنافيان"
+
+#: core/cli/commands/servers.py:392
+msgid "--online-only and --empty are mutually exclusive"
+msgstr "--online-only و --empty متنافيان"
+
+#: core/cli/commands/servers.py:460
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
 "servers"
 msgstr ""
+"الصفحة {current_page} من {total_pages} — {shown_count} من {total_count} "
+"خادمًا"
+
+#: core/cli/commands/servers.py:520
+#, python-brace-format
+msgid "server not found: {server_id}"
+msgstr "الخادم غير موجود: {server_id}"
+
+#: core/cli/commands/servers.py:563
+#, python-brace-format
+msgid "Total servers: {total}"
+msgstr "إجمالي الخوادم: {total}"
+
+#: core/cli/commands/servers.py:564
+#, python-brace-format
+msgid "Players online: {players}"
+msgstr "اللاعبون المتصلون: {players}"
+
+#: core/cli/commands/servers.py:565
+#, python-brace-format
+msgid "Empty servers: {empty}"
+msgstr "الخوادم الفارغة: {empty}"
+
+#: core/cli/commands/servers.py:566
+#, python-brace-format
+msgid "Modded: {modded}"
+msgstr "Modded: {modded}"
+
+#: core/cli/commands/servers.py:567
+#, python-brace-format
+msgid "Vanilla: {vanilla}"
+msgstr "Vanilla: {vanilla}"
+
+#: core/cli/commands/servers.py:569
+msgid "Top 5 countries:"
+msgstr "أفضل 5 دول:"
+
+#: core/cli/commands/servers.py:594
+#, python-brace-format
+msgid "server not found: {server_ref}"
+msgstr "الخادم غير موجود: {server_ref}"
+
+#: core/cli/commands/servers.py:601
+msgid "launcher controller not available"
+msgstr "وحدة تحكم التشغيل غير متوفرة"
+
+#: core/cli/commands/servers.py:651
+msgid "launching without mod list"
+msgstr "جارٍ التشغيل بدون قائمة mods"
+
+#: core/cli/commands/steam.py:48 gui/common/launch_progress_panel.py:283
+#: gui/common/launch_progress_panel.py:737
+msgid "running"
+msgstr "قيد التشغيل"
+
+#: core/cli/commands/steam.py:48
+msgid "stopped"
+msgstr "تم الإيقاف"
+
+#: core/cli/commands/steam.py:56
+msgid "no Steam ID provided or configured"
+msgstr "لم يتم توفير أو تكوين معرف Steam"
+
+#: core/cli/commands/steam.py:76
+msgid "written"
+msgstr "تمت الكتابة"
 
 #: core/controllers/launcher_controller.py:281
 msgid "DayZ ownership verification failed: ownership_verifier not available."
@@ -123,7 +284,7 @@ msgstr "✅ تم إطلاق اللعبة"
 
 #: core/services/infra/game_launch_service.py:273
 #: core/services/infra/game_launch_service.py:322
-#: core/services/infra/launch/launch_executor.py:180
+#: core/services/infra/launch/launch_executor.py:188
 msgid "Game launched"
 msgstr "تم إطلاق اللعبة"
 
@@ -135,8 +296,8 @@ msgstr "❌ فشل الإطلاق"
 
 #: core/services/infra/game_launch_service.py:285
 #: core/services/infra/game_launch_service.py:333
-#: core/services/infra/launch/launch_executor.py:170
-#: core/services/infra/launch/launch_executor.py:183
+#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:191
 #: gui/common/launch_coordinator.py:432
 msgid "Launch failed"
 msgstr "فشل الإطلاق"
@@ -290,28 +451,28 @@ msgstr "تم تنزيل {}/{} وحدات فقط. المفقود: {}"
 msgid "Download failed: {}"
 msgstr "فشل التنزيل: {}"
 
-#: core/services/infra/launch/launch_executor.py:109
+#: core/services/infra/launch/launch_executor.py:117
 #, python-brace-format
 msgid "Launching DayZ on {}:{}..."
 msgstr "جارٍ إطلاق DayZ على {}:{}..."
 
-#: core/services/infra/launch/launch_executor.py:113
+#: core/services/infra/launch/launch_executor.py:121
 msgid "Cleaning DayZ logs..."
 msgstr "جارٍ تنظيف سجلات DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:130
+#: core/services/infra/launch/launch_executor.py:138
 msgid "Steam launch options synced"
 msgstr "تمت مزامنة خيارات إطلاق Steam"
 
-#: core/services/infra/launch/launch_executor.py:132
+#: core/services/infra/launch/launch_executor.py:140
 msgid "Starting Steam..."
 msgstr "جارٍ تشغيل Steam..."
 
-#: core/services/infra/launch/launch_executor.py:139
+#: core/services/infra/launch/launch_executor.py:147
 msgid "Steam did not start within timeout"
 msgstr "لم يبدأ Steam خلال المهلة المحددة"
 
-#: core/services/infra/launch/launch_executor.py:146
+#: core/services/infra/launch/launch_executor.py:154
 #: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
@@ -320,40 +481,40 @@ msgstr ""
 " على Linux، تأكد من تثبيت Steam (مثلاً apt install steam أو Flatpak) أو "
 "عيّن 'steam_path' في الإعدادات."
 
-#: core/services/infra/launch/launch_executor.py:152
+#: core/services/infra/launch/launch_executor.py:160
 msgid "Steam could not be started — launch blocked."
 msgstr "تعذّر تشغيل Steam — تم حظر الإطلاق."
 
-#: core/services/infra/launch/launch_executor.py:154
+#: core/services/infra/launch/launch_executor.py:162
 msgid " Set 'allow_launch_without_steam' to override."
 msgstr " عيّن 'allow_launch_without_steam' لتجاوز ذلك."
 
-#: core/services/infra/launch/launch_executor.py:161
+#: core/services/infra/launch/launch_executor.py:169
 msgid "Waiting for Steam to initialize..."
 msgstr "جارٍ انتظار بدء Steam..."
 
-#: core/services/infra/launch/launch_executor.py:163
+#: core/services/infra/launch/launch_executor.py:171
 msgid "Steam is running, launching DayZ..."
 msgstr "Steam قيد التشغيل، جارٍ إطلاق DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:169
-#: core/services/infra/launch/launch_executor.py:171
+#: core/services/infra/launch/launch_executor.py:177
+#: core/services/infra/launch/launch_executor.py:179
 msgid "DayZ launch execution failed"
 msgstr "فشل تنفيذ إطلاق DayZ"
 
-#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:186
 msgid "Game launched successfully"
 msgstr "تم إطلاق اللعبة بنجاح"
 
-#: core/services/infra/launch/launch_executor.py:179
+#: core/services/infra/launch/launch_executor.py:187
 msgid "DayZ launched"
 msgstr "تم إطلاق DayZ"
 
-#: core/services/infra/launch/launch_executor.py:182
+#: core/services/infra/launch/launch_executor.py:190
 msgid "DayZ did not start in time"
 msgstr "لم يبدأ DayZ في الوقت المحدد."
 
-#: core/services/infra/launch/launch_executor.py:187
+#: core/services/infra/launch/launch_executor.py:195
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
@@ -361,58 +522,58 @@ msgstr ""
 "لم يبدأ DayZ — قد يكون Steam لا يزال مشغولاً (اختيار الحساب، التحقق من "
 "الملفات). تحقق من عميل Steam وحاول مرة أخرى."
 
-#: core/services/infra/launch/launch_executor.py:195
+#: core/services/infra/launch/launch_executor.py:203
 #, python-brace-format
 msgid "Launch error: {}"
 msgstr "خطأ في الإطلاق: {}"
 
-#: core/services/infra/launch/launch_executor.py:280
+#: core/services/infra/launch/launch_executor.py:288
 #, python-brace-format
 msgid "PipeWire low-latency applied (48kHz, {} samples)"
 msgstr "تم تطبيق زمن الاستجابة المنخفض لـ PipeWire (48kHz، {} عيّنة)"
 
-#: core/services/infra/launch/launch_executor.py:296
+#: core/services/infra/launch/launch_executor.py:304
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr "زمن الاستجابة المنخفض لـ PipeWire غير متاح: {}"
 
-#: core/services/infra/launch/launch_executor.py:319
+#: core/services/infra/launch/launch_executor.py:327
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr "لم يتم العثور على مسار Steam؛ تعذر مزامنة خيارات التشغيل"
 
-#: core/services/infra/launch/launch_executor.py:326
+#: core/services/infra/launch/launch_executor.py:334
 msgid "Could not read current Launch Options"
 msgstr "تعذّرت قراءة خيارات الإطلاق الحالية"
 
-#: core/services/infra/launch/launch_executor.py:337
+#: core/services/infra/launch/launch_executor.py:345
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr "خيارات التشغيل يديرها المستخدم؛ تُركت دون تغيير"
 
-#: core/services/infra/launch/launch_executor.py:345
+#: core/services/infra/launch/launch_executor.py:353
 msgid "Syncing Steam Launch Options..."
 msgstr "جارٍ مزامنة خيارات إطلاق Steam..."
 
-#: core/services/infra/launch/launch_executor.py:347
+#: core/services/infra/launch/launch_executor.py:355
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr "تعذر إيقاف Steam؛ لم يتم تحديث خيارات التشغيل"
 
-#: core/services/infra/launch/launch_executor.py:362
+#: core/services/infra/launch/launch_executor.py:370
 msgid "Steam Launch Options synced and verified"
 msgstr "تمت مزامنة خيارات إطلاق Steam والتحقق منها"
 
-#: core/services/infra/launch/launch_executor.py:365
+#: core/services/infra/launch/launch_executor.py:373
 msgid "Steam Launch Options written but verification failed"
 msgstr "تمت كتابة خيارات تشغيل Steam لكن التحقق فشل"
 
-#: core/services/infra/launch/launch_executor.py:373
+#: core/services/infra/launch/launch_executor.py:381
 msgid "Failed to write Steam Launch Options"
 msgstr "فشل كتابة خيارات إطلاق Steam"
 
-#: core/services/infra/launch/launch_executor.py:448
+#: core/services/infra/launch/launch_executor.py:456
 msgid "Waiting for DayZ to start..."
 msgstr "جارٍ انتظار بدء DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:454
+#: core/services/infra/launch/launch_executor.py:462
 msgid "DayZ did not start yet — retrying launch..."
 msgstr "لم يبدأ DayZ بعد — تتم إعادة المحاولة..."
 
@@ -526,7 +687,7 @@ msgstr "⚠️ لم تكتمل الوحدة {} — سيتم إعادة المح�
 #: core/services/mods/download/download_monitor_service.py:364
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
-msgstr ""
+msgstr "⚠️ لم يبدأ Mod {} في التنزيل — تتم إعادة تشغيل مشغّل التنزيل"
 
 #: core/services/mods/download/download_monitor_service.py:380
 #, python-brace-format
@@ -890,11 +1051,6 @@ msgid ""
 "⚠️ Steam check could not be started. Launch may fail if Steam is not "
 "running."
 msgstr "⚠️ تعذر بدء فحص Steam. قد يفشل الإطلاق إذا لم يكن Steam قيد التشغيل."
-
-#: gui/common/launch_progress_panel.py:283
-#: gui/common/launch_progress_panel.py:737
-msgid "running"
-msgstr "قيد التشغيل"
 
 #: gui/common/launch_progress_panel.py:284
 #: gui/common/launch_progress_panel.py:738
@@ -2055,7 +2211,6 @@ msgid "Remove ghost mod entries from the ACF file automatically"
 msgstr "إزالة إدخالات الإضافات الشبح من ملف ACF تلقائيًا"
 
 #: gui/main/main_window_components/menu_bar.py:329
-#, fuzzy
 msgid ""
 "🔧 REPAIR ACF FILE\n"
 "• Removes ghost mods from the ACF file automatically\n"
@@ -2066,11 +2221,11 @@ msgid ""
 "• A backup of the ACF file is created before modification"
 msgstr ""
 "🔧 إصلاح ملف ACF\n"
-"• يزيل الإضافات الشبح من ملف ACF تلقائيًا\n"
-"• الإضافة الشبح مثبتة لكنها غير مطلوبة من قبل خوادمك المفضلة\n"
-" • تبعيات الإضافات المطلوبة تُحتفظ بها دائمًا\n"
-" • يتم تحرير ملف ACF فقط؛ مجلدات الإضافات تُترك كما هي\n"
-" • يتم إنشاء نسخة احتياطية من ملف ACF قبل التعديل"
+"• يزيل mods الشبح من ملف ACF تلقائيًا\n"
+"• mod الشبح مفقود من القرص وغير مطلوب من أي من خوادمك المفضلة\n"
+"• يتم دائمًا الحفاظ على تبعيات mods المطلوبة\n"
+"• يتم تحرير ملف ACF فقط؛ تبقى مجلدات mods دون تغيير\n"
+"• يتم إنشاء نسخة احتياطية من ملف ACF قبل التعديل"
 
 #: gui/main/main_window_components/menu_bar.py:340
 msgid "View"
@@ -2645,11 +2800,11 @@ msgstr "خدمة منطق أعمال الإضافات غير متوفرة"
 
 #: gui/main/main_window_operations/acf_repair_state.py:215
 msgid "Cannot check mod folders on disk: Steam integration is unavailable"
-msgstr ""
+msgstr "لا يمكن التحقق من مجلدات mods على القرص: تكامل Steam غير متوفر"
 
 #: gui/main/main_window_operations/acf_repair_state.py:225
 msgid "Could not inspect the Steam workshop folders"
-msgstr ""
+msgstr "تعذر فحص مجلدات Steam Workshop"
 
 #: gui/main/main_window_operations/acf_repair_state.py:274
 #: gui/main/main_window_operations/acf_repair_state.py:427
@@ -2697,7 +2852,7 @@ msgid "The ACF file is already clean: no ghost entries found."
 msgstr "ملف ACF نظيف بالفعل: لم يتم العثور على إدخالات شبح."
 
 #: gui/main/main_window_operations/acf_repair_state.py:438
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid ""
 "{} ghost entries (mods missing from disk and not required by your "
 "favorite servers) will be removed from the ACF file. Dependencies of "
@@ -2705,8 +2860,8 @@ msgid ""
 "\n"
 "Continue?"
 msgstr ""
-"سيتم إزالة {} إدخالات شبح (غير مطلوبة من قبل خوادمك المفضلة) من ملف ACF. "
-"تبعيات الإضافات المطلوبة تُحتفظ بها.\n"
+"ستتم إزالة {} إدخالات شبح (mods مفقودة من القرص وغير مطلوبة من خوادمك "
+"المفضلة) من ملف ACF. يتم الحفاظ على تبعيات mods المطلوبة.\n"
 "\n"
 "هل تريد المتابعة؟"
 
@@ -5922,22 +6077,21 @@ msgid "VAC:"
 msgstr "VAC:"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:81
-#, fuzzy
 msgid "Add to favorites?"
-msgstr "إضافة إلى المفضلة"
+msgstr "إضافة إلى المفضلة؟"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:82
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Add '{name}' to your favorites?"
-msgstr "إضافة إلى المفضلة"
+msgstr "إضافة \"{name}\" إلى مفضلاتك؟"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:83
 msgid "Don't ask again"
-msgstr ""
+msgstr "لا تسأل مرة أخرى"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:85
 msgid "When checked, this question is no longer asked before launching a server."
-msgstr ""
+msgstr "عند تحديد هذا الخيار، لن يُسأل هذا السؤال مرة أخرى قبل تشغيل خادم."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:43
 msgid "Refreshing..."

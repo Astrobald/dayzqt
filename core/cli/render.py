@@ -8,6 +8,8 @@ import sys
 from collections.abc import Iterable, Sequence
 from typing import Any, TextIO
 
+from core.i18n import _
+
 _JSON = False
 
 
@@ -83,7 +85,7 @@ def print_table(
 
     columns = list(columns)
     if not rows:
-        print("(no results)", file=file or sys.stdout)
+        print(_("(no results)"), file=file or sys.stdout)
         return
 
     widths = {col: len(col) for col in columns}

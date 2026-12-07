@@ -11,6 +11,7 @@ from core.application_context import ApplicationContext
 from core.cli.coerce import CoerceKind, coerce_value
 from core.cli.render import print_json
 from core.config.default_config import DefaultConfigDict
+from core.i18n import _
 
 _KNOWN_KEYS = frozenset(get_type_hints(DefaultConfigDict))
 
@@ -41,7 +42,7 @@ def register(subparsers: Any) -> None:
 
 def _warn_unknown_key(key: str) -> None:
     if key.upper() not in _KNOWN_KEYS:
-        print(f"warning: unknown preference '{key}'", file=sys.stderr)
+        print(_("warning: unknown preference '{key}'").format(key=key), file=sys.stderr)
 
 
 def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
@@ -60,20 +61,20 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         try:
             value = coerce_value(args.value, cast(CoerceKind, args.type))
         except (ValueError, json.JSONDecodeError) as exc:
-            print(f"invalid value: {exc}", file=sys.stderr)
+            print(_("invalid value: {error}").format(error=exc), file=sys.stderr)
             return 1
         _warn_unknown_key(args.key)
         prefs.set(args.key, value)
         prefs.save_config()
-        print(f"{args.key} = {value}")
+        print(_("{key} = {value}").format(key=args.key, value=value))
         return 0
 
     if args.config_action == "unset":
         if not prefs.unset(args.key):
-            print(f"{args.key} is not set", file=sys.stderr)
+            print(_("{key} is not set").format(key=args.key), file=sys.stderr)
             return 1
         prefs.save_config()
-        print(f"{args.key} removed")
+        print(_("{key} removed").format(key=args.key))
         return 0
 
     return 1

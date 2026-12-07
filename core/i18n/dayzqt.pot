@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 18:31+0100\n"
+"POT-Creation-Date: 2026-12-07 22:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,11 +37,168 @@ msgstr ""
 msgid "Could not add '{name}' to favorites."
 msgstr ""
 
-#: core/cli/commands/servers.py:437
+#: core/cli/render.py:88
+msgid "(no results)"
+msgstr ""
+
+#: core/cli/commands/cache.py:39
+msgid "cache cleared"
+msgstr ""
+
+#: core/cli/commands/config.py:45
+#, python-brace-format
+msgid "warning: unknown preference '{key}'"
+msgstr ""
+
+#: core/cli/commands/config.py:64
+#, python-brace-format
+msgid "invalid value: {error}"
+msgstr ""
+
+#: core/cli/commands/config.py:69
+#, python-brace-format
+msgid "{key} = {value}"
+msgstr ""
+
+#: core/cli/commands/config.py:74
+#, python-brace-format
+msgid "{key} is not set"
+msgstr ""
+
+#: core/cli/commands/config.py:77
+#, python-brace-format
+msgid "{key} removed"
+msgstr ""
+
+#: core/cli/commands/favorites.py:44
+msgid "added"
+msgstr ""
+
+#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:110
+#: core/cli/commands/mods.py:123 core/cli/commands/mods.py:143
+#: core/cli/commands/steam.py:76
+msgid "failed"
+msgstr ""
+
+#: core/cli/commands/favorites.py:49
+#, python-brace-format
+msgid "removed {server_id}"
+msgstr ""
+
+#: core/cli/commands/launch.py:85
+msgid "Querying server mods via A2S..."
+msgstr ""
+
+#: core/cli/commands/launch.py:95 core/cli/commands/servers.py:646
+msgid "warning: could not query server mods; launching without a mod list"
+msgstr ""
+
+#: core/cli/commands/launch.py:108 core/cli/commands/servers.py:641
+#, python-brace-format
+msgid "Server requires {count} mod(s)"
+msgstr ""
+
+#: core/cli/commands/launch.py:117
+#, python-brace-format
+msgid ""
+"server not found: {server} (use a server id or ip:port — see 'servers "
+"list')"
+msgstr ""
+
+#: core/cli/commands/mods.py:110
+msgid "subscribed"
+msgstr ""
+
+#: core/cli/commands/mods.py:123
+msgid "unsubscribed"
+msgstr ""
+
+#: core/cli/commands/mods.py:134
+#, python-brace-format
+msgid "updated={updated} failed={failed}"
+msgstr ""
+
+#: core/cli/commands/mods.py:143
+msgid "cleaned"
+msgstr ""
+
+#: core/cli/commands/servers.py:388
+msgid "--modded and --vanilla are mutually exclusive"
+msgstr ""
+
+#: core/cli/commands/servers.py:392
+msgid "--online-only and --empty are mutually exclusive"
+msgstr ""
+
+#: core/cli/commands/servers.py:460
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
 "servers"
+msgstr ""
+
+#: core/cli/commands/servers.py:520
+#, python-brace-format
+msgid "server not found: {server_id}"
+msgstr ""
+
+#: core/cli/commands/servers.py:563
+#, python-brace-format
+msgid "Total servers: {total}"
+msgstr ""
+
+#: core/cli/commands/servers.py:564
+#, python-brace-format
+msgid "Players online: {players}"
+msgstr ""
+
+#: core/cli/commands/servers.py:565
+#, python-brace-format
+msgid "Empty servers: {empty}"
+msgstr ""
+
+#: core/cli/commands/servers.py:566
+#, python-brace-format
+msgid "Modded: {modded}"
+msgstr ""
+
+#: core/cli/commands/servers.py:567
+#, python-brace-format
+msgid "Vanilla: {vanilla}"
+msgstr ""
+
+#: core/cli/commands/servers.py:569
+msgid "Top 5 countries:"
+msgstr ""
+
+#: core/cli/commands/servers.py:594
+#, python-brace-format
+msgid "server not found: {server_ref}"
+msgstr ""
+
+#: core/cli/commands/servers.py:601
+msgid "launcher controller not available"
+msgstr ""
+
+#: core/cli/commands/servers.py:651
+msgid "launching without mod list"
+msgstr ""
+
+#: core/cli/commands/steam.py:48 gui/common/launch_progress_panel.py:283
+#: gui/common/launch_progress_panel.py:737
+msgid "running"
+msgstr ""
+
+#: core/cli/commands/steam.py:48
+msgid "stopped"
+msgstr ""
+
+#: core/cli/commands/steam.py:56
+msgid "no Steam ID provided or configured"
+msgstr ""
+
+#: core/cli/commands/steam.py:76
+msgid "written"
 msgstr ""
 
 #: core/controllers/launcher_controller.py:281
@@ -121,7 +278,7 @@ msgstr ""
 
 #: core/services/infra/game_launch_service.py:273
 #: core/services/infra/game_launch_service.py:322
-#: core/services/infra/launch/launch_executor.py:180
+#: core/services/infra/launch/launch_executor.py:188
 msgid "Game launched"
 msgstr ""
 
@@ -133,8 +290,8 @@ msgstr ""
 
 #: core/services/infra/game_launch_service.py:285
 #: core/services/infra/game_launch_service.py:333
-#: core/services/infra/launch/launch_executor.py:170
-#: core/services/infra/launch/launch_executor.py:183
+#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:191
 #: gui/common/launch_coordinator.py:432
 msgid "Launch failed"
 msgstr ""
@@ -288,125 +445,125 @@ msgstr ""
 msgid "Download failed: {}"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:109
+#: core/services/infra/launch/launch_executor.py:117
 #, python-brace-format
 msgid "Launching DayZ on {}:{}..."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:113
+#: core/services/infra/launch/launch_executor.py:121
 msgid "Cleaning DayZ logs..."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:130
+#: core/services/infra/launch/launch_executor.py:138
 msgid "Steam launch options synced"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:132
+#: core/services/infra/launch/launch_executor.py:140
 msgid "Starting Steam..."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:139
+#: core/services/infra/launch/launch_executor.py:147
 msgid "Steam did not start within timeout"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:146
+#: core/services/infra/launch/launch_executor.py:154
 #: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
 " or set 'steam_path' in settings."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:152
+#: core/services/infra/launch/launch_executor.py:160
 msgid "Steam could not be started — launch blocked."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:154
+#: core/services/infra/launch/launch_executor.py:162
 msgid " Set 'allow_launch_without_steam' to override."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:161
+#: core/services/infra/launch/launch_executor.py:169
 msgid "Waiting for Steam to initialize..."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:163
+#: core/services/infra/launch/launch_executor.py:171
 msgid "Steam is running, launching DayZ..."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:169
-#: core/services/infra/launch/launch_executor.py:171
+#: core/services/infra/launch/launch_executor.py:177
+#: core/services/infra/launch/launch_executor.py:179
 msgid "DayZ launch execution failed"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:186
 msgid "Game launched successfully"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:179
+#: core/services/infra/launch/launch_executor.py:187
 msgid "DayZ launched"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:182
+#: core/services/infra/launch/launch_executor.py:190
 msgid "DayZ did not start in time"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:187
+#: core/services/infra/launch/launch_executor.py:195
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:195
+#: core/services/infra/launch/launch_executor.py:203
 #, python-brace-format
 msgid "Launch error: {}"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:280
+#: core/services/infra/launch/launch_executor.py:288
 #, python-brace-format
 msgid "PipeWire low-latency applied (48kHz, {} samples)"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:296
+#: core/services/infra/launch/launch_executor.py:304
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:319
+#: core/services/infra/launch/launch_executor.py:327
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:326
+#: core/services/infra/launch/launch_executor.py:334
 msgid "Could not read current Launch Options"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:337
+#: core/services/infra/launch/launch_executor.py:345
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:345
+#: core/services/infra/launch/launch_executor.py:353
 msgid "Syncing Steam Launch Options..."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:347
+#: core/services/infra/launch/launch_executor.py:355
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:362
+#: core/services/infra/launch/launch_executor.py:370
 msgid "Steam Launch Options synced and verified"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:365
+#: core/services/infra/launch/launch_executor.py:373
 msgid "Steam Launch Options written but verification failed"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:373
+#: core/services/infra/launch/launch_executor.py:381
 msgid "Failed to write Steam Launch Options"
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:448
+#: core/services/infra/launch/launch_executor.py:456
 msgid "Waiting for DayZ to start..."
 msgstr ""
 
-#: core/services/infra/launch/launch_executor.py:454
+#: core/services/infra/launch/launch_executor.py:462
 msgid "DayZ did not start yet — retrying launch..."
 msgstr ""
 
@@ -860,11 +1017,6 @@ msgstr ""
 msgid ""
 "⚠️ Steam check could not be started. Launch may fail if Steam is not "
 "running."
-msgstr ""
-
-#: gui/common/launch_progress_panel.py:283
-#: gui/common/launch_progress_panel.py:737
-msgid "running"
 msgstr ""
 
 #: gui/common/launch_progress_panel.py:284

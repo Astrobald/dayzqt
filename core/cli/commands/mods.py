@@ -10,6 +10,7 @@ from typing import Any
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
 from core.cli.render import print_json
+from core.i18n import _
 from core.types.mod_progress import ModProgress
 
 
@@ -105,7 +106,10 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             )
         )
         print()
-        print("subscribed" if ok else "failed", file=sys.stdout if ok else sys.stderr)
+        print(
+            _("subscribed") if ok else _("failed"),
+            file=sys.stdout if ok else sys.stderr,
+        )
         return 0 if ok else 1
 
     if args.mods_action == "unsubscribe":
@@ -116,7 +120,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         )
         print()
         print(
-            "unsubscribed" if ok else "failed",
+            _("unsubscribed") if ok else _("failed"),
             file=sys.stdout if ok else sys.stderr,
         )
         return 0 if ok else 1
@@ -126,12 +130,18 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             lambda: facade.update_all_required_mods(progress_callback=_mod_progress())
         )
         print()
-        print(f"updated={updated} failed={failed}")
+        print(
+            _("updated={updated} failed={failed}").format(
+                updated=updated, failed=failed
+            )
+        )
         return 0 if not failed else 1
 
     if args.mods_action == "clean":
         ok = run_async(facade.clean_unused_mods)
-        print("cleaned" if ok else "failed", file=sys.stdout if ok else sys.stderr)
+        print(
+            _("cleaned") if ok else _("failed"), file=sys.stdout if ok else sys.stderr
+        )
         return 0 if ok else 1
 
     if args.mods_action == "deps":

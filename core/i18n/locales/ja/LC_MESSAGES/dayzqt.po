@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 18:31+0100\n"
+"POT-Creation-Date: 2026-12-07 22:24+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -19,31 +19,188 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: core/cli/favorite_prompt.py:59
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Add '{name}' to favorites? [y/N] "
-msgstr "お気に入りに追加"
+msgstr "「{name}」をお気に入りに追加しますか？ [y/N] "
 
 #: core/cli/favorite_prompt.py:71
 #, python-brace-format
 msgid "Could not add '{name}' to favorites: {error}"
-msgstr ""
+msgstr "「{name}」をお気に入りに追加できませんでした: {error}"
 
 #: core/cli/favorite_prompt.py:78
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Added '{name}' to favorites."
-msgstr "お気に入りに追加"
+msgstr "「{name}」をお気に入りに追加しました。"
 
 #: core/cli/favorite_prompt.py:81
 #, python-brace-format
 msgid "Could not add '{name}' to favorites."
-msgstr ""
+msgstr "「{name}」をお気に入りに追加できませんでした。"
 
-#: core/cli/commands/servers.py:437
+#: core/cli/render.py:88
+msgid "(no results)"
+msgstr "(結果なし)"
+
+#: core/cli/commands/cache.py:39
+msgid "cache cleared"
+msgstr "キャッシュをクリアしました"
+
+#: core/cli/commands/config.py:45
+#, python-brace-format
+msgid "warning: unknown preference '{key}'"
+msgstr "警告: 不明な設定「{key}」"
+
+#: core/cli/commands/config.py:64
+#, python-brace-format
+msgid "invalid value: {error}"
+msgstr "無効な値: {error}"
+
+#: core/cli/commands/config.py:69
+#, python-brace-format
+msgid "{key} = {value}"
+msgstr "{key} = {value}"
+
+#: core/cli/commands/config.py:74
+#, python-brace-format
+msgid "{key} is not set"
+msgstr "{key} は設定されていません"
+
+#: core/cli/commands/config.py:77
+#, python-brace-format
+msgid "{key} removed"
+msgstr "{key} を削除しました"
+
+#: core/cli/commands/favorites.py:44
+msgid "added"
+msgstr "追加しました"
+
+#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:110
+#: core/cli/commands/mods.py:123 core/cli/commands/mods.py:143
+#: core/cli/commands/steam.py:76
+msgid "failed"
+msgstr "失敗しました"
+
+#: core/cli/commands/favorites.py:49
+#, python-brace-format
+msgid "removed {server_id}"
+msgstr "{server_id} を削除しました"
+
+#: core/cli/commands/launch.py:85
+msgid "Querying server mods via A2S..."
+msgstr "A2SでサーバーのMODを照会中..."
+
+#: core/cli/commands/launch.py:95 core/cli/commands/servers.py:646
+msgid "warning: could not query server mods; launching without a mod list"
+msgstr "警告: サーバーのMODを照会できませんでした。MODリストなしで起動します"
+
+#: core/cli/commands/launch.py:108 core/cli/commands/servers.py:641
+#, python-brace-format
+msgid "Server requires {count} mod(s)"
+msgstr "サーバーには {count} 個のMODが必要です"
+
+#: core/cli/commands/launch.py:117
+#, python-brace-format
+msgid ""
+"server not found: {server} (use a server id or ip:port — see 'servers "
+"list')"
+msgstr "サーバーが見つかりません: {server}（サーバーIDまたはip:portを使用 — 'servers list'を参照）"
+
+#: core/cli/commands/mods.py:110
+msgid "subscribed"
+msgstr "購読しました"
+
+#: core/cli/commands/mods.py:123
+msgid "unsubscribed"
+msgstr "購読を解除しました"
+
+#: core/cli/commands/mods.py:134
+#, python-brace-format
+msgid "updated={updated} failed={failed}"
+msgstr "更新={updated} 失敗={failed}"
+
+#: core/cli/commands/mods.py:143
+msgid "cleaned"
+msgstr "クリーンアップしました"
+
+#: core/cli/commands/servers.py:388
+msgid "--modded and --vanilla are mutually exclusive"
+msgstr "--modded と --vanilla は同時に指定できません"
+
+#: core/cli/commands/servers.py:392
+msgid "--online-only and --empty are mutually exclusive"
+msgstr "--online-only と --empty は同時に指定できません"
+
+#: core/cli/commands/servers.py:460
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
 "servers"
-msgstr ""
+msgstr "ページ {current_page}/{total_pages} — {total_count} 台中 {shown_count} 台のサーバー"
+
+#: core/cli/commands/servers.py:520
+#, python-brace-format
+msgid "server not found: {server_id}"
+msgstr "サーバーが見つかりません: {server_id}"
+
+#: core/cli/commands/servers.py:563
+#, python-brace-format
+msgid "Total servers: {total}"
+msgstr "サーバー総数: {total}"
+
+#: core/cli/commands/servers.py:564
+#, python-brace-format
+msgid "Players online: {players}"
+msgstr "オンラインプレイヤー: {players}"
+
+#: core/cli/commands/servers.py:565
+#, python-brace-format
+msgid "Empty servers: {empty}"
+msgstr "空のサーバー: {empty}"
+
+#: core/cli/commands/servers.py:566
+#, python-brace-format
+msgid "Modded: {modded}"
+msgstr "Modded: {modded}"
+
+#: core/cli/commands/servers.py:567
+#, python-brace-format
+msgid "Vanilla: {vanilla}"
+msgstr "Vanilla: {vanilla}"
+
+#: core/cli/commands/servers.py:569
+msgid "Top 5 countries:"
+msgstr "国別トップ5:"
+
+#: core/cli/commands/servers.py:594
+#, python-brace-format
+msgid "server not found: {server_ref}"
+msgstr "サーバーが見つかりません: {server_ref}"
+
+#: core/cli/commands/servers.py:601
+msgid "launcher controller not available"
+msgstr "ランチャーコントローラーが利用できません"
+
+#: core/cli/commands/servers.py:651
+msgid "launching without mod list"
+msgstr "MODリストなしで起動します"
+
+#: core/cli/commands/steam.py:48 gui/common/launch_progress_panel.py:283
+#: gui/common/launch_progress_panel.py:737
+msgid "running"
+msgstr "実行中"
+
+#: core/cli/commands/steam.py:48
+msgid "stopped"
+msgstr "停止しました"
+
+#: core/cli/commands/steam.py:56
+msgid "no Steam ID provided or configured"
+msgstr "Steam IDが指定も設定もされていません"
+
+#: core/cli/commands/steam.py:76
+msgid "written"
+msgstr "書き込みました"
 
 #: core/controllers/launcher_controller.py:281
 msgid "DayZ ownership verification failed: ownership_verifier not available."
@@ -122,7 +279,7 @@ msgstr "✅ ゲームを起動しました"
 
 #: core/services/infra/game_launch_service.py:273
 #: core/services/infra/game_launch_service.py:322
-#: core/services/infra/launch/launch_executor.py:180
+#: core/services/infra/launch/launch_executor.py:188
 msgid "Game launched"
 msgstr "ゲームを起動しました"
 
@@ -134,8 +291,8 @@ msgstr "❌ 起動に失敗しました"
 
 #: core/services/infra/game_launch_service.py:285
 #: core/services/infra/game_launch_service.py:333
-#: core/services/infra/launch/launch_executor.py:170
-#: core/services/infra/launch/launch_executor.py:183
+#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:191
 #: gui/common/launch_coordinator.py:432
 msgid "Launch failed"
 msgstr "起動に失敗しました"
@@ -289,28 +446,28 @@ msgstr "MOD のダウンロードは {}/{} のみです。不足: {}"
 msgid "Download failed: {}"
 msgstr "ダウンロードに失敗しました: {}"
 
-#: core/services/infra/launch/launch_executor.py:109
+#: core/services/infra/launch/launch_executor.py:117
 #, python-brace-format
 msgid "Launching DayZ on {}:{}..."
 msgstr "{}:{} で DayZ を起動中..."
 
-#: core/services/infra/launch/launch_executor.py:113
+#: core/services/infra/launch/launch_executor.py:121
 msgid "Cleaning DayZ logs..."
 msgstr "DayZ ログをクリーンアップ中..."
 
-#: core/services/infra/launch/launch_executor.py:130
+#: core/services/infra/launch/launch_executor.py:138
 msgid "Steam launch options synced"
 msgstr "Steam Launch Options を同期しました"
 
-#: core/services/infra/launch/launch_executor.py:132
+#: core/services/infra/launch/launch_executor.py:140
 msgid "Starting Steam..."
 msgstr "Steam を起動中..."
 
-#: core/services/infra/launch/launch_executor.py:139
+#: core/services/infra/launch/launch_executor.py:147
 msgid "Steam did not start within timeout"
 msgstr "Steam が時間内に起動しませんでした。"
 
-#: core/services/infra/launch/launch_executor.py:146
+#: core/services/infra/launch/launch_executor.py:154
 #: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
@@ -319,40 +476,40 @@ msgstr ""
 " Linux では、Steam がインストールされていることを確認してください（例: apt install steam または "
 "Flatpak）、または設定で 'steam_path' を指定してください。"
 
-#: core/services/infra/launch/launch_executor.py:152
+#: core/services/infra/launch/launch_executor.py:160
 msgid "Steam could not be started — launch blocked."
 msgstr "Steam を起動できませんでした - 起動を中止します。"
 
-#: core/services/infra/launch/launch_executor.py:154
+#: core/services/infra/launch/launch_executor.py:162
 msgid " Set 'allow_launch_without_steam' to override."
 msgstr " 'allow_launch_without_steam' を設定して上書きしてください。"
 
-#: core/services/infra/launch/launch_executor.py:161
+#: core/services/infra/launch/launch_executor.py:169
 msgid "Waiting for Steam to initialize..."
 msgstr "Steam の起動を待機中..."
 
-#: core/services/infra/launch/launch_executor.py:163
+#: core/services/infra/launch/launch_executor.py:171
 msgid "Steam is running, launching DayZ..."
 msgstr "Steam は実行中です。DayZ を起動中..."
 
-#: core/services/infra/launch/launch_executor.py:169
-#: core/services/infra/launch/launch_executor.py:171
+#: core/services/infra/launch/launch_executor.py:177
+#: core/services/infra/launch/launch_executor.py:179
 msgid "DayZ launch execution failed"
 msgstr "DayZ の起動実行に失敗しました"
 
-#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:186
 msgid "Game launched successfully"
 msgstr "ゲームを正常に起動しました。"
 
-#: core/services/infra/launch/launch_executor.py:179
+#: core/services/infra/launch/launch_executor.py:187
 msgid "DayZ launched"
 msgstr "DayZ を起動しました"
 
-#: core/services/infra/launch/launch_executor.py:182
+#: core/services/infra/launch/launch_executor.py:190
 msgid "DayZ did not start in time"
 msgstr "DayZ が時間内に起動しませんでした。"
 
-#: core/services/infra/launch/launch_executor.py:187
+#: core/services/infra/launch/launch_executor.py:195
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
@@ -360,58 +517,58 @@ msgstr ""
 "DayZ が起動しませんでした — Steam がまだビジー状態の可能性があります（アカウント選択、ファイル検証）。Steam "
 "クライアントを確認して再試行してください。"
 
-#: core/services/infra/launch/launch_executor.py:195
+#: core/services/infra/launch/launch_executor.py:203
 #, python-brace-format
 msgid "Launch error: {}"
 msgstr "起動エラー: {}"
 
-#: core/services/infra/launch/launch_executor.py:280
+#: core/services/infra/launch/launch_executor.py:288
 #, python-brace-format
 msgid "PipeWire low-latency applied (48kHz, {} samples)"
 msgstr "PipeWire 低遅延を適用しました（48kHz、{} サンプル）"
 
-#: core/services/infra/launch/launch_executor.py:296
+#: core/services/infra/launch/launch_executor.py:304
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr "PipeWire 低遅延は利用できません: {}"
 
-#: core/services/infra/launch/launch_executor.py:319
+#: core/services/infra/launch/launch_executor.py:327
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr "Steam パスが見つかりません。Launch Options を同期できません"
 
-#: core/services/infra/launch/launch_executor.py:326
+#: core/services/infra/launch/launch_executor.py:334
 msgid "Could not read current Launch Options"
 msgstr "現在の Launch Options を読み取れませんでした"
 
-#: core/services/infra/launch/launch_executor.py:337
+#: core/services/infra/launch/launch_executor.py:345
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr "Launch Options はユーザー管理のため変更しません"
 
-#: core/services/infra/launch/launch_executor.py:345
+#: core/services/infra/launch/launch_executor.py:353
 msgid "Syncing Steam Launch Options..."
 msgstr "Steam Launch Options を同期中..."
 
-#: core/services/infra/launch/launch_executor.py:347
+#: core/services/infra/launch/launch_executor.py:355
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr "Steam を停止できませんでした。Launch Options は更新されませんでした"
 
-#: core/services/infra/launch/launch_executor.py:362
+#: core/services/infra/launch/launch_executor.py:370
 msgid "Steam Launch Options synced and verified"
 msgstr "Steam Launch Options を同期し、検証しました"
 
-#: core/services/infra/launch/launch_executor.py:365
+#: core/services/infra/launch/launch_executor.py:373
 msgid "Steam Launch Options written but verification failed"
 msgstr "Steam の Launch Options は書き込まれましたが、検証に失敗しました"
 
-#: core/services/infra/launch/launch_executor.py:373
+#: core/services/infra/launch/launch_executor.py:381
 msgid "Failed to write Steam Launch Options"
 msgstr "Steam Launch Options の書き込みに失敗しました"
 
-#: core/services/infra/launch/launch_executor.py:448
+#: core/services/infra/launch/launch_executor.py:456
 msgid "Waiting for DayZ to start..."
 msgstr "DayZ の起動を待機中..."
 
-#: core/services/infra/launch/launch_executor.py:454
+#: core/services/infra/launch/launch_executor.py:462
 msgid "DayZ did not start yet — retrying launch..."
 msgstr "DayZ はまだ起動していません — 再試行中..."
 
@@ -525,7 +682,7 @@ msgstr "⚠️ MOD {} が完了しませんでした - 再試行します"
 #: core/services/mods/download/download_monitor_service.py:364
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
-msgstr ""
+msgstr "⚠️ MOD {} のダウンロードが開始されていません — ダウンロードを再トリガーします"
 
 #: core/services/mods/download/download_monitor_service.py:380
 #, python-brace-format
@@ -881,11 +1038,6 @@ msgid ""
 "⚠️ Steam check could not be started. Launch may fail if Steam is not "
 "running."
 msgstr "⚠️ Steamチェックを開始できませんでした。Steamが実行されていない場合、起動に失敗する可能性があります。"
-
-#: gui/common/launch_progress_panel.py:283
-#: gui/common/launch_progress_panel.py:737
-msgid "running"
-msgstr "実行中"
 
 #: gui/common/launch_progress_panel.py:284
 #: gui/common/launch_progress_panel.py:738
@@ -1982,7 +2134,6 @@ msgid "Remove ghost mod entries from the ACF file automatically"
 msgstr "ACFファイルからゴーストMODエントリを自動的に削除"
 
 #: gui/main/main_window_components/menu_bar.py:329
-#, fuzzy
 msgid ""
 "🔧 REPAIR ACF FILE\n"
 "• Removes ghost mods from the ACF file automatically\n"
@@ -1994,9 +2145,9 @@ msgid ""
 msgstr ""
 "🔧 ACFファイルを修復\n"
 "• ACFファイルからゴーストMODを自動的に削除します\n"
-"• ゴーストMODはインストールされていますが、お気に入りのサーバーでは必要とされません\n"
+"• ゴーストMODとは、ディスク上に存在せず、お気に入りサーバーでも必要とされていないMODです\n"
 "• 必要なMODの依存関係は常に保持されます\n"
-"• 編集されるのはACFファイルのみです；MODフォルダはそのままにします\n"
+"• 編集されるのはACFファイルのみで、MODフォルダーは変更されません\n"
 "• 変更前にACFファイルのバックアップが作成されます"
 
 #: gui/main/main_window_components/menu_bar.py:340
@@ -2563,11 +2714,11 @@ msgstr "MODビジネスロジックサービスは利用できません"
 
 #: gui/main/main_window_operations/acf_repair_state.py:215
 msgid "Cannot check mod folders on disk: Steam integration is unavailable"
-msgstr ""
+msgstr "ディスク上のMODフォルダーを確認できません: Steam連携が利用できません"
 
 #: gui/main/main_window_operations/acf_repair_state.py:225
 msgid "Could not inspect the Steam workshop folders"
-msgstr ""
+msgstr "Steam Workshopフォルダーを検査できませんでした"
 
 #: gui/main/main_window_operations/acf_repair_state.py:274
 #: gui/main/main_window_operations/acf_repair_state.py:427
@@ -2611,7 +2762,7 @@ msgid "The ACF file is already clean: no ghost entries found."
 msgstr "ACFファイルはすでにクリーンです：ゴーストエントリは見つかりませんでした。"
 
 #: gui/main/main_window_operations/acf_repair_state.py:438
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid ""
 "{} ghost entries (mods missing from disk and not required by your "
 "favorite servers) will be removed from the ACF file. Dependencies of "
@@ -2619,7 +2770,9 @@ msgid ""
 "\n"
 "Continue?"
 msgstr ""
-"{} つのゴーストエントリ（お気に入りのサーバーで必要とされないもの）が ACFファイルから削除されます。必要なMODの依存関係は保持されます。\n"
+"{} "
+"件のゴーストエントリ（ディスク上に存在せず、お気に入りサーバーでも必要とされていないMOD）がACFファイルから削除されます。必要なMODの依存関係は保持されます。"
+"\n"
 "\n"
 "続行しますか？"
 
@@ -5680,22 +5833,21 @@ msgid "VAC:"
 msgstr "VAC:"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:81
-#, fuzzy
 msgid "Add to favorites?"
-msgstr "お気に入りに追加"
+msgstr "お気に入りに追加しますか？"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:82
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Add '{name}' to your favorites?"
-msgstr "お気に入りに追加"
+msgstr "「{name}」をお気に入りに追加しますか？"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:83
 msgid "Don't ask again"
-msgstr ""
+msgstr "次回から表示しない"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:85
 msgid "When checked, this question is no longer asked before launching a server."
-msgstr ""
+msgstr "オンにすると、サーバー起動前にこの質問は表示されなくなります。"
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:43
 msgid "Refreshing..."

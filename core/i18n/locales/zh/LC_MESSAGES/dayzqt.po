@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 18:31+0100\n"
+"POT-Creation-Date: 2026-12-07 22:24+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -19,31 +19,190 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: core/cli/favorite_prompt.py:59
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Add '{name}' to favorites? [y/N] "
-msgstr "添加到收藏"
+msgstr "将“{name}”添加到收藏？[y/N] "
 
 #: core/cli/favorite_prompt.py:71
 #, python-brace-format
 msgid "Could not add '{name}' to favorites: {error}"
-msgstr ""
+msgstr "无法将“{name}”添加到收藏：{error}"
 
 #: core/cli/favorite_prompt.py:78
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Added '{name}' to favorites."
-msgstr "添加到收藏"
+msgstr "已将“{name}”添加到收藏。"
 
 #: core/cli/favorite_prompt.py:81
 #, python-brace-format
 msgid "Could not add '{name}' to favorites."
-msgstr ""
+msgstr "无法将“{name}”添加到收藏。"
 
-#: core/cli/commands/servers.py:437
+#: core/cli/render.py:88
+msgid "(no results)"
+msgstr "（无结果）"
+
+#: core/cli/commands/cache.py:39
+msgid "cache cleared"
+msgstr "缓存已清除"
+
+#: core/cli/commands/config.py:45
+#, python-brace-format
+msgid "warning: unknown preference '{key}'"
+msgstr "警告：未知的偏好设置“{key}”"
+
+#: core/cli/commands/config.py:64
+#, python-brace-format
+msgid "invalid value: {error}"
+msgstr "无效值：{error}"
+
+#: core/cli/commands/config.py:69
+#, python-brace-format
+msgid "{key} = {value}"
+msgstr "{key} = {value}"
+
+#: core/cli/commands/config.py:74
+#, python-brace-format
+msgid "{key} is not set"
+msgstr "{key} 未设置"
+
+#: core/cli/commands/config.py:77
+#, python-brace-format
+msgid "{key} removed"
+msgstr "已移除 {key}"
+
+#: core/cli/commands/favorites.py:44
+msgid "added"
+msgstr "已添加"
+
+#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:110
+#: core/cli/commands/mods.py:123 core/cli/commands/mods.py:143
+#: core/cli/commands/steam.py:76
+msgid "failed"
+msgstr "失败"
+
+#: core/cli/commands/favorites.py:49
+#, python-brace-format
+msgid "removed {server_id}"
+msgstr "已移除 {server_id}"
+
+#: core/cli/commands/launch.py:85
+msgid "Querying server mods via A2S..."
+msgstr "正在通过 A2S 查询服务器模组..."
+
+#: core/cli/commands/launch.py:95 core/cli/commands/servers.py:646
+msgid "warning: could not query server mods; launching without a mod list"
+msgstr "警告：无法查询服务器模组；将不带模组列表启动"
+
+#: core/cli/commands/launch.py:108 core/cli/commands/servers.py:641
+#, python-brace-format
+msgid "Server requires {count} mod(s)"
+msgstr "服务器需要 {count} 个模组"
+
+#: core/cli/commands/launch.py:117
+#, python-brace-format
+msgid ""
+"server not found: {server} (use a server id or ip:port — see 'servers "
+"list')"
+msgstr "未找到服务器：{server}（请使用服务器 ID 或 ip:port — 参见 'servers list'）"
+
+#: core/cli/commands/mods.py:110
+msgid "subscribed"
+msgstr "已订阅"
+
+#: core/cli/commands/mods.py:123
+msgid "unsubscribed"
+msgstr "已取消订阅"
+
+#: core/cli/commands/mods.py:134
+#, python-brace-format
+msgid "updated={updated} failed={failed}"
+msgstr "已更新={updated} 失败={failed}"
+
+#: core/cli/commands/mods.py:143
+msgid "cleaned"
+msgstr "已清理"
+
+#: core/cli/commands/servers.py:388
+msgid "--modded and --vanilla are mutually exclusive"
+msgstr "--modded 与 --vanilla 互斥"
+
+#: core/cli/commands/servers.py:392
+msgid "--online-only and --empty are mutually exclusive"
+msgstr "--online-only 与 --empty 互斥"
+
+#: core/cli/commands/servers.py:460
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
 "servers"
 msgstr ""
+"第 {current_page} 页，共 {total_pages} 页 — 显示 {total_count} 个服务器中的 "
+"{shown_count} 个"
+
+#: core/cli/commands/servers.py:520
+#, python-brace-format
+msgid "server not found: {server_id}"
+msgstr "未找到服务器：{server_id}"
+
+#: core/cli/commands/servers.py:563
+#, python-brace-format
+msgid "Total servers: {total}"
+msgstr "服务器总数：{total}"
+
+#: core/cli/commands/servers.py:564
+#, python-brace-format
+msgid "Players online: {players}"
+msgstr "在线玩家：{players}"
+
+#: core/cli/commands/servers.py:565
+#, python-brace-format
+msgid "Empty servers: {empty}"
+msgstr "空服务器：{empty}"
+
+#: core/cli/commands/servers.py:566
+#, python-brace-format
+msgid "Modded: {modded}"
+msgstr "Modded：{modded}"
+
+#: core/cli/commands/servers.py:567
+#, python-brace-format
+msgid "Vanilla: {vanilla}"
+msgstr "Vanilla：{vanilla}"
+
+#: core/cli/commands/servers.py:569
+msgid "Top 5 countries:"
+msgstr "国家/地区前 5："
+
+#: core/cli/commands/servers.py:594
+#, python-brace-format
+msgid "server not found: {server_ref}"
+msgstr "未找到服务器：{server_ref}"
+
+#: core/cli/commands/servers.py:601
+msgid "launcher controller not available"
+msgstr "启动控制器不可用"
+
+#: core/cli/commands/servers.py:651
+msgid "launching without mod list"
+msgstr "不带模组列表启动"
+
+#: core/cli/commands/steam.py:48 gui/common/launch_progress_panel.py:283
+#: gui/common/launch_progress_panel.py:737
+msgid "running"
+msgstr "运行中"
+
+#: core/cli/commands/steam.py:48
+msgid "stopped"
+msgstr "已停止"
+
+#: core/cli/commands/steam.py:56
+msgid "no Steam ID provided or configured"
+msgstr "未提供或未配置 Steam ID"
+
+#: core/cli/commands/steam.py:76
+msgid "written"
+msgstr "已写入"
 
 #: core/controllers/launcher_controller.py:281
 msgid "DayZ ownership verification failed: ownership_verifier not available."
@@ -122,7 +281,7 @@ msgstr "✅ 游戏已启动"
 
 #: core/services/infra/game_launch_service.py:273
 #: core/services/infra/game_launch_service.py:322
-#: core/services/infra/launch/launch_executor.py:180
+#: core/services/infra/launch/launch_executor.py:188
 msgid "Game launched"
 msgstr "游戏已启动"
 
@@ -134,8 +293,8 @@ msgstr "启动失败"
 
 #: core/services/infra/game_launch_service.py:285
 #: core/services/infra/game_launch_service.py:333
-#: core/services/infra/launch/launch_executor.py:170
-#: core/services/infra/launch/launch_executor.py:183
+#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:191
 #: gui/common/launch_coordinator.py:432
 msgid "Launch failed"
 msgstr "启动失败"
@@ -289,28 +448,28 @@ msgstr "仅下载了 {}/{} 个模组。缺失：{}"
 msgid "Download failed: {}"
 msgstr "下载失败：{}"
 
-#: core/services/infra/launch/launch_executor.py:109
+#: core/services/infra/launch/launch_executor.py:117
 #, python-brace-format
 msgid "Launching DayZ on {}:{}..."
 msgstr "正在启动 DayZ（{}:{}）……"
 
-#: core/services/infra/launch/launch_executor.py:113
+#: core/services/infra/launch/launch_executor.py:121
 msgid "Cleaning DayZ logs..."
 msgstr "正在清理 DayZ 日志……"
 
-#: core/services/infra/launch/launch_executor.py:130
+#: core/services/infra/launch/launch_executor.py:138
 msgid "Steam launch options synced"
 msgstr "Steam Launch Options 已同步"
 
-#: core/services/infra/launch/launch_executor.py:132
+#: core/services/infra/launch/launch_executor.py:140
 msgid "Starting Steam..."
 msgstr "正在启动 Steam……"
 
-#: core/services/infra/launch/launch_executor.py:139
+#: core/services/infra/launch/launch_executor.py:147
 msgid "Steam did not start within timeout"
 msgstr "Steam 未能及时启动。"
 
-#: core/services/infra/launch/launch_executor.py:146
+#: core/services/infra/launch/launch_executor.py:154
 #: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
@@ -319,97 +478,97 @@ msgstr ""
 " 在 Linux 上，请确保已安装 Steam（例如 apt install steam 或 Flatpak），或在设置中指定 "
 "'steam_path'。"
 
-#: core/services/infra/launch/launch_executor.py:152
+#: core/services/infra/launch/launch_executor.py:160
 msgid "Steam could not be started — launch blocked."
 msgstr "无法启动 Steam —— 启动已被阻止。"
 
-#: core/services/infra/launch/launch_executor.py:154
+#: core/services/infra/launch/launch_executor.py:162
 msgid " Set 'allow_launch_without_steam' to override."
 msgstr " 设置 'allow_launch_without_steam' 以覆盖。"
 
-#: core/services/infra/launch/launch_executor.py:161
+#: core/services/infra/launch/launch_executor.py:169
 msgid "Waiting for Steam to initialize..."
 msgstr "正在等待 Steam 启动……"
 
-#: core/services/infra/launch/launch_executor.py:163
+#: core/services/infra/launch/launch_executor.py:171
 msgid "Steam is running, launching DayZ..."
 msgstr "Steam 正在运行，正在启动 DayZ……"
 
-#: core/services/infra/launch/launch_executor.py:169
-#: core/services/infra/launch/launch_executor.py:171
+#: core/services/infra/launch/launch_executor.py:177
+#: core/services/infra/launch/launch_executor.py:179
 msgid "DayZ launch execution failed"
 msgstr "DayZ 启动执行失败"
 
-#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:186
 msgid "Game launched successfully"
 msgstr "游戏启动成功。"
 
-#: core/services/infra/launch/launch_executor.py:179
+#: core/services/infra/launch/launch_executor.py:187
 msgid "DayZ launched"
 msgstr "DayZ 已启动"
 
-#: core/services/infra/launch/launch_executor.py:182
+#: core/services/infra/launch/launch_executor.py:190
 msgid "DayZ did not start in time"
 msgstr "DayZ 未能及时启动。"
 
-#: core/services/infra/launch/launch_executor.py:187
+#: core/services/infra/launch/launch_executor.py:195
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
 msgstr "DayZ 未能启动——Steam 可能仍在忙（帐户选择、文件验证）。请检查 Steam 客户端后重试。"
 
-#: core/services/infra/launch/launch_executor.py:195
+#: core/services/infra/launch/launch_executor.py:203
 #, python-brace-format
 msgid "Launch error: {}"
 msgstr "启动错误：{}"
 
-#: core/services/infra/launch/launch_executor.py:280
+#: core/services/infra/launch/launch_executor.py:288
 #, python-brace-format
 msgid "PipeWire low-latency applied (48kHz, {} samples)"
 msgstr "已应用 PipeWire 低延迟（48kHz，{} 个采样）"
 
-#: core/services/infra/launch/launch_executor.py:296
+#: core/services/infra/launch/launch_executor.py:304
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr "PipeWire 低延迟不可用：{}"
 
-#: core/services/infra/launch/launch_executor.py:319
+#: core/services/infra/launch/launch_executor.py:327
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr "未找到 Steam 路径；无法同步 Launch Options"
 
-#: core/services/infra/launch/launch_executor.py:326
+#: core/services/infra/launch/launch_executor.py:334
 msgid "Could not read current Launch Options"
 msgstr "无法读取当前 Launch Options"
 
-#: core/services/infra/launch/launch_executor.py:337
+#: core/services/infra/launch/launch_executor.py:345
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr "Launch Options 由用户管理；保持不变"
 
-#: core/services/infra/launch/launch_executor.py:345
+#: core/services/infra/launch/launch_executor.py:353
 msgid "Syncing Steam Launch Options..."
 msgstr "正在同步 Steam Launch Options……"
 
-#: core/services/infra/launch/launch_executor.py:347
+#: core/services/infra/launch/launch_executor.py:355
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr "无法停止 Steam；Launch Options 未更新"
 
-#: core/services/infra/launch/launch_executor.py:362
+#: core/services/infra/launch/launch_executor.py:370
 msgid "Steam Launch Options synced and verified"
 msgstr "Steam Launch Options 已同步并验证"
 
-#: core/services/infra/launch/launch_executor.py:365
+#: core/services/infra/launch/launch_executor.py:373
 msgid "Steam Launch Options written but verification failed"
 msgstr "Steam Launch Options 已写入，但验证失败"
 
-#: core/services/infra/launch/launch_executor.py:373
+#: core/services/infra/launch/launch_executor.py:381
 msgid "Failed to write Steam Launch Options"
 msgstr "写入 Steam Launch Options 失败"
 
-#: core/services/infra/launch/launch_executor.py:448
+#: core/services/infra/launch/launch_executor.py:456
 msgid "Waiting for DayZ to start..."
 msgstr "正在等待 DayZ 启动……"
 
-#: core/services/infra/launch/launch_executor.py:454
+#: core/services/infra/launch/launch_executor.py:462
 msgid "DayZ did not start yet — retrying launch..."
 msgstr "DayZ 尚未启动——正在重试……"
 
@@ -514,7 +673,7 @@ msgstr "⚠️ 模组 {} 未完成 - 将重试"
 #: core/services/mods/download/download_monitor_service.py:364
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
-msgstr ""
+msgstr "⚠️ 模组 {} 尚未开始下载 — 重新触发下载"
 
 #: core/services/mods/download/download_monitor_service.py:380
 #, python-brace-format
@@ -870,11 +1029,6 @@ msgid ""
 "⚠️ Steam check could not be started. Launch may fail if Steam is not "
 "running."
 msgstr "⚠️ Steam 检查无法启动。如果 Steam 未运行，启动可能会失败。"
-
-#: gui/common/launch_progress_panel.py:283
-#: gui/common/launch_progress_panel.py:737
-msgid "running"
-msgstr "运行中"
 
 #: gui/common/launch_progress_panel.py:284
 #: gui/common/launch_progress_panel.py:738
@@ -1968,7 +2122,6 @@ msgid "Remove ghost mod entries from the ACF file automatically"
 msgstr "自动从 ACF 文件中删除幽灵模组条目"
 
 #: gui/main/main_window_components/menu_bar.py:329
-#, fuzzy
 msgid ""
 "🔧 REPAIR ACF FILE\n"
 "• Removes ghost mods from the ACF file automatically\n"
@@ -1979,8 +2132,8 @@ msgid ""
 "• A backup of the ACF file is created before modification"
 msgstr ""
 "🔧 修复 ACF 文件\n"
-"• 自动从 ACF 文件中删除幽灵模组\n"
-"• 幽灵模组已安装，但你的收藏服务器不需要它\n"
+"• 自动从 ACF 文件中移除幽灵模组\n"
+"• 幽灵模组指磁盘上缺失且非收藏服务器所需的模组\n"
 "• 所需模组的依赖项始终保留\n"
 "• 仅编辑 ACF 文件；模组文件夹保持不变\n"
 "• 修改前会创建 ACF 文件的备份"
@@ -2548,11 +2701,11 @@ msgstr "模组业务逻辑服务不可用"
 
 #: gui/main/main_window_operations/acf_repair_state.py:215
 msgid "Cannot check mod folders on disk: Steam integration is unavailable"
-msgstr ""
+msgstr "无法检查磁盘上的模组文件夹：Steam 集成不可用"
 
 #: gui/main/main_window_operations/acf_repair_state.py:225
 msgid "Could not inspect the Steam workshop folders"
-msgstr ""
+msgstr "无法检查 Steam 创意工坊文件夹"
 
 #: gui/main/main_window_operations/acf_repair_state.py:274
 #: gui/main/main_window_operations/acf_repair_state.py:427
@@ -2596,7 +2749,7 @@ msgid "The ACF file is already clean: no ghost entries found."
 msgstr "ACF 文件已清理干净：未发现幽灵条目。"
 
 #: gui/main/main_window_operations/acf_repair_state.py:438
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid ""
 "{} ghost entries (mods missing from disk and not required by your "
 "favorite servers) will be removed from the ACF file. Dependencies of "
@@ -2604,7 +2757,7 @@ msgid ""
 "\n"
 "Continue?"
 msgstr ""
-"{} 个幽灵条目（你的收藏服务器不需要）将从 ACF 文件中删除。所需模组的依赖项将被保留。\n"
+"将从 ACF 文件中移除 {} 个幽灵条目（磁盘上缺失且非收藏服务器所需的模组）。所需模组的依赖项将保留。\n"
 "\n"
 "继续？"
 
@@ -5583,22 +5736,21 @@ msgid "VAC:"
 msgstr "VAC:"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:81
-#, fuzzy
 msgid "Add to favorites?"
-msgstr "添加到收藏"
+msgstr "添加到收藏？"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:82
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Add '{name}' to your favorites?"
-msgstr "添加到收藏"
+msgstr "将“{name}”添加到收藏？"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:83
 msgid "Don't ask again"
-msgstr ""
+msgstr "不再询问"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:85
 msgid "When checked, this question is no longer asked before launching a server."
-msgstr ""
+msgstr "勾选后，启动服务器前将不再显示此问题。"
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:43
 msgid "Refreshing..."

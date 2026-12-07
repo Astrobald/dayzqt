@@ -6,6 +6,7 @@ import argparse
 from typing import Any
 
 from core.application_context import ApplicationContext
+from core.i18n import _
 
 
 def register(subparsers: Any) -> None:
@@ -35,5 +36,5 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     for domain in domains:
         mods_cache.invalidate_cache(domain)
 
-    print("cache cleared")
+    print(_("cache cleared"))
     return 0

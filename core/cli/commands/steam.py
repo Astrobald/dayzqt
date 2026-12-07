@@ -9,6 +9,7 @@ from typing import Any
 
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
+from core.i18n import _
 
 
 def register(subparsers: Any) -> None:
@@ -44,7 +45,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     if args.steam_action == "status":
         steam = ctx.get("steam_integration_service")
         running = run_async(steam.is_steam_running)
-        print("running" if running else "stopped")
+        print(_("running") if running else _("stopped"))
         return 0
 
     if args.steam_action == "verify-ownership":
@@ -52,7 +53,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             "STEAM_ID", ""
         )
         if not steam_id:
-            print("no Steam ID provided or configured", file=sys.stderr)
+            print(_("no Steam ID provided or configured"), file=sys.stderr)
             return 1
         verifier = ctx.get("steam_ownership_verifier")
         status = run_async(lambda: verifier.verify_dayz_ownership(str(steam_id)))
@@ -71,7 +72,10 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             return 0
         if args.options_action == "set":
             ok = service.write_launch_options(steam_path, args.value)
-            print("written" if ok else "failed", file=sys.stdout if ok else sys.stderr)
+            print(
+                _("written") if ok else _("failed"),
+                file=sys.stdout if ok else sys.stderr,
+            )
             return 0 if ok else 1
 
     return 1

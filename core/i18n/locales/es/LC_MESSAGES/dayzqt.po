@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 18:31+0100\n"
+"POT-Creation-Date: 2026-12-07 22:24+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -19,31 +19,194 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: core/cli/favorite_prompt.py:59
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Add '{name}' to favorites? [y/N] "
-msgstr "Añadir a favoritos"
+msgstr "¿Añadir '{name}' a favoritos? [s/N] "
 
 #: core/cli/favorite_prompt.py:71
 #, python-brace-format
 msgid "Could not add '{name}' to favorites: {error}"
-msgstr ""
+msgstr "No se pudo añadir '{name}' a favoritos: {error}"
 
 #: core/cli/favorite_prompt.py:78
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Added '{name}' to favorites."
-msgstr "Añadir a favoritos"
+msgstr "'{name}' añadido a favoritos."
 
 #: core/cli/favorite_prompt.py:81
 #, python-brace-format
 msgid "Could not add '{name}' to favorites."
-msgstr ""
+msgstr "No se pudo añadir '{name}' a favoritos."
 
-#: core/cli/commands/servers.py:437
+#: core/cli/render.py:88
+msgid "(no results)"
+msgstr "(sin resultados)"
+
+#: core/cli/commands/cache.py:39
+msgid "cache cleared"
+msgstr "caché vaciada"
+
+#: core/cli/commands/config.py:45
+#, python-brace-format
+msgid "warning: unknown preference '{key}'"
+msgstr "advertencia: preferencia desconocida '{key}'"
+
+#: core/cli/commands/config.py:64
+#, python-brace-format
+msgid "invalid value: {error}"
+msgstr "valor no válido: {error}"
+
+#: core/cli/commands/config.py:69
+#, python-brace-format
+msgid "{key} = {value}"
+msgstr "{key} = {value}"
+
+#: core/cli/commands/config.py:74
+#, python-brace-format
+msgid "{key} is not set"
+msgstr "{key} no está definido"
+
+#: core/cli/commands/config.py:77
+#, python-brace-format
+msgid "{key} removed"
+msgstr "{key} eliminado"
+
+#: core/cli/commands/favorites.py:44
+msgid "added"
+msgstr "añadido"
+
+#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:110
+#: core/cli/commands/mods.py:123 core/cli/commands/mods.py:143
+#: core/cli/commands/steam.py:76
+msgid "failed"
+msgstr "falló"
+
+#: core/cli/commands/favorites.py:49
+#, python-brace-format
+msgid "removed {server_id}"
+msgstr "{server_id} eliminado"
+
+#: core/cli/commands/launch.py:85
+msgid "Querying server mods via A2S..."
+msgstr "Consultando mods del servidor vía A2S..."
+
+#: core/cli/commands/launch.py:95 core/cli/commands/servers.py:646
+msgid "warning: could not query server mods; launching without a mod list"
+msgstr ""
+"advertencia: no se pudieron consultar los mods del servidor; se inicia "
+"sin lista de mods"
+
+#: core/cli/commands/launch.py:108 core/cli/commands/servers.py:641
+#, python-brace-format
+msgid "Server requires {count} mod(s)"
+msgstr "El servidor requiere {count} mod(s)"
+
+#: core/cli/commands/launch.py:117
+#, python-brace-format
+msgid ""
+"server not found: {server} (use a server id or ip:port — see 'servers "
+"list')"
+msgstr ""
+"servidor no encontrado: {server} (usa un id de servidor o ip:puerto — ver"
+" 'servers list')"
+
+#: core/cli/commands/mods.py:110
+msgid "subscribed"
+msgstr "suscrito"
+
+#: core/cli/commands/mods.py:123
+msgid "unsubscribed"
+msgstr "desuscrito"
+
+#: core/cli/commands/mods.py:134
+#, python-brace-format
+msgid "updated={updated} failed={failed}"
+msgstr "actualizados={updated} fallidos={failed}"
+
+#: core/cli/commands/mods.py:143
+msgid "cleaned"
+msgstr "limpiado"
+
+#: core/cli/commands/servers.py:388
+msgid "--modded and --vanilla are mutually exclusive"
+msgstr "--modded y --vanilla son mutuamente excluyentes"
+
+#: core/cli/commands/servers.py:392
+msgid "--online-only and --empty are mutually exclusive"
+msgstr "--online-only y --empty son mutuamente excluyentes"
+
+#: core/cli/commands/servers.py:460
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
 "servers"
 msgstr ""
+"Página {current_page} de {total_pages} — {shown_count} de {total_count} "
+"servidores"
+
+#: core/cli/commands/servers.py:520
+#, python-brace-format
+msgid "server not found: {server_id}"
+msgstr "servidor no encontrado: {server_id}"
+
+#: core/cli/commands/servers.py:563
+#, python-brace-format
+msgid "Total servers: {total}"
+msgstr "Total de servidores: {total}"
+
+#: core/cli/commands/servers.py:564
+#, python-brace-format
+msgid "Players online: {players}"
+msgstr "Jugadores en línea: {players}"
+
+#: core/cli/commands/servers.py:565
+#, python-brace-format
+msgid "Empty servers: {empty}"
+msgstr "Servidores vacíos: {empty}"
+
+#: core/cli/commands/servers.py:566
+#, python-brace-format
+msgid "Modded: {modded}"
+msgstr "Modded: {modded}"
+
+#: core/cli/commands/servers.py:567
+#, python-brace-format
+msgid "Vanilla: {vanilla}"
+msgstr "Vanilla: {vanilla}"
+
+#: core/cli/commands/servers.py:569
+msgid "Top 5 countries:"
+msgstr "Top 5 países:"
+
+#: core/cli/commands/servers.py:594
+#, python-brace-format
+msgid "server not found: {server_ref}"
+msgstr "servidor no encontrado: {server_ref}"
+
+#: core/cli/commands/servers.py:601
+msgid "launcher controller not available"
+msgstr "controlador de lanzamiento no disponible"
+
+#: core/cli/commands/servers.py:651
+msgid "launching without mod list"
+msgstr "iniciando sin lista de mods"
+
+#: core/cli/commands/steam.py:48 gui/common/launch_progress_panel.py:283
+#: gui/common/launch_progress_panel.py:737
+msgid "running"
+msgstr "en ejecución"
+
+#: core/cli/commands/steam.py:48
+msgid "stopped"
+msgstr "detenido"
+
+#: core/cli/commands/steam.py:56
+msgid "no Steam ID provided or configured"
+msgstr "no se proporcionó ni configuró ningún ID de Steam"
+
+#: core/cli/commands/steam.py:76
+msgid "written"
+msgstr "escrito"
 
 #: core/controllers/launcher_controller.py:281
 msgid "DayZ ownership verification failed: ownership_verifier not available."
@@ -126,7 +289,7 @@ msgstr "✅ Juego iniciado"
 
 #: core/services/infra/game_launch_service.py:273
 #: core/services/infra/game_launch_service.py:322
-#: core/services/infra/launch/launch_executor.py:180
+#: core/services/infra/launch/launch_executor.py:188
 msgid "Game launched"
 msgstr "Juego iniciado"
 
@@ -138,8 +301,8 @@ msgstr "❌ Error de lanzamiento"
 
 #: core/services/infra/game_launch_service.py:285
 #: core/services/infra/game_launch_service.py:333
-#: core/services/infra/launch/launch_executor.py:170
-#: core/services/infra/launch/launch_executor.py:183
+#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:191
 #: gui/common/launch_coordinator.py:432
 msgid "Launch failed"
 msgstr "Error de lanzamiento"
@@ -295,28 +458,28 @@ msgstr "Solo {}/{} mods descargados. Faltan: {}"
 msgid "Download failed: {}"
 msgstr "Error en la descarga: {}"
 
-#: core/services/infra/launch/launch_executor.py:109
+#: core/services/infra/launch/launch_executor.py:117
 #, python-brace-format
 msgid "Launching DayZ on {}:{}..."
 msgstr "Iniciando DayZ en {}:{}..."
 
-#: core/services/infra/launch/launch_executor.py:113
+#: core/services/infra/launch/launch_executor.py:121
 msgid "Cleaning DayZ logs..."
 msgstr "Limpiando los registros de DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:130
+#: core/services/infra/launch/launch_executor.py:138
 msgid "Steam launch options synced"
 msgstr "Opciones de lanzamiento de Steam sincronizadas"
 
-#: core/services/infra/launch/launch_executor.py:132
+#: core/services/infra/launch/launch_executor.py:140
 msgid "Starting Steam..."
 msgstr "Iniciando Steam..."
 
-#: core/services/infra/launch/launch_executor.py:139
+#: core/services/infra/launch/launch_executor.py:147
 msgid "Steam did not start within timeout"
 msgstr "Steam no se inició dentro del tiempo de espera"
 
-#: core/services/infra/launch/launch_executor.py:146
+#: core/services/infra/launch/launch_executor.py:154
 #: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
@@ -325,40 +488,40 @@ msgstr ""
 " En Linux, asegúrate de que Steam esté instalado (p. ej., apt install "
 "steam o Flatpak) o define 'steam_path' en la configuración."
 
-#: core/services/infra/launch/launch_executor.py:152
+#: core/services/infra/launch/launch_executor.py:160
 msgid "Steam could not be started — launch blocked."
 msgstr "No se pudo iniciar Steam — lanzamiento bloqueado."
 
-#: core/services/infra/launch/launch_executor.py:154
+#: core/services/infra/launch/launch_executor.py:162
 msgid " Set 'allow_launch_without_steam' to override."
 msgstr " Define 'allow_launch_without_steam' para anular."
 
-#: core/services/infra/launch/launch_executor.py:161
+#: core/services/infra/launch/launch_executor.py:169
 msgid "Waiting for Steam to initialize..."
 msgstr "Esperando a que Steam se inicie..."
 
-#: core/services/infra/launch/launch_executor.py:163
+#: core/services/infra/launch/launch_executor.py:171
 msgid "Steam is running, launching DayZ..."
 msgstr "Steam está en ejecución, iniciando DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:169
-#: core/services/infra/launch/launch_executor.py:171
+#: core/services/infra/launch/launch_executor.py:177
+#: core/services/infra/launch/launch_executor.py:179
 msgid "DayZ launch execution failed"
 msgstr "Error en la ejecución del lanzamiento de DayZ"
 
-#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:186
 msgid "Game launched successfully"
 msgstr "Juego iniciado correctamente"
 
-#: core/services/infra/launch/launch_executor.py:179
+#: core/services/infra/launch/launch_executor.py:187
 msgid "DayZ launched"
 msgstr "DayZ iniciado"
 
-#: core/services/infra/launch/launch_executor.py:182
+#: core/services/infra/launch/launch_executor.py:190
 msgid "DayZ did not start in time"
 msgstr "DayZ no se inició a tiempo."
 
-#: core/services/infra/launch/launch_executor.py:187
+#: core/services/infra/launch/launch_executor.py:195
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
@@ -367,60 +530,60 @@ msgstr ""
 "cuenta, verificación de archivos). Comprueba el cliente de Steam e "
 "inténtalo de nuevo."
 
-#: core/services/infra/launch/launch_executor.py:195
+#: core/services/infra/launch/launch_executor.py:203
 #, python-brace-format
 msgid "Launch error: {}"
 msgstr "Error de lanzamiento: {}"
 
-#: core/services/infra/launch/launch_executor.py:280
+#: core/services/infra/launch/launch_executor.py:288
 #, python-brace-format
 msgid "PipeWire low-latency applied (48kHz, {} samples)"
 msgstr "Baja latencia de PipeWire aplicada (48 kHz, {} muestras)"
 
-#: core/services/infra/launch/launch_executor.py:296
+#: core/services/infra/launch/launch_executor.py:304
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr "Baja latencia de PipeWire no disponible: {}"
 
-#: core/services/infra/launch/launch_executor.py:319
+#: core/services/infra/launch/launch_executor.py:327
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr ""
 "Ruta de Steam no encontrada; no se pueden sincronizar las opciones de "
 "lanzamiento"
 
-#: core/services/infra/launch/launch_executor.py:326
+#: core/services/infra/launch/launch_executor.py:334
 msgid "Could not read current Launch Options"
 msgstr "No se pudieron leer las opciones de lanzamiento actuales"
 
-#: core/services/infra/launch/launch_executor.py:337
+#: core/services/infra/launch/launch_executor.py:345
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr "Opciones de lanzamiento gestionadas por el usuario; sin cambios"
 
-#: core/services/infra/launch/launch_executor.py:345
+#: core/services/infra/launch/launch_executor.py:353
 msgid "Syncing Steam Launch Options..."
 msgstr "Sincronizando las opciones de lanzamiento de Steam..."
 
-#: core/services/infra/launch/launch_executor.py:347
+#: core/services/infra/launch/launch_executor.py:355
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr "No se pudo detener Steam; opciones de lanzamiento sin actualizar"
 
-#: core/services/infra/launch/launch_executor.py:362
+#: core/services/infra/launch/launch_executor.py:370
 msgid "Steam Launch Options synced and verified"
 msgstr "Opciones de lanzamiento de Steam sincronizadas y verificadas"
 
-#: core/services/infra/launch/launch_executor.py:365
+#: core/services/infra/launch/launch_executor.py:373
 msgid "Steam Launch Options written but verification failed"
 msgstr "Opciones de lanzamiento de Steam escritas pero la verificación falló"
 
-#: core/services/infra/launch/launch_executor.py:373
+#: core/services/infra/launch/launch_executor.py:381
 msgid "Failed to write Steam Launch Options"
 msgstr "Error al escribir las opciones de lanzamiento de Steam"
 
-#: core/services/infra/launch/launch_executor.py:448
+#: core/services/infra/launch/launch_executor.py:456
 msgid "Waiting for DayZ to start..."
 msgstr "Esperando a que DayZ se inicie..."
 
-#: core/services/infra/launch/launch_executor.py:454
+#: core/services/infra/launch/launch_executor.py:462
 msgid "DayZ did not start yet — retrying launch..."
 msgstr "DayZ aún no se ha iniciado; reintentando..."
 
@@ -535,6 +698,8 @@ msgstr "⚠️ El mod {} no se completó — se reintentará"
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
 msgstr ""
+"⚠️ El mod {} no ha empezado a descargarse — se vuelve a emitir el "
+"disparador de descarga"
 
 #: core/services/mods/download/download_monitor_service.py:380
 #, python-brace-format
@@ -903,11 +1068,6 @@ msgid ""
 msgstr ""
 "⚠️ No se pudo iniciar la comprobación de Steam. El lanzamiento puede "
 "fallar si Steam no está en ejecución."
-
-#: gui/common/launch_progress_panel.py:283
-#: gui/common/launch_progress_panel.py:737
-msgid "running"
-msgstr "en ejecución"
 
 #: gui/common/launch_progress_panel.py:284
 #: gui/common/launch_progress_panel.py:738
@@ -2054,7 +2214,6 @@ msgid "Remove ghost mod entries from the ACF file automatically"
 msgstr "Eliminar automáticamente entradas de mods fantasmas del archivo ACF"
 
 #: gui/main/main_window_components/menu_bar.py:329
-#, fuzzy
 msgid ""
 "🔧 REPAIR ACF FILE\n"
 "• Removes ghost mods from the ACF file automatically\n"
@@ -2065,12 +2224,12 @@ msgid ""
 "• A backup of the ACF file is created before modification"
 msgstr ""
 "🔧 REPARAR ARCHIVO ACF\n"
-"• Elimina automáticamente mods fantasma del archivo ACF\n"
-"• Un mod fantasma está instalado pero no es requerido por tus servidores "
-"favoritos\n"
-"• Las dependencias de mods requeridos siempre se preservan\n"
-"• Solo se edita el archivo ACF; las carpetas de mods permanecen intactas\n"
-"• Se crea una copia de seguridad del archivo ACF antes de modificarlo"
+"• Elimina los mods fantasma del archivo ACF automáticamente\n"
+"• Un mod fantasma falta en disco y no es requerido por ninguno de tus "
+"servidores favoritos\n"
+"• Las dependencias de los mods requeridos siempre se conservan\n"
+"• Solo se edita el archivo ACF; las carpetas de mods no se tocan\n"
+"• Se crea una copia de seguridad del archivo ACF antes de la modificación"
 
 #: gui/main/main_window_components/menu_bar.py:340
 msgid "View"
@@ -2650,10 +2809,12 @@ msgstr "El servicio de lógica de negocio de mods no está disponible"
 #: gui/main/main_window_operations/acf_repair_state.py:215
 msgid "Cannot check mod folders on disk: Steam integration is unavailable"
 msgstr ""
+"No se pueden comprobar las carpetas de mods en disco: la integración con "
+"Steam no está disponible"
 
 #: gui/main/main_window_operations/acf_repair_state.py:225
 msgid "Could not inspect the Steam workshop folders"
-msgstr ""
+msgstr "No se pudieron inspeccionar las carpetas del workshop de Steam"
 
 #: gui/main/main_window_operations/acf_repair_state.py:274
 #: gui/main/main_window_operations/acf_repair_state.py:427
@@ -2701,7 +2862,7 @@ msgid "The ACF file is already clean: no ghost entries found."
 msgstr "El archivo ACF ya está limpio: no se encontraron entradas fantasma."
 
 #: gui/main/main_window_operations/acf_repair_state.py:438
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid ""
 "{} ghost entries (mods missing from disk and not required by your "
 "favorite servers) will be removed from the ACF file. Dependencies of "
@@ -2709,9 +2870,9 @@ msgid ""
 "\n"
 "Continue?"
 msgstr ""
-"{} entradas fantasma (no requeridas por tus servidores favoritos) se "
-"eliminarán del archivo ACF. Las dependencias de mods requeridos se "
-"preservan.\n"
+"Se eliminarán {} entradas fantasma (mods que faltan en disco y no son "
+"requeridos por tus servidores favoritos) del archivo ACF. Las "
+"dependencias de los mods requeridos se conservan.\n"
 "\n"
 "¿Continuar?"
 
@@ -6046,22 +6207,21 @@ msgid "VAC:"
 msgstr "VAC:"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:81
-#, fuzzy
 msgid "Add to favorites?"
-msgstr "Añadir a favoritos"
+msgstr "¿Añadir a favoritos?"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:82
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Add '{name}' to your favorites?"
-msgstr "Añadir a favoritos"
+msgstr "¿Añadir '{name}' a tus favoritos?"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:83
 msgid "Don't ask again"
-msgstr ""
+msgstr "No volver a preguntar"
 
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:85
 msgid "When checked, this question is no longer asked before launching a server."
-msgstr ""
+msgstr "Si está marcada, esta pregunta ya no se hará antes de iniciar un servidor."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:43
 msgid "Refreshing..."

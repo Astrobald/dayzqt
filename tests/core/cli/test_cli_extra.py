@@ -290,6 +290,58 @@ def test_launch_add_favorite_flag(monkeypatch: pytest.MonkeyPatch, capsys: Any) 
     manager.add_favorite_server.assert_called_once()
 
 
+def test_launch_yes_skips_prompt(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    manager = MagicMock()
+    manager.is_favorite.return_value = False
+    manager.add_favorite_server.return_value = True
+    controller = MagicMock()
+    controller.find_server_by_ip_port.return_value = {
+        "ip": "1.2.3.4",
+        "port": 2302,
+        "name": "Srv",
+    }
+    controller.launch_game.return_value = MagicMock(success=True, message="ok")
+    services = {
+        "server_manager_service": manager,
+        "launcher_controller": controller,
+    }
+    ctx = _ctx(services)
+    ctx.has_service.side_effect = lambda name: name in services
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+    monkeypatch.setattr(launch_mod, "run_async", lambda factory: factory())
+
+    assert main(["launch", "1.2.3.4:2302", "-y"]) == 0
+    manager.add_favorite_server.assert_called_once()
+
+
+def test_servers_connect_yes_skips_prompt(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    manager = MagicMock()
+    manager.is_favorite.return_value = False
+    manager.add_favorite_server.return_value = True
+    source = MagicMock()
+    source.get_server_by_id.return_value = {
+        "ip": "1.2.3.4",
+        "port": 2302,
+        "name": "Srv",
+    }
+    controller = MagicMock()
+    controller.launch_game.return_value = MagicMock(success=True, message="ok")
+    services = {
+        "server_manager_service": manager,
+        "server_source": source,
+        "launcher_controller": controller,
+    }
+    ctx = _ctx(services)
+    ctx.has_service.side_effect = lambda name: name in services
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+    monkeypatch.setattr(servers_mod, "run_async", lambda factory: factory())
+
+    assert main(["servers", "connect", "srv1", "-y"]) == 0
+    manager.add_favorite_server.assert_called_once()
+
+
 def test_print_csv_without_header(capsys: Any) -> None:
     from core.cli import render
 

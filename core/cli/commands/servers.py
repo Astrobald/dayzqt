@@ -205,6 +205,12 @@ def register(subparsers: Any) -> None:
         action="store_true",
         help="Add the server to favorites without asking",
     )
+    connect_parser.add_argument(
+        "-y",
+        "--yes",
+        action="store_true",
+        help="Assume yes to prompts (add the server to favorites without asking)",
+    )
 
 
 def _to_dict(server: Any) -> dict[str, Any]:
@@ -379,11 +385,11 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
 
     if args.servers_action == "list":
         if args.modded and args.vanilla:
-            print("--modded and --vanilla are mutually exclusive", file=sys.stderr)
+            print(_("--modded and --vanilla are mutually exclusive"), file=sys.stderr)
             return 1
         if args.online_only and args.empty:
             print(
-                "--online-only and --empty are mutually exclusive",
+                _("--online-only and --empty are mutually exclusive"),
                 file=sys.stderr,
             )
             return 1
@@ -510,7 +516,10 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         if server is None:
             server = source.get_server_by_id(args.server_id)
         if server is None:
-            print(f"server not found: {args.server_id}", file=sys.stderr)
+            print(
+                _("server not found: {server_id}").format(server_id=args.server_id),
+                file=sys.stderr,
+            )
             return 1
         print_json(_to_dict(server))
         return 0
@@ -528,7 +537,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         return _run_stats(ctx, source, args.refresh)
 
     if args.servers_action == "connect":
-        return _run_connect(ctx, source, args.server, args.add_favorite)
+        return _run_connect(ctx, source, args.server, args.add_favorite, args.yes)
 
     return 1
 
@@ -551,13 +560,13 @@ def _run_stats(ctx: ApplicationContext, source: IServerSource, refresh: bool) ->
     )
     top_countries = country_counter.most_common(5)
 
-    print(f"Total servers: {total}")
-    print(f"Players online: {players_online}")
-    print(f"Empty servers: {empty}")
-    print(f"Modded: {modded}")
-    print(f"Vanilla: {vanilla}")
+    print(_("Total servers: {total}").format(total=total))
+    print(_("Players online: {players}").format(players=players_online))
+    print(_("Empty servers: {empty}").format(empty=empty))
+    print(_("Modded: {modded}").format(modded=modded))
+    print(_("Vanilla: {vanilla}").format(vanilla=vanilla))
     print()
-    print("Top 5 countries:")
+    print(_("Top 5 countries:"))
     for country, count in top_countries:
         print(f"  {country or 'Unknown'}: {count}")
     return 0
@@ -568,6 +577,7 @@ def _run_connect(
     source: IServerSource,
     server_ref: str,
     add_favorite: bool = False,
+    yes: bool = False,
 ) -> int:
     """Launch the game on a server identified by id or ip:port."""
     server = None
@@ -580,12 +590,15 @@ def _run_connect(
     if server is None:
         server = source.get_server_by_id(server_ref)
     if server is None:
-        print(f"server not found: {server_ref}", file=sys.stderr)
+        print(
+            _("server not found: {server_ref}").format(server_ref=server_ref),
+            file=sys.stderr,
+        )
         return 1
 
     controller = ctx.get("launcher_controller")
     if controller is None:
-        print("launcher controller not available", file=sys.stderr)
+        print(_("launcher controller not available"), file=sys.stderr)
         return 1
 
     server_data = dict(server)
@@ -624,19 +637,24 @@ def _run_connect(
                     server_data["mods"] = workshop_ids
                 else:
                     server_data.pop("mods", None)
-                print(f"Server requires {len(workshop_ids)} mod(s)")
+                print(
+                    _("Server requires {count} mod(s)").format(count=len(workshop_ids))
+                )
             else:
                 print(
-                    "warning: could not query server mods; launching without a mod list",
+                    _(
+                        "warning: could not query server mods; launching without a mod list"
+                    ),
                     file=sys.stderr,
                 )
-    else:
-        print("launching without mod list")
+        else:
+            print(_("launching without mod list"))
 
-    maybe_prompt_add_favorite(ctx, server_data, force=add_favorite)
+    maybe_prompt_add_favorite(ctx, server_data, force=add_favorite or yes)
 
     def progress(message: str, percent: int) -> None:
-        print(f"[{percent}%] {message}")
+        sys.stdout.write(f"\r[{percent}%] {message}")
+        sys.stdout.flush()
 
     def status(message: str) -> None:
         print(message)
