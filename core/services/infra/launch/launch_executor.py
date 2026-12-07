@@ -35,7 +35,10 @@ logger = get_safe_logger(__name__)
 # pgrep -f matches an ERE against the full command line: a bare substring
 # would also match unrelated processes merely mentioning the executable
 # name (editors, log viewers), delaying the PipeWire settings restoration.
-DAYZ_PROCESS_PATTERN = r"(^|[^A-Za-z0-9_.-])DayZ_x64\.exe([^A-Za-z0-9_.-]|$)"
+# Both DayZ_x64.exe and DayZ_BE.exe count as "game running": the BattlEye
+# process spawns before the game client, so watching it too prevents the
+# launch retry from firing when the user quits during Steam preparation.
+DAYZ_PROCESS_PATTERN = r"(^|[^A-Za-z0-9_.-])DayZ_(x64|BE)\.exe([^A-Za-z0-9_.-]|$)"
 
 
 class LaunchExecutor:
@@ -460,7 +463,7 @@ class LaunchExecutor:
 
     @staticmethod
     def _dayz_process_running() -> bool:
-        """Return True while a DayZ_x64.exe process exists."""
+        """Return True while a DayZ_x64.exe or DayZ_BE.exe process exists."""
         try:
             result = subprocess.run(
                 ["pgrep", "-f", DAYZ_PROCESS_PATTERN],
