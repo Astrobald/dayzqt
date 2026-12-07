@@ -475,6 +475,49 @@ class DialogFactory:
         )
 
     @staticmethod
+    def question_with_checkbox(
+        parent: Any,
+        theme_manager: IThemeManager | None,
+        preferences_controller: Any | None,
+        title: str,
+        text: str,
+        checkbox_text: str,
+        checkbox_tooltip: str | None = None,
+        checkbox_checked: bool = False,
+        buttons: QMessageBox.StandardButton = QMessageBox.StandardButton.Yes
+        | QMessageBox.StandardButton.No,
+    ) -> tuple[int, bool]:
+        """Show a question dialog with an optional-action checkbox.
+
+        Args:
+            parent: Parent widget.
+            theme_manager: Theme manager for styling.
+            preferences_controller: Preferences controller for settings.
+            title: Dialog title.
+            text: Dialog text.
+            checkbox_text: Checkbox label.
+            checkbox_tooltip: Optional tooltip explaining the checkbox.
+            checkbox_checked: Initial checked state of the checkbox.
+            buttons: Standard buttons to show.
+
+        Returns:
+            Tuple of (dialog result, checkbox checked state). The checkbox
+            state is only meaningful when the dialog was accepted.
+        """
+        return DialogFactory._message_with_checkbox(
+            QMessageBox.Icon.Question,
+            parent,
+            theme_manager,
+            preferences_controller,
+            title,
+            text,
+            checkbox_text,
+            checkbox_tooltip,
+            checkbox_checked,
+            buttons,
+        )
+
+    @staticmethod
     def critical(
         parent: Any,
         theme_manager: IThemeManager | None,

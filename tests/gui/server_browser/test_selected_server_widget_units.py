@@ -12,9 +12,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from PyQt6.QtCore import QThreadPool
-from PyQt6.QtWidgets import QApplication, QPushButton
+from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
 
 from core.interfaces.infrastructure_interfaces import IPreferencesController
+from gui.common.dialog_factory import DialogFactory
 from gui.server_browser.components import ServerUpdateError
 from gui.server_browser.selected_server_components import ServerModQueryService
 from gui.server_browser.selected_server_widget.main import SelectedServerWidget
@@ -1550,6 +1551,129 @@ def test_request_launch_preparation_with_final_mods(
     sent = prep.call_args.args[0]
     assert sent["final_mod_ids"] == ["mod1"]
     assert "final_mod_ids" not in server  # original untouched
+
+
+def _launchable_server() -> dict[str, Any]:
+    return {"id": "1.2.3.4:2302", "name": "srv", "ip": "1.2.3.4", "port": 2302}
+
+
+def test_launch_preparation_prompts_favorite_on_yes(
+    widget: SelectedServerWidget,
+) -> None:
+    """Answering Yes adds the server to favorites before preparation."""
+    widget._final_mod_ids = None
+    server = _launchable_server()
+    widget._current_selected_server_full_data = server
+    mgr = cast(MagicMock, widget.server_manager_service)
+    mgr.is_favorite.return_value = False
+    with (
+        patch.object(
+            DialogFactory,
+            "question_with_checkbox",
+            return_value=(int(QMessageBox.StandardButton.Yes), False),
+        ) as question,
+        patch.object(widget.launch_manager, "launch_dayz_preparation"),
+        patch.object(widget, "_update_favorite_button") as update_button,
+    ):
+        widget.request_launch_preparation()
+    question.assert_called_once()
+    mgr.add_favorite_server.assert_called_once_with(server)
+    update_button.assert_called_once_with(server)
+
+
+def test_launch_preparation_prompts_favorite_on_no(
+    widget: SelectedServerWidget,
+) -> None:
+    """Answering No skips the favorite but still launches."""
+    widget._final_mod_ids = None
+    server = _launchable_server()
+    widget._current_selected_server_full_data = server
+    mgr = cast(MagicMock, widget.server_manager_service)
+    mgr.is_favorite.return_value = False
+    with (
+        patch.object(
+            DialogFactory,
+            "question_with_checkbox",
+            return_value=(int(QMessageBox.StandardButton.No), False),
+        ),
+        patch.object(widget.launch_manager, "launch_dayz_preparation") as prep,
+    ):
+        widget.request_launch_preparation()
+    mgr.add_favorite_server.assert_not_called()
+    prep.assert_called_once()
+
+
+def test_launch_preparation_dont_ask_again_saves_preference(
+    widget: SelectedServerWidget,
+) -> None:
+    """Checking 'Don't ask again' persists the opt-out preference."""
+    widget._final_mod_ids = None
+    widget._current_selected_server_full_data = _launchable_server()
+    mgr = cast(MagicMock, widget.server_manager_service)
+    mgr.is_favorite.return_value = False
+    prefs = cast(MagicMock, widget.preferences_controller)
+    with (
+        patch.object(
+            DialogFactory,
+            "question_with_checkbox",
+            return_value=(int(QMessageBox.StandardButton.No), True),
+        ),
+        patch.object(widget.launch_manager, "launch_dayz_preparation"),
+    ):
+        widget.request_launch_preparation()
+    mgr.add_favorite_server.assert_not_called()
+    prefs.set.assert_called_once_with("prompt_add_favorite", False)
+    prefs.save_config.assert_called_once()
+
+
+def test_launch_preparation_skips_prompt_when_favorited(
+    widget: SelectedServerWidget,
+) -> None:
+    """No prompt when the server is already a favorite."""
+    widget._final_mod_ids = None
+    widget._current_selected_server_full_data = _launchable_server()
+    mgr = cast(MagicMock, widget.server_manager_service)
+    mgr.is_favorite.return_value = True
+    with (
+        patch.object(DialogFactory, "question_with_checkbox") as question,
+        patch.object(widget.launch_manager, "launch_dayz_preparation"),
+    ):
+        widget.request_launch_preparation()
+    question.assert_not_called()
+    mgr.add_favorite_server.assert_not_called()
+
+
+def test_launch_preparation_skips_prompt_when_preference_disabled(
+    widget: SelectedServerWidget,
+) -> None:
+    """The 'Don't ask again' opt-out suppresses the dialog entirely."""
+    widget._final_mod_ids = None
+    widget._current_selected_server_full_data = _launchable_server()
+    mgr = cast(MagicMock, widget.server_manager_service)
+    mgr.is_favorite.return_value = False
+    prefs = cast(MagicMock, widget.preferences_controller)
+    prefs.get.return_value = False
+    with (
+        patch.object(DialogFactory, "question_with_checkbox") as question,
+        patch.object(widget.launch_manager, "launch_dayz_preparation"),
+    ):
+        widget.request_launch_preparation()
+    question.assert_not_called()
+    mgr.add_favorite_server.assert_not_called()
+
+
+def test_launch_preparation_skips_prompt_without_ip_port(
+    widget: SelectedServerWidget,
+) -> None:
+    """Servers without ip/port cannot be favorited: no prompt."""
+    widget._final_mod_ids = None
+    widget._current_selected_server_full_data = {"id": "1", "name": "srv"}
+    with (
+        patch.object(DialogFactory, "question_with_checkbox") as question,
+        patch.object(widget.launch_manager, "launch_dayz_preparation"),
+    ):
+        widget.request_launch_preparation()
+    question.assert_not_called()
 
 
 def test_resolve_battlemetrics_no_thread_pool(

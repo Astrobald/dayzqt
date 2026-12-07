@@ -5,8 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from PyQt6.QtCore import pyqtSlot as Slot
+from PyQt6.QtWidgets import QMessageBox
 
+from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
+from gui.common.dialog_factory import DialogFactory
 from gui.server_browser.selected_server_widget.url_helpers import URLHelpers
 
 from .base_mixin import SelectedServerWidgetBase
@@ -54,7 +57,46 @@ class LaunchMixin(SelectedServerWidgetBase):
         force_check = bool(
             self.preferences_controller.get("force_mod_verification", False)
         )
+        self._maybe_prompt_add_favorite(server)
         self.launch_manager.launch_dayz_preparation(server, force_check=force_check)
+
+    def _maybe_prompt_add_favorite(self, server: dict[str, Any]) -> None:
+        """Ask to favorite the server when it is not one yet.
+
+        Runs before launch preparation so the choice does not interrupt the
+        mod download phase. A successful add stays silent: the favorite
+        star and list badge refresh through the usual signals.
+        """
+        if not server.get("ip") or server.get("port") is None:
+            return
+        if self.favorites_manager.is_server_favorited(server):
+            return
+        if not self.preferences_controller.get("prompt_add_favorite", True):
+            return
+        server_name = server.get("name") or server.get("ip", "")
+        answer, dont_ask_again = DialogFactory.question_with_checkbox(
+            self,
+            self.theme_manager,
+            self.preferences_controller,
+            _("Add to favorites?"),
+            _("Add '{name}' to your favorites?").format(name=server_name),
+            checkbox_text=_("Don't ask again"),
+            checkbox_tooltip=_(
+                "When checked, this question is no longer asked before "
+                "launching a server."
+            ),
+        )
+        if dont_ask_again:
+            self.preferences_controller.set("prompt_add_favorite", False)
+            self.preferences_controller.save_config()
+        if answer != int(QMessageBox.StandardButton.Yes):
+            return
+        try:
+            self.server_manager_service.add_favorite_server(server)
+        except (OSError, RuntimeError, ValueError) as exc:
+            logger.warning("Could not add server to favorites: %s", exc)
+            return
+        self._update_favorite_button(server)
 
     def request_final_connect(self) -> None:
         """Execute the final game launch (user clicked 'Connect to Server')."""
