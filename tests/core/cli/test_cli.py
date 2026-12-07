@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator
 from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
 
 import core.cli.main as cli_main
+from core.cli.coerce import coerce_value
 from core.cli.main import build_parser, command_names, looks_like_cli_invocation, main
 
 
@@ -138,7 +140,9 @@ def test_servers_list_filter_coerces_values(
 ) -> None:
     source = MagicMock()
     source.get_servers_paginated.return_value = iter([])
-    ctx = _make_ctx({"server_source": source})
+    filter_service = MagicMock()
+    filter_service.filter_servers.return_value = []
+    ctx = _make_ctx({"server_source": source, "server_filter_service": filter_service})
     monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
 
     assert (
@@ -158,6 +162,192 @@ def test_servers_list_filter_coerces_values(
         filters={"min_players": 10, "favorites_only": True},
         force_refresh=False,
     )
+    filter_service.filter_servers.assert_called_once_with(
+        [], {"min_players": 10, "favorites_only": True}
+    )
+
+
+def test_servers_list_all_filters_passed_to_service(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter([])
+    filter_service = MagicMock()
+    filter_service.filter_servers.return_value = []
+    ctx = _make_ctx({"server_source": source, "server_filter_service": filter_service})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    raw_filters = {
+        "search_text": "Ground",
+        "map": "Chernarus",
+        "country": "DE",
+        "server_type": "Official",
+        "perspective": "1PP",
+        "min_players": "10",
+        "max_players": "50",
+        "mod_filter": "123456",
+        "favorites_only": "true",
+        "hide_modded": "true",
+    }
+    expected_filters = {k: coerce_value(v) for k, v in raw_filters.items()}
+    cli_args = ["servers", "list"]
+    for key, value in raw_filters.items():
+        cli_args.extend(["--filter", f"{key}={value}"])
+
+    assert main(cli_args) == 0
+    filter_service.filter_servers.assert_called_once_with([], expected_filters)
+
+
+def test_servers_list_no_filters_does_not_call_service(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter([])
+    filter_service = MagicMock()
+    filter_service.filter_servers.return_value = []
+    ctx = _make_ctx({"server_source": source, "server_filter_service": filter_service})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["servers", "list"]) == 0
+    filter_service.filter_servers.assert_not_called()
+
+
+def test_servers_list_page_advances_generator(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    page1 = [{"name": "srv1", "ip": "1.1.1.1", "port": 2302, "id": "1"}]
+    page2 = [{"name": "srv2", "ip": "2.2.2.2", "port": 2302, "id": "2"}]
+
+    def paginated(
+        filters: dict[str, Any] | None = None,
+        force_refresh: bool = False,
+        progress_callback: Callable[[int], None] | None = None,
+    ) -> Iterator[list[dict[str, Any]]]:
+        yield page1
+        yield page2
+
+    source = MagicMock()
+    source.get_servers_paginated.side_effect = paginated
+    filter_service = MagicMock()
+    filter_service.filter_servers.side_effect = lambda s, f: s
+    ctx = _make_ctx({"server_source": source, "server_filter_service": filter_service})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["servers", "list", "--page", "2", "--limit", "1"]) == 0
+    out = capsys.readouterr().out
+    assert "srv2" in out
+    assert "srv1" not in out
+
+
+def test_servers_list_filter_applies_before_pagination(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    # Trois pages brutes ; le filtre ne garde que srv1 (page1) et srv3 (page3)
+    page1 = [{"name": "srv1", "ip": "1.1.1.1", "port": 2302, "id": "1"}]
+    page2 = [{"name": "srv2", "ip": "2.2.2.2", "port": 2302, "id": "2"}]
+    page3 = [{"name": "srv3", "ip": "3.3.3.3", "port": 2302, "id": "3"}]
+
+    def paginated(
+        filters: dict[str, Any] | None = None,
+        force_refresh: bool = False,
+        progress_callback: Callable[[int], None] | None = None,
+    ) -> Iterator[list[dict[str, Any]]]:
+        yield page1
+        yield page2
+        yield page3
+
+    source = MagicMock()
+    source.get_servers_paginated.side_effect = paginated
+    filter_service = MagicMock()
+
+    def fake_filter(
+        servers: list[dict[str, Any]], filters: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        # Simule search_text=Ground : garde seulement srv1 et srv3
+        return [s for s in servers if s["name"] in ("srv1", "srv3")]
+
+    filter_service.filter_servers.side_effect = fake_filter
+    ctx = _make_ctx({"server_source": source, "server_filter_service": filter_service})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    # --page 2 avec limit 1 : après filtrage, [srv1, srv3], page 2 = [srv3]
+    assert (
+        main(
+            [
+                "servers",
+                "list",
+                "--page",
+                "2",
+                "--limit",
+                "1",
+                "--filter",
+                "search_text=Ground",
+            ]
+        )
+        == 0
+    )
+    out = capsys.readouterr().out
+    assert "srv3" in out
+    assert "srv1" not in out
+    assert "srv2" not in out
+    # Le filtre a été appelé sur l'ensemble des 3 serveurs, pas sur une seule page
+    filter_service.filter_servers.assert_called_once()
+    all_servers_arg = filter_service.filter_servers.call_args[0][0]
+    assert len(all_servers_arg) == 3
+
+
+def test_servers_list_default_page_is_first(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    page1 = [{"name": "srv1", "ip": "1.1.1.1", "port": 2302, "id": "1"}]
+    page2 = [{"name": "srv2", "ip": "2.2.2.2", "port": 2302, "id": "2"}]
+
+    def paginated(
+        filters: dict[str, Any] | None = None,
+        force_refresh: bool = False,
+        progress_callback: Callable[[int], None] | None = None,
+    ) -> Iterator[list[dict[str, Any]]]:
+        yield page1
+        yield page2
+
+    source = MagicMock()
+    source.get_servers_paginated.side_effect = paginated
+    filter_service = MagicMock()
+    filter_service.filter_servers.side_effect = lambda s, f: s
+    ctx = _make_ctx({"server_source": source, "server_filter_service": filter_service})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["servers", "list", "--limit", "1"]) == 0
+    out = capsys.readouterr().out
+    assert "srv1" in out
+    assert "srv2" not in out
+
+
+def test_servers_list_negative_page_clamped_to_first(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    page1 = [{"name": "srv1", "ip": "1.1.1.1", "port": 2302, "id": "1"}]
+    page2 = [{"name": "srv2", "ip": "2.2.2.2", "port": 2302, "id": "2"}]
+
+    def paginated(
+        filters: dict[str, Any] | None = None,
+        force_refresh: bool = False,
+        progress_callback: Callable[[int], None] | None = None,
+    ) -> Iterator[list[dict[str, Any]]]:
+        yield page1
+        yield page2
+
+    source = MagicMock()
+    source.get_servers_paginated.side_effect = paginated
+    filter_service = MagicMock()
+    filter_service.filter_servers.side_effect = lambda s, f: s
+    ctx = _make_ctx({"server_source": source, "server_filter_service": filter_service})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["servers", "list", "--page", "-5", "--limit", "1"]) == 0
+    out = capsys.readouterr().out
+    assert "srv1" in out
+    assert "srv2" not in out
 
 
 def test_command_names_cover_all_modules() -> None:

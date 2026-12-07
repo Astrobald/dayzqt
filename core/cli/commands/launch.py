@@ -8,6 +8,7 @@ from typing import Any
 
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
+from core.cli.favorite_prompt import maybe_prompt_add_favorite
 
 
 def register(subparsers: Any) -> None:
@@ -18,6 +19,11 @@ def register(subparsers: Any) -> None:
         "--force-mod-validation",
         action="store_true",
         help="Force mod validation before launch",
+    )
+    parser.add_argument(
+        "--add-favorite",
+        action="store_true",
+        help="Add the server to favorites without asking",
     )
 
 
@@ -100,6 +106,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         return 1
 
     _enrich_server_mods(ctx, server_data)
+    maybe_prompt_add_favorite(ctx, server_data, force=args.add_favorite)
     controller = ctx.get("launcher_controller")
 
     def progress(message: str, percent: int) -> None:
