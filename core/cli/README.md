@@ -10,6 +10,8 @@ is not installed (`dayzqt --frontend cli`).
 python main_cli.py <command> [args]
 # or, once installed:
 dayzqt --frontend cli <command> [args]
+# or the dedicated CLI entry point:
+dayzqt-cli <command> [args]
 ```
 
 Global flags (`--json`, `-v/--verbose`, `--version`) must be placed **before**
@@ -135,6 +137,10 @@ dayzqt connect 1.2.3.4:2302
 
 # Add the server to favorites without being prompted
 dayzqt launch 1.2.3.4:2302 --add-favorite
+dayzqt launch 1.2.3.4:2302 --yes
+
+# `-y` is a short alias for `--yes`
+dayzqt connect 1.2.3.4:2302 -y
 ```
 
 On an interactive terminal, `launch` asks whether to add the server to
@@ -182,6 +188,31 @@ dayzqt services
 # Only services already instantiated
 dayzqt services --initialized
 ```
+
+## Shell completion
+
+Generate and activate completion for your shell:
+
+```bash
+# Bash
+eval "$(dayzqt-cli completion bash)"   # add to ~/.bashrc
+
+# Zsh
+eval "$(dayzqt-cli completion zsh)"    # add to ~/.zshrc
+
+# Fish
+dayzqt-cli completion fish | source    # add to ~/.config/fish/config.fish
+```
+
+Once activated, press <TAB> to complete subcommands (`servers`, `mods`,
+`launch`, `config`, `favorites`, `steam`, `cache`, `services`, `completion`)
+and their options (`--limit`, `--format`, `--filter`, `--add-favorite`, etc.).
+Works for both `dayzqt` and `dayzqt-cli`.
+
+## Signals
+
+Pressing Ctrl-C during a command interrupts it cleanly: network clients are
+closed, the async runtime is stopped, and the process exits with code `130`.
 
 ## Typical workflows
 

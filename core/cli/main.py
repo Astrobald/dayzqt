@@ -9,11 +9,17 @@ from collections.abc import Callable, Sequence
 from types import ModuleType
 from typing import cast
 
+try:
+    import argcomplete
+except ImportError:  # pragma: no cover - optional dependency
+    argcomplete = None  # type: ignore[assignment]
+
 from core.application_context import ApplicationContext
 from core.async_runtime import async_runtime
 from core.cli import render
 from core.cli.commands import (
     cache,
+    completion,
     config,
     favorites,
     launch,
@@ -33,6 +39,7 @@ _COMMAND_MODULES: list[ModuleType] = [
     steam,
     mods,
     launch,
+    completion,
 ]
 
 # Top-level command aliases resolved before dispatch.
@@ -98,6 +105,8 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     for module in _COMMAND_MODULES:
         module.register(subparsers)
+    if argcomplete is not None:  # pragma: no cover - optional dependency
+        argcomplete.autocomplete(parser)
     return parser
 
 
@@ -152,6 +161,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ctx = create_cli_context()
     try:
         return _dispatch(ctx, args)
+    except KeyboardInterrupt:
+        print("Interrupted by user.", file=sys.stderr)
+        return 130
     finally:
         _aclose_network_clients(ctx)
         if async_runtime.is_running():

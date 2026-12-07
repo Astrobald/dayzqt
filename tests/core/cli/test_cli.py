@@ -355,6 +355,7 @@ def test_command_names_cover_all_modules() -> None:
         "config",
         "favorites",
         "cache",
+        "completion",
         "services",
         "servers",
         "steam",
@@ -399,3 +400,30 @@ def test_main_stops_async_runtime(monkeypatch: pytest.MonkeyPatch, capsys: Any) 
 
     assert main(["services"]) == 0
     runtime.stop.assert_called_once()
+
+
+def test_main_keyboard_interrupt_returns_130(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _raise_ki(*a: Any, **k: Any) -> int:
+        raise KeyboardInterrupt()
+
+    monkeypatch.setattr(cli_main, "_dispatch", _raise_ki)
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
+    assert main(["services"]) == 130
+
+
+def test_completion_scripts(capsys: Any) -> None:
+    for shell, marker in (
+        ("bash", "complete -o default -F _dayzqt_cli_complete dayzqt"),
+        ("zsh", "#compdef dayzqt-cli dayzqt"),
+        ("fish", "complete -c dayzqt-cli"),
+    ):
+        assert main(["completion", shell]) == 0
+        out = capsys.readouterr().out
+        assert marker in out
+        assert "--sort-by" in out
+
+
+def test_completion_invalid_shell(capsys: Any) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["completion", "powershell"])
+    assert exc_info.value.code == 2

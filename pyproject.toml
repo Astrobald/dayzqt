@@ -71,6 +71,7 @@ dev = [
     "tomli-w",
     "snakeviz",
     "pre-commit",
+    "argcomplete",
 ]
 
 windows = [
@@ -95,6 +96,7 @@ qt = [
 
 [project.scripts]
 dayzqt = "main:main"
+dayzqt-cli = "core.cli.main:main"
 
 [project.urls]
 Homepage = "https://github.com/Astrobald/dayzqt"
@@ -115,6 +117,7 @@ module = [
     "PyQt6.*",
     "qasync.*",
     "vdf.*",
+    "argcomplete",
 ]
 ignore_missing_imports = true
 
