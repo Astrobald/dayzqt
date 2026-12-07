@@ -35,10 +35,15 @@ logger = get_safe_logger(__name__)
 # pgrep -f matches an ERE against the full command line: a bare substring
 # would also match unrelated processes merely mentioning the executable
 # name (editors, log viewers), delaying the PipeWire settings restoration.
-# Both DayZ_x64.exe and DayZ_BE.exe count as "game running": the BattlEye
-# process spawns before the game client, so watching it too prevents the
-# launch retry from firing when the user quits during Steam preparation.
-DAYZ_PROCESS_PATTERN = r"(^|[^A-Za-z0-9_.-])DayZ_(x64|BE)\.exe([^A-Za-z0-9_.-]|$)"
+# All three executables count as "game running": under Proton the whole
+# launch chain (steam-runtime-launch-client, reaper, proton, steam.exe)
+# carries DayZLauncher.exe in its command line from the start, while
+# DayZ_x64.exe only appears after pressure-vessel and Proton init — which
+# can exceed the retry delay and trigger a spurious relaunch. DayZ_BE.exe
+# covers the BattlEye startup phase.
+DAYZ_PROCESS_PATTERN = (
+    r"(^|[^A-Za-z0-9_.-])DayZ(_x64|_BE|Launcher)\.exe([^A-Za-z0-9_.-]|$)"
+)
 
 
 class LaunchExecutor:
@@ -463,7 +468,7 @@ class LaunchExecutor:
 
     @staticmethod
     def _dayz_process_running() -> bool:
-        """Return True while a DayZ_x64.exe or DayZ_BE.exe process exists."""
+        """Return True while a DayZ process or its Proton wrappers exist."""
         try:
             result = subprocess.run(
                 ["pgrep", "-f", DAYZ_PROCESS_PATTERN],
