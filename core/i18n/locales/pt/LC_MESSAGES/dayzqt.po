@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 12:15+0100\n"
+"POT-Creation-Date: 2026-12-07 18:31+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -17,6 +17,33 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
+
+#: core/cli/favorite_prompt.py:59
+#, fuzzy, python-brace-format
+msgid "Add '{name}' to favorites? [y/N] "
+msgstr "Adicionar a Favoritos"
+
+#: core/cli/favorite_prompt.py:71
+#, python-brace-format
+msgid "Could not add '{name}' to favorites: {error}"
+msgstr ""
+
+#: core/cli/favorite_prompt.py:78
+#, fuzzy, python-brace-format
+msgid "Added '{name}' to favorites."
+msgstr "Adicionar a Favoritos"
+
+#: core/cli/favorite_prompt.py:81
+#, python-brace-format
+msgid "Could not add '{name}' to favorites."
+msgstr ""
+
+#: core/cli/commands/servers.py:437
+#, python-brace-format
+msgid ""
+"Page {current_page} of {total_pages} — {shown_count} of {total_count} "
+"servers"
+msgstr ""
 
 #: core/controllers/launcher_controller.py:281
 msgid "DayZ ownership verification failed: ownership_verifier not available."
@@ -29,9 +56,9 @@ msgstr ""
 #: gui/main/main_window_operations/acf_management_handler.py:123
 #: gui/main/main_window_operations/acf_removal_state.py:485
 #: gui/main/main_window_operations/acf_repair_handler.py:112
-#: gui/main/main_window_operations/acf_repair_state.py:565
+#: gui/main/main_window_operations/acf_repair_state.py:582
 #: gui/main/settings/cache_settings_page.py:382
-#: gui/server_browser/server_mods_list_widget/main.py:609
+#: gui/server_browser/server_mods_list_widget/main.py:607
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:482
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:498
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:526
@@ -52,11 +79,11 @@ msgstr "Falha ao solicitar a desinscrição (dados inválidos): {}"
 msgid "Failed to request unsubscription: {}"
 msgstr "Falha ao solicitar a desinscrição: {}"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:472
+#: core/controllers/mod_management_facade/mod_operations_section.py:486
 msgid "Deleting local files"
 msgstr "Excluindo arquivos locais"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:490
+#: core/controllers/mod_management_facade/mod_operations_section.py:504
 msgid "Delete failed"
 msgstr "Falha ao excluir"
 
@@ -596,23 +623,23 @@ msgstr ""
 "registo.\n"
 "\n"
 
-#: gui/composition_root.py:698
+#: gui/composition_root.py:94
 msgid "server list cache"
 msgstr "cache da lista de servidores"
 
-#: gui/composition_root.py:699
+#: gui/composition_root.py:95
 msgid "mods cache"
 msgstr "cache de mods"
 
-#: gui/composition_root.py:700
+#: gui/composition_root.py:96
 msgid "configuration store"
 msgstr "armazenamento de configuração"
 
-#: gui/composition_root.py:701
+#: gui/composition_root.py:97
 msgid "preferences"
 msgstr "preferências"
 
-#: gui/composition_root.py:706
+#: gui/composition_root.py:102
 #, python-brace-format
 msgid ""
 "Some services failed to initialize ({}). Some features may not work "
@@ -946,7 +973,7 @@ msgstr "🔄 {}/atualizar: {}"
 #: gui/common/launch_progress_panel.py:386
 #: gui/common/launch_progress_panel.py:654
 #: gui/common/mod_download_tracker.py:106 gui/common/mod_info_manager.py:277
-#: gui/server_browser/server_mods_list_widget/main.py:582
+#: gui/server_browser/server_mods_list_widget/main.py:580
 #: gui/server_browser/server_mods_list_widget/mod_table.py:376
 #: gui/server_browser/server_mods_list_widget/mod_table.py:398
 #: gui/server_browser/server_mods_list_widget/row_actions.py:93
@@ -2599,13 +2626,13 @@ msgid "⚠️ Could not delete mod folder for {}: {}"
 msgstr "⚠️ Não foi possível excluir pasta de mod para {}: {}"
 
 #: gui/main/main_window_operations/acf_repair_handler.py:107
-#: gui/main/main_window_operations/acf_repair_state.py:560
+#: gui/main/main_window_operations/acf_repair_state.py:577
 #, python-brace-format
 msgid "Failed to repair ACF file: {}"
 msgstr "Falha ao reparar o arquivo ACF: {}"
 
 #: gui/main/main_window_operations/acf_repair_handler.py:113
-#: gui/main/main_window_operations/acf_repair_state.py:566
+#: gui/main/main_window_operations/acf_repair_state.py:583
 #, python-brace-format
 msgid "Failed to repair the ACF file: {}"
 msgstr "Falha ao reparar o arquivo ACF: {}"
@@ -2645,9 +2672,9 @@ msgstr ""
 #: gui/main/main_window_operations/acf_repair_state.py:402
 #: gui/main/main_window_operations/acf_repair_state.py:415
 #: gui/main/main_window_operations/acf_repair_state.py:436
-#: gui/main/main_window_operations/acf_repair_state.py:500
-#: gui/main/main_window_operations/acf_repair_state.py:509
-#: gui/main/main_window_operations/acf_repair_state.py:526
+#: gui/main/main_window_operations/acf_repair_state.py:501
+#: gui/main/main_window_operations/acf_repair_state.py:510
+#: gui/main/main_window_operations/acf_repair_state.py:543
 msgid "Repair ACF File"
 msgstr "Reparar arquivo ACF"
 
@@ -2691,21 +2718,21 @@ msgstr ""
 msgid "Removed {} ghost entries from ACF file"
 msgstr "{} entradas fantasma removidas do arquivo ACF"
 
-#: gui/main/main_window_operations/acf_repair_state.py:493
+#: gui/main/main_window_operations/acf_repair_state.py:494
 #, python-brace-format
 msgid "Removed {} ghost entries from the ACF file."
 msgstr "{} entradas fantasma removidas do arquivo ACF."
 
-#: gui/main/main_window_operations/acf_repair_state.py:510
+#: gui/main/main_window_operations/acf_repair_state.py:511
 #, python-brace-format
 msgid "ACF repair failed: {}"
 msgstr "A reparação do ACF falhou: {}"
 
-#: gui/main/main_window_operations/acf_repair_state.py:510
+#: gui/main/main_window_operations/acf_repair_state.py:511
 msgid "unknown error"
 msgstr "Erro desconhecido"
 
-#: gui/main/main_window_operations/acf_repair_state.py:528
+#: gui/main/main_window_operations/acf_repair_state.py:545
 #, python-brace-format
 msgid ""
 "{} mod could not be unsubscribed from Steam (missing API key or API "
@@ -5988,6 +6015,24 @@ msgstr "Tempo:"
 msgid "VAC:"
 msgstr "VAC:"
 
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:81
+#, fuzzy
+msgid "Add to favorites?"
+msgstr "Adicionar a Favoritos"
+
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:82
+#, fuzzy, python-brace-format
+msgid "Add '{name}' to your favorites?"
+msgstr "Adicionar a Favoritos"
+
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:83
+msgid "Don't ask again"
+msgstr ""
+
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:85
+msgid "When checked, this question is no longer asked before launching a server."
+msgstr ""
+
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:43
 msgid "Refreshing..."
 msgstr "Atualizando..."
@@ -6412,24 +6457,24 @@ msgid_plural "Loading {} mods…"
 msgstr[0] "Carregando {} mod…"
 msgstr[1] "Carregando {} mods…"
 
-#: gui/server_browser/server_mods_list_widget/main.py:549
+#: gui/server_browser/server_mods_list_widget/main.py:547
 #: gui/server_browser/server_mods_list_widget/mod_table.py:238
 msgid "No Server Selected"
 msgstr "Nenhum Servidor Selecionado"
 
-#: gui/server_browser/server_mods_list_widget/main.py:573
+#: gui/server_browser/server_mods_list_widget/main.py:571
 msgid "Not Installed"
 msgstr "Não Instalado"
 
-#: gui/server_browser/server_mods_list_widget/main.py:576
+#: gui/server_browser/server_mods_list_widget/main.py:574
 msgid "Status: Not Installed"
 msgstr "Status: Não Instalado"
 
-#: gui/server_browser/server_mods_list_widget/main.py:576
+#: gui/server_browser/server_mods_list_widget/main.py:574
 msgid "This mod is not installed locally"
 msgstr "Este mod não está instalado localmente"
 
-#: gui/server_browser/server_mods_list_widget/main.py:610
+#: gui/server_browser/server_mods_list_widget/main.py:608
 #, python-brace-format
 msgid "An error occurred: {}"
 msgstr "Ocorreu um erro: {}"

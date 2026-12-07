@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 12:15+0100\n"
+"POT-Creation-Date: 2026-12-07 18:31+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -18,6 +18,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+#: core/cli/favorite_prompt.py:59
+#, fuzzy, python-brace-format
+msgid "Add '{name}' to favorites? [y/N] "
+msgstr "添加到收藏"
+
+#: core/cli/favorite_prompt.py:71
+#, python-brace-format
+msgid "Could not add '{name}' to favorites: {error}"
+msgstr ""
+
+#: core/cli/favorite_prompt.py:78
+#, fuzzy, python-brace-format
+msgid "Added '{name}' to favorites."
+msgstr "添加到收藏"
+
+#: core/cli/favorite_prompt.py:81
+#, python-brace-format
+msgid "Could not add '{name}' to favorites."
+msgstr ""
+
+#: core/cli/commands/servers.py:437
+#, python-brace-format
+msgid ""
+"Page {current_page} of {total_pages} — {shown_count} of {total_count} "
+"servers"
+msgstr ""
+
 #: core/controllers/launcher_controller.py:281
 msgid "DayZ ownership verification failed: ownership_verifier not available."
 msgstr "DayZ 所有权验证失败：ownership_verifier 不可用。"
@@ -27,9 +54,9 @@ msgstr "DayZ 所有权验证失败：ownership_verifier 不可用。"
 #: gui/main/main_window_operations/acf_management_handler.py:123
 #: gui/main/main_window_operations/acf_removal_state.py:485
 #: gui/main/main_window_operations/acf_repair_handler.py:112
-#: gui/main/main_window_operations/acf_repair_state.py:565
+#: gui/main/main_window_operations/acf_repair_state.py:582
 #: gui/main/settings/cache_settings_page.py:382
-#: gui/server_browser/server_mods_list_widget/main.py:609
+#: gui/server_browser/server_mods_list_widget/main.py:607
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:482
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:498
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:526
@@ -50,11 +77,11 @@ msgstr "请求退订失败（数据无效）：{}"
 msgid "Failed to request unsubscription: {}"
 msgstr "请求退订失败：{}"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:472
+#: core/controllers/mod_management_facade/mod_operations_section.py:486
 msgid "Deleting local files"
 msgstr "删除本地文件"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:490
+#: core/controllers/mod_management_facade/mod_operations_section.py:504
 msgid "Delete failed"
 msgstr "删除失败"
 
@@ -571,23 +598,23 @@ msgstr ""
 "发生意外错误。详情如下，并已写入日志。\n"
 "\n"
 
-#: gui/composition_root.py:698
+#: gui/composition_root.py:94
 msgid "server list cache"
 msgstr "服务器缓存"
 
-#: gui/composition_root.py:699
+#: gui/composition_root.py:95
 msgid "mods cache"
 msgstr "模组缓存"
 
-#: gui/composition_root.py:700
+#: gui/composition_root.py:96
 msgid "configuration store"
 msgstr "配置存储"
 
-#: gui/composition_root.py:701
+#: gui/composition_root.py:97
 msgid "preferences"
 msgstr "首选项……"
 
-#: gui/composition_root.py:706
+#: gui/composition_root.py:102
 #, python-brace-format
 msgid ""
 "Some services failed to initialize ({}). Some features may not work "
@@ -907,7 +934,7 @@ msgstr "{} 待更新：{}"
 #: gui/common/launch_progress_panel.py:386
 #: gui/common/launch_progress_panel.py:654
 #: gui/common/mod_download_tracker.py:106 gui/common/mod_info_manager.py:277
-#: gui/server_browser/server_mods_list_widget/main.py:582
+#: gui/server_browser/server_mods_list_widget/main.py:580
 #: gui/server_browser/server_mods_list_widget/mod_table.py:376
 #: gui/server_browser/server_mods_list_widget/mod_table.py:398
 #: gui/server_browser/server_mods_list_widget/row_actions.py:93
@@ -2500,13 +2527,13 @@ msgid "⚠️ Could not delete mod folder for {}: {}"
 msgstr "⚠️ 无法删除模组 {} 的文件夹：{}"
 
 #: gui/main/main_window_operations/acf_repair_handler.py:107
-#: gui/main/main_window_operations/acf_repair_state.py:560
+#: gui/main/main_window_operations/acf_repair_state.py:577
 #, python-brace-format
 msgid "Failed to repair ACF file: {}"
 msgstr "修复 ACF 文件失败: {}"
 
 #: gui/main/main_window_operations/acf_repair_handler.py:113
-#: gui/main/main_window_operations/acf_repair_state.py:566
+#: gui/main/main_window_operations/acf_repair_state.py:583
 #, python-brace-format
 msgid "Failed to repair the ACF file: {}"
 msgstr "修复 ACF 文件失败: {}"
@@ -2546,9 +2573,9 @@ msgstr ""
 #: gui/main/main_window_operations/acf_repair_state.py:402
 #: gui/main/main_window_operations/acf_repair_state.py:415
 #: gui/main/main_window_operations/acf_repair_state.py:436
-#: gui/main/main_window_operations/acf_repair_state.py:500
-#: gui/main/main_window_operations/acf_repair_state.py:509
-#: gui/main/main_window_operations/acf_repair_state.py:526
+#: gui/main/main_window_operations/acf_repair_state.py:501
+#: gui/main/main_window_operations/acf_repair_state.py:510
+#: gui/main/main_window_operations/acf_repair_state.py:543
 msgid "Repair ACF File"
 msgstr "修复 ACF 文件"
 
@@ -2586,21 +2613,21 @@ msgstr ""
 msgid "Removed {} ghost entries from ACF file"
 msgstr "已从 ACF 文件中删除 {} 个幽灵条目"
 
-#: gui/main/main_window_operations/acf_repair_state.py:493
+#: gui/main/main_window_operations/acf_repair_state.py:494
 #, python-brace-format
 msgid "Removed {} ghost entries from the ACF file."
 msgstr "已从 ACF 文件中删除 {} 个幽灵条目。"
 
-#: gui/main/main_window_operations/acf_repair_state.py:510
+#: gui/main/main_window_operations/acf_repair_state.py:511
 #, python-brace-format
 msgid "ACF repair failed: {}"
 msgstr "ACF 修复失败: {}"
 
-#: gui/main/main_window_operations/acf_repair_state.py:510
+#: gui/main/main_window_operations/acf_repair_state.py:511
 msgid "unknown error"
 msgstr "未知错误"
 
-#: gui/main/main_window_operations/acf_repair_state.py:528
+#: gui/main/main_window_operations/acf_repair_state.py:545
 #, python-brace-format
 msgid ""
 "{} mod could not be unsubscribed from Steam (missing API key or API "
@@ -5555,6 +5582,24 @@ msgstr "时间:"
 msgid "VAC:"
 msgstr "VAC:"
 
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:81
+#, fuzzy
+msgid "Add to favorites?"
+msgstr "添加到收藏"
+
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:82
+#, fuzzy, python-brace-format
+msgid "Add '{name}' to your favorites?"
+msgstr "添加到收藏"
+
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:83
+msgid "Don't ask again"
+msgstr ""
+
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:85
+msgid "When checked, this question is no longer asked before launching a server."
+msgstr ""
+
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:43
 msgid "Refreshing..."
 msgstr "正在刷新……"
@@ -5934,24 +5979,24 @@ msgid "Loading {} mod…"
 msgid_plural "Loading {} mods…"
 msgstr[0] "正在加载 {} 个模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:549
+#: gui/server_browser/server_mods_list_widget/main.py:547
 #: gui/server_browser/server_mods_list_widget/mod_table.py:238
 msgid "No Server Selected"
 msgstr "未选择服务器"
 
-#: gui/server_browser/server_mods_list_widget/main.py:573
+#: gui/server_browser/server_mods_list_widget/main.py:571
 msgid "Not Installed"
 msgstr "未安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:576
+#: gui/server_browser/server_mods_list_widget/main.py:574
 msgid "Status: Not Installed"
 msgstr "状态：未安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:576
+#: gui/server_browser/server_mods_list_widget/main.py:574
 msgid "This mod is not installed locally"
 msgstr "此模组未在本地安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:610
+#: gui/server_browser/server_mods_list_widget/main.py:608
 #, python-brace-format
 msgid "An error occurred: {}"
 msgstr "发生错误：{}"
