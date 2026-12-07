@@ -34,25 +34,53 @@ dayzqt --frontend cli servers list --json             # wrong: unrecognized
 ```bash
 # First page of servers (default limit: 50)
 # The "id" column is the key used by `servers info` and `launch`;
-# ip:port works for `launch` too.
+# ip:port works for `launch` and `servers info` too.
 dayzqt servers list
 
 # More results, fresh data (bypass cache), filtered
 dayzqt servers list --limit 200 --refresh \
     --filter map=Chernarus --filter min_players=10
 
+# Shortcut filters (repeatable --filter still works, explicit wins)
+dayzqt servers list --map Chernarus --country DE --min-players 10 \
+    --search " militia " --favorites-only
+
+# Sort, pick columns, paginate
+dayzqt servers list --sort-by players --sort-order desc \
+    --sort-by name --columns rank,name,players --page 2
+
+# Machine-readable output: table | json | csv
+dayzqt servers list --format json --output servers.json
+dayzqt servers list --format csv --no-header   # no pagination/column header
+
+# Aggregated statistics over the current server list
+dayzqt servers stats
+
 # Full details for one server as JSON
-dayzqt servers info "server-id-or-key"
+dayzqt servers info "server-id-or-key-or-ip:port"
 
 # Live A2S query against a server address
 dayzqt servers a2s 1.2.3.4 2302
+
+# Launch the game on a server (same as `dayzqt launch`)
+dayzqt servers connect "server-id-or-ip:port"
 ```
 
 `--filter` accepts `KEY=VALUE` pairs (repeatable). Values are coerced
 automatically: `10` → int, `true` → bool, everything else stays a string.
 
 Filter keys: `map`, `search_text`, `country`, `server_type`, `perspective`,
-`min_players`, `max_players`, `mod_filter`, `favorites_only`, `hide_modded`.
+`min_players`, `max_players`, `mod_filter`, `is_modded`, `favorites_only`,
+`hide_modded`.
+
+Sorting: `--sort-by` is repeatable (`name`, `ip`, `port`, `players`,
+`maxPlayers`, `id`, `rank`); `--sort-order` is matched **by position** to
+`--sort-by` (`asc`/`desc`, default `asc`). Missing values always sort last.
+Contradictory flags are rejected: `--modded` + `--vanilla`,
+`--online-only` + `--empty`.
+
+Pagination info (`Page X of Y — N of M servers`) goes to stdout, or to
+**stderr** when `--output` is used so the file stays clean.
 
 ## Favorites
 
@@ -101,7 +129,18 @@ dayzqt steam launch-options set "-nosplash -world=dayz.chernarusplus"
 # Launch the game on a server (by id or ip:port)
 dayzqt launch "server-id-or-key"
 dayzqt launch 1.2.3.4:2302 --force-mod-validation
+
+# `connect` is an alias for `launch`
+dayzqt connect 1.2.3.4:2302
+
+# Add the server to favorites without being prompted
+dayzqt launch 1.2.3.4:2302 --add-favorite
 ```
+
+On an interactive terminal, `launch` asks whether to add the server to
+favorites before starting (skipped if already a favorite; never blocks
+non-interactive use). Missing or outdated mods are downloaded automatically
+before the game starts.
 
 Progress is printed as `[42%] message` lines; the exit code reflects whether
 the launch succeeded.
