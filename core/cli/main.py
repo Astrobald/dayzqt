@@ -35,6 +35,14 @@ _COMMAND_MODULES: list[ModuleType] = [
     launch,
 ]
 
+# Top-level command aliases resolved before dispatch.
+_COMMAND_ALIASES: dict[str, str] = {"connect": "launch"}
+
+
+def _canonical_command(name: str) -> str:
+    """Resolve a command or alias to its canonical command name."""
+    return _COMMAND_ALIASES.get(name, name)
+
 
 def _version() -> str:
     from importlib.metadata import PackageNotFoundError, version
@@ -58,7 +66,9 @@ def looks_like_cli_invocation(argv: Sequence[str]) -> bool:
     Flags are skipped; only the first positional argument is inspected.
     """
     positionals = [arg for arg in argv if not arg.startswith("-")]
-    return bool(positionals) and positionals[0] in command_names()
+    return bool(positionals) and (
+        positionals[0] in command_names() or positionals[0] in _COMMAND_ALIASES
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -93,7 +103,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _dispatch(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     for module in _COMMAND_MODULES:
-        if module.__name__.rsplit(".", 1)[-1] == args.command:
+        if module.__name__.rsplit(".", 1)[-1] == _canonical_command(args.command):
             run = cast(
                 Callable[[ApplicationContext, argparse.Namespace], int], module.run
             )

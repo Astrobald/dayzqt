@@ -365,11 +365,30 @@ def test_command_names_cover_all_modules() -> None:
 
 def test_looks_like_cli_invocation() -> None:
     assert looks_like_cli_invocation(["servers", "list"])
+    assert looks_like_cli_invocation(["connect", "1.2.3.4:2302"])
     assert looks_like_cli_invocation(["--json", "mods", "update"])
     assert looks_like_cli_invocation(["favorites", "add", "1.2.3.4", "2302"])
     assert not looks_like_cli_invocation([])
     assert not looks_like_cli_invocation(["--verbose"])
     assert not looks_like_cli_invocation(["notacommand"])
+
+
+def test_connect_alias_dispatches_to_launch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from core.cli.commands import launch as launch_mod
+
+    calls: list[str] = []
+
+    def fake_run(ctx: Any, args: Any) -> int:
+        calls.append(args.command)
+        return 0
+
+    monkeypatch.setattr(launch_mod, "run", fake_run)
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
+
+    assert main(["connect", "1.2.3.4:2302"]) == 0
+    assert calls == ["connect"]
 
 
 def test_main_stops_async_runtime(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:

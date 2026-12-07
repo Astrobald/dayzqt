@@ -11,9 +11,8 @@ from core.cli.async_util import run as run_async
 from core.cli.favorite_prompt import maybe_prompt_add_favorite
 
 
-def register(subparsers: Any) -> None:
-    """Register the ``launch`` subcommands."""
-    parser = subparsers.add_parser("launch", help="Launch the game on a server")
+def _add_launch_args(parser: Any) -> None:
+    """Add the shared arguments of the ``launch``/``connect`` commands."""
     parser.add_argument("server", help="Server id or ip:port")
     parser.add_argument(
         "--force-mod-validation",
@@ -25,6 +24,14 @@ def register(subparsers: Any) -> None:
         action="store_true",
         help="Add the server to favorites without asking",
     )
+
+
+def register(subparsers: Any) -> None:
+    """Register the ``launch`` and ``connect`` commands."""
+    parser = subparsers.add_parser("launch", help="Launch the game on a server")
+    _add_launch_args(parser)
+    connect_parser = subparsers.add_parser("connect", help="Alias for 'launch'")
+    _add_launch_args(connect_parser)
 
 
 def _resolve_server(ctx: ApplicationContext, ref: str) -> dict[str, Any] | None:
