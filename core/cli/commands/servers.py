@@ -20,7 +20,8 @@ from core.interfaces.server_interfaces import IServerSource
 
 _FILTER_KEYS = (
     "map, search_text, country, server_type, perspective, "
-    "min_players, max_players, mod_filter, favorites_only, hide_modded"
+    "min_players, max_players, mod_filter, is_modded, favorites_only, "
+    "hide_modded"
 )
 
 # Colonnes affichables pour ``servers list``. ``rank`` est ajouté dynamiquement

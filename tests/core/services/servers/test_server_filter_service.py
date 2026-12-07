@@ -304,6 +304,26 @@ class TestServerFilters:
             "Unprobed 1",
         ]
 
+    def test_modded_filter_is_modded_key(self) -> None:
+        """Test 'is_modded' selects confirmed-modded or non-modded servers."""
+        filter = ModdedFilter()
+        servers: list[dict[str, Any]] = [
+            {"name": "Vanilla 1", "mod_status": ModStatus.VANILLA.name},
+            {"name": "Modded 1", "mod_status": ModStatus.MODDED.name},
+            {"name": "Unknown 1", "mod_status": ModStatus.UNKNOWN.name},
+            {"name": "Unprobed 1", "mod_status": None},
+        ]
+
+        result = filter.apply(servers, {"is_modded": True})
+        assert [s["name"] for s in result] == ["Modded 1"]
+
+        result = filter.apply(servers, {"is_modded": False})
+        assert [s["name"] for s in result] == [
+            "Vanilla 1",
+            "Unknown 1",
+            "Unprobed 1",
+        ]
+
 
 class TestServerFilterService:
     """Test cases for ServerFilterService."""

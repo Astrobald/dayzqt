@@ -351,6 +351,9 @@ class ServerTypeFilter(ServerFilter):
 class ModdedFilter(ServerFilter):
     """Filter to show/hide modded servers.
 
+    ``is_modded`` selects confirmed modded servers (True) or everything
+    not confirmed modded (False), matching ``hide_modded`` semantics for
+    unknown/not-yet-queried servers.
     When hide_modded is True, servers confirmed modded
     (mod_status=MODDED) are excluded; vanilla, unknown, and not-yet-queried
     servers are kept so the list does not flicker while A2S probes run.
@@ -361,11 +364,19 @@ class ModdedFilter(ServerFilter):
         self, servers: list[dict[str, Any]], filters: dict[str, Any]
     ) -> list[dict[str, Any]]:
         """Apply the ModdedFilter filter criteria to the server list."""
+        from core.types.a2s_data_classes import ModStatus
+
+        is_modded = filters.get("is_modded")
+        if is_modded is not None:
+            if is_modded:
+                return [
+                    s for s in servers if s.get("mod_status") == ModStatus.MODDED.name
+                ]
+            return [s for s in servers if s.get("mod_status") != ModStatus.MODDED.name]
+
         hide_modded = filters.get("hide_modded", False)
         if not hide_modded:
             return servers
-
-        from core.types.a2s_data_classes import ModStatus
 
         return [s for s in servers if s.get("mod_status") != ModStatus.MODDED.name]
 
@@ -435,6 +446,7 @@ _FILTER_DATA_FIELDS: dict[str, tuple[str, ...]] = {
     "perspective": ("perspective",),
     "server_type": ("type",),
     "hide_modded": ("mod_status",),
+    "is_modded": ("mod_status", "is_modded"),
     "favorites_only": ("favorite",),
 }
 
