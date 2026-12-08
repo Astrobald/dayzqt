@@ -23,17 +23,23 @@ A modern launcher for DayZ with server browser, mod management, and Qt-based GUI
 ## Requirements
 
 - Python 3.12+
-- PyQt6
+- PyQt6 (GUI frontend only — optional, see Installation)
 - Steam client (for mod management and server query)
 
 ## Installation
 
+For the graphical interface, install the package with the `qt` extra:
+
 ```bash
 git clone https://github.com/Astrobald/dayzqt.git
 cd dayzqt
-pip install -r requirements.txt
+pip install -e ".[qt]"
 python main.py
 ```
+
+For a headless/CLI-only install, the core dependencies suffice
+(`pip install -r requirements.txt` or `pip install dayzqt`); `dayzqt` then
+falls back to the command-line interface automatically.
 
 See [`scripts/install_windows.py`](scripts/install_windows.py) and [`WINDOWS.md`](WINDOWS.md) for Windows-specific instructions.
 
