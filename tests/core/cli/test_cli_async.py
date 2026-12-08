@@ -101,3 +101,45 @@ def test_steam_status(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
 
     assert main(["steam", "status"]) == 0
     assert "running" in capsys.readouterr().out
+
+
+def test_launch_by_rank(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [
+            [
+                {"name": "top", "ip": "1.1.1.1", "port": 2302, "players": 50},
+                {"name": "second", "ip": "2.2.2.2", "port": 2302, "players": 10},
+            ]
+        ]
+    )
+    controller = MagicMock()
+    controller.launch_game.return_value = MagicMock(success=True, message="ok")
+    monkeypatch.setattr(launch_mod, "run_async", lambda factory: factory())
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"server_source": source, "launcher_controller": controller}),
+    )
+
+    assert main(["launch", "2"]) == 0
+    sent = controller.launch_game.call_args[0][0]
+    assert sent["name"] == "second"
+    assert sent["ip"] == "2.2.2.2"
+
+
+def test_launch_rank_out_of_range(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [[{"name": "only", "ip": "1.1.1.1", "port": 2302, "players": 5}]]
+    )
+    controller = MagicMock()
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"server_source": source, "launcher_controller": controller}),
+    )
+
+    assert main(["launch", "99"]) == 1
+    assert "rank 99" in capsys.readouterr().err
+    controller.launch_game.assert_not_called()

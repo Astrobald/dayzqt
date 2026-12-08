@@ -16,7 +16,7 @@ _dayzqt_cli_complete() {
     local cur prev words cword
     _init_completion || return
 
-    local commands="cache config favorites launch mods servers services steam completion"
+    local commands="cache completion config doctor favorites launch mods servers services steam"
     local global_flags="--json --verbose --version --help"
 
     if [ "$cword" -eq 1 ]; then
@@ -39,10 +39,13 @@ _dayzqt_cli_complete() {
             COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
             ;;
         connect)
-            COMPREPLY=( $(compgen -W "--add-favorite ${global_flags}" -- "${cur}") )
+            COMPREPLY=( $(compgen -W "--add-favorite -y --yes ${global_flags}" -- "${cur}") )
             ;;
         launch)
-            COMPREPLY=( $(compgen -W "--force-mod-validation --add-favorite ${global_flags}" -- "${cur}") )
+            COMPREPLY=( $(compgen -W "--force-mod-validation --add-favorite -y --yes ${global_flags}" -- "${cur}") )
+            ;;
+        doctor)
+            COMPREPLY=( $(compgen -W "--format ${global_flags}" -- "${cur}") )
             ;;
         mods)
             local subcmds="list info subscribe unsubscribe update clean deps"
@@ -109,7 +112,7 @@ def _zsh_script() -> str:
 
 _dayzqt_cli_complete() {
     local -a commands global_flags
-    commands=(cache config favorites launch mods servers services steam completion)
+    commands=(cache completion config doctor favorites launch mods servers services steam)
     global_flags=(--json --verbose --version --help)
 
     if (( CURRENT == 2 )); then
@@ -127,7 +130,10 @@ _dayzqt_cli_complete() {
             _describe 'option' '(--limit --page --refresh --filter --sort-by --sort-order --columns --map --country --min-players --max-players --search --favorites-only --modded --vanilla --online-only --empty --format --output --no-header --json --verbose --version --help)'
             ;;
         connect|launch)
-            _describe 'option' '(--add-favorite --force-mod-validation --json --verbose --version --help)'
+            _describe 'option' '(--add-favorite --force-mod-validation -y --yes --json --verbose --version --help)'
+            ;;
+        doctor)
+            _describe 'option' '(--format --json --verbose --version --help)'
             ;;
         mods)
             _describe 'subcommand' '(list info subscribe unsubscribe update clean deps)'
@@ -178,7 +184,7 @@ def _fish_script() -> str:
 #   dayzqt-cli completion fish | source
 
 function __dayzqt_cli_complete_commands
-    echo cache config favorites launch mods servers services steam completion
+    echo cache completion config doctor favorites launch mods servers services steam
 end
 
 function __dayzqt_cli_complete_global_flags
@@ -202,7 +208,9 @@ function _dayzqt_cli_complete
         case list
             echo --limit --page --refresh --filter --sort-by --sort-order --columns --map --country --min-players --max-players --search --favorites-only --modded --vanilla --online-only --empty --format --output --no-header --json --verbose --version --help | string match -r "$cur*"
         case connect launch
-            echo --add-favorite --force-mod-validation --json --verbose --version --help | string match -r "$cur*"
+            echo --add-favorite --force-mod-validation -y --yes --json --verbose --version --help | string match -r "$cur*"
+        case doctor
+            echo --format --json --verbose --version --help | string match -r "$cur*"
         case mods
             echo list info subscribe unsubscribe update clean deps | string match -r "$cur*"
         case subscribe unsubscribe deps info

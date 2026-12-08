@@ -370,3 +370,142 @@ def test_global_json_flag(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
         assert data[0]["name"] == "srv"
     finally:
         render.set_json(False)
+
+
+def test_paint_no_color_when_not_tty(capsys: Any) -> None:
+    from core.cli import render
+
+    assert render.paint("text", render.YELLOW) == "text"
+
+
+def test_paint_wraps_when_tty() -> None:
+    from io import StringIO
+
+    from core.cli import render
+
+    tty = StringIO()
+    tty.isatty = lambda: True  # type: ignore[method-assign]
+    assert render.paint("text", render.YELLOW, file=tty) == (
+        f"{render.YELLOW}text{render.RESET}"
+    )
+
+
+def test_paint_disabled_by_no_color_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from io import StringIO
+
+    from core.cli import render
+
+    monkeypatch.setenv("NO_COLOR", "1")
+    tty = StringIO()
+    tty.isatty = lambda: True  # type: ignore[method-assign]
+    assert render.paint("text", render.YELLOW, file=tty) == "text"
+
+
+def test_print_table_ansi_aware_widths(capsys: Any) -> None:
+    from core.cli import render
+
+    render.print_table(
+        [
+            {"key": f"NAME{render.YELLOW}*{render.RESET}", "value": "x"},
+            {"key": "LONGER_KEY", "value": "y"},
+        ],
+        ["key", "value"],
+    )
+    out = capsys.readouterr().out
+    lines = out.strip().splitlines()
+    assert lines[1].startswith("-")
+    assert "LONGER_KEY" in lines[3]
+
+
+def test_servers_list_table_default_columns(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [
+            [
+                {
+                    "name": "srv",
+                    "ip": "1.2.3.4",
+                    "port": 2302,
+                    "players": 5,
+                    "maxPlayers": 20,
+                    "id": "steam_1.2.3.4_2302",
+                }
+            ]
+        ]
+    )
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"server_source": source}),
+    )
+
+    assert main(["servers", "list"]) == 0
+    out = capsys.readouterr().out
+    header = out.splitlines()[1]
+    assert "address" in header
+    assert "maxPlayers" not in header
+    assert "1.2.3.4:2302" in out
+    assert "5/20" in out
+
+
+def test_servers_list_json_keeps_all_columns_by_default(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [[{"name": "srv", "ip": "1.2.3.4", "port": 2302, "players": 5}]]
+    )
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"server_source": source}),
+    )
+
+    assert main(["servers", "list", "--format", "json"]) == 0
+    out = capsys.readouterr().out
+    data = json.loads(out[out.index("[") :])
+    assert set(data[0]) == {
+        "rank",
+        "name",
+        "address",
+        "ip",
+        "port",
+        "players",
+        "maxPlayers",
+        "id",
+    }
+    assert data[0]["players"] == 5
+
+
+def test_servers_connect_by_rank(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    manager = MagicMock()
+    manager.is_favorite.return_value = False
+    manager.add_favorite_server.return_value = True
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [
+            [
+                {"name": "top", "ip": "1.1.1.1", "port": 2302, "players": 50},
+                {"name": "second", "ip": "2.2.2.2", "port": 2302, "players": 10},
+            ]
+        ]
+    )
+    controller = MagicMock()
+    controller.launch_game.return_value = MagicMock(success=True, message="ok")
+    services = {
+        "server_manager_service": manager,
+        "server_source": source,
+        "launcher_controller": controller,
+    }
+    ctx = _ctx(services)
+    ctx.has_service.side_effect = lambda name: name in services
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+    monkeypatch.setattr(servers_mod, "run_async", lambda factory: factory())
+
+    assert main(["servers", "connect", "2", "-y"]) == 0
+    sent = controller.launch_game.call_args[0][0]
+    assert sent["name"] == "second"

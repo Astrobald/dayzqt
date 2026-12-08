@@ -10,7 +10,13 @@ import pytest
 
 import core.cli.main as cli_main
 from core.cli.coerce import coerce_value
-from core.cli.main import build_parser, command_names, looks_like_cli_invocation, main
+from core.cli.main import (
+    _canonical_command,
+    build_parser,
+    command_names,
+    looks_like_cli_invocation,
+    main,
+)
 
 
 def _make_ctx(services: dict[str, Any]) -> MagicMock:
@@ -133,6 +139,136 @@ def test_config_set_warns_on_unknown_key(
 
     assert main(["config", "set", "NOT_A_REAL_KEY", "value"]) == 0
     assert "unknown preference" in capsys.readouterr().err
+
+
+def test_config_list_filter(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    prefs = MagicMock()
+    prefs.get_config.return_value = {
+        "STEAM_PATH": "/home/user/.steam",
+        "STEAM_API_KEY": "abc123",
+        "SERVER_PAGE_SIZE": 50,
+        "SERVER_MAX_PAGES": 10,
+        "USER_LATITUDE": "48.8566",
+    }
+    ctx = _make_ctx({"preferences_controller": prefs})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["config", "list", "--filter", "steam"]) == 0
+    out = capsys.readouterr().out
+    import json
+
+    data = json.loads(out)
+    assert set(data.keys()) == {"STEAM_PATH", "STEAM_API_KEY"}
+
+
+def test_config_list_user_only(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    prefs = MagicMock()
+    prefs.get_config.return_value = {
+        "STEAM_PATH": "/home/user/.steam",
+        "SERVER_PAGE_SIZE": 50,
+    }
+    ctx = _make_ctx({"preferences_controller": prefs})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+    monkeypatch.setattr(
+        "core.cli.commands.config.DefaultConfig.get_all_defaults",
+        lambda: {"STEAM_PATH": "/default/steam", "SERVER_PAGE_SIZE": 25},
+    )
+
+    assert main(["config", "list", "--user-only"]) == 0
+    out = capsys.readouterr().out
+    import json
+
+    data = json.loads(out)
+    assert set(data.keys()) == {"STEAM_PATH", "SERVER_PAGE_SIZE"}
+
+
+def test_config_list_user_only_no_diff(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    prefs = MagicMock()
+    prefs.get_config.return_value = {
+        "STEAM_PATH": "/default/steam",
+        "SERVER_PAGE_SIZE": 25,
+    }
+    ctx = _make_ctx({"preferences_controller": prefs})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+    monkeypatch.setattr(
+        "core.cli.commands.config.DefaultConfig.get_all_defaults",
+        lambda: {"STEAM_PATH": "/default/steam", "SERVER_PAGE_SIZE": 25},
+    )
+
+    assert main(["config", "list", "--user-only"]) == 0
+    out = capsys.readouterr().out
+    import json
+
+    data = json.loads(out)
+    assert data == {}
+
+
+def test_config_list_table_format(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    prefs = MagicMock()
+    prefs.get_config.return_value = {
+        "STEAM_PATH": "/home/user/.steam",
+        "SERVER_PAGE_SIZE": 50,
+    }
+    ctx = _make_ctx({"preferences_controller": prefs})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["config", "list", "--format", "table"]) == 0
+    out = capsys.readouterr().out
+    assert "STEAM_PATH" in out
+    assert "SERVER_PAGE_SIZE" in out
+
+
+def test_config_list_table_truncates_long_values(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    prefs = MagicMock()
+    prefs.get_config.return_value = {
+        "CUSTOM_ENV_VARS": "X" * 200,
+        "SERVER_PAGE_SIZE": 50,
+    }
+    ctx = _make_ctx({"preferences_controller": prefs})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["config", "list", "--format", "table"]) == 0
+    out = capsys.readouterr().out
+    assert "X" * 200 not in out
+    assert "..." in out
+    assert "SERVER_PAGE_SIZE" in out
+
+
+def test_config_list_lines_format(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    prefs = MagicMock()
+    prefs.get_config.return_value = {
+        "SERVER_PAGE_SIZE": 50,
+        "USE_DARK_THEME": True,
+        "STEAM_USERNAME": None,
+        "GAME_PATH": "/games/dayz",
+        "SERVER_BROWSER_SPLITTER_SIZES": [250, 664, 350],
+    }
+    ctx = _make_ctx({"preferences_controller": prefs})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+    monkeypatch.setattr(
+        "core.cli.commands.config.DefaultConfig.get_all_defaults",
+        lambda: {
+            "SERVER_PAGE_SIZE": 25,
+            "USE_DARK_THEME": False,
+            "STEAM_USERNAME": None,
+            "GAME_PATH": "/games/dayz",
+            "SERVER_BROWSER_SPLITTER_SIZES": [250, 664, 350],
+        },
+    )
+
+    assert main(["config", "list", "--format", "lines"]) == 0
+    out = capsys.readouterr().out
+    lines = out.strip().splitlines()
+    assert lines == sorted(lines)
+    assert "GAME_PATH=/games/dayz" in lines
+    assert "SERVER_PAGE_SIZE*=50" in lines
+    assert "USE_DARK_THEME*=true" in lines
+    assert "STEAM_USERNAME=null" in lines
+    assert "SERVER_BROWSER_SPLITTER_SIZES=[250, 664, 350]" in lines
 
 
 def test_servers_list_filter_coerces_values(
@@ -356,6 +492,7 @@ def test_command_names_cover_all_modules() -> None:
         "favorites",
         "cache",
         "completion",
+        "doctor",
         "services",
         "servers",
         "steam",
@@ -372,6 +509,59 @@ def test_looks_like_cli_invocation() -> None:
     assert not looks_like_cli_invocation([])
     assert not looks_like_cli_invocation(["--verbose"])
     assert not looks_like_cli_invocation(["notacommand"])
+
+
+def test_looks_like_cli_invocation_short_aliases() -> None:
+    for short in ("s", "m", "l", "c", "f", "ca", "sv", "st", "d"):
+        assert looks_like_cli_invocation([short])
+
+
+def test_short_alias_resolves_to_canonical() -> None:
+    assert _canonical_command("s") == "servers"
+    assert _canonical_command("m") == "mods"
+    assert _canonical_command("l") == "launch"
+    assert _canonical_command("c") == "config"
+    assert _canonical_command("f") == "favorites"
+    assert _canonical_command("ca") == "cache"
+    assert _canonical_command("sv") == "services"
+    assert _canonical_command("st") == "steam"
+    assert _canonical_command("d") == "doctor"
+    assert _canonical_command("connect") == "launch"
+    assert _canonical_command("servers") == "servers"
+
+
+def test_short_alias_dispatches(monkeypatch: pytest.MonkeyPatch) -> None:
+    from core.cli.commands import servers as servers_mod
+
+    calls: list[str] = []
+
+    def fake_run(ctx: Any, args: Any) -> int:
+        calls.append(args.command)
+        return 0
+
+    monkeypatch.setattr(servers_mod, "run", fake_run)
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
+
+    assert main(["s", "list"]) == 0
+    assert calls == ["servers"]
+
+
+def test_doctor_dispatches(monkeypatch: pytest.MonkeyPatch) -> None:
+    from core.cli.commands import doctor as doctor_mod
+
+    calls: list[str] = []
+
+    def fake_run(ctx: Any, args: Any) -> int:
+        calls.append(args.command)
+        return 0
+
+    monkeypatch.setattr(doctor_mod, "run", fake_run)
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
+
+    assert main(["doctor"]) == 0
+    assert calls == ["doctor"]
+    assert main(["d"]) == 0
+    assert calls == ["doctor", "doctor"]
 
 
 def test_connect_alias_dispatches_to_launch(

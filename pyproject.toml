@@ -71,7 +71,6 @@ dev = [
     "tomli-w",
     "snakeviz",
     "pre-commit",
-    "argcomplete",
 ]
 
 windows = [
@@ -117,7 +116,6 @@ module = [
     "PyQt6.*",
     "qasync.*",
     "vdf.*",
-    "argcomplete",
 ]
 ignore_missing_imports = true
 

@@ -8,13 +8,17 @@ from typing import Any
 
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
+from core.cli.commands.servers import resolve_by_rank
 from core.cli.favorite_prompt import maybe_prompt_add_favorite
 from core.i18n import _
 
 
 def _add_launch_args(parser: Any) -> None:
     """Add the shared arguments of the ``launch``/``connect`` commands."""
-    parser.add_argument("server", help="Server id or ip:port")
+    parser.add_argument(
+        "server",
+        help="Server id, ip:port or rank in 'servers list'",
+    )
     parser.add_argument(
         "--force-mod-validation",
         action="store_true",
@@ -42,6 +46,11 @@ def register(subparsers: Any) -> None:
 
 
 def _resolve_server(ctx: ApplicationContext, ref: str) -> dict[str, Any] | None:
+    if ref.isdigit():
+        source = ctx.get("server_source")
+        if source is not None:
+            return resolve_by_rank(source, int(ref))
+        return None
     controller = ctx.get("launcher_controller")
     resolved: dict[str, Any] | None
     if ":" in ref:
@@ -112,13 +121,22 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     """Execute the ``launch`` command."""
     server_data = _resolve_server(ctx, args.server)
     if server_data is None:
-        print(
-            _(
-                "server not found: {server} "
-                "(use a server id or ip:port — see 'servers list')"
-            ).format(server=args.server),
-            file=sys.stderr,
-        )
+        if args.server.isdigit():
+            print(
+                _(
+                    "no server at rank {rank} "
+                    "(see 'servers list' for the current ranking)"
+                ).format(rank=args.server),
+                file=sys.stderr,
+            )
+        else:
+            print(
+                _(
+                    "server not found: {server} "
+                    "(use a server id, ip:port or rank — see 'servers list')"
+                ).format(server=args.server),
+                file=sys.stderr,
+            )
         return 1
 
     _enrich_server_mods(ctx, server_data)

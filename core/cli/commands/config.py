@@ -9,8 +9,8 @@ from typing import Any, cast, get_type_hints
 
 from core.application_context import ApplicationContext
 from core.cli.coerce import CoerceKind, coerce_value
-from core.cli.render import print_json
-from core.config.default_config import DefaultConfigDict
+from core.cli.render import YELLOW, paint, print_json, print_table
+from core.config.default_config import DefaultConfig, DefaultConfigDict
 from core.i18n import _
 
 _KNOWN_KEYS = frozenset(get_type_hints(DefaultConfigDict))
@@ -21,7 +21,23 @@ def register(subparsers: Any) -> None:
     parser = subparsers.add_parser("config", help="Read or write preferences")
     config_sub = parser.add_subparsers(dest="config_action", required=True)
 
-    config_sub.add_parser("list", help="List all preferences")
+    list_parser = config_sub.add_parser("list", help="List all preferences")
+    list_parser.add_argument(
+        "--filter",
+        default=None,
+        help="Only show keys starting with this prefix (case-insensitive)",
+    )
+    list_parser.add_argument(
+        "--user-only",
+        action="store_true",
+        help="Only show keys that differ from the default values",
+    )
+    list_parser.add_argument(
+        "--format",
+        choices=("json", "table", "lines"),
+        default="json",
+        help="Output format (default: json)",
+    )
 
     get_parser = config_sub.add_parser("get", help="Get a preference value")
     get_parser.add_argument("key")
@@ -45,12 +61,84 @@ def _warn_unknown_key(key: str) -> None:
         print(_("warning: unknown preference '{key}'").format(key=key), file=sys.stderr)
 
 
+_VALUE_MAX_WIDTH = 72
+
+
+def _display_value(value: Any) -> str:
+    """Return a human-readable representation of a config value."""
+    if isinstance(value, str):
+        return value
+    return json.dumps(value, ensure_ascii=False, default=str)
+
+
+def _truncate(text: str, width: int = _VALUE_MAX_WIDTH) -> str:
+    """Truncate ``text`` to ``width`` characters with an ellipsis."""
+    if len(text) <= width:
+        return text
+    return text[: width - 3] + "..."
+
+
+def _is_user_modified(key: str, value: Any, defaults: dict[str, Any]) -> bool:
+    """Return True when ``value`` differs from the default for ``key``."""
+    return key not in defaults or defaults[key] != value
+
+
+def _modified_marker(key: str, value: Any, defaults: dict[str, Any]) -> str:
+    """Return a ``*`` marker (colored on TTY) for user-modified keys."""
+    if not _is_user_modified(key, value, defaults):
+        return ""
+    return paint("*", YELLOW)
+
+
+def _filter_config(
+    config: dict[str, Any],
+    filter_prefix: str | None,
+    user_only: bool,
+) -> dict[str, Any]:
+    """Filter configuration keys by prefix and/or user-modified status."""
+    result: dict[str, Any] = {}
+    defaults: dict[str, Any] = {}
+    if user_only:
+        defaults = DefaultConfig.get_all_defaults()
+
+    for key, value in config.items():
+        if filter_prefix is not None and not key.upper().startswith(
+            filter_prefix.upper()
+        ):
+            continue
+        if user_only:
+            default_value = defaults.get(key)
+            if default_value == value:
+                continue
+        result[key] = value
+    return result
+
+
 def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     """Execute a ``config`` subcommand."""
     prefs = ctx.get("preferences_controller")
+    config = prefs.get_config()
 
     if args.config_action == "list":
-        print_json(prefs.get_config())
+        filtered = _filter_config(config, args.filter, args.user_only)
+        defaults = DefaultConfig.get_all_defaults()
+        if args.format == "table":
+            rows = [
+                {
+                    "key": k + _modified_marker(k, v, defaults),
+                    "value": _truncate(_display_value(v)),
+                }
+                for k, v in sorted(filtered.items())
+            ]
+            print_table(rows, ["key", "value"], no_header=False)
+        elif args.format == "lines":
+            for key, value in sorted(filtered.items()):
+                print(
+                    f"{key}{_modified_marker(key, value, defaults)}"
+                    f"={_display_value(value)}"
+                )
+        else:
+            print_json(filtered)
         return 0
 
     if args.config_action == "get":

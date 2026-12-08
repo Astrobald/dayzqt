@@ -25,16 +25,20 @@ _FILTER_KEYS = (
 )
 
 # Colonnes affichables pour ``servers list``. ``rank`` est ajouté dynamiquement
-# après le tri global ; il ne peut pas être utilisé comme clé de tri.
+# après le tri global ; ``address`` est dérivé (``ip:port``).
 LIST_COLUMNS: tuple[str, ...] = (
     "rank",
     "name",
+    "address",
     "ip",
     "port",
     "players",
     "maxPlayers",
     "id",
 )
+
+# Colonnes affichées par défaut : volontairement réduites pour rester lisibles.
+DEFAULT_COLUMNS: tuple[str, ...] = ("rank", "name", "address", "players")
 
 # Colonnes utilisables comme clé de tri (``rank`` exclu : c'est une position,
 # pas une donnée brute du serveur).
@@ -104,10 +108,12 @@ def register(subparsers: Any) -> None:
     )
     list_parser.add_argument(
         "--columns",
-        default=",".join(LIST_COLUMNS),
+        default=None,
         metavar="COLUMNS",
         help=(
-            "Comma-separated columns to display " f"(default: {','.join(LIST_COLUMNS)})"
+            "Comma-separated columns to display "
+            f"(default table: {','.join(DEFAULT_COLUMNS)}; "
+            f"json/csv: {','.join(LIST_COLUMNS)})"
         ),
     )
     list_parser.add_argument(
@@ -199,7 +205,9 @@ def register(subparsers: Any) -> None:
     connect_parser = servers_sub.add_parser(
         "connect", help="Launch the game on a server (ip:port or id)"
     )
-    connect_parser.add_argument("server", help="Server id or ip:port")
+    connect_parser.add_argument(
+        "server", help="Server id, ip:port or rank in 'servers list'"
+    )
     connect_parser.add_argument(
         "--add-favorite",
         action="store_true",
@@ -211,6 +219,27 @@ def register(subparsers: Any) -> None:
         action="store_true",
         help="Assume yes to prompts (add the server to favorites without asking)",
     )
+
+
+def _table_display_rows(
+    rows: list[dict[str, Any]], columns: list[str]
+) -> list[dict[str, Any]]:
+    """Return row copies formatted for table display.
+
+    When ``players`` is displayed, it is rendered as ``current/max``
+    (e.g. ``170/170``). JSON and CSV keep the raw numeric values.
+    """
+    if "players" not in columns:
+        return rows
+    display_rows = []
+    for row in rows:
+        display = dict(row)
+        players = display.get("players")
+        max_players = display.get("maxPlayers")
+        if players is not None and max_players is not None:
+            display["players"] = f"{players}/{max_players}"
+        display_rows.append(display)
+    return display_rows
 
 
 def _to_dict(server: Any) -> dict[str, Any]:
@@ -413,9 +442,16 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         if explicit_filters:
             filters.update(explicit_filters)
 
-        # Valider les colonnes demandées avant toute récupération.
+        # Valider les colonnes demandées avant toute récupération. Les
+        # formats machine (json/csv) gardent toutes les colonnes par défaut
+        # pour ne rien perdre pour les scripts.
+        default_columns = (
+            ",".join(DEFAULT_COLUMNS)
+            if args.format == "table"
+            else ",".join(LIST_COLUMNS)
+        )
         try:
-            columns = _parse_columns(args.columns)
+            columns = _parse_columns(args.columns or default_columns)
         except ValueError as exc:
             print(str(exc), file=sys.stderr)
             return 1
@@ -446,6 +482,8 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         rows = _sort_rows(rows, criteria)
         for idx, row in enumerate(rows, 1):
             row["rank"] = idx
+            ip, port = row.get("ip"), row.get("port")
+            row["address"] = f"{ip}:{port}" if ip and port else ""
 
         total = len(rows)
         total_pages = max(1, math.ceil(total / args.limit)) if args.limit > 0 else 1
@@ -487,7 +525,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
                         )
                     else:
                         print_table(
-                            shown,
+                            _table_display_rows(shown, columns),
                             columns,
                             no_header=args.no_header,
                             file=output_stream,
@@ -500,7 +538,11 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             elif args.format == "csv":
                 print_csv(shown, columns, header=not args.no_header)
             else:
-                print_table(shown, columns, no_header=args.no_header)
+                print_table(
+                    _table_display_rows(shown, columns),
+                    columns,
+                    no_header=args.no_header,
+                )
         return 0
 
     if args.servers_action == "info":
@@ -572,6 +614,24 @@ def _run_stats(ctx: ApplicationContext, source: IServerSource, refresh: bool) ->
     return 0
 
 
+def resolve_by_rank(source: IServerSource, rank: int) -> dict[str, Any] | None:
+    """Return the server at ``rank`` (1-based) in the default sorted list.
+
+    Uses the same ordering as ``servers list`` with no filters (players
+    descending), so the rank matches the ``rank`` column shown there.
+    """
+    if rank < 1:
+        return None
+    rows: list[dict[str, Any]] = []
+    for page in source.get_servers_paginated():
+        for server in page:
+            rows.append(_to_dict(server))
+    rows = _sort_rows(rows, [("players", True)])
+    if rank > len(rows):
+        return None
+    return rows[rank - 1]
+
+
 def _run_connect(
     ctx: ApplicationContext,
     source: IServerSource,
@@ -579,9 +639,11 @@ def _run_connect(
     add_favorite: bool = False,
     yes: bool = False,
 ) -> int:
-    """Launch the game on a server identified by id or ip:port."""
+    """Launch the game on a server identified by id, ip:port or rank."""
     server = None
-    if ":" in server_ref:
+    if server_ref.isdigit():
+        server = resolve_by_rank(source, int(server_ref))
+    if server is None and ":" in server_ref:
         try:
             ip, port_str = server_ref.rsplit(":", 1)
             server = source.get_server_by_ip_port(ip, int(port_str))

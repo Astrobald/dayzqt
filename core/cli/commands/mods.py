@@ -9,38 +9,9 @@ from typing import Any
 
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
+from core.cli.progress import mod_progress_callback
 from core.cli.render import print_json
 from core.i18n import _
-from core.types.mod_progress import ModProgress
-
-
-def _human_size(num: float) -> str:
-    """Format a byte count as a human-readable size."""
-    for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
-        if abs(num) < 1024.0:
-            return f"{num:.1f} {unit}"
-        num /= 1024.0
-    return f"{num:.1f} PiB"
-
-
-def _mod_progress() -> Callable[[ModProgress], None]:
-    """Return a callback rendering per-mod download progress on one line."""
-
-    def _on_progress(progress: ModProgress) -> None:
-        parts = [progress.mod_id]
-        if progress.percent >= 0:
-            parts.append(f"{progress.percent}%")
-        if progress.downloaded and progress.total:
-            parts.append(
-                f"{_human_size(progress.downloaded)}/{_human_size(progress.total)}"
-            )
-        text = progress.display_text or progress.status
-        if text:
-            parts.append(text)
-        sys.stdout.write("\r" + " ".join(parts))
-        sys.stdout.flush()
-
-    return _on_progress
 
 
 def _batch_progress() -> Callable[[int, int, str], None]:
@@ -102,7 +73,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     if args.mods_action == "subscribe":
         ok = run_async(
             lambda: facade.subscribe_to_mod(
-                args.mod_id, progress_callback=_mod_progress()
+                args.mod_id, progress_callback=mod_progress_callback()
             )
         )
         print()
@@ -127,7 +98,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
 
     if args.mods_action == "update":
         updated, failed = run_async(
-            lambda: facade.update_all_required_mods(progress_callback=_mod_progress())
+            lambda: facade.update_all_required_mods(
+                progress_callback=mod_progress_callback()
+            )
         )
         print()
         print(

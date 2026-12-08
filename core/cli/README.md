@@ -15,7 +15,9 @@ dayzqt-cli <command> [args]
 ```
 
 Global flags (`--json`, `-v/--verbose`, `--version`) must be placed **before**
-the subcommand:
+the subcommand. Short aliases are also accepted for the main commands:
+`s`→servers, `m`→mods, `l`→launch, `c`→config, `f`→favorites, `ca`→cache,
+`sv`→services, `st`→steam, `d`→doctor.
 
 ```bash
 dayzqt --frontend cli --json servers list --limit 5   # correct
@@ -48,8 +50,10 @@ dayzqt servers list --map Chernarus --country DE --min-players 10 \
     --search " militia " --favorites-only
 
 # Sort, pick columns, paginate
+# Table defaults to rank,name,address,players (players shown as cur/max);
+# json/csv default to all columns. `address` is derived as ip:port.
 dayzqt servers list --sort-by players --sort-order desc \
-    --sort-by name --columns rank,name,players --page 2
+    --sort-by name --columns rank,name,address,players --page 2
 
 # Machine-readable output: table | json | csv
 dayzqt servers list --format json --output servers.json
@@ -64,8 +68,10 @@ dayzqt servers info "server-id-or-key-or-ip:port"
 # Live A2S query against a server address
 dayzqt servers a2s 1.2.3.4 2302
 
-# Launch the game on a server (same as `dayzqt launch`)
+# Launch the game on a server (same as `dayzqt launch`);
+# a plain number is the rank shown in `servers list`
 dayzqt servers connect "server-id-or-ip:port"
+dayzqt servers connect 25
 ```
 
 `--filter` accepts `KEY=VALUE` pairs (repeatable). Values are coerced
@@ -102,7 +108,7 @@ dayzqt mods list
 dayzqt mods info 1564026768
 
 # Subscribe / unsubscribe on the Steam Workshop
-dayzqt mods subscribe 1564026768   # live progress: id, %, bytes, phase
+dayzqt mods subscribe 1564026768   # live progress bar per mod
 dayzqt mods unsubscribe 1564026768 2116157322
 
 # Update all required mods, remove unused ones, inspect dependencies
@@ -128,9 +134,10 @@ dayzqt steam launch-options set "-nosplash -world=dayz.chernarusplus"
 ## Launch
 
 ```bash
-# Launch the game on a server (by id or ip:port)
+# Launch the game on a server (by id, ip:port or rank in `servers list`)
 dayzqt launch "server-id-or-key"
 dayzqt launch 1.2.3.4:2302 --force-mod-validation
+dayzqt launch 25   # the server ranked #25 in `servers list`
 
 # `connect` is an alias for `launch`
 dayzqt connect 1.2.3.4:2302
@@ -157,6 +164,11 @@ Preferences are stored as `UPPER_CASE` keys.
 
 ```bash
 dayzqt config list                      # all preferences (JSON)
+dayzqt config list --format lines       # KEY=value, one per line
+dayzqt config list --format table       # aligned columns, values truncated
+dayzqt config list --filter steam       # keys starting with "steam"
+dayzqt config list --user-only          # only keys differing from defaults
+# In table/lines formats, keys differing from the defaults are marked with "*"
 dayzqt config get SERVER_PAGE_SIZE      # one value
 dayzqt config set SERVER_PAGE_SIZE 100  # auto-typed: stored as int 100
 dayzqt config set AUTO_CONNECT_WHEN_READY true --type bool
@@ -178,6 +190,20 @@ dayzqt cache clear
 # Invalidate only specific cache domains (repeatable)
 dayzqt cache clear --domain mods --domain mod_cache
 ```
+
+## Doctor
+
+```bash
+# Environment diagnostic: Steam, DayZ install, API key, caches (table)
+dayzqt doctor
+
+# Machine-readable report
+dayzqt doctor --format json
+```
+
+Each check prints a status symbol (`ok` / `error` / `skipped`) and a
+message. Checks that cannot run (e.g. DayZ path unknown) are marked as
+skipped rather than failed.
 
 ## Services
 
@@ -205,8 +231,10 @@ dayzqt-cli completion fish | source    # add to ~/.config/fish/config.fish
 ```
 
 Once activated, press <TAB> to complete subcommands (`servers`, `mods`,
-`launch`, `config`, `favorites`, `steam`, `cache`, `services`, `completion`)
-and their options (`--limit`, `--format`, `--filter`, `--add-favorite`, etc.).
+`launch`, `config`, `favorites`, `steam`, `cache`, `services`, `doctor`,
+`completion`) and their options (`--limit`, `--format`, `--filter`,
+`--add-favorite`, etc.). Completion is static: it suggests commands and
+flags, not dynamic values (server ids, mod ids, config keys).
 Works for both `dayzqt` and `dayzqt-cli`.
 
 ## Signals

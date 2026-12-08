@@ -9,11 +9,6 @@ from collections.abc import Callable, Sequence
 from types import ModuleType
 from typing import cast
 
-try:
-    import argcomplete
-except ImportError:  # pragma: no cover - optional dependency
-    argcomplete = None  # type: ignore[assignment]
-
 from core.application_context import ApplicationContext
 from core.async_runtime import async_runtime
 from core.cli import render
@@ -21,6 +16,7 @@ from core.cli.commands import (
     cache,
     completion,
     config,
+    doctor,
     favorites,
     launch,
     mods,
@@ -34,6 +30,7 @@ _COMMAND_MODULES: list[ModuleType] = [
     config,
     favorites,
     cache,
+    doctor,
     services,
     servers,
     steam,
@@ -45,10 +42,23 @@ _COMMAND_MODULES: list[ModuleType] = [
 # Top-level command aliases resolved before dispatch.
 _COMMAND_ALIASES: dict[str, str] = {"connect": "launch"}
 
+# Short single-character or short aliases for common commands.
+_COMMAND_SHORT_ALIASES: dict[str, str] = {
+    "s": "servers",
+    "m": "mods",
+    "l": "launch",
+    "c": "config",
+    "f": "favorites",
+    "ca": "cache",
+    "sv": "services",
+    "st": "steam",
+    "d": "doctor",
+}
+
 
 def _canonical_command(name: str) -> str:
     """Resolve a command or alias to its canonical command name."""
-    return _COMMAND_ALIASES.get(name, name)
+    return _COMMAND_ALIASES.get(name) or _COMMAND_SHORT_ALIASES.get(name, name)
 
 
 def _version() -> str:
@@ -73,9 +83,10 @@ def looks_like_cli_invocation(argv: Sequence[str]) -> bool:
     Flags are skipped; only the first positional argument is inspected.
     """
     positionals = [arg for arg in argv if not arg.startswith("-")]
-    return bool(positionals) and (
-        positionals[0] in command_names() or positionals[0] in _COMMAND_ALIASES
+    all_names = (
+        set(command_names()) | set(_COMMAND_ALIASES) | set(_COMMAND_SHORT_ALIASES)
     )
+    return bool(positionals) and positionals[0] in all_names
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -105,8 +116,6 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     for module in _COMMAND_MODULES:
         module.register(subparsers)
-    if argcomplete is not None:  # pragma: no cover - optional dependency
-        argcomplete.autocomplete(parser)
     return parser
 
 
@@ -150,6 +159,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     """
     parser = build_parser()
+    if argv is None:
+        argv = sys.argv[1:]
+    argv = list(argv)
+    # Resolve short aliases (e.g. "s" -> "servers") before argparse parses,
+    # since argparse validates subcommand choices against registered names.
+    for index, arg in enumerate(argv):
+        if not arg.startswith("-"):
+            if arg in _COMMAND_SHORT_ALIASES:
+                argv[index] = _COMMAND_SHORT_ALIASES[arg]
+            break
     args = parser.parse_args(argv)
 
     logging.basicConfig(
