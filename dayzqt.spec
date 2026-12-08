@@ -56,7 +56,8 @@ not packaged in Fedora repositories.
 python3 -m pip install --target=%{buildroot}%{python3_sitelib} \
     --no-deps --no-compile --no-warn-script-location "qasync==0.28.0"
 
-# The setuptools entry point already provides /usr/bin/dayzqt.
+# The setuptools entry points already provide /usr/bin/dayzqt and
+# /usr/bin/dayzqt-cli.
 # Desktop entry
 mkdir -p %{buildroot}%{_datadir}/applications
 cat > %{buildroot}%{_datadir}/applications/dayzqt.desktop <<'EOF'
@@ -86,6 +87,7 @@ fi
 %{python3_sitelib}/__pycache__/
 %{python3_sitelib}/dayzqt-*.dist-info/
 %{_bindir}/dayzqt
+%{_bindir}/dayzqt-cli
 %{_datadir}/applications/dayzqt.desktop
 %{_datadir}/icons/hicolor/
 
