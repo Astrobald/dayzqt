@@ -39,8 +39,8 @@ class ShutdownService(IShutdownService):
             ctx: Application context for resolving services.
             signal_manager: Signal manager for background worker cleanup.
             thread_pool: Thread pool to shut down (``clear`` /
-                ``waitForDone`` / ``activeThreadCount``); defaults to
-                ``QThreadPool.globalInstance()`` when omitted.
+                ``waitForDone`` or ``shutdown``); optional,
+                defaults to None which means no thread pool shutdown.
 
         """
         self._ctx = ctx
@@ -98,27 +98,39 @@ class ShutdownService(IShutdownService):
         logger.info("Requested graceful shutdown of all background workers")
 
     def _shutdown_thread_pool(self) -> None:
-        """Shutdown thread pool with timeout."""
+        """Shutdown thread pool with timeout.
+
+        Uses the injected thread_pool if available, otherwise falls back to
+        concurrent.futures for thread pool management without requiring PyQt6.
+        """
         try:
             thread_pool = self._thread_pool
             if thread_pool is None:
-                from PyQt6.QtCore import QThreadPool
-
-                thread_pool = QThreadPool.globalInstance()
-            if thread_pool is not None:
+                # No thread pool configured - use AsyncRuntime or just log
+                # In CLI mode, threads are typically daemon and die with the process
                 logger.info(
-                    f"Shutting down thread pool with {thread_pool.activeThreadCount()} active threads"
+                    "No thread pool configured, proceeding with application shutdown"
                 )
+                return
 
-                # Cancel all pending tasks
-                thread_pool.clear()
+            active_count = getattr(thread_pool, "activeThreadCount", None)
+            active = active_count() if callable(active_count) else "unknown"
+            logger.info(f"Shutting down thread pool with {active} active threads")
 
-                # Wait for active threads to finish (with timeout)
-                thread_pool.waitForDone(3000)  # Wait up to 3 seconds
+            # Cancel all pending tasks (QThreadPool only)
+            clear = getattr(thread_pool, "clear", None)
+            if callable(clear):
+                clear()
 
-                logger.info("Thread pool shutdown completed")
-            else:
-                logger.warning("Thread pool is None, skipping shutdown")
+            # Wait for active work to finish (with timeout): QThreadPool uses
+            # waitForDone(ms), ThreadPoolExecutor uses shutdown(wait=True)
+            wait_for_done = getattr(thread_pool, "waitForDone", None)
+            shutdown = getattr(thread_pool, "shutdown", None)
+            if callable(wait_for_done):
+                wait_for_done(3000)
+            elif callable(shutdown):
+                shutdown(wait=True)
+            logger.info("Thread pool shutdown completed")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error during thread pool shutdown: {e}")
 

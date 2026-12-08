@@ -36,22 +36,19 @@ class TestShutdownService:
         assert not shutdown_service_no_context.is_shutdown_complete
 
     @patch("core.utils.signal_manager.SignalManager")
-    @patch("PyQt6.QtCore.QThreadPool")
     @patch("core.services.shutdown_service.GeolocationService")
     def test_shutdown_application_complete_flow(
         self,
         mock_geo_service: MagicMock,
-        mock_thread_pool: MagicMock,
         mock_signal_manager: MagicMock,
         shutdown_service: ShutdownService,
     ) -> None:
         """Test complete shutdown application flow."""
-        # Mock dependencies
-        mock_global_instance = MagicMock()
-        mock_thread_pool.globalInstance.return_value = mock_global_instance
-        mock_global_instance.activeThreadCount.return_value = 5
-        mock_global_instance.clear = MagicMock()
-        mock_global_instance.waitForDone = MagicMock()
+        # Mock thread pool injected into service (QThreadPool-like)
+        mock_thread_pool = MagicMock()
+        mock_thread_pool.activeThreadCount.return_value = 5
+        mock_thread_pool.clear = MagicMock()
+        mock_thread_pool.waitForDone = MagicMock()
 
         mock_signal_manager_instance = MagicMock()
         mock_signal_manager.return_value = mock_signal_manager_instance
@@ -59,8 +56,7 @@ class TestShutdownService:
         mock_geo_instance = MagicMock()
         mock_geo_service.get_instance.return_value = mock_geo_instance
 
-        # Mock application context responses: the geolocation service is
-        # resolved from the context, other services get a generic mock.
+        # Mock application context responses
         if shutdown_service._ctx is not None:
             shutdown_service._ctx.get_initialized.side_effect = (  # type: ignore[attr-defined]
                 lambda name: (
@@ -68,16 +64,24 @@ class TestShutdownService:
                 )
             )
 
+        # Create service with injected thread pool
+        svc_with_pool = ShutdownService(
+            shutdown_service._ctx,
+            signal_manager=mock_signal_manager_instance,
+            thread_pool=mock_thread_pool,
+        )
+
         # Execute shutdown
-        shutdown_service.shutdown_application()
+        svc_with_pool.shutdown_application()
 
         # Verify shutdown completed
-        assert shutdown_service.is_shutdown_complete
+        assert svc_with_pool.is_shutdown_complete
 
         # Verify cleanup steps
         mock_signal_manager_instance.request_shutdown.assert_called_once()
-        mock_global_instance.clear.assert_called_once()
-        mock_global_instance.waitForDone.assert_called_once_with(3000)
+        mock_thread_pool.clear.assert_called_once()
+        mock_thread_pool.waitForDone.assert_called_once_with(3000)
+        mock_thread_pool.shutdown.assert_not_called()
         mock_signal_manager_instance.cleanup.assert_called_once()
         mock_geo_instance.clear_cache.assert_called_once()
 
@@ -199,23 +203,36 @@ class TestShutdownService:
         # Verify shutdown was requested
         mock_signal_manager_instance.request_shutdown.assert_called_once()
 
-    @patch("PyQt6.QtCore.QThreadPool")
-    def test_shutdown_thread_pool(
-        self, mock_thread_pool: MagicMock, shutdown_service: ShutdownService
-    ) -> None:
-        """Test thread pool shutdown."""
-        mock_global_instance = MagicMock()
-        mock_global_instance.activeThreadCount.return_value = 3
-        mock_global_instance.clear = MagicMock()
-        mock_global_instance.waitForDone = MagicMock()
-        mock_thread_pool.globalInstance.return_value = mock_global_instance
+    def test_shutdown_thread_pool(self, shutdown_service: ShutdownService) -> None:
+        """Test thread pool shutdown with an injected QThreadPool-like pool."""
+        mock_thread_pool = MagicMock()
+        mock_thread_pool.activeThreadCount.return_value = 3
+        mock_thread_pool.clear = MagicMock()
+        mock_thread_pool.waitForDone = MagicMock()
 
-        # Execute thread pool shutdown
-        shutdown_service._shutdown_thread_pool()
+        # Execute thread pool shutdown with injected pool
+        svc = ShutdownService(None, thread_pool=mock_thread_pool)
+        svc._shutdown_thread_pool()
 
         # Verify shutdown steps
-        mock_global_instance.clear.assert_called_once()
-        mock_global_instance.waitForDone.assert_called_once_with(3000)
+        mock_thread_pool.clear.assert_called_once()
+        mock_thread_pool.waitForDone.assert_called_once_with(3000)
+        mock_thread_pool.shutdown.assert_not_called()
+
+    def test_shutdown_thread_pool_executor(
+        self, shutdown_service: ShutdownService
+    ) -> None:
+        """Test thread pool shutdown with a ThreadPoolExecutor-like pool."""
+        mock_thread_pool = MagicMock()
+        mock_thread_pool.activeThreadCount.return_value = 3
+        del mock_thread_pool.clear
+        del mock_thread_pool.waitForDone
+        mock_thread_pool.shutdown = MagicMock()
+
+        svc = ShutdownService(None, thread_pool=mock_thread_pool)
+        svc._shutdown_thread_pool()
+
+        mock_thread_pool.shutdown.assert_called_once_with(wait=True)
 
     @patch("PyQt6.QtCore.QThreadPool")
     def test_shutdown_thread_pool_none(

@@ -7,10 +7,11 @@ Catches otherwise-silent exceptions from three sources:
 
 Strategy:
     * Always log via :func:`safe_error_log` so paths/keys are sanitized.
-    * If a Qt ``QApplication`` is alive and we're on the main thread, surface a
-      modal ``QMessageBox`` so the user sees something instead of a frozen UI
-      with no feedback. The dialog is non-blocking (we ``.show()`` it and let
-      the event loop process it) so the hook itself never raises.
+    * If a dialog shower is registered (see
+      :func:`set_user_dialog_shower`, wired by the GUI frontend) and we're on
+      the main thread, surface a modal error dialog so the user sees
+      something instead of a frozen UI with no feedback. The handler itself
+      never raises.
     * Always call the previous hook (so pytest, coverage, etc. still see it).
 
 Public surface:
@@ -46,6 +47,7 @@ __all__ = [
     "handle_exception",
     "install_global_excepthooks",
     "is_main_thread",
+    "set_user_dialog_shower",
     "show_user_dialog",
     "sys_excepthook",
     "threading_excepthook",
@@ -53,11 +55,6 @@ __all__ = [
 ]
 
 logger = logging.getLogger("DayZQt.global_excepthook")
-
-# Fallback references for parentless error dialogs: without a parent or a
-# kept reference the wrapper is garbage-collected right after show() and the
-# user never sees the message.
-_orphan_dialogs: list[Any] = []
 
 
 def format_traceback(
@@ -79,10 +76,19 @@ def is_main_thread() -> bool:
     return threading.current_thread() is threading.main_thread()
 
 
-def _drop_orphan_dialog(box: Any) -> None:
-    """Release the fallback reference of a closed error dialog."""
-    with contextlib.suppress(ValueError):
-        _orphan_dialogs.remove(box)
+DialogShower = Callable[[str, str, str], None]
+
+_user_dialog_shower: DialogShower | None = None
+
+
+def set_user_dialog_shower(fn: DialogShower | None) -> None:
+    """Register (or clear) the callback used to display error dialogs.
+
+    Frontends with a UI (e.g. the Qt GUI) install a shower that shows a
+    message box; headless modes leave it unset and errors are only logged.
+    """
+    global _user_dialog_shower
+    _user_dialog_shower = fn
 
 
 def show_user_dialog(
@@ -90,50 +96,23 @@ def show_user_dialog(
     message: str,
     details: str,
 ) -> None:
-    """Surface a non-blocking ``QMessageBox`` so the user is informed.
+    """Display an error message to the user.
 
-    Uses ``QMessageBox.show()`` instead of ``exec()`` because we are inside an
-    exception hook and must never raise. If Qt is not importable / not yet
-    initialized, the message is just logged.
+    Delegates to the registered dialog shower when one is set; otherwise
+    logs the message at ERROR level (CLI/headless mode).
+
+    Args:
+        title: The title of the error message.
+        message: The main error message.
+        details: Detailed information (traceback, etc.).
     """
-    try:
-        from PyQt6.QtCore import QCoreApplication, Qt
-        from PyQt6.QtWidgets import QApplication, QMessageBox
-    except ImportError:  # pragma: no cover — headless test env
-        logger.error("[%s] %s\n%s", title, message, details)
-        return
-
-    if QCoreApplication.instance() is None:  # pragma: no cover
-        logger.error("[%s] %s\n%s", title, message, details)
-        return
-
-    if not isinstance(QCoreApplication.instance(), QApplication):
-        logger.error("[%s] %s\n%s", title, message, details)
-        return
-
-    box = QMessageBox()
-    box.setIcon(QMessageBox.Icon.Critical)
-    box.setWindowTitle(title)
-    box.setText(message)
-    box.setDetailedText(details)
-    box.setStandardButtons(QMessageBox.StandardButton.Ok)
-    box.setWindowModality(Qt.WindowModality.NonModal)
-
-    # Keep the dialog alive: a parentless top-level widget is owned by
-    # Python and would be destroyed as soon as this function returns.
-    parent = QApplication.activeWindow()
-    if parent is not None:
-        box.setParent(parent)
-    else:
-        _orphan_dialogs.append(box)
-        box.finished.connect(lambda *_args: _drop_orphan_dialog(box))
-
-    try:
-        box.show()
-    except (
-        Exception
-    ):  # pylint: disable=broad-exception-caught  # Must never raise from the global exception hook
-        logger.error("[%s] %s\n%s", title, message, details)
+    if _user_dialog_shower is not None:
+        try:
+            _user_dialog_shower(title, message, details)
+            return
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            logger.error("Dialog shower failed, falling back to log: %s", e)
+    logger.error("[%s] %s\n%s", title, message, details)
 
 
 def handle_exception(

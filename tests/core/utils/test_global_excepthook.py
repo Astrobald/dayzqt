@@ -18,6 +18,7 @@ from core.utils.global_excepthook import (
     handle_exception,
     install_global_excepthooks,
     is_main_thread,
+    set_user_dialog_shower,
     show_user_dialog,
     sys_excepthook,
     threading_excepthook,
@@ -40,7 +41,13 @@ def reset_hook_state() -> Any:
     HookState.prev_loop_handler = None
     HookState.prev_loop = None
     HookState.installed = False
+
+    import core.utils.global_excepthook as ghmod
+
+    prev_shower = ghmod._user_dialog_shower
+    ghmod._user_dialog_shower = None
     yield
+    ghmod._user_dialog_shower = prev_shower
     HookState.prev_sys_hook = prev["prev_sys_hook"]  # type: ignore[assignment]
     HookState.prev_thread_hook = prev["prev_thread_hook"]  # type: ignore[assignment]
     HookState.prev_loop_handler = prev["prev_loop_handler"]  # type: ignore[assignment]
@@ -112,51 +119,44 @@ class TestShowUserDialog:
         """Test showing dialog when QApplication is available."""
         show_user_dialog("Error Title", "Error Message", "details")
 
-    def test_show_dialog_logs_when_not_qapp(self) -> None:
-        """Test that dialog logs when QCoreApplication is not QApplication."""
-        from PyQt6.QtCore import QCoreApplication
-        from PyQt6.QtWidgets import QApplication
+    def test_show_dialog_uses_registered_shower(self) -> None:
+        """Test that a registered dialog shower receives the dialog args."""
+        calls: list[tuple[str, str, str]] = []
 
-        real_instance: QCoreApplication | None = QCoreApplication.instance()
+        def shower(title: str, message: str, details: str) -> None:
+            calls.append((title, message, details))
 
-        # Replace with a non-QApplication object
-        fake_instance = mock.MagicMock(spec=QCoreApplication)
+        set_user_dialog_shower(shower)
+        show_user_dialog("Error Title", "Error Message", "details")
 
-        with (
-            mock.patch.object(QCoreApplication, "instance", return_value=fake_instance),
-            mock.patch.object(
-                type(real_instance) if real_instance else QApplication,
-                "__instance__",
-                create=True,
-            ),
-        ):
-            import core.utils.global_excepthook as ghmod
+        assert calls == [("Error Title", "Error Message", "details")]
 
-            with (
-                mock.patch.object(ghmod, "logger") as mock_logger,
-                mock.patch("PyQt6.QtWidgets.QMessageBox") as mock_msgbox,
-            ):
-                show_user_dialog("Title", "Message", "Details")
-                mock_msgbox.assert_not_called()
-
-            mock_logger.error.assert_called_once()
-
-    def test_show_dialog_logs_when_no_qt(self) -> None:
-        """Test that dialog falls back to logging when Qt is missing."""
+    def test_show_dialog_falls_back_to_log_when_shower_fails(self) -> None:
+        """Test that a failing shower falls back to logging."""
         import core.utils.global_excepthook as ghmod
 
-        with mock.patch.dict(
-            sys.modules,
-            {
-                "PyQt6": None,
-                "PyQt6.QtCore": None,
-                "PyQt6.QtWidgets": None,
-            },
-        ):
-            with mock.patch.object(ghmod, "logger") as mock_logger:
-                show_user_dialog("Title", "Message", "Details")
+        def broken_shower(title: str, message: str, details: str) -> None:
+            raise RuntimeError("dialog backend broken")
 
-            mock_logger.error.assert_called_once()
+        set_user_dialog_shower(broken_shower)
+        with mock.patch.object(ghmod, "logger") as mock_logger:
+            show_user_dialog("Title", "Message", "Details")
+
+        logged = " ".join(str(call) for call in mock_logger.error.call_args_list)
+        assert "Title" in logged
+        assert "Message" in logged
+
+    def test_set_user_dialog_shower_none_restores_log_only(self) -> None:
+        """Test that clearing the shower restores log-only behavior."""
+        import core.utils.global_excepthook as ghmod
+
+        set_user_dialog_shower(lambda *_args: None)
+        set_user_dialog_shower(None)
+
+        with mock.patch.object(ghmod, "logger") as mock_logger:
+            show_user_dialog("Title", "Message", "Details")
+
+        mock_logger.error.assert_called_once()
 
 
 class TestHandleException:

@@ -1,6 +1,7 @@
 """Qt-based GUI implementation for DayZQt."""
 
 import asyncio
+import contextlib
 import logging
 import os
 import subprocess
@@ -18,6 +19,43 @@ from gui.colored_logging import (
 from gui.common.log_buffer import LogBuffer
 from gui.composition_root import create_application_context
 from gui.theme.colors import current_palette
+
+_error_dialogs: list[Any] = []
+
+
+def _drop_error_dialog(box: Any) -> None:
+    """Release the fallback reference of a closed error dialog."""
+    with contextlib.suppress(ValueError):
+        _error_dialogs.remove(box)
+
+
+def _show_error_dialog(title: str, message: str, details: str) -> None:
+    """Surface a non-blocking QMessageBox for unhandled exceptions.
+
+    Uses ``QMessageBox.show()`` instead of ``exec()`` because we are inside
+    an exception hook and must never raise.
+    """
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtWidgets import QApplication, QMessageBox
+
+    box = QMessageBox()
+    box.setIcon(QMessageBox.Icon.Critical)
+    box.setWindowTitle(title)
+    box.setText(message)
+    box.setDetailedText(details)
+    box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    box.setWindowModality(Qt.WindowModality.NonModal)
+
+    # Keep the dialog alive: a parentless top-level widget is owned by
+    # Python and would be destroyed as soon as this function returns.
+    parent = QApplication.activeWindow()
+    if parent is not None:
+        box.setParent(parent)
+    else:
+        _error_dialogs.append(box)
+        box.finished.connect(lambda *_args: _drop_error_dialog(box))
+
+    box.show()
 
 
 def detect_and_configure_display_server(
@@ -389,9 +427,13 @@ def main_qt(
     # Re-install global exception hooks now that an event loop exists, so the
     # asyncio handler is wired up to this loop. (Earlier install in main.py
     # skipped it because no loop was running yet.)
-    from core.utils.global_excepthook import install_global_excepthooks
+    from core.utils.global_excepthook import (
+        install_global_excepthooks,
+        set_user_dialog_shower,
+    )
 
     install_global_excepthooks()
+    set_user_dialog_shower(_show_error_dialog)
 
     # Initialize font manager now that QApplication exists
     from .common import initialize_font_manager

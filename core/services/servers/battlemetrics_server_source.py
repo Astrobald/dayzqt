@@ -15,6 +15,7 @@ Note:
 
 import contextlib
 import json
+import threading
 from collections.abc import AsyncIterator, Callable, Iterator, Sequence
 from concurrent.futures import Future
 from typing import Any, ClassVar
@@ -43,15 +44,12 @@ from core.utils.safe_logging import get_safe_logger
 
 
 def _is_gui_thread() -> bool:
-    """Return True when called on the Qt GUI thread."""
-    try:
-        from PyQt6.QtCore import QCoreApplication, QThread
-        from PyQt6.QtWidgets import QApplication
+    """Return True when called on the GUI thread.
 
-        app: QCoreApplication | None = QApplication.instance()
-        return app is not None and QThread.currentThread() == app.thread()
-    except (ImportError, AttributeError, RuntimeError):
-        return False
+    The GUI runs on the main thread, so this checks whether the current
+    thread is the main thread. No Qt dependency required.
+    """
+    return threading.current_thread() is threading.main_thread()
 
 
 class BattleMetricsServerSource(BaseServerSource, IServerSource):
@@ -118,8 +116,8 @@ class BattleMetricsServerSource(BaseServerSource, IServerSource):
             cache_service: Cache service for server data.
             preferences_controller: Preferences controller.
             gui_thread_probe: Optional callable reporting whether the
-                current thread is the Qt GUI thread; defaults to the
-                Qt-based ``_is_gui_thread``.
+                current thread is the GUI (main) thread; defaults to
+                :func:`_is_gui_thread`.
 
         """
         servers_cache = (
