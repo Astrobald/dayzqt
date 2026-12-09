@@ -175,6 +175,20 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
             logger.warning(f"Error cleaning up WorkerSignals: {e}")
 
+        # Detach favorite-change subscriptions so deliveries stop here
+        # instead of relying on receiver pruning alone.
+        for signal_name, slot in (
+            ("favorite_added", self._on_favorite_added),
+            ("favorite_removed", self._on_favorite_removed),
+        ):
+            signal = getattr(self.server_manager_service, signal_name, None)
+            disconnect = getattr(signal, "disconnect", None)
+            if callable(disconnect):
+                try:
+                    disconnect(slot)
+                except (AttributeError, RuntimeError, TypeError) as e:
+                    logger.warning(f"Error disconnecting {signal_name}: {e}")
+
     def load_servers_from_cache(self, limit: int | None = None) -> None:
         """Load servers from cache for initial display with optional limit for lazy loading."""
         self._server_loader.load_from_cache(limit=limit)

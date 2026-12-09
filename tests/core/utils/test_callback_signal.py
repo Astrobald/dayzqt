@@ -154,3 +154,49 @@ class TestMarshal:
         cb.assert_not_called()  # not delivered until marshal runs it
         scheduled[0]()
         cb.assert_called_once_with("x")
+
+
+class TestWeakReceiverPruning:
+    """Bound-method receivers are pruned once their owner is gone."""
+
+    def test_dead_receiver_pruned_and_not_called(self) -> None:
+        import gc
+
+        sig = CallbackSignal()
+        calls: list[str] = []
+
+        class Receiver:
+            def on_event(self, value: str) -> None:
+                calls.append(value)
+
+        receiver = Receiver()
+        sig.connect(receiver.on_event)
+        sig.emit("alive")
+        assert calls == ["alive"]
+        assert sig.receivers == 1
+
+        del receiver
+        gc.collect()
+
+        assert sig.receivers == 0
+        sig.emit("dead")
+        assert calls == ["alive"]
+
+    def test_bound_method_dedup_and_disconnect(self) -> None:
+        sig = CallbackSignal()
+
+        class Receiver:
+            def __init__(self) -> None:
+                self.calls = 0
+
+            def on_event(self) -> None:
+                self.calls += 1
+
+        receiver = Receiver()
+        sig.connect(receiver.on_event)
+        sig.connect(receiver.on_event)
+        assert sig.receivers == 1
+        sig.emit()
+        assert receiver.calls == 1
+        sig.disconnect(receiver.on_event)
+        assert sig.receivers == 0

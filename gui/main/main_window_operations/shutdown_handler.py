@@ -51,6 +51,10 @@ class ShutdownHandler:
         except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
             logger.exception("Error during shutdown: %s", e)
         finally:
+            # Mark completion before close() re-enters closeEvent, whose
+            # "already started" branch must accept only a finished shutdown.
+            if hasattr(self._window, "_shutdown_completed"):
+                self._window._shutdown_completed = True
             self._window.close()
 
     def shutdown_sync(self) -> None:

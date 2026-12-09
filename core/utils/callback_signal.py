@@ -10,6 +10,7 @@ the Qt main thread, matching queued-signal semantics.
 from __future__ import annotations
 
 import inspect
+import weakref
 from collections.abc import Callable
 from typing import Any
 
@@ -19,6 +20,19 @@ logger = get_safe_logger(__name__)
 
 Callback = Callable[..., None]
 Marshal = Callable[[Callable[[], None]], None]
+
+# Registered entry: (original, adapted, owner_ref, func, method_name).
+# Bound methods are held through a weak reference to their owner so a
+# destroyed receiver (e.g. a closed widget) is pruned instead of being
+# called forever, mirroring Qt signal auto-disconnect. Plain callables
+# keep a strong reference, as before.
+_Entry = tuple[
+    "Callback | None",
+    Callback,
+    "weakref.ReferenceType[Any] | None",
+    "Callable[..., Any] | None",
+    "str | None",
+]
 
 
 class CallbackSignal:
@@ -41,7 +55,7 @@ class CallbackSignal:
         """
         self.name = name
         self._marshal = marshal
-        self._callbacks: list[tuple[Callback, Callback]] = []
+        self._callbacks: list[_Entry] = []
 
     def __repr__(self) -> str:
         """Return a debug representation including the signal name."""
@@ -58,15 +72,63 @@ class CallbackSignal:
             The registered callback, for decorator-style usage.
 
         """
-        # Equality (not identity) so repeated accesses to the same bound
-        # method deduplicate and disconnect correctly, like Qt does.
-        if all(original != callback for original, _ in self._callbacks):
-            self._callbacks.append((callback, self._adapt(callback)))
+        self._prune_dead()
+        if inspect.ismethod(callback):
+            owner = callback.__self__
+            func = callback.__func__
+            try:
+                owner_ref: weakref.ReferenceType[Any] | None = weakref.ref(owner)
+            except TypeError:
+                owner_ref = None
+            if owner_ref is not None:
+                # Identity of owner + function, like Qt deduplication of
+                # repeated bound-method accesses (fn.__self__ / __func__).
+                if not any(
+                    entry[2] is not None and entry[2]() is owner and entry[3] is func
+                    for entry in self._callbacks
+                ):
+                    self._callbacks.append(
+                        (
+                            None,
+                            self._adapt_method(owner_ref, func, callback),
+                            owner_ref,
+                            func,
+                            func.__name__,
+                        )
+                    )
+                return callback
+        # Equality (not identity) so equal plain callables deduplicate.
+        if all(entry[0] is None or entry[0] != callback for entry in self._callbacks):
+            self._callbacks.append((callback, self._adapt(callback), None, None, None))
         return callback
 
     def disconnect(self, callback: Callback) -> None:
         """Remove ``callback`` if registered."""
-        self._callbacks = [pair for pair in self._callbacks if pair[0] != callback]
+        self._prune_dead()
+        if inspect.ismethod(callback):
+            owner = callback.__self__
+            func = callback.__func__
+            self._callbacks = [
+                entry
+                for entry in self._callbacks
+                if not (
+                    entry[2] is not None and entry[2]() is owner and entry[3] is func
+                )
+            ]
+            return
+        self._callbacks = [
+            entry
+            for entry in self._callbacks
+            if entry[0] is None or entry[0] != callback
+        ]
+
+    def _prune_dead(self) -> None:
+        """Drop bound-method entries whose owner has been destroyed."""
+        self._callbacks = [
+            entry
+            for entry in self._callbacks
+            if entry[2] is None or entry[2]() is not None
+        ]
 
     @staticmethod
     def _adapt(callback: Callback) -> Callback:
@@ -90,9 +152,41 @@ class CallbackSignal:
             return lambda *args, **kwargs: callback()
         return lambda *args, **kwargs: callback(*args[:positional])
 
+    @staticmethod
+    def _adapt_method(
+        owner_ref: weakref.ReferenceType[Any],
+        func: Callable[..., Any],
+        callback: Callback,
+    ) -> Callback:
+        """Adapt a bound method, resolving its owner weakly at call time."""
+        try:
+            parameters = list(inspect.signature(callback).parameters.values())
+        except (TypeError, ValueError):
+            parameters = []
+
+        def _call(*args: Any, **kwargs: Any) -> None:
+            owner = owner_ref()
+            if owner is None:
+                return
+            method = getattr(owner, func.__name__)
+            if any(p.kind is p.VAR_POSITIONAL for p in parameters):
+                method(*args, **kwargs)
+                return
+            positional = sum(
+                p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+                for p in parameters
+            )
+            if not positional:
+                method()
+            else:
+                method(*args[:positional])
+
+        return _call
+
     @property
     def receivers(self) -> int:
         """Number of registered callbacks."""
+        self._prune_dead()
         return len(self._callbacks)
 
     def emit(self, *args: Any) -> None:
@@ -114,12 +208,13 @@ class CallbackSignal:
 
     def _deliver(self, args: tuple[Any, ...]) -> None:
         """Invoke all callbacks, isolating per-callback failures."""
-        for _original, adapted in list(self._callbacks):
+        self._prune_dead()
+        for original, adapted, _owner_ref, _func, _name in list(self._callbacks):
             try:
                 adapted(*args)
             except Exception:  # pylint: disable=broad-exception-caught
                 logger.exception(
                     "CallbackSignal %s callback %r failed",
                     self.name or id(self),
-                    _original,
+                    original if original is not None else adapted,
                 )

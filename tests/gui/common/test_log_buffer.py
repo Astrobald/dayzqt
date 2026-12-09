@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 
 from gui.common.log_buffer import LogBuffer
 
@@ -94,3 +95,22 @@ class TestLogBuffer:
         records = buf.consume_records()
         assert records == []
         assert buf._buffering is False
+
+    def test_concurrent_emit_loses_nothing(self) -> None:
+        """Records emitted from several threads all survive consume."""
+        buf = LogBuffer(capacity=1000)
+
+        def emit_many(prefix: str) -> None:
+            for i in range(100):
+                buf.emit(_make_record(f"{prefix}-{i}"))
+
+        threads = [
+            threading.Thread(target=emit_many, args=(f"t{n}",)) for n in range(4)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=5)
+
+        records = buf.consume_records()
+        assert len(records) == 400

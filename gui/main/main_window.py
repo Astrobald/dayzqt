@@ -155,6 +155,7 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         # Region internal attributes
         self._ctx = ctx
         self._shutdown_started: bool = False
+        self._shutdown_completed: bool = False
         # Endregion
 
         # Resolve core services from context.
@@ -962,8 +963,13 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
 
         """
         if self._shutdown_started:
-            # Second pass after the asynchronous shutdown completed.
-            event.accept()
+            if self._shutdown_completed:
+                # Second pass after the asynchronous shutdown completed.
+                event.accept()
+            else:
+                # Shutdown still in flight: accepting here would close
+                # the window (and stop the loop) mid-shutdown.
+                event.ignore()
             return
 
         try:
@@ -997,6 +1003,7 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             return
 
         self._shutdown_sync()
+        self._shutdown_completed = True
         event.accept()
 
     def _start_async_shutdown(self) -> bool:

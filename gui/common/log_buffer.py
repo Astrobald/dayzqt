@@ -10,6 +10,7 @@ displayed once the GUI is fully initialized.
 """
 
 import logging
+import threading
 
 
 class LogBuffer(logging.Handler):
@@ -24,17 +25,23 @@ class LogBuffer(logging.Handler):
         self.capacity = capacity
         self._buffer: list[logging.LogRecord] = []
         self._buffering = True
+        # emit() runs on logging threads while consume_records() runs on
+        # the startup thread; without a lock a record appended between
+        # the copy and the clear in consume_records() would be lost.
+        self._lock = threading.Lock()
 
     def emit(self, record: logging.LogRecord) -> None:
         """Store the log record in the buffer."""
-        if self._buffering:
-            if len(self._buffer) >= self.capacity:
-                self._buffer.pop(0)  # Remove oldest if full
-            self._buffer.append(record)
+        with self._lock:
+            if self._buffering:
+                if len(self._buffer) >= self.capacity:
+                    self._buffer.pop(0)  # Remove oldest if full
+                self._buffer.append(record)
 
     def consume_records(self) -> list[logging.LogRecord]:
         """Return all buffered records, clear the buffer, and stop buffering."""
-        records = list(self._buffer)
-        self._buffer.clear()
-        self._buffering = False
-        return records
+        with self._lock:
+            records = list(self._buffer)
+            self._buffer.clear()
+            self._buffering = False
+            return records

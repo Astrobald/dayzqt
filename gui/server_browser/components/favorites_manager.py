@@ -464,9 +464,14 @@ class FavoritesManager:
                     logger.info(
                         f"IP migration detected: {old_server_id} -> {new_server_id}"
                     )
-                    controller.server_manager_service.remove_favorite_server_by_id(
+                    if not controller.server_manager_service.remove_favorite_server_by_id(
                         old_server_id
-                    )
+                    ):
+                        logger.warning(
+                            "Failed to remove migrated favorite %s; "
+                            "the new entry will still be added",
+                            old_server_id,
+                        )
 
                 if not controller.server_manager_service.add_favorite_server(
                     server_to_update

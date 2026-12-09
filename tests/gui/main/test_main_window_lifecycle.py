@@ -422,9 +422,20 @@ class TestChangeEvent:
 class TestCloseEvent:
     def test_second_close_accepted(self, window: MainWindow) -> None:
         window._shutdown_started = True
+        window._shutdown_completed = True
         event = MagicMock()
         window.closeEvent(event)
         event.accept.assert_called_once()
+
+    def test_second_close_ignored_while_shutdown_pending(
+        self, window: MainWindow
+    ) -> None:
+        window._shutdown_started = True
+        window._shutdown_completed = False
+        event = MagicMock()
+        window.closeEvent(event)
+        event.ignore.assert_called_once()
+        event.accept.assert_not_called()
 
     def test_close_saves_geometry_and_shuts_down_sync(self, window: MainWindow) -> None:
         window._shutdown_started = False
