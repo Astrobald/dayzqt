@@ -14,7 +14,7 @@ from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
 from core.cli.coerce import coerce_value
 from core.cli.favorite_prompt import maybe_prompt_add_favorite
-from core.cli.render import print_csv, print_json, print_table
+from core.cli.render import json_enabled, print_csv, print_json, print_table
 from core.i18n import _
 from core.interfaces.server_interfaces import IServerSource
 
@@ -54,6 +54,28 @@ SORT_COLUMNS: tuple[str, ...] = (
 # Colonnes dont la valeur est numériquement triable (entier).
 _NUMERIC_COLUMNS: frozenset[str] = frozenset({"port", "players", "maxPlayers"})
 
+# ``--filter KEY=VALUE`` keys grouped by the type the filter services
+# expect. String keys must stay strings (a numeric-looking map or mod id
+# is still a string); only the numeric/boolean keys are coerced.
+_STRING_FILTER_KEYS: frozenset[str] = frozenset(
+    {"map", "search_text", "country", "server_type", "perspective", "mod_filter"}
+)
+_INT_FILTER_KEYS: frozenset[str] = frozenset({"min_players", "max_players"})
+_BOOL_FILTER_KEYS: frozenset[str] = frozenset(
+    {"is_modded", "favorites_only", "hide_modded"}
+)
+_FILTER_KEY_SET: frozenset[str] = (
+    _STRING_FILTER_KEYS | _INT_FILTER_KEYS | _BOOL_FILTER_KEYS
+)
+
+
+def _positive_int(value: str) -> int:
+    """Argparse type for ``--limit``: reject zero and negative values."""
+    parsed = int(value)
+    if parsed < 1:
+        raise argparse.ArgumentTypeError(f"limit must be >= 1, got {parsed}")
+    return parsed
+
 
 def register(subparsers: Any) -> None:
     """Register the ``servers`` subcommands."""
@@ -65,7 +87,7 @@ def register(subparsers: Any) -> None:
         help="List servers (first page)",
         epilog=f"Filter keys: {_FILTER_KEYS}",
     )
-    list_parser.add_argument("--limit", type=int, default=50)
+    list_parser.add_argument("--limit", type=_positive_int, default=50)
     list_parser.add_argument(
         "--page",
         type=int,
@@ -209,6 +231,11 @@ def register(subparsers: Any) -> None:
         "server", help="Server id, ip:port or rank in 'servers list'"
     )
     connect_parser.add_argument(
+        "--force-mod-validation",
+        action="store_true",
+        help="Force mod validation before launch",
+    )
+    connect_parser.add_argument(
         "--add-favorite",
         action="store_true",
         help="Add the server to favorites without asking",
@@ -250,6 +277,14 @@ def _to_dict(server: Any) -> dict[str, Any]:
     return dict(vars(server))
 
 
+def _player_count(row: dict[str, Any]) -> int:
+    """Return the current player count of a server row (0 when unknown)."""
+    try:
+        return int(row.get("players") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def _parse_filters(raw: list[str] | None) -> dict[str, Any] | None:
     if not raw:
         return None
@@ -258,7 +293,19 @@ def _parse_filters(raw: list[str] | None) -> dict[str, Any] | None:
         key, sep, value = item.partition("=")
         if not sep:
             raise ValueError(f"invalid filter (expected KEY=VALUE): {item!r}")
-        filters[key] = coerce_value(value)
+        if key not in _FILTER_KEY_SET:
+            raise ValueError(f"unknown filter key '{key}' (valid: {_FILTER_KEYS})")
+        if key in _STRING_FILTER_KEYS:
+            filters[key] = value
+        elif key in _INT_FILTER_KEYS:
+            try:
+                filters[key] = int(value)
+            except ValueError:
+                raise ValueError(
+                    f"invalid integer for filter '{key}': {value!r}"
+                ) from None
+        else:
+            filters[key] = coerce_value(value, "bool")
     return filters
 
 
@@ -304,11 +351,11 @@ def _parse_sort_criteria(
     orders = sort_order or []
 
     criteria: list[tuple[str, bool]] = []
-    last_reverse = True  # default: desc
     for index, column in enumerate(columns):
-        if index < len(orders):
-            last_reverse = orders[index] == "desc"
-        criteria.append((column, last_reverse))
+        # An unspecified order defaults to desc for that key (matching
+        # the ``--help`` text); it does not inherit the previous key's order.
+        reverse = orders[index] == "desc" if index < len(orders) else True
+        criteria.append((column, reverse))
     return criteria
 
 
@@ -393,8 +440,8 @@ def _build_shortcut_filters(args: argparse.Namespace) -> dict[str, Any]:
         shortcuts["min_players"] = args.min_players
     if args.max_players is not None:
         shortcuts["max_players"] = args.max_players
-    if args.search:
-        shortcuts["search_text"] = args.search
+    if args.search and args.search.strip():
+        shortcuts["search_text"] = args.search.strip()
     if args.favorites_only:
         shortcuts["favorites_only"] = True
     if args.modded:
@@ -402,9 +449,11 @@ def _build_shortcut_filters(args: argparse.Namespace) -> dict[str, Any]:
     if args.vanilla:
         shortcuts["is_modded"] = False
     if args.online_only:
-        shortcuts["min_players"] = 1
-    if args.empty:
-        shortcuts["max_players"] = 0
+        # Keep a stronger explicit threshold instead of overwriting it.
+        shortcuts["min_players"] = max(shortcuts.get("min_players", 0), 1)
+    # ``--empty`` has no shortcut entry: the shared PlayerCountFilter
+    # treats ``max_players=0`` as "unset" (the GUI relies on that), so
+    # the command applies the zero-player selection itself.
     return shortcuts
 
 
@@ -413,6 +462,12 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     source = ctx.get("server_source")
 
     if args.servers_action == "list":
+        if args.limit < 1:
+            print(
+                _("--limit must be >= 1, got {limit}").format(limit=args.limit),
+                file=sys.stderr,
+            )
+            return 1
         if args.modded and args.vanilla:
             print(_("--modded and --vanilla are mutually exclusive"), file=sys.stderr)
             return 1
@@ -447,7 +502,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         # pour ne rien perdre pour les scripts.
         default_columns = (
             ",".join(DEFAULT_COLUMNS)
-            if args.format == "table"
+            if args.format == "table" and not json_enabled()
             else ",".join(LIST_COLUMNS)
         )
         try:
@@ -478,6 +533,8 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         # Convertir en dicts, trier l'ensemble (multi-critères), puis numéroter
         # le classement.
         rows = [_to_dict(server) for server in all_servers]
+        if args.empty:
+            rows = [row for row in rows if not _player_count(row)]
         criteria = _parse_sort_criteria(args.sort_by, args.sort_order)
         rows = _sort_rows(rows, criteria)
         for idx, row in enumerate(rows, 1):
@@ -503,7 +560,11 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
                     shown_count=len(shown),
                     total_count=total,
                 ),
-                file=sys.stderr if args.output else sys.stdout,
+                file=(
+                    sys.stderr
+                    if args.output or args.format in ("json", "csv") or json_enabled()
+                    else sys.stdout
+                ),
             )
 
         # ``--columns`` sélectionne aussi les champs du JSON.
@@ -514,15 +575,15 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             with open(args.output, "w", encoding="utf-8") as f:
                 output_stream = f
                 try:
-                    if args.format == "json":
-                        print_json(json_rows, file=output_stream)
-                    elif args.format == "csv":
+                    if args.format == "csv":
                         print_csv(
                             shown,
                             columns,
                             header=not args.no_header,
                             file=output_stream,
                         )
+                    elif args.format == "json" or json_enabled():
+                        print_json(json_rows, file=output_stream)
                     else:
                         print_table(
                             _table_display_rows(shown, columns),
@@ -533,10 +594,10 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
                 finally:
                     pass  # file closed by context manager
         else:
-            if args.format == "json":
-                print_json(json_rows)
-            elif args.format == "csv":
+            if args.format == "csv":
                 print_csv(shown, columns, header=not args.no_header)
+            elif args.format == "json" or json_enabled():
+                print_json(json_rows)
             else:
                 print_table(
                     _table_display_rows(shown, columns),
@@ -579,7 +640,14 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         return _run_stats(ctx, source, args.refresh)
 
     if args.servers_action == "connect":
-        return _run_connect(ctx, source, args.server, args.add_favorite, args.yes)
+        return _run_connect(
+            ctx,
+            source,
+            args.server,
+            args.add_favorite,
+            args.yes,
+            force_mod_validation=args.force_mod_validation,
+        )
 
     return 1
 
@@ -638,6 +706,7 @@ def _run_connect(
     server_ref: str,
     add_favorite: bool = False,
     yes: bool = False,
+    force_mod_validation: bool = False,
 ) -> int:
     """Launch the game on a server identified by id, ip:port or rank."""
     server = None
@@ -666,9 +735,13 @@ def _run_connect(
     server_data = dict(server)
     details = server_data.get("details")
     has_mod_info = (
-        isinstance(details, dict) and isinstance(details.get("modIds"), list)
-    ) or bool(server_data.get("mods"))
-    if has_mod_info and ctx.has_service("a2s_query_service"):
+        (isinstance(details, dict) and isinstance(details.get("modIds"), list))
+        or bool(server_data.get("mods"))
+        or "final_mod_ids" in server_data
+    )
+    # Mirror ``launch``: query A2S only when mod info is missing, otherwise
+    # a modded server from the default (Steam API) source launches vanilla.
+    if not has_mod_info and ctx.has_service("a2s_query_service"):
         ip = server_data.get("ip") or ""
         port = server_data.get("port") or ""
         if ip and port:
@@ -724,6 +797,7 @@ def _run_connect(
     result = run_async(
         lambda: controller.launch_game(
             server_data,
+            force_mod_validation=force_mod_validation,
             progress_callback=progress,
             status_callback=status,
         )
