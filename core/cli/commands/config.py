@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any, cast, get_type_hints
 
 from core.application_context import ApplicationContext
@@ -78,9 +79,20 @@ def _truncate(text: str, width: int = _VALUE_MAX_WIDTH) -> str:
     return text[: width - 3] + "..."
 
 
+def _values_equal(left: Any, right: Any) -> bool:
+    """Compare config values, treating ``Path`` and ``str`` forms as equal.
+
+    Path defaults are ``Path`` objects while the same values reloaded
+    from JSON are strings; a plain ``!=`` would report them modified.
+    """
+    if isinstance(left, Path) or isinstance(right, Path):
+        return str(left) == str(right)
+    return bool(left == right)
+
+
 def _is_user_modified(key: str, value: Any, defaults: dict[str, Any]) -> bool:
     """Return True when ``value`` differs from the default for ``key``."""
-    return key not in defaults or defaults[key] != value
+    return key not in defaults or not _values_equal(defaults[key], value)
 
 
 def _modified_marker(key: str, value: Any, defaults: dict[str, Any]) -> str:
@@ -106,10 +118,8 @@ def _filter_config(
             filter_prefix.upper()
         ):
             continue
-        if user_only:
-            default_value = defaults.get(key)
-            if default_value == value:
-                continue
+        if user_only and not _is_user_modified(key, value, defaults):
+            continue
         result[key] = value
     return result
 
