@@ -124,10 +124,15 @@ class ServerManagerService(IServerManagerService):
                 f"Could not determine canonical ID for server to remove: {server_data.get('name')}"
             )
 
-    def remove_favorite_server_by_id(self, server_id: str) -> None:
-        """Remove a server from favorites using its canonical ID (ip:port)."""
+    def remove_favorite_server_by_id(self, server_id: str) -> bool:
+        """Remove a server from favorites using its canonical ID (ip:port).
+
+        Returns:
+            True when removed (or absent), False when the store save failed.
+
+        """
         logger.info(f"Removing favorite server by ID: {server_id}")
-        self.favorites_store.remove_favorite(server_id)
+        return self.favorites_store.remove_favorite(server_id)
 
     def get_favorite_servers(self) -> list[dict[str, Any]]:
         """Retrieve the list of favorite servers, fetching details for tagged servers if necessary."""

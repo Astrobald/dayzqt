@@ -71,7 +71,7 @@ def maybe_prompt_add_favorite(
     name = server_data.get("name") or canonical_id
     try:
         added = manager.add_favorite_server(dict(server_data))
-    except (OSError, RuntimeError, ValueError) as exc:
+    except (OSError, RuntimeError, ValueError, AttributeError) as exc:
         print(
             _("Could not add '{name}' to favorites: {error}").format(
                 name=name, error=exc

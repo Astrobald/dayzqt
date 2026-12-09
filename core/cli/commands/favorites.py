@@ -51,7 +51,12 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
             return 1
-        manager.remove_favorite_server_by_id(args.server_id)
+        if not manager.remove_favorite_server_by_id(args.server_id):
+            print(
+                _("failed to remove {server_id}").format(server_id=args.server_id),
+                file=sys.stderr,
+            )
+            return 1
         print(_("removed {server_id}").format(server_id=args.server_id))
         return 0
 

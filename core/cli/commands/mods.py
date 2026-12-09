@@ -121,7 +121,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
                 updated=updated, failed=failed
             )
         )
-        return 0 if not failed else 1
+        # The facade uses updated=-1 as its indeterminate-failure
+        # sentinel (insufficient disk, or an aborted update).
+        return 0 if not failed and updated >= 0 else 1
 
     if args.mods_action == "clean":
         ok = run_async(facade.clean_unused_mods)

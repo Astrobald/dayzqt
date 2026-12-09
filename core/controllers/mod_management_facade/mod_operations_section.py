@@ -345,7 +345,9 @@ class ModOperationsSection:
 
         except (OSError, RuntimeError, ValueError) as e:
             logger.error(f"Failed to update required mods: {e}")
-            return 0, 0
+            # Same indeterminate-failure sentinel as insufficient disk:
+            # (0, 0) would be indistinguishable from "nothing to update".
+            return -1, 0
 
     async def update_server_mods(
         self,

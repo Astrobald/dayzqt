@@ -413,6 +413,17 @@ class FallbackStore(IFavoritesStore):
                 return success
             return False
 
+    def has_favorite(self, server_id: str) -> bool:
+        """Return True when a fallback entry matches ``server_id``.
+
+        Matches on the canonical id and on any legacy id alias, the
+        same rule removal uses.
+        """
+        return any(
+            self._get_server_id(s) == server_id or self._matches_any_id(s, server_id)
+            for s in self.load_favorite_servers()
+        )
+
     def load_favorite_servers(self) -> list[dict[str, Any]]:
         """Load all fallback servers."""
         return self._load_fallback_servers()
@@ -752,7 +763,10 @@ class HybridFavoritesManager(IFavoritesStore):
 
     def _find_duplicate_by_name(self, server: dict[str, Any]) -> str | None:
         """Find an existing favorite with the same server name but different IP."""
-        server_name = server.get("name", "").strip().lower()
+        # Source records can carry a null/non-string name (e.g. raw
+        # BattleMetrics JSON); treat those as nameless instead of crashing.
+        raw_name = server.get("name")
+        server_name = raw_name.strip().lower() if isinstance(raw_name, str) else ""
         if not server_name:
             return None
 
@@ -761,7 +775,10 @@ class HybridFavoritesManager(IFavoritesStore):
         new_port = server.get("port")
 
         for fav in self.get_favorites():
-            fav_name = fav.get("name", "").strip().lower()
+            raw_fav_name = fav.get("name")
+            fav_name = (
+                raw_fav_name.strip().lower() if isinstance(raw_fav_name, str) else ""
+            )
             fav_ip = fav.get("ip", "")
             fav_port = fav.get("port")
 
@@ -788,12 +805,24 @@ class HybridFavoritesManager(IFavoritesStore):
 
         """
         logger.info(f"Explicitly removing favorite: {server_id}")
+        # Both stores return False for "not found" and for "save failed";
+        # check existence first so a failed save is reported as failure
+        # instead of a false success.
+        existed = self.tags_store.has_tag(
+            server_id, self.FAVORITE_TAG
+        ) or self.fallback_store.has_favorite(server_id)
         tag_removed = self.tags_store._remove_tag_no_backup(
             server_id, self.FAVORITE_TAG
         )
         fallback_removed = self.fallback_store._remove_favorite_no_backup(server_id)
 
         if not tag_removed and not fallback_removed:
+            if existed:
+                logger.warning(
+                    f"Favorite {server_id} exists but could not be removed "
+                    "(store save failed)."
+                )
+                return False
             logger.debug(
                 f"Server {server_id} not found in either store - nothing to remove."
             )

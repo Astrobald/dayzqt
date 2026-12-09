@@ -28,8 +28,10 @@ class FakePrefs(IPreferencesController):
     def set(self, key: str, value: Any) -> None:
         self._overrides[key] = value
 
-    def save_config(self) -> None:
+    def save_config(self) -> bool:
         self.save_config_called = True
+
+        return True
 
     def get_config(self) -> dict[str, Any]:
         return dict(self._overrides)

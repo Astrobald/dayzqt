@@ -118,6 +118,61 @@ def test_steam_verify_ownership_uses_configured_id(
     verifier.verify_dayz_ownership.assert_called_once_with("76561198000000000")
 
 
+def test_steam_launch_options_non_string_path_pref(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = 123
+    service = MagicMock()
+    service.read_launch_options.return_value = "-novsync"
+    ctx = _ctx(
+        {"preferences_controller": prefs, "steam_launch_options_service": service}
+    )
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["steam", "launch-options", "get"]) == 0
+    assert "-novsync" in capsys.readouterr().out
+
+
+def test_servers_list_output_unwritable_path(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [[{"name": "srv", "ip": "1.1.1.1", "port": 2302}]]
+    )
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"server_source": source})
+    )
+
+    assert main(["servers", "list", "--output", "/nonexistent-dir-xyz/out.csv"]) == 1
+    assert "could not open output" in capsys.readouterr().err
+
+
+def test_servers_a2s_port_range_validated() -> None:
+    import argparse
+
+    assert servers_mod._port("2302") == 2302
+    with pytest.raises(argparse.ArgumentTypeError):
+        servers_mod._port("99999")
+    with pytest.raises(argparse.ArgumentTypeError):
+        servers_mod._port("0")
+
+
+def test_favorite_prompt_manager_attribute_error_does_not_abort(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    manager = MagicMock()
+    manager.is_favorite.return_value = False
+    manager.add_favorite_server.side_effect = AttributeError("name is None")
+    ctx = _ctx({"server_manager_service": manager})
+
+    # Must not raise: the prompt contract is "never abort the launch".
+    favorite_prompt.maybe_prompt_add_favorite(
+        ctx, {"ip": "1.2.3.4", "port": 2302, "name": "Srv"}, force=True
+    )
+
+
 def test_steam_launch_options_get_failure_is_error(
     monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
@@ -442,6 +497,22 @@ def test_favorites_remove_existing_id(
     assert main(["favorites", "remove", "1.2.3.4:2302"]) == 0
     manager.remove_favorite_server_by_id.assert_called_once_with("1.2.3.4:2302")
     assert "removed" in capsys.readouterr().out
+
+
+def test_favorites_remove_store_failure_is_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    manager = MagicMock()
+    manager.get_favorite_server_by_canonical_id.return_value = {"ip": "1.2.3.4"}
+    manager.remove_favorite_server_by_id.return_value = False
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"server_manager_service": manager}),
+    )
+
+    assert main(["favorites", "remove", "1.2.3.4:2302"]) == 1
+    assert "failed to remove" in capsys.readouterr().err
 
 
 def test_global_json_flag(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:

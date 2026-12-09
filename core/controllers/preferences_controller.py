@@ -120,15 +120,20 @@ class PreferencesController(IPreferencesController):
             return False
         return True
 
-    def save_config(self) -> None:
+    def save_config(self) -> bool:
         """Save the current preferences to the underlying configuration store.
 
         Persists all in-memory configuration changes to disk and emits
         the config_saved signal to notify listeners of the change.
+
+        Returns:
+            True when the store reports the write succeeded.
+
         """
         success = self.config_store.save_config(self._config)
         if success:
             self.config_saved.emit()
+        return success
 
     def get_config(self) -> dict[str, Any]:
         """Return the entire configuration dictionary.

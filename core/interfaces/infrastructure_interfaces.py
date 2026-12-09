@@ -197,8 +197,13 @@ class IPreferencesController(ABC):
         """
 
     @abstractmethod
-    def save_config(self) -> None:
-        """Save the current preferences to the underlying configuration store."""
+    def save_config(self) -> bool:
+        """Save the current preferences to the underlying configuration store.
+
+        Returns:
+            True when the store reports the write succeeded.
+
+        """
 
     def unset(self, key: str) -> bool:
         """Remove a preference.
@@ -382,11 +387,14 @@ class IServerManagerService(ABC):
         """
 
     @abstractmethod
-    def remove_favorite_server_by_id(self, server_id: str) -> None:
+    def remove_favorite_server_by_id(self, server_id: str) -> bool:
         """Remove a server from the favorite servers list by its canonical ID.
 
         Args:
             server_id (str): The canonical ID (ip:port) of the server to remove
+
+        Returns:
+            True when removed (or absent), False on store failure.
 
         """
 

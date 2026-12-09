@@ -435,7 +435,7 @@ class ICacheManagerService(ABC):
     """Interface for mod cache management."""
 
     @abstractmethod
-    def clear_timestamp_cache(self) -> None:
+    def clear_timestamp_cache(self) -> bool:
         """Clear the cached mod update timestamps."""
 
 

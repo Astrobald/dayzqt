@@ -88,6 +88,16 @@ def test_config_get_absent_key_exits_1(
     assert "NOPE" in capsys.readouterr().err
 
 
+def test_config_get_lowercase_key(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = "value"
+    prefs.get_config.return_value = {"KEY": "value"}
+    ctx = _make_ctx({"preferences_controller": prefs})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["config", "get", "key"]) == 0
+
+
 def test_config_set_coerces_int(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     prefs = MagicMock()
     ctx = _make_ctx({"preferences_controller": prefs})
@@ -144,6 +154,31 @@ def test_cache_clear_unknown_domain_rejected(
     monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
 
     assert main(["cache", "clear", "--domain", "mod"]) == 1
+
+
+def test_cache_clear_timestamp_failure_is_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    manager = MagicMock()
+    manager.clear_timestamp_cache.return_value = False
+    ctx = _make_ctx(
+        {"cache_manager_service": manager, "mods_cache_service": MagicMock()}
+    )
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["cache", "clear", "--domain", "mods"]) == 1
+
+
+def test_config_set_save_failure_exits_1(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    prefs = MagicMock()
+    prefs.save_config.return_value = False
+    ctx = _make_ctx({"preferences_controller": prefs})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["config", "set", "KEY", "value"]) == 1
+    assert "failed to save" in capsys.readouterr().err
 
 
 def test_cache_clear_invalidation_failure_is_error(
@@ -709,3 +744,48 @@ def test_completion_invalid_shell(capsys: Any) -> None:
     with pytest.raises(SystemExit) as exc_info:
         main(["completion", "powershell"])
     assert exc_info.value.code == 2
+
+
+def test_main_server_fetch_error_is_clean(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    from core.utils.exceptions import ServerFetchError
+
+    def _raise_fetch_error(*a: Any) -> int:
+        raise ServerFetchError("fetch failed")
+
+    monkeypatch.setattr(cli_main, "_dispatch", _raise_fetch_error)
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
+
+    assert main(["servers", "list"]) == 1
+    assert "fetch failed" in capsys.readouterr().err
+
+
+def test_main_broken_pipe_is_clean(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    import sys
+
+    def _raise_broken_pipe(*a: Any) -> int:
+        raise BrokenPipeError("closed")
+
+    monkeypatch.setattr(cli_main, "_dispatch", _raise_broken_pipe)
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
+    saved_stdout = sys.stdout
+    try:
+        assert main(["services"]) == 1
+    finally:
+        sys.stdout = saved_stdout
+
+
+def test_drain_acf_queue_waits_for_completion() -> None:
+    ctx = _make_ctx({})
+    manager = MagicMock()
+    manager.queue_service.wait_for_completion.return_value = True
+    ctx.get_initialized.side_effect = lambda name: (
+        manager if name == "acf_manager" else None
+    )
+
+    cli_main._drain_acf_queue(ctx)
+
+    manager.queue_service.wait_for_completion.assert_called_once_with(timeout=30.0)

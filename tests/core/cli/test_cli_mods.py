@@ -158,6 +158,17 @@ def test_mods_deps_excludes_requested_mod(
     assert lines == ["456"]
 
 
+def test_mods_update_failure_sentinel_exits_1(
+    monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
+) -> None:
+    facade.update_all_required_mods.return_value = (-1, 0)
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"mod_management_facade": facade})
+    )
+
+    assert main(["mods", "update"]) == 1
+
+
 def test_mods_update(
     monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
 ) -> None:

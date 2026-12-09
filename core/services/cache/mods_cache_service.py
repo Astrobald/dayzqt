@@ -728,10 +728,12 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
         """
         try:
             if domain is None or domain in ["mod_cache", "mods", "all"]:
-                # Clear all mod cache entries
-                self.clear_cache()
-                self.logger.info(f"Invalidated mod cache (domain: {domain})")
-                return True
+                # Clear all mod cache entries; propagate the clear result
+                # so callers do not report success on a failed clear.
+                cleared = self.clear_cache()
+                if cleared:
+                    self.logger.info(f"Invalidated mod cache (domain: {domain})")
+                return cleared
             else:
                 # For other domains, just log and return True
                 # This method is called generically, so we handle gracefully

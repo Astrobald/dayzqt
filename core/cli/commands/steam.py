@@ -46,6 +46,10 @@ def _steam_path(ctx: ApplicationContext) -> Path | None:
     missing preference.
     """
     raw = ctx.get("preferences_controller").get("STEAM_PATH", "")
+    if raw is not None and not isinstance(raw, str):
+        # A preference stored with the wrong type (e.g. via
+        # ``config set STEAM_PATH 123 --type int``) must not crash Path().
+        raw = str(raw)
     if raw and Path(raw).is_dir():
         return Path(raw)
     try:

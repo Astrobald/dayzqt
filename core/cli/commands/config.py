@@ -153,8 +153,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
 
     if args.config_action == "get":
         # Absent keys are an error (like ``unset``), so scripts can tell
-        # "not set anywhere" apart from a stored null value.
-        if args.key not in config:
+        # "not set anywhere" apart from a stored null value. Keys are
+        # stored uppercase (the controller normalizes get/set/unset).
+        if args.key.upper() not in config:
             print(_("{key} is not set").format(key=args.key), file=sys.stderr)
             return 1
         print_json(prefs.get(args.key))
@@ -168,7 +169,12 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             return 1
         _warn_unknown_key(args.key)
         prefs.set(args.key, value)
-        prefs.save_config()
+        if not prefs.save_config():
+            print(
+                _("failed to save {key}").format(key=args.key),
+                file=sys.stderr,
+            )
+            return 1
         print(_("{key} = {value}").format(key=args.key, value=value))
         return 0
 
@@ -176,7 +182,12 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         if not prefs.unset(args.key):
             print(_("{key} is not set").format(key=args.key), file=sys.stderr)
             return 1
-        prefs.save_config()
+        if not prefs.save_config():
+            print(
+                _("failed to save {key}").format(key=args.key),
+                file=sys.stderr,
+            )
+            return 1
         print(_("{key} removed").format(key=args.key))
         return 0
 

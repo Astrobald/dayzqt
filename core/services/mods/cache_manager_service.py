@@ -42,11 +42,18 @@ class CacheManagerService(ICacheManagerService):
         self._logger = get_safe_logger(__name__)
         self._versions_file = user_data_dir / "workshop_versions.txt"
 
-    def clear_timestamp_cache(self) -> None:
-        """Clear the centralized workshop_versions.txt file."""
+    def clear_timestamp_cache(self) -> bool:
+        """Clear the centralized workshop_versions.txt file.
+
+        Returns:
+            True when the file was removed or did not exist.
+
+        """
         try:
             if self._versions_file.exists():
                 self._versions_file.unlink()
             self._logger.info("Timestamp cache cleared")
+            return True
         except OSError as e:
             self._logger.error(f"Failed to clear cache: {e}")
+            return False

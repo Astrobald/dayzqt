@@ -386,7 +386,10 @@ class ModManagementController(IModManagementController):
         """Find and update all mods required by favorite servers.
 
         Returns:
-            Tuple of (success_count, fail_count).
+            Tuple of (success_count, fail_count). ``success_count`` is
+            the facade's indeterminate-failure sentinel (-1) when the
+            update could not run (insufficient disk space, or an
+            aborted update after an error).
 
         """
         return await self.facade.update_all_required_mods()

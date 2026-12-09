@@ -274,14 +274,20 @@ class ConfigManager(IConfigStore):
                 value = config[key]
                 # Convert to lowercase for secure storage (consistent naming)
                 secure_key = key.lower()
-                if value:
-                    # Store securely
-                    self._secure_storage.store_secure_value(secure_key, value)
-                elif isinstance(value, str) and not value:
-                    # Only an explicit empty string means "user cleared the
-                    # key"; None means the value was never read successfully
-                    # and the stored secret must be preserved.
-                    self._secure_storage.delete_secure_value(secure_key)
+                try:
+                    if value:
+                        # Store securely
+                        self._secure_storage.store_secure_value(secure_key, value)
+                    elif isinstance(value, str) and not value:
+                        # Only an explicit empty string means "user cleared the
+                        # key"; None means the value was never read successfully
+                        # and the stored secret must be preserved.
+                        self._secure_storage.delete_secure_value(secure_key)
+                except (OSError, RuntimeError, ValueError, TypeError) as e:
+                    # Secure storage failures must surface as a failed save,
+                    # not an exception escaping save_config().
+                    logger.error(f"Failed to store secure value for {key}: {e}")
+                    return False
                 # Remove from plain text config
                 config_to_save.pop(key, None)
 

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import logging
+import os
 import sys
 from collections.abc import Callable, Sequence
 from types import ModuleType
@@ -25,6 +27,8 @@ from core.cli.commands import (
     steam,
 )
 from core.cli.context import create_cli_context
+from core.i18n import _
+from core.utils.exceptions import ServerFetchError
 
 _COMMAND_MODULES: list[ModuleType] = [
     config,
@@ -150,14 +154,36 @@ def _aclose_network_clients(ctx: ApplicationContext) -> None:
         ("async_http_client", "close"),
         ("battlemetrics_api_client", "close"),
     ):
-        service = ctx.get_initialized(service_name)
-        close = getattr(service, method_name, None) if service is not None else None
-        if not callable(close):
-            continue
         try:
+            service = ctx.get_initialized(service_name)
+            close = getattr(service, method_name, None) if service is not None else None
+            if not callable(close):
+                continue
             async_runtime.submit_coroutine(close()).result(timeout=5.0)
         except Exception as e:  # best-effort cleanup
             logging.getLogger(__name__).debug("Failed to close %s: %s", service_name, e)
+
+
+def _drain_acf_queue(ctx: ApplicationContext) -> None:
+    """Wait for queued ACF operations before the runtime stops.
+
+    Mod subscribe/unsubscribe enqueue work on a daemon worker thread;
+    without draining, process exit can kill it mid-ACF-write or
+    mid-folder-deletion after the CLI already reported success.
+    """
+    manager = ctx.get_initialized("acf_manager")
+    if manager is None:
+        return
+    try:
+        queue_service = manager.queue_service
+        completed = queue_service.wait_for_completion(timeout=30.0)
+    except Exception as e:  # best-effort cleanup
+        logging.getLogger(__name__).debug("Failed to drain ACF queue: %s", e)
+        return
+    if not completed:
+        logging.getLogger(__name__).warning(
+            "Timed out waiting for queued mod operations to finish"
+        )
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -193,12 +219,40 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         return _dispatch(ctx, args)
     except KeyboardInterrupt:
-        print("Interrupted by user.", file=sys.stderr)
+        with contextlib.suppress(BrokenPipeError, OSError):
+            print("Interrupted by user.", file=sys.stderr)
         return 130
+    except BrokenPipeError:
+        # Downstream pipe closed (e.g. `| head`): redirect stdout to
+        # devnull so interpreter shutdown does not flush into the
+        # broken pipe and print "Exception ignored" noise.
+        with contextlib.suppress(OSError):
+            sys.stdout = open(os.devnull, "w", encoding="utf-8")  # noqa: SIM115
+        return 1
+    except ServerFetchError as exc:
+        print(_("error: {error}").format(error=exc), file=sys.stderr)
+        return 1
     finally:
-        _aclose_network_clients(ctx)
-        if async_runtime.is_running():
-            async_runtime.stop()
+        # Each cleanup step is isolated: a second Ctrl-C (or any other
+        # failure) during one step must not skip the remaining steps,
+        # in particular stopping the async runtime.
+        try:
+            _aclose_network_clients(ctx)
+        except KeyboardInterrupt:
+            pass
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            logging.getLogger(__name__).debug("Network client cleanup failed: %s", e)
+        try:
+            _drain_acf_queue(ctx)
+        except KeyboardInterrupt:
+            pass
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            logging.getLogger(__name__).debug("ACF queue drain failed: %s", e)
+        try:
+            if async_runtime.is_running():
+                async_runtime.stop()
+        except (KeyboardInterrupt, RuntimeError, OSError, ValueError):
+            pass
 
 
 if __name__ == "__main__":  # pragma: no cover

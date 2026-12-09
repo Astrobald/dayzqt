@@ -8,7 +8,7 @@ from typing import Any
 
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
-from core.cli.commands.servers import resolve_by_rank
+from core.cli.commands.servers import is_rank_ref, resolve_by_rank
 from core.cli.favorite_prompt import maybe_prompt_add_favorite
 from core.i18n import _
 
@@ -47,7 +47,7 @@ def register(subparsers: Any) -> None:
 
 def _resolve_server(ctx: ApplicationContext, ref: str) -> dict[str, Any] | None:
     controller = ctx.get("launcher_controller")
-    if ref.isdigit():
+    if is_rank_ref(ref):
         source = ctx.get("server_source")
         if source is not None:
             by_rank = resolve_by_rank(source, int(ref))

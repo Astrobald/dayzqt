@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 import pytest
 
 import core.cli.main as cli_main
+from core.cli.async_util import run as run_async
 from core.cli.commands import launch as launch_mod
 from core.cli.commands import steam as steam_mod
 from core.cli.main import main
@@ -20,6 +21,19 @@ def _ctx(services: dict[str, Any]) -> MagicMock:
     ctx.has_service.side_effect = lambda name: name in services
     ctx.get_initialized.side_effect = lambda name: services.get(name)
     return ctx
+
+
+def test_run_async_rejected_on_loop_thread() -> None:
+    import asyncio
+
+    async def _call_from_loop() -> None:
+        async def _coro() -> int:
+            return 1
+
+        run_async(lambda: _coro())
+
+    with pytest.raises(RuntimeError, match="event loop thread"):
+        asyncio.run(_call_from_loop())
 
 
 def test_launch_success(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
@@ -181,6 +195,22 @@ def test_launch_numeric_id_fallback(
 
     assert main(["launch", "123456"]) == 0
     controller.find_server_by_id.assert_called_once_with("123456")
+
+
+def test_launch_unicode_digit_is_clean_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    controller = MagicMock()
+    controller.find_server_by_id.return_value = None
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"launcher_controller": controller}),
+    )
+
+    # "²".isdigit() is True but int("²") raises ValueError.
+    assert main(["launch", "\u00b2"]) == 1
+    controller.launch_game.assert_not_called()
 
 
 def test_launch_malformed_port_is_clean_error(

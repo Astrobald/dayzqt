@@ -8,7 +8,7 @@ import sys
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict, is_dataclass
-from typing import Any, TextIO, cast
+from typing import Any, cast
 
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
@@ -75,6 +75,24 @@ def _positive_int(value: str) -> int:
     if parsed < 1:
         raise argparse.ArgumentTypeError(f"limit must be >= 1, got {parsed}")
     return parsed
+
+
+def _port(value: str) -> int:
+    """Argparse type for ``servers a2s`` port: valid UDP port range only."""
+    parsed = int(value)
+    if not 1 <= parsed <= 65535:
+        raise argparse.ArgumentTypeError(f"port must be in 1..65535, got {parsed}")
+    return parsed
+
+
+def is_rank_ref(ref: str) -> bool:
+    """Return True when ``ref`` can be parsed as a list rank.
+
+    ``str.isdigit()`` alone accepts non-ASCII digits that ``int()``
+    rejects with ``ValueError`` and unbounded digit counts that hit
+    ``int``'s conversion limit, so both must be excluded.
+    """
+    return ref.isascii() and ref.isdigit() and len(ref) <= 18
 
 
 def register(subparsers: Any) -> None:
@@ -215,7 +233,7 @@ def register(subparsers: Any) -> None:
 
     a2s_parser = servers_sub.add_parser("a2s", help="Query server info via A2S")
     a2s_parser.add_argument("ip")
-    a2s_parser.add_argument("port", type=int)
+    a2s_parser.add_argument("port", type=_port)
 
     stats_parser = servers_sub.add_parser("stats", help="Show server list statistics")
     stats_parser.add_argument(
@@ -570,11 +588,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         # ``--columns`` sélectionne aussi les champs du JSON.
         json_rows = [{col: row.get(col) for col in columns} for row in shown]
 
-        output_stream: TextIO | None = None
         if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
-                output_stream = f
-                try:
+            try:
+                with open(args.output, "w", encoding="utf-8") as output_stream:
                     if args.format == "csv":
                         print_csv(
                             shown,
@@ -591,8 +607,14 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
                             no_header=args.no_header,
                             file=output_stream,
                         )
-                finally:
-                    pass  # file closed by context manager
+            except OSError as exc:
+                print(
+                    _("could not open output file '{path}': {error}").format(
+                        path=args.output, error=exc
+                    ),
+                    file=sys.stderr,
+                )
+                return 1
         else:
             if args.format == "csv":
                 print_csv(shown, columns, header=not args.no_header)
@@ -661,8 +683,8 @@ def _run_stats(ctx: ApplicationContext, source: IServerSource, refresh: bool) ->
 
     rows = [_to_dict(s) for s in all_servers]
     total = len(rows)
-    players_online = sum(int(r.get("players") or 0) for r in rows)
-    empty = sum(1 for r in rows if not int(r.get("players") or 0))
+    players_online = sum(_player_count(r) for r in rows)
+    empty = sum(1 for r in rows if not _player_count(r))
     modded = sum(1 for r in rows if r.get("is_modded"))
     vanilla = sum(1 for r in rows if not r.get("is_modded"))
     country_counter = Counter(
@@ -710,7 +732,7 @@ def _run_connect(
 ) -> int:
     """Launch the game on a server identified by id, ip:port or rank."""
     server = None
-    if server_ref.isdigit():
+    if is_rank_ref(server_ref):
         server = resolve_by_rank(source, int(server_ref))
     if server is None and ":" in server_ref:
         try:

@@ -34,8 +34,10 @@ class FakePrefs(IPreferencesController):
     def set(self, key: str, value: Any) -> None:
         self._d[key] = value
 
-    def save_config(self) -> None:
+    def save_config(self) -> bool:
         pass
+
+        return True
 
     def get_config(self) -> dict[str, Any]:
         return self._d
@@ -451,7 +453,7 @@ async def test_update_all_required_no_workshop_path() -> None:
     _patch_update_deps(f, set(), {"1"})
     f._steam_integration.find_workshop_base_path = AsyncMock(return_value="")
     result = await f.update_all_required_mods()
-    assert result == (0, 0), "Should return (0, 0) when workshop path not found"
+    assert result == (-1, 0), "Should return (-1, 0) when workshop path not found"
 
 
 @pytest.mark.asyncio
@@ -477,7 +479,7 @@ async def test_update_all_required_oserror() -> None:
     f = _facade_with_async()
     _patch_update_deps(f, set(), {"1"})
     f._mod_business_logic.get_required_mod_ids = AsyncMock(side_effect=OSError("x"))
-    assert await f.update_all_required_mods() == (0, 0)
+    assert await f.update_all_required_mods() == (-1, 0)
 
 
 @pytest.mark.asyncio
