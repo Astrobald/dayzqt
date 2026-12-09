@@ -30,8 +30,10 @@ class SourceSwitcher:
         logger.info("Updating server source...")
 
         # Reset refreshing flag to ensure forced refresh always runs
-        # (e.g., if auto-refresh is in progress)
+        # (e.g., if auto-refresh is in progress). A queued pending
+        # refresh is superseded by the forced refresh below.
         controller._is_refreshing = False
+        controller._pending_refresh = None
 
         # Close old source's sessions before switching
         self._close_old_source_sessions()

@@ -72,6 +72,7 @@ class ServerBrowserControllerBase:
     # so in-place mutations and reassignments keep working unchanged.
     _list_state: ServerListState
     _is_refreshing_flag: ThreadSafeFlag
+    _pending_refresh: tuple[bool, bool] | None
     _favorites_refreshed: bool
     _favorites_bulk_update: bool
     _favorites_refresh_in_progress: bool

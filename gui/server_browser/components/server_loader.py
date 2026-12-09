@@ -71,9 +71,20 @@ class ServerLoader:
         self._controller._ensure_country_list_populated()
 
     def refresh(self, force_refresh: bool, is_auto_refresh: bool = False) -> None:
-        """Refresh server list from API."""
+        """Refresh server list from API.
+
+        A request arriving while a fetch is in flight is not dropped:
+        it is remembered (one slot, latest request wins, with
+        ``force_refresh`` sticky) and replayed when the current fetch
+        finishes — see :meth:`_complete_refresh`.
+        """
         if self._controller._is_refreshing:
-            logger.warning("Refresh already in progress. Skipping.")
+            existing = getattr(self._controller, "_pending_refresh", None)
+            sticky_force = force_refresh or (
+                existing[0] if isinstance(existing, tuple) and existing else False
+            )
+            self._controller._pending_refresh = (sticky_force, is_auto_refresh)
+            logger.info("Refresh already in progress; queued after current fetch.")
             return
 
         self._controller._is_refreshing = True
@@ -131,6 +142,17 @@ class ServerLoader:
                 self._controller._on_refresh_success(result)
             except (RuntimeError, OSError, ValueError, TypeError) as e:
                 self._controller._on_refresh_error((type(e), e, None))
+
+    def _complete_refresh(self) -> None:
+        """End the current fetch and replay a queued refresh, if any."""
+        controller = self._controller
+        controller._is_refreshing = False
+        pending = getattr(controller, "_pending_refresh", None)
+        if isinstance(pending, tuple) and len(pending) == 2:
+            controller._pending_refresh = None
+            force_refresh, is_auto_refresh = pending
+            logger.info("Running queued refresh.")
+            self.refresh(force_refresh, is_auto_refresh)
 
     def _fetch_worker(
         self, force_refresh: bool, progress_callback: Any, **_kwargs: Any
@@ -654,7 +676,7 @@ class ServerLoader:
                 controller._update_ui()
         finally:
             controller.signals.refresh_finished.emit()
-            controller._is_refreshing = False
+            self._complete_refresh()
 
     def on_sort_filter_done(self, filtered: list[dict[str, Any]] | None) -> None:
         """Apply sort/filter result on the main thread and refresh UI."""
@@ -736,7 +758,7 @@ class ServerLoader:
                 )
         finally:
             controller.signals.refresh_finished.emit()
-            controller._is_refreshing = False
+            self._complete_refresh()
 
     def on_cache_load_result(self, cached_servers: list[Any]) -> None:
         """Handle cache load result from background worker on main thread."""

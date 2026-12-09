@@ -18,6 +18,7 @@ def mock_controller() -> MagicMock:
     """Create a mock controller for ServerLoader tests."""
     controller = MagicMock()
     controller._is_refreshing = False
+    controller._pending_refresh = None
     controller._all_servers = []
     controller._filtered_servers = []
     controller._remaining_cached_servers = []
@@ -121,13 +122,52 @@ class TestRefresh:
     def test_skip_when_already_refreshing(
         self, loader: ServerLoader, mock_controller: MagicMock
     ) -> None:
-        """Should skip refresh when _is_refreshing is True."""
+        """Should queue (not drop) a refresh when _is_refreshing is True."""
         mock_controller._is_refreshing = True
 
         loader.refresh(force_refresh=True)
 
         mock_controller.signals.refresh_started.emit.assert_not_called()
         mock_controller.threadpool.start.assert_not_called()
+        assert mock_controller._pending_refresh == (True, False)
+
+    def test_pending_force_is_sticky(
+        self, loader: ServerLoader, mock_controller: MagicMock
+    ) -> None:
+        """A queued force refresh is not downgraded by a later auto one."""
+        mock_controller._is_refreshing = True
+
+        loader.refresh(force_refresh=True, is_auto_refresh=True)
+        loader.refresh(force_refresh=False, is_auto_refresh=True)
+
+        assert mock_controller._pending_refresh == (True, True)
+
+    def test_complete_refresh_replays_pending(
+        self, loader: ServerLoader, mock_controller: MagicMock
+    ) -> None:
+        """Finishing a fetch replays the queued refresh once."""
+        mock_controller._is_refreshing = True
+        loader.refresh(force_refresh=False, is_auto_refresh=True)
+        assert mock_controller._pending_refresh == (False, True)
+
+        with patch("gui.server_browser.components.server_loader.Worker") as MockWorker:
+            loader._complete_refresh()
+
+        MockWorker.assert_called_once()
+        assert mock_controller._pending_refresh is None
+        assert mock_controller._is_refreshing is True
+
+    def test_complete_refresh_without_pending(
+        self, loader: ServerLoader, mock_controller: MagicMock
+    ) -> None:
+        """Completing with nothing queued just resets the flag."""
+        mock_controller._is_refreshing = True
+
+        with patch("gui.server_browser.components.server_loader.Worker") as MockWorker:
+            loader._complete_refresh()
+
+        MockWorker.assert_not_called()
+        assert mock_controller._is_refreshing is False
 
     def test_creates_worker_and_connects_signals(
         self, loader: ServerLoader, mock_controller: MagicMock

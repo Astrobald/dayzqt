@@ -89,6 +89,7 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         # properties delegate to it.
         self._list_state = ServerListState()
         self._is_refreshing_flag = ThreadSafeFlag()
+        self._pending_refresh: tuple[bool, bool] | None = None
         self._favorites_refreshed = False
         self._favorites_bulk_update = False
         self._favorites_refresh_in_progress = False
