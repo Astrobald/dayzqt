@@ -240,16 +240,22 @@ class DayZQt(IDayZQt):
 
         game_app_id = get_game_app_id(self.preferences_controller)
 
+        # DayZ accepts ``?password=`` in the connect target for
+        # password-protected servers. The value is kept raw: the steam://
+        # URL encoding and the subprocess argv already protect it, and
+        # DayZ does not URL-decode it a second time.
+        connect_target = f"{ip}:{port}"
+        if password:
+            connect_target += f"?password={password}"
+
         # Build parameter list once (DRY optimization)
         params = DayZQt._build_launch_params(
-            ip,
-            port,
+            connect_target,
             mod_string,
             player_name,
             ui_options,
             performance_options,
             extra_params,
-            password,
         )
 
         # Check user preference for direct launch
@@ -280,12 +286,12 @@ class DayZQt(IDayZQt):
 
         try:
             # Never log the server password: rebuild the launch parameters
-            # without it so the secret has no dataflow into the log, and
-            # mask ``?password=`` values that may come from extra_params.
+            # from a bare ``ip:port`` connect target so the secret has no
+            # dataflow into the log, and mask ``?password=`` values that
+            # may come from extra_params.
             log_params = DayZQt._mask_password_in_params(
                 DayZQt._build_launch_params(
-                    ip,
-                    port,
+                    f"{ip}:{port}",
                     mod_string,
                     player_name,
                     ui_options,
@@ -391,23 +397,14 @@ class DayZQt(IDayZQt):
 
     @staticmethod
     def _build_launch_params(
-        ip: str,
-        port: str,
+        connect_target: str,
         mod_string: str,
         player_name: str,
         ui_options: dict[str, bool] | None = None,
         performance_options: dict[str, Any] | None = None,
         extra_params: str = "",
-        password: str = "",
     ) -> list[str]:
         """Construct the list of launch parameters."""
-        # Connection parameters — DayZ accepts ``?password=`` in the
-        # connect target for password-protected servers. The value is kept
-        # raw: the steam:// URL encoding and the subprocess argv already
-        # protect it, and DayZ does not URL-decode it a second time.
-        connect_target = f"{ip}:{port}"
-        if password:
-            connect_target += f"?password={password}"
         params = [f"-connect={connect_target}"]
 
         # Add UI options
