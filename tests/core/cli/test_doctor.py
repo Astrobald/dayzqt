@@ -243,7 +243,7 @@ def test_doctor_json_output(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> Non
     }
     monkeypatch.setattr(cli_main, "create_cli_context", lambda: _ctx(services))
 
-    assert main(["doctor", "--format", "json"]) == 0
+    assert main(["doctor", "--format", "json"]) == 1
     out = capsys.readouterr().out
     import json
 
@@ -282,7 +282,53 @@ def test_doctor_table_output(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> No
     }
     monkeypatch.setattr(cli_main, "create_cli_context", lambda: _ctx(services))
 
-    assert main(["doctor"]) == 0
+    assert main(["doctor"]) == 1
     out = capsys.readouterr().out
     assert "steam_executable" in out
     assert "dayz_path" in out
+
+
+def _patch_checks(
+    monkeypatch: pytest.MonkeyPatch, results: list[dict[str, Any]]
+) -> None:
+    """Replace ``_CHECKS`` with stubs returning ``results`` in order."""
+    stubs = []
+    for result in results:
+
+        def _stub(_ctx: Any, _result: dict[str, Any] = result) -> dict[str, Any]:
+            return dict(_result)
+
+        stubs.append(_stub)
+    monkeypatch.setattr(doctor_mod, "_CHECKS", stubs)
+
+
+def test_doctor_exit_code_all_ok(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    _patch_checks(monkeypatch, [{"ok": True, "message": "fine"}])
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _ctx({}))
+
+    assert main(["doctor"]) == 0
+
+
+def test_doctor_exit_code_skip_only_is_neutral(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    _patch_checks(monkeypatch, [{"skip": True, "message": "not applicable"}])
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _ctx({}))
+
+    assert main(["doctor"]) == 0
+
+
+def test_doctor_exit_code_failed_check(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    _patch_checks(
+        monkeypatch,
+        [
+            {"ok": True, "message": "fine"},
+            {"ok": False, "message": "broken"},
+            {"skip": True, "message": "n/a"},
+        ],
+    )
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _ctx({}))
+
+    assert main(["doctor", "--format", "json"]) == 1

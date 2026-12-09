@@ -221,9 +221,14 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             result["name"] = check.__name__.replace("_check_", "")
         results.append(result)
 
+    # Exit non-zero when a check reports a problem so the command can gate
+    # scripts; skipped checks stay neutral. The full report is printed
+    # either way.
+    failed = any(not r.get("skip") and not r.get("ok") for r in results)
+
     if args.format == "json":
         print_json(results)
-        return 0
+        return 1 if failed else 0
 
     rows = [
         {
@@ -234,4 +239,4 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         for r in results
     ]
     print_table(rows, ["status", "check", "message"], no_header=False)
-    return 0
+    return 1 if failed else 0
