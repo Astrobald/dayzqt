@@ -610,13 +610,18 @@ class ServerBrowserTab(
             return  # Early exit: no theme manager to drive updates
 
     def setup_auto_refresh(self) -> None:
-        """Set up the auto-refresh mechanism based on preferences."""
+        """Set up the auto-refresh mechanism based on preferences.
+
+        Only the periodic timer is started here. The startup fetch is
+        already owned by the cache loader (background API update on a
+        cache hit, full refresh on a miss), so an immediate
+        ``auto_refresh()`` call would just duplicate it milliseconds
+        later.
+        """
         auto_refresh_enabled = self.preferences_controller.get(
             "auto_refresh_enabled", True
         )
         self.controller.toggle_auto_refresh(auto_refresh_enabled)
-        if auto_refresh_enabled:
-            self.auto_refresh()
 
     @Slot()
     def manual_refresh(self) -> None:

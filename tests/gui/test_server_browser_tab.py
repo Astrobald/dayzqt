@@ -1244,6 +1244,20 @@ class TestServerBrowserTabCoverage:
             tab.setup_auto_refresh()
         toggle.assert_called_once_with(False)
 
+    def test_auto_refresh_enabled_starts_timer_without_immediate_refresh(
+        self, qapp: QApplication
+    ) -> None:
+        """Setup starts the timer only; the cache loader owns startup fetch."""
+        prefs = _FakePrefsDict({"auto_refresh_enabled": True})
+        tab = _build_tab(prefs, qapp)
+        with (
+            patch.object(tab.controller, "toggle_auto_refresh") as toggle,
+            patch.object(tab.controller, "refresh_servers") as refresh,
+        ):
+            tab.setup_auto_refresh()
+        toggle.assert_called_once_with(True)
+        refresh.assert_not_called()
+
     def test_manual_and_auto_refresh_delegate(
         self, qapp: QApplication, left_panel_tab: ServerBrowserTab
     ) -> None:
