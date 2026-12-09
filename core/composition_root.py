@@ -39,14 +39,14 @@ _CRITICAL_SERVICES = [
     "preferences_controller",
 ]
 
-# Critical services that failed during eager initialization. Failures are
-# surfaced by the GUI layer once the main window is shown.
-_startup_service_errors: list[str] = []
 
+def get_startup_service_errors(ctx: ApplicationContext) -> list[str]:
+    """Return the critical services that failed to initialize for ``ctx``.
 
-def get_startup_service_errors() -> list[str]:
-    """Return the list of critical services that failed to initialize."""
-    return list(_startup_service_errors)
+    Failures are recorded per context during eager initialization and
+    surfaced by the GUI layer once the main window is shown.
+    """
+    return list(ctx.startup_service_errors)
 
 
 def _create_async_http_client(ctx: ApplicationContext) -> Any:
@@ -575,9 +575,6 @@ def create_application_context(
         Configured ApplicationContext ready for use.
 
     """
-    global _startup_service_errors
-    _startup_service_errors = []
-
     ctx = ApplicationContext()
 
     # Register the context itself so handlers can access lazy service resolution
@@ -663,7 +660,7 @@ def create_application_context(
                 logger.error(
                     f"\u274c Failed to initialize critical service {service_name}: {e}"
                 )
-                _startup_service_errors.append(service_name)
+                ctx.startup_service_errors.append(service_name)
 
     logger.info(
         f"Service Container initialized ({len(ctx.get_service_names())} services)"

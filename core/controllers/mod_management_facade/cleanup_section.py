@@ -78,7 +78,9 @@ class CleanupSection:
             await self._unsubscribe_from_steam(mod_ids_list)
 
             parent._mod_file_system.unsubscribe_from_mods(mod_ids_list)
-            parent._mod_file_system.clean_acf_file()
+            # clean_acf_file blocks on an async-runtime future; running it
+            # on this loop thread would deadlock until its 10 s timeout.
+            await asyncio.to_thread(parent._mod_file_system.clean_acf_file)
             parent._cache_section.invalidate_mod_caches(mod_ids=mod_ids_list)
             return True
 

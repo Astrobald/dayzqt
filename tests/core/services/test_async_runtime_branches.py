@@ -362,8 +362,12 @@ class TestFinalBranches:
         finally:
             rt.stop()
 
-    def test_run_coroutine_loop_none_raises(self) -> None:
-        """_run_coroutine raises RuntimeError if _loop became None."""
+    def test_run_coroutine_failure_resolves_future(self) -> None:
+        """A scheduling failure resolves the caller future with the error.
+
+        The callback must not raise into the loop nor leave the future
+        pending: ``submit_coroutine(...).result()`` would hang forever.
+        """
         rt = _fresh_runtime()
         rt.start()
         real_loop: Any = None
@@ -372,15 +376,17 @@ class TestFinalBranches:
             mock_loop = MagicMock()
             mock_loop.is_closed.return_value = False
             mock_loop.call_soon_threadsafe.side_effect = captured.append
+            mock_loop.create_task.side_effect = RuntimeError("loop stopped")
             real_loop = getattr(rt, "_loop", None)
             rt._loop = mock_loop
             try:
-                rt.submit_coroutine(asyncio.sleep(0))
+                future = rt.submit_coroutine(lambda: asyncio.sleep(0))
             finally:
-                rt._loop = None
-            # Invoke the captured callback manually -> hits the guard.
-            with pytest.raises(RuntimeError, match="not available"):
-                captured[0]()
+                rt._loop = real_loop
+            # Invoke the captured callback manually -> scheduling fails.
+            captured[0]()
+            assert future.done()
+            assert isinstance(future.exception(), RuntimeError)
         finally:
             rt._loop = real_loop
             rt.stop()

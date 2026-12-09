@@ -79,13 +79,17 @@ def create_application_context() -> ApplicationContext:
     return ctx
 
 
-def notify_startup_service_errors(parent: Any = None) -> None:
+def notify_startup_service_errors(
+    parent: Any = None, ctx: ApplicationContext | None = None
+) -> None:
     """Show a toast listing critical services that failed to initialize.
 
     Called once the main window is shown; does nothing when every critical
     service initialized successfully.
     """
-    errors = get_startup_service_errors()
+    if ctx is None:
+        return
+    errors = get_startup_service_errors(ctx)
     if not errors:
         return
     from gui.common.toast_notification import ToastLevel, show_toast

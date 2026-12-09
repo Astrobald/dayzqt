@@ -131,7 +131,11 @@ class AsyncRuntime(IAsyncRuntime):
                 tasks_snapshot = list(self._pending_tasks)
             for task in tasks_snapshot:
                 if not task.done():
-                    self._loop.call_soon_threadsafe(task.cancel)
+                    try:
+                        self._loop.call_soon_threadsafe(task.cancel)
+                    except RuntimeError:
+                        # Loop closed concurrently; nothing left to cancel on.
+                        logger.debug("Loop closed while cancelling pending tasks")
 
             if tasks_snapshot:
                 try:
@@ -150,21 +154,30 @@ class AsyncRuntime(IAsyncRuntime):
                         "Timeout waiting for tasks to cancel during shutdown, "
                         "some tasks may not have completed gracefully"
                     )
-                except (OSError, RuntimeError, ValueError) as e:
+                except (OSError, RuntimeError, ValueError, TypeError) as e:
                     logger.error(f"Error while waiting for tasks cancellation: {e}")
 
             logger.debug("Stopping event loop...")
             if not self._loop.is_closed():
-                self._loop.call_soon_threadsafe(self._loop.stop)
+                try:
+                    self._loop.call_soon_threadsafe(self._loop.stop)
+                except RuntimeError:
+                    logger.debug("Loop already closed while stopping it")
 
         self._shutdown_event.set()
 
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=5.0)
             if self._thread.is_alive():
+                # Keep _loop/_thread pointing at the still-running loop:
+                # resetting them here would let a restart spawn a second
+                # loop thread while this one still owns the attributes
+                # (its finally would then close the *new* loop).
                 logger.warning(
-                    "Event loop thread did not stop within 5s, proceeding anyway"
+                    "Event loop thread did not stop within 5s; keeping "
+                    "the running loop registered instead of resetting"
                 )
+                return
 
         self._loop = None
         self._thread = None
@@ -270,35 +283,40 @@ class AsyncRuntime(IAsyncRuntime):
 
     def _run_event_loop(self) -> None:
         """Run the event loop in the separate thread."""
+        # Keep the loop in a local: this thread's finally block must drain
+        # and close *its own* loop even if a restart has since replaced
+        # ``self._loop`` with a new one.
+        loop: asyncio.AbstractEventLoop | None = None
         try:
             try:
                 existing_loop = asyncio.get_running_loop()
                 logger.warning(
                     f"\u26a0\ufe0f  Event loop already exists in thread {threading.current_thread().name}"
                 )
-                self._loop = existing_loop
+                loop = existing_loop
             except RuntimeError:
-                self._loop = asyncio.new_event_loop()
-                asyncio.set_event_loop(self._loop)
+                loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(loop)
                 logger.debug(
-                    f"\u2705 Created new event loop {id(self._loop)} in thread {threading.current_thread().name}"
+                    f"\u2705 Created new event loop {id(loop)} in thread {threading.current_thread().name}"
                 )
 
+            self._loop = loop
             self._task_semaphore = asyncio.Semaphore(self._max_concurrent_tasks)
-            logger.debug(f"\u2705 Created semaphore attached to loop {id(self._loop)}")
+            logger.debug(f"\u2705 Created semaphore attached to loop {id(loop)}")
 
             logger.debug("Event loop running in background thread")
-            self._loop.run_forever()
+            loop.run_forever()
 
         except (OSError, RuntimeError) as e:
             logger.critical(f"CRITICAL: Event loop crash: {e}", exc_info=True)
         finally:
-            if self._loop and not self._loop.is_closed():
-                self._drain_loop_tasks()
-                self._loop.close()
+            if loop is not None and not loop.is_closed():
+                self._drain_loop_tasks(loop)
+                loop.close()
             logger.debug("Event loop closed")
 
-    def _drain_loop_tasks(self) -> None:
+    def _drain_loop_tasks(self, loop: asyncio.AbstractEventLoop | None = None) -> None:
         """Cancel and await leftover tasks before the loop is closed.
 
         ``stop()`` already cancels tracked tasks, but tasks created inside
@@ -306,7 +324,9 @@ class AsyncRuntime(IAsyncRuntime):
         Closing the loop with pending tasks triggers "Task was destroyed
         but it is pending" warnings, so give them a bounded grace period.
         """
-        if self._loop is None or self._loop.is_closed():
+        if loop is None:
+            loop = self._loop
+        if loop is None or loop.is_closed():
             return
 
         async def _cancel_and_gather() -> None:
@@ -322,9 +342,7 @@ class AsyncRuntime(IAsyncRuntime):
                 await asyncio.gather(*pending, return_exceptions=True)
 
         try:
-            self._loop.run_until_complete(
-                asyncio.wait_for(_cancel_and_gather(), timeout=2.0)
-            )
+            loop.run_until_complete(asyncio.wait_for(_cancel_and_gather(), timeout=2.0))
         except (TimeoutError, RuntimeError, OSError) as e:
             logger.debug(f"Leftover tasks not fully drained before close: {e}")
 
@@ -357,9 +375,15 @@ class AsyncRuntime(IAsyncRuntime):
 
         future: Future[T] = Future()
 
+        # Capture the loop now: ``self._loop`` may be nulled by a concurrent
+        # stop() before the queued callback runs, and the returned future
+        # must resolve (with an exception) instead of hanging forever.
+        loop = self._loop
+        if loop is None:
+            future.set_exception(RuntimeError("Event loop not available"))
+            return future
+
         def _run_coroutine() -> None:
-            if self._loop is None:
-                raise RuntimeError("Event loop not available")
 
             async def _safe_wrapper() -> None:
                 with self._metrics_lock:
@@ -417,13 +441,31 @@ class AsyncRuntime(IAsyncRuntime):
                     # no-op when the future already completed.
                     future.cancel()
 
-            task = self._loop.create_task(_safe_wrapper())
+            try:
+                task = loop.create_task(_safe_wrapper())
+            except Exception as e:  # pylint: disable=broad-exception-caught
+                # Scheduling failed (e.g. loop stopped): resolve the caller
+                # future instead of leaving it pending forever.
+                if not future.done():
+                    future.set_exception(e)
+                return
             with self._tasks_lock:
                 self._pending_tasks.add(task)
+
+            def _cancel_future(_task: asyncio.Task[Any]) -> None:
+                # A task cancelled before its first step never enters the
+                # wrapper's try/finally; resolve the caller future here.
+                if not future.done():
+                    future.cancel()
+
+            task.add_done_callback(_cancel_future)
             task.add_done_callback(self._discard_pending_task)
 
-        if self._loop is not None:
-            self._loop.call_soon_threadsafe(_run_coroutine)
+        try:
+            loop.call_soon_threadsafe(_run_coroutine)
+        except RuntimeError as e:
+            if not future.done():
+                future.set_exception(e)
         return future
 
     def _discard_pending_task(self, task: asyncio.Task[Any]) -> None:

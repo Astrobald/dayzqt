@@ -528,7 +528,7 @@ def main_qt(
     # Surface critical services that failed during startup initialization
     from gui.composition_root import notify_startup_service_errors
 
-    notify_startup_service_errors(parent=win)
+    notify_startup_service_errors(parent=win, ctx=ctx)
 
     with loop:
         sys.exit(loop.run_forever())

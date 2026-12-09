@@ -1,5 +1,8 @@
 """Tests for ApplicationContext DI container."""
 
+import threading
+import time
+
 import pytest
 
 from core.application_context import ApplicationContext, CyclicDependencyError
@@ -120,3 +123,37 @@ class TestApplicationContext:
             lambda c: f"outer_{c.get('inner')}",
         )
         assert ctx.get("outer") == "outer_inner_value"
+
+    def test_concurrent_get_resolves_once(self) -> None:
+        """Concurrent get() shares one instance, no false cycle error."""
+        ctx = ApplicationContext()
+        calls = 0
+        calls_lock = threading.Lock()
+
+        def factory(c: ApplicationContext) -> object:
+            nonlocal calls
+            with calls_lock:
+                calls += 1
+            time.sleep(0.05)
+            return object()
+
+        ctx.register("service", factory)
+        results: list[object] = []
+        errors: list[BaseException] = []
+
+        def resolve() -> None:
+            try:
+                results.append(ctx.get("service"))
+            except BaseException as exc:
+                errors.append(exc)
+
+        threads = [threading.Thread(target=resolve) for _ in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=5)
+
+        assert errors == []
+        assert calls == 1
+        assert len(results) == 4
+        assert all(result is results[0] for result in results)
