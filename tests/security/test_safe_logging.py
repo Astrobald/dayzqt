@@ -110,21 +110,17 @@ class TestSafeLogging:
         # Test URLs should NOT be censored (public server info)
         url_message = "HTTP 400 for https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v0001/"
         sanitized = sanitize_error_message(url_message)
-        assert "https://api.steampowered.com" in sanitized, "Should preserve API URLs"
-        assert "[REDACTED_PATH]" not in sanitized, "Should not censor valid URLs"
+        assert sanitized == url_message, "Should preserve API URLs"
 
         # Test other URL protocols
         ftp_url = "FTP error for ftp://example.com/path/to/file"
         sanitized = sanitize_error_message(ftp_url)
-        assert "ftp://example.com" in sanitized, "Should preserve FTP URLs"
-        assert "[REDACTED_PATH]" not in sanitized, "Should not censor FTP URLs"
+        assert sanitized == ftp_url, "Should preserve FTP URLs"
 
         # Multiple URLs in one message must all survive intact
         two_urls = "First https://a.example.com/x then https://b.example.com/y end"
         sanitized = sanitize_error_message(two_urls)
-        assert "https://a.example.com/x" in sanitized
-        assert "https://b.example.com/y" in sanitized
-        assert sanitized.endswith(" end")
+        assert sanitized == two_urls
 
         # Test Steam ID sanitization (64-bit numeric IDs)
         steam_id_message = "User Steam ID: 76561198012345678 has mods"
