@@ -115,6 +115,22 @@ def test_renderer_failed_moves_to_next_line() -> None:
     assert "failed" in out
 
 
+def test_renderer_failure_sentinel_percent_is_clamped() -> None:
+    """The -1 failure sentinel renders as 0%, matching the empty bar."""
+    buf = io.StringIO()
+    renderer = ModProgressRenderer(file=buf, width=20)
+    renderer(
+        ModProgress(
+            mod_id="123456",
+            phase=ModDownloadPhase.FAILED,
+            percent=-1,
+        )
+    )
+    out = buf.getvalue()
+    assert "-1%" not in out
+    assert "0%" in out
+
+
 def test_renderer_custom_message() -> None:
     """A custom message overrides the phase label."""
     buf = io.StringIO()

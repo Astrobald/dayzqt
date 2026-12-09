@@ -25,6 +25,7 @@ _dayzqt_cli_complete() {
     fi
 
     local prev="${words[cword-1]}"
+    local prevprev="${words[cword-2]:-}"
 
     case "${prev}" in
         dayzqt-cli|dayzqt)
@@ -35,41 +36,51 @@ _dayzqt_cli_complete() {
             COMPREPLY=( $(compgen -W "${subcmds}" -- "${cur}") )
             ;;
         list)
-            local opts="--limit --page --refresh --filter --sort-by --sort-order --columns --map --country --min-players --max-players --search --favorites-only --modded --vanilla --online-only --empty --format --output --no-header ${global_flags}"
-            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
+            if [ "${prevprev}" = "servers" ]; then
+                local opts="--limit --page --refresh --filter --sort-by --sort-order --columns --map --country --min-players --max-players --search --favorites-only --modded --vanilla --online-only --empty --format --output --no-header"
+                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
+            elif [ "${prevprev}" = "config" ]; then
+                COMPREPLY=( $(compgen -W "--filter --user-only --format" -- "${cur}") )
+            else
+                COMPREPLY=()
+            fi
             ;;
         connect)
-            COMPREPLY=( $(compgen -W "--add-favorite -y --yes ${global_flags}" -- "${cur}") )
+            COMPREPLY=( $(compgen -W "--force-mod-validation --add-favorite -y --yes" -- "${cur}") )
             ;;
         launch)
-            COMPREPLY=( $(compgen -W "--force-mod-validation --add-favorite -y --yes ${global_flags}" -- "${cur}") )
+            COMPREPLY=( $(compgen -W "--force-mod-validation --add-favorite -y --yes" -- "${cur}") )
             ;;
         doctor)
-            COMPREPLY=( $(compgen -W "--format ${global_flags}" -- "${cur}") )
+            COMPREPLY=( $(compgen -W "--format" -- "${cur}") )
             ;;
         mods)
             local subcmds="list info subscribe unsubscribe update clean deps"
             COMPREPLY=( $(compgen -W "${subcmds}" -- "${cur}") )
             ;;
         subscribe|unsubscribe|deps|info)
-            COMPREPLY=( $(compgen -W "${global_flags}" -- "${cur}") )
+            COMPREPLY=()
             ;;
         update|clean)
-            COMPREPLY=( $(compgen -W "${global_flags}" -- "${cur}") )
+            COMPREPLY=()
             ;;
         config)
             local subcmds="list get set unset"
             COMPREPLY=( $(compgen -W "${subcmds}" -- "${cur}") )
             ;;
         set)
-            COMPREPLY=( $(compgen -W "--type ${global_flags}" -- "${cur}") )
+            if [ "${prevprev}" = "config" ]; then
+                COMPREPLY=( $(compgen -W "--type" -- "${cur}") )
+            else
+                COMPREPLY=()
+            fi
             ;;
         favorites)
             local subcmds="list add remove"
             COMPREPLY=( $(compgen -W "${subcmds}" -- "${cur}") )
             ;;
         add)
-            COMPREPLY=( $(compgen -W "--name ${global_flags}" -- "${cur}") )
+            COMPREPLY=( $(compgen -W "--name" -- "${cur}") )
             ;;
         steam)
             local subcmds="status verify-ownership launch-options"
@@ -79,21 +90,18 @@ _dayzqt_cli_complete() {
             local subcmds="get set"
             COMPREPLY=( $(compgen -W "${subcmds}" -- "${cur}") )
             ;;
-        set)
-            COMPREPLY=( $(compgen -W "${global_flags}" -- "${cur}") )
-            ;;
         services)
-            COMPREPLY=( $(compgen -W "--initialized ${global_flags}" -- "${cur}") )
+            COMPREPLY=( $(compgen -W "--initialized" -- "${cur}") )
             ;;
         cache)
             local subcmds="clear"
             COMPREPLY=( $(compgen -W "${subcmds}" -- "${cur}") )
             ;;
         clear)
-            COMPREPLY=( $(compgen -W "--domain ${global_flags}" -- "${cur}") )
+            COMPREPLY=( $(compgen -W "--domain" -- "${cur}") )
             ;;
         *)
-            COMPREPLY=( $(compgen -W "${global_flags}" -- "${cur}") )
+            COMPREPLY=()
             ;;
     esac
 }
@@ -121,37 +129,43 @@ _dayzqt_cli_complete() {
     fi
 
     local prev="${words[CURRENT-1]}"
+    local prevprev="${words[CURRENT-2]:-}"
 
     case "${prev}" in
         servers)
             _describe 'subcommand' '(list info a2s stats connect)'
             ;;
         list)
-            _describe 'option' '(--limit --page --refresh --filter --sort-by --sort-order --columns --map --country --min-players --max-players --search --favorites-only --modded --vanilla --online-only --empty --format --output --no-header --json --verbose --version --help)'
+            if [[ "${prevprev}" == "servers" ]]; then
+                _describe 'option' '(--limit --page --refresh --filter --sort-by --sort-order --columns --map --country --min-players --max-players --search --favorites-only --modded --vanilla --online-only --empty --format --output --no-header)'
+            elif [[ "${prevprev}" == "config" ]]; then
+                _describe 'option' '(--filter --user-only --format)'
+            fi
             ;;
         connect|launch)
-            _describe 'option' '(--add-favorite --force-mod-validation -y --yes --json --verbose --version --help)'
+            _describe 'option' '(--add-favorite --force-mod-validation -y --yes)'
             ;;
         doctor)
-            _describe 'option' '(--format --json --verbose --version --help)'
+            _describe 'option' '(--format)'
             ;;
         mods)
             _describe 'subcommand' '(list info subscribe unsubscribe update clean deps)'
             ;;
         subscribe|unsubscribe|deps|info)
-            _describe 'option' '(--json --verbose --version --help)'
             ;;
         config)
             _describe 'subcommand' '(list get set unset)'
             ;;
         set)
-            _describe 'option' '(--type --json --verbose --version --help)'
+            if [[ "${prevprev}" == "config" ]]; then
+                _describe 'option' '(--type)'
+            fi
             ;;
         favorites)
             _describe 'subcommand' '(list add remove)'
             ;;
         add)
-            _describe 'option' '(--name --json --verbose --version --help)'
+            _describe 'option' '(--name)'
             ;;
         steam)
             _describe 'subcommand' '(status verify-ownership launch-options)'
@@ -160,16 +174,15 @@ _dayzqt_cli_complete() {
             _describe 'subcommand' '(get set)'
             ;;
         services)
-            _describe 'option' '(--initialized --json --verbose --version --help)'
+            _describe 'option' '(--initialized)'
             ;;
         cache)
             _describe 'subcommand' '(clear)'
             ;;
         clear)
-            _describe 'option' '(--domain --json --verbose --version --help)'
+            _describe 'option' '(--domain)'
             ;;
         *)
-            _describe 'option' '(--json --verbose --version --help)'
             ;;
     esac
 }
@@ -193,6 +206,7 @@ end
 
 function _dayzqt_cli_complete
     set -l prev (commandline -opc)[count - 1]
+    set -l prevprev (commandline -opc)[count - 2]
     set -l cur (commandline -cp)
 
     if test (count (commandline -opc)) -eq 1
@@ -206,35 +220,41 @@ function _dayzqt_cli_complete
         case servers
             echo list info a2s stats connect | string match -r "$cur*"
         case list
-            echo --limit --page --refresh --filter --sort-by --sort-order --columns --map --country --min-players --max-players --search --favorites-only --modded --vanilla --online-only --empty --format --output --no-header --json --verbose --version --help | string match -r "$cur*"
+            if test "$prevprev" = servers
+                echo --limit --page --refresh --filter --sort-by --sort-order --columns --map --country --min-players --max-players --search --favorites-only --modded --vanilla --online-only --empty --format --output --no-header | string match -r "$cur*"
+            else if test "$prevprev" = config
+                echo --filter --user-only --format | string match -r "$cur*"
+            end
         case connect launch
-            echo --add-favorite --force-mod-validation -y --yes --json --verbose --version --help | string match -r "$cur*"
+            echo --add-favorite --force-mod-validation -y --yes | string match -r "$cur*"
         case doctor
-            echo --format --json --verbose --version --help | string match -r "$cur*"
+            echo --format | string match -r "$cur*"
         case mods
             echo list info subscribe unsubscribe update clean deps | string match -r "$cur*"
         case subscribe unsubscribe deps info
-            echo --json --verbose --version --help | string match -r "$cur*"
+            true
         case config
             echo list get set unset | string match -r "$cur*"
         case set
-            echo --type --json --verbose --version --help | string match -r "$cur*"
+            if test "$prevprev" = config
+                echo --type | string match -r "$cur*"
+            end
         case favorites
             echo list add remove | string match -r "$cur*"
         case add
-            echo --name --json --verbose --version --help | string match -r "$cur*"
+            echo --name | string match -r "$cur*"
         case steam
             echo status verify-ownership launch-options | string match -r "$cur*"
         case launch-options
             echo get set | string match -r "$cur*"
         case services
-            echo --initialized --json --verbose --version --help | string match -r "$cur*"
+            echo --initialized | string match -r "$cur*"
         case cache
             echo clear | string match -r "$cur*"
         case clear
-            echo --domain --json --verbose --version --help | string match -r "$cur*"
+            echo --domain | string match -r "$cur*"
         case '*'
-            __dayzqt_cli_complete_global_flags | string match -r "$cur*"
+            true
     end
 end
 

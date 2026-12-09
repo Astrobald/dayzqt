@@ -57,9 +57,14 @@ def maybe_prompt_add_favorite(
         name = server_data.get("name") or canonical_id
         try:
             answer = input(_("Add '{name}' to favorites? [y/N] ").format(name=name))
-        except (EOFError, KeyboardInterrupt):
+        except EOFError:
             print()
             return
+        except KeyboardInterrupt:
+            # Ctrl-C aborts the whole command (exit 130 via the CLI
+            # dispatcher); it must not fall through to launching the game.
+            print()
+            raise
         if answer.strip().lower() not in _AFFIRMATIVE_ANSWERS:
             return
 

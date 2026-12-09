@@ -59,8 +59,11 @@ class ModProgressRenderer:
     def __call__(self, progress: ModProgress) -> None:
         """Render ``progress`` on the current line."""
         phase = progress.phase
-        progress_bar = render_bar(progress.percent, self._width)
-        parts = [progress_bar, f"{progress.percent}%"]
+        # ``percent`` may carry the -1 failure sentinel; the rendered
+        # text must stay in sync with the clamped bar.
+        percent = max(0, min(100, progress.percent))
+        progress_bar = render_bar(percent, self._width)
+        parts = [progress_bar, f"{percent}%"]
 
         if progress.downloaded and progress.total:
             parts.append(
