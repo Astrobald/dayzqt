@@ -140,6 +140,24 @@ def test_mods_list_json(
         render.set_json(False)
 
 
+def test_mods_deps_excludes_requested_mod(
+    monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
+) -> None:
+    resolver = MagicMock()
+    resolver.get_mod_dependencies.return_value = {"123", "456"}
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx(
+            {"mod_dependency_resolver": resolver, "mod_management_facade": facade}
+        ),
+    )
+
+    assert main(["mods", "deps", "123"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines == ["456"]
+
+
 def test_mods_update(
     monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
 ) -> None:

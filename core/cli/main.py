@@ -80,9 +80,21 @@ def looks_like_cli_invocation(argv: Sequence[str]) -> bool:
 
     Used by the entry point to route ``dayzqt servers list``-style
     invocations to the CLI frontend when none was explicitly chosen.
-    Flags are skipped; only the first positional argument is inspected.
+    Flags are skipped, including the value of valued flags such as
+    ``--log-file``; only the first positional argument is inspected.
     """
-    positionals = [arg for arg in argv if not arg.startswith("-")]
+    valued_flags = {"--log-file", "--frontend"}
+    positionals: list[str] = []
+    skip_next = False
+    for arg in argv:
+        if skip_next:
+            skip_next = False
+            continue
+        if arg in valued_flags:
+            skip_next = True
+            continue
+        if not arg.startswith("-"):
+            positionals.append(arg)
     all_names = (
         set(command_names()) | set(_COMMAND_ALIASES) | set(_COMMAND_SHORT_ALIASES)
     )

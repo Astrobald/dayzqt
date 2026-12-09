@@ -17,7 +17,7 @@ def _add_launch_args(parser: Any) -> None:
     """Add the shared arguments of the ``launch``/``connect`` commands."""
     parser.add_argument(
         "server",
-        help="Server id, ip:port or rank in 'servers list'",
+        help="Server id, ip:port or rank in the default 'servers list' view",
     )
     parser.add_argument(
         "--force-mod-validation",

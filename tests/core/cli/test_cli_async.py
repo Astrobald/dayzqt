@@ -103,6 +103,22 @@ def test_steam_status(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     assert "running" in capsys.readouterr().out
 
 
+def test_steam_status_stopped_exits_1(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    steam = MagicMock()
+    steam.is_steam_running.return_value = False
+    monkeypatch.setattr(steam_mod, "run_async", lambda factory: factory())
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"steam_integration_service": steam}),
+    )
+
+    assert main(["steam", "status"]) == 1
+    assert "stopped" in capsys.readouterr().out
+
+
 def test_launch_by_rank(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     source = MagicMock()
     source.get_servers_paginated.return_value = iter(

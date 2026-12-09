@@ -152,6 +152,11 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         return 0
 
     if args.config_action == "get":
+        # Absent keys are an error (like ``unset``), so scripts can tell
+        # "not set anywhere" apart from a stored null value.
+        if args.key not in config:
+            print(_("{key} is not set").format(key=args.key), file=sys.stderr)
+            return 1
         print_json(prefs.get(args.key))
         return 0
 

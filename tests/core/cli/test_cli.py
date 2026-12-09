@@ -64,6 +64,7 @@ def test_services_json_output(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> N
 def test_config_set_then_get(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     prefs = MagicMock()
     prefs.get.return_value = "value"
+    prefs.get_config.return_value = {"KEY": "value"}
     ctx = _make_ctx({"preferences_controller": prefs})
     monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
 
@@ -73,6 +74,18 @@ def test_config_set_then_get(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> No
 
     assert main(["config", "get", "KEY"]) == 0
     prefs.get.assert_called_once_with("KEY")
+
+
+def test_config_get_absent_key_exits_1(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    prefs = MagicMock()
+    prefs.get_config.return_value = {}
+    ctx = _make_ctx({"preferences_controller": prefs})
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["config", "get", "NOPE"]) == 1
+    assert "NOPE" in capsys.readouterr().err
 
 
 def test_config_set_coerces_int(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
@@ -573,6 +586,10 @@ def test_looks_like_cli_invocation() -> None:
     assert not looks_like_cli_invocation([])
     assert not looks_like_cli_invocation(["--verbose"])
     assert not looks_like_cli_invocation(["notacommand"])
+    # Values of valued flags are skipped, not taken as the command.
+    assert looks_like_cli_invocation(["--log-file", "x.log", "servers", "list"])
+    assert not looks_like_cli_invocation(["--log-file", "servers"])
+    assert not looks_like_cli_invocation(["--frontend=qt"])
 
 
 def test_looks_like_cli_invocation_short_aliases() -> None:

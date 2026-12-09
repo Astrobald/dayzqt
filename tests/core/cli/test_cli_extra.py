@@ -498,6 +498,21 @@ def test_paint_disabled_by_no_color_env(
     assert render.paint("text", render.YELLOW, file=tty) == "text"
 
 
+def test_print_table_json_projects_columns(capsys: Any) -> None:
+    from core.cli import render
+
+    render.set_json(True)
+    try:
+        render.print_table(
+            [{"name": "srv", "ip": "1.1.1.1", "secret": "x"}],
+            ["name", "ip"],
+        )
+        data = json.loads(capsys.readouterr().out)
+        assert data == [{"name": "srv", "ip": "1.1.1.1"}]
+    finally:
+        render.set_json(False)
+
+
 def test_print_table_ansi_aware_widths(capsys: Any) -> None:
     from core.cli import render
 

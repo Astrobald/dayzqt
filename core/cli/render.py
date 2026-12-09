@@ -104,7 +104,10 @@ def print_table(
         file: Writable text stream (defaults to ``sys.stdout``).
     """
     if _JSON:
-        print_json(list(rows), file=file)
+        # Same column selection as the table: JSON consumers get exactly
+        # the requested fields, not whatever extra keys the rows carry.
+        columns = list(columns)
+        print_json([{col: row.get(col) for col in columns} for row in rows], file=file)
         return
 
     columns = list(columns)

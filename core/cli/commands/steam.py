@@ -66,7 +66,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         steam = ctx.get("steam_integration_service")
         running = run_async(steam.is_steam_running)
         print(_("running") if running else _("stopped"))
-        return 0
+        # Stopped is a failed health probe, so scripts can gate on it
+        # the same way they do on ``doctor``.
+        return 0 if running else 1
 
     if args.steam_action == "verify-ownership":
         steam_id = args.steam_id or ctx.get("preferences_controller").get(

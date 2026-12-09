@@ -133,7 +133,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     if args.mods_action == "deps":
         resolver = ctx.get("mod_dependency_resolver")
         deps = run_async(lambda: resolver.get_mod_dependencies([args.mod_id]))
-        for dep in sorted(deps):
+        # The resolver contract includes the requested mod itself; the
+        # ``deps`` listing is about what the mod needs, so hide it here.
+        for dep in sorted(deps - {args.mod_id}):
             print(dep)
         return 0
 
