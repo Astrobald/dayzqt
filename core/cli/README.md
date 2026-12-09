@@ -31,7 +31,7 @@ dayzqt --frontend cli servers list --json             # wrong: unrecognized
   handy for `jq` or scripts.
 - Errors go to **stderr**; results go to **stdout**.
 - Exit code is `0` on success, `1` on failure (server not found, Steam not
-  running check aside, failed mod operation, etc.).
+  running, failed mod operation, absent config key, etc.).
 
 ## Servers
 
@@ -69,7 +69,8 @@ dayzqt servers info "server-id-or-key-or-ip:port"
 dayzqt servers a2s 1.2.3.4 2302
 
 # Launch the game on a server (same as `dayzqt launch`);
-# a plain number is the rank shown in `servers list`
+# a plain number is the rank in the default `servers list` view
+# (not a filtered/sorted custom listing)
 dayzqt servers connect "server-id-or-ip:port"
 dayzqt servers connect 25
 ```
@@ -122,7 +123,7 @@ dayzqt mods deps 1564026768
 ## Steam
 
 ```bash
-# Is the Steam client running?
+# Is the Steam client running? (exit 1 when stopped)
 dayzqt steam status
 
 # Verify DayZ ownership for a Steam ID (defaults to the configured one)
@@ -136,10 +137,11 @@ dayzqt steam launch-options set "-nosplash -world=dayz.chernarusplus"
 ## Launch
 
 ```bash
-# Launch the game on a server (by id, ip:port or rank in `servers list`)
+# Launch the game on a server (by id, ip:port or rank in the default
+# `servers list` view)
 dayzqt launch "server-id-or-key"
 dayzqt launch 1.2.3.4:2302 --force-mod-validation
-dayzqt launch 25   # the server ranked #25 in `servers list`
+dayzqt launch 25   # the server ranked #25 in the default `servers list` view
 
 # `connect` is an alias for `launch`
 dayzqt connect 1.2.3.4:2302
@@ -171,7 +173,7 @@ dayzqt config list --format table       # aligned columns, values truncated
 dayzqt config list --filter steam       # keys starting with "steam"
 dayzqt config list --user-only          # only keys differing from defaults
 # In table/lines formats, keys differing from the defaults are marked with "*"
-dayzqt config get SERVER_PAGE_SIZE      # one value
+dayzqt config get SERVER_PAGE_SIZE      # one value (exit 1 when unset)
 dayzqt config set SERVER_PAGE_SIZE 100  # auto-typed: stored as int 100
 dayzqt config set AUTO_CONNECT_WHEN_READY true --type bool
 dayzqt config set GAME_PATH "/games/dayz" --type str
