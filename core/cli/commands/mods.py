@@ -61,12 +61,19 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         except Exception:  # pylint: disable=broad-exception-caught
             details = {}
         for mod_id in sorted(installed):
-            name = (details.get(mod_id) or {}).get("name") or mod_id
+            entry = details.get(mod_id) or {}
+            name = entry.get("title") or entry.get("name") or mod_id
             print(f"{mod_id}\t{name}")
         return 0
 
     if args.mods_action == "info":
         details = run_async(lambda: facade.get_mod_details([args.mod_id]))
+        if not details or args.mod_id not in details:
+            print(
+                _("mod not found: {mod_id}").format(mod_id=args.mod_id),
+                file=sys.stderr,
+            )
+            return 1
         print_json(details)
         return 0
 
@@ -84,10 +91,10 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         return 0 if ok else 1
 
     if args.mods_action == "unsubscribe":
-        ok = run_async(
-            lambda: facade.unsubscribe_from_mods(
-                args.mod_ids, progress_callback=_batch_progress()
-            )
+        # The facade method is synchronous: wrapping it in ``run_async``
+        # would await its ``bool`` result and raise after the side effect.
+        ok = facade.unsubscribe_from_mods(
+            args.mod_ids, progress_callback=_batch_progress()
         )
         print()
         print(

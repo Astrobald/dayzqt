@@ -82,6 +82,43 @@ def test_mods_subscribe_progress_callback_renders(
     assert "500.0 MiB" in out
 
 
+def test_mods_list_uses_title(
+    monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
+) -> None:
+    facade.get_installed_mods.return_value = {"1"}
+    facade.get_mod_details.return_value = {"1": {"title": "Community Mod"}}
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"mod_management_facade": facade})
+    )
+
+    assert main(["mods", "list"]) == 0
+    assert "1\tCommunity Mod" in capsys.readouterr().out
+
+
+def test_mods_info_missing_exits_1(
+    monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
+) -> None:
+    facade.get_mod_details.return_value = {}
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"mod_management_facade": facade})
+    )
+
+    assert main(["mods", "info", "999"]) == 1
+
+
+def test_mods_unsubscribe_sync(
+    monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
+) -> None:
+    facade.unsubscribe_from_mods.return_value = True
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"mod_management_facade": facade})
+    )
+
+    assert main(["mods", "unsubscribe", "1", "2"]) == 0
+    facade.unsubscribe_from_mods.assert_called_once()
+    assert facade.unsubscribe_from_mods.call_args.args[0] == ["1", "2"]
+
+
 def test_mods_update(
     monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
 ) -> None:
