@@ -46,16 +46,24 @@ def register(subparsers: Any) -> None:
 
 
 def _resolve_server(ctx: ApplicationContext, ref: str) -> dict[str, Any] | None:
+    controller = ctx.get("launcher_controller")
     if ref.isdigit():
         source = ctx.get("server_source")
         if source is not None:
-            return resolve_by_rank(source, int(ref))
-        return None
-    controller = ctx.get("launcher_controller")
+            by_rank = resolve_by_rank(source, int(ref))
+            if by_rank is not None:
+                return by_rank
+        # Numeric ids (e.g. BattleMetrics) fall back to an id lookup so a
+        # bare id copied from ``servers list`` JSON stays launchable.
+        return controller.find_server_by_id(ref) if controller is not None else None
     resolved: dict[str, Any] | None
     if ":" in ref:
         ip, _, port = ref.rpartition(":")
-        resolved = controller.find_server_by_ip_port(ip, int(port))
+        try:
+            port_int = int(port)
+        except ValueError:
+            return None
+        resolved = controller.find_server_by_ip_port(ip, port_int)
     else:
         resolved = controller.find_server_by_id(ref)
     return resolved
@@ -124,7 +132,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         if args.server.isdigit():
             print(
                 _(
-                    "no server at rank {rank} "
+                    "no server at rank {rank} or with id {rank} "
                     "(see 'servers list' for the current ranking)"
                 ).format(rank=args.server),
                 file=sys.stderr,
