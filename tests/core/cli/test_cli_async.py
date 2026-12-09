@@ -134,6 +134,7 @@ def test_launch_rank_out_of_range(monkeypatch: pytest.MonkeyPatch, capsys: Any) 
         [[{"name": "only", "ip": "1.1.1.1", "port": 2302, "players": 5}]]
     )
     controller = MagicMock()
+    controller.find_server_by_id.return_value = None
     monkeypatch.setattr(
         cli_main,
         "create_cli_context",
@@ -142,4 +143,39 @@ def test_launch_rank_out_of_range(monkeypatch: pytest.MonkeyPatch, capsys: Any) 
 
     assert main(["launch", "99"]) == 1
     assert "rank 99" in capsys.readouterr().err
+    controller.launch_game.assert_not_called()
+
+
+def test_launch_numeric_id_fallback(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [[{"name": "only", "ip": "1.1.1.1", "port": 2302, "players": 5}]]
+    )
+    controller = MagicMock()
+    controller.find_server_by_id.return_value = {"name": "bm-srv", "id": "123456"}
+    controller.launch_game.return_value = MagicMock(success=True, message="ok")
+    monkeypatch.setattr(launch_mod, "run_async", lambda factory: factory())
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"server_source": source, "launcher_controller": controller}),
+    )
+
+    assert main(["launch", "123456"]) == 0
+    controller.find_server_by_id.assert_called_once_with("123456")
+
+
+def test_launch_malformed_port_is_clean_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    controller = MagicMock()
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"launcher_controller": controller}),
+    )
+
+    assert main(["launch", "1.2.3.4:abc"]) == 1
     controller.launch_game.assert_not_called()

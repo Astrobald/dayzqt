@@ -9,7 +9,6 @@ from unittest.mock import MagicMock
 import pytest
 
 import core.cli.main as cli_main
-from core.cli.coerce import coerce_value
 from core.cli.main import (
     _canonical_command,
     build_parser,
@@ -106,6 +105,43 @@ def test_cache_clear(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     assert main(["cache", "clear"]) == 0
     manager.clear_timestamp_cache.assert_called_once()
     mods_cache.invalidate_cache.assert_called_once_with(None)
+
+
+def test_cache_clear_unknown_domain_rejected(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    ctx = _make_ctx(
+        {"cache_manager_service": MagicMock(), "mods_cache_service": MagicMock()}
+    )
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["cache", "clear", "--domain", "mod"]) == 1
+
+
+def test_cache_clear_invalidation_failure_is_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    mods_cache = MagicMock()
+    mods_cache.invalidate_cache.return_value = False
+    ctx = _make_ctx(
+        {"cache_manager_service": MagicMock(), "mods_cache_service": mods_cache}
+    )
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["cache", "clear", "--domain", "mods"]) == 1
+
+
+def test_config_is_user_modified_path_and_unknown() -> None:
+    from pathlib import Path
+
+    from core.cli.commands.config import _is_user_modified
+
+    defaults = {"STEAM_PATH": Path("/tmp/steam")}
+    # Same path reloaded from JSON (str) is not a user modification.
+    assert _is_user_modified("STEAM_PATH", "/tmp/steam", defaults) is False
+    assert _is_user_modified("STEAM_PATH", "/other", defaults) is True
+    # Unknown keys always count as user-modified, even when null.
+    assert _is_user_modified("UNKNOWN_KEY", None, defaults) is True
 
 
 def test_config_unset(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
@@ -325,7 +361,20 @@ def test_servers_list_all_filters_passed_to_service(
         "favorites_only": "true",
         "hide_modded": "true",
     }
-    expected_filters = {k: coerce_value(v) for k, v in raw_filters.items()}
+    # String-typed keys (incl. ``mod_filter``) stay strings; only the
+    # numeric/boolean keys are coerced.
+    expected_filters = {
+        "search_text": "Ground",
+        "map": "Chernarus",
+        "country": "DE",
+        "server_type": "Official",
+        "perspective": "1PP",
+        "min_players": 10,
+        "max_players": 50,
+        "mod_filter": "123456",
+        "favorites_only": True,
+        "hide_modded": True,
+    }
     cli_args = ["servers", "list"]
     for key, value in raw_filters.items():
         cli_args.extend(["--filter", f"{key}={value}"])
@@ -611,6 +660,17 @@ def test_completion_scripts(capsys: Any) -> None:
         out = capsys.readouterr().out
         assert marker in out
         assert "--sort-by" in out
+
+
+def test_completion_scripts_no_globals_after_subcommand(capsys: Any) -> None:
+    # Global flags are only valid before the subcommand; scripts must not
+    # offer them after one (and bash must have a single ``set)`` case).
+    for shell in ("bash", "zsh", "fish"):
+        assert main(["completion", shell]) == 0
+        out = capsys.readouterr().out
+        assert out.count("--json") <= 2, shell
+        if shell == "bash":
+            assert out.count("\n        set)") == 1
 
 
 def test_completion_invalid_shell(capsys: Any) -> None:

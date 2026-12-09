@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from typing import Any
 from unittest.mock import MagicMock
@@ -60,8 +61,10 @@ def test_servers_list_refresh_filter(
 
 
 def test_steam_verify_ownership(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    from core.types.ownership_status import OwnershipStatus
+
     verifier = MagicMock()
-    verifier.verify_dayz_ownership.return_value = "OWNED"
+    verifier.verify_dayz_ownership.return_value = OwnershipStatus.OWNED
     monkeypatch.setattr(steam_mod, "run_async", lambda factory: factory())
     monkeypatch.setattr(
         cli_main,
@@ -89,6 +92,47 @@ def test_steam_launch_options(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> N
 
     assert main(["steam", "launch-options", "set", "--", "-novsync"]) == 0
     service.write_launch_options.assert_called_once()
+
+
+def test_steam_verify_ownership_uses_configured_id(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    from core.types.ownership_status import OwnershipStatus
+
+    prefs = MagicMock()
+    prefs.get.side_effect = lambda key, default="": (
+        "76561198000000000" if key == "USER_STEAM_ID" else default
+    )
+    verifier = MagicMock()
+    verifier.verify_dayz_ownership.return_value = OwnershipStatus.OWNED
+    monkeypatch.setattr(steam_mod, "run_async", lambda factory: factory())
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx(
+            {"steam_ownership_verifier": verifier, "preferences_controller": prefs}
+        ),
+    )
+
+    assert main(["steam", "verify-ownership"]) == 0
+    verifier.verify_dayz_ownership.assert_called_once_with("76561198000000000")
+
+
+def test_steam_launch_options_get_failure_is_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = "/tmp/steam"
+    service = MagicMock()
+    service.read_launch_options.return_value = None
+    ctx = _ctx(
+        {"preferences_controller": prefs, "steam_launch_options_service": service}
+    )
+    monkeypatch.setattr(steam_mod, "run_async", lambda factory: factory())
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+
+    assert main(["steam", "launch-options", "get"]) == 1
+    assert capsys.readouterr().out == ""
 
 
 def test_mods_deps(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
@@ -266,6 +310,25 @@ def test_favorite_prompt_skips_existing_favorite() -> None:
     manager.add_favorite_server.assert_not_called()
 
 
+def test_favorite_prompt_keyboard_interrupt_propagates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    manager = MagicMock()
+    manager.is_favorite.return_value = False
+    ctx = _ctx({"server_manager_service": manager})
+
+    def _interrupt(prompt: str = "") -> str:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("sys.stdin", _fake_stdin(True))
+    monkeypatch.setattr("builtins.input", _interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        favorite_prompt.maybe_prompt_add_favorite(
+            ctx, {"ip": "1.2.3.4", "port": 2302, "name": "Srv"}
+        )
+    manager.add_favorite_server.assert_not_called()
+
+
 def test_launch_add_favorite_flag(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     manager = MagicMock()
     manager.is_favorite.return_value = False
@@ -347,6 +410,38 @@ def test_print_csv_without_header(capsys: Any) -> None:
 
     render.print_csv([{"a": 1, "b": "x"}], ["a", "b"], header=False)
     assert capsys.readouterr().out == "1,x\n"
+
+
+def test_favorites_remove_missing_id_is_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    manager = MagicMock()
+    manager.get_favorite_server_by_canonical_id.return_value = None
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"server_manager_service": manager}),
+    )
+
+    assert main(["favorites", "remove", "1.2.3.4:2302"]) == 1
+    manager.remove_favorite_server_by_id.assert_not_called()
+    assert "not found" in capsys.readouterr().err
+
+
+def test_favorites_remove_existing_id(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    manager = MagicMock()
+    manager.get_favorite_server_by_canonical_id.return_value = {"ip": "1.2.3.4"}
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"server_manager_service": manager}),
+    )
+
+    assert main(["favorites", "remove", "1.2.3.4:2302"]) == 0
+    manager.remove_favorite_server_by_id.assert_called_once_with("1.2.3.4:2302")
+    assert "removed" in capsys.readouterr().out
 
 
 def test_global_json_flag(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
@@ -509,3 +604,132 @@ def test_servers_connect_by_rank(monkeypatch: pytest.MonkeyPatch, capsys: Any) -
     assert main(["servers", "connect", "2", "-y"]) == 0
     sent = controller.launch_game.call_args[0][0]
     assert sent["name"] == "second"
+
+
+def test_parse_filters_typed_keys() -> None:
+    parsed = servers_mod._parse_filters(
+        ["mod_filter=123456", "min_players=10", "is_modded=true", "map=2302"]
+    )
+    assert parsed == {
+        "mod_filter": "123456",
+        "min_players": 10,
+        "is_modded": True,
+        "map": "2302",
+    }
+
+
+def test_parse_filters_unknown_key_rejected() -> None:
+    with pytest.raises(ValueError, match="unknown filter key"):
+        servers_mod._parse_filters(["mp=Chernarus"])
+
+
+def test_shortcut_filters_online_only_keeps_threshold() -> None:
+    import argparse
+
+    args = argparse.Namespace(
+        map=None,
+        country=None,
+        min_players=10,
+        max_players=None,
+        search=" militia ",
+        favorites_only=False,
+        modded=False,
+        vanilla=False,
+        online_only=True,
+        empty=False,
+    )
+    shortcuts = servers_mod._build_shortcut_filters(args)
+    assert shortcuts["min_players"] == 10
+    assert shortcuts["search_text"] == "militia"
+
+
+def test_sort_criteria_missing_order_defaults_desc_each() -> None:
+    criteria = servers_mod._parse_sort_criteria(["players", "name"], ["asc"])
+    assert criteria == [("players", False), ("name", True)]
+
+
+def test_servers_list_limit_must_be_positive() -> None:
+    with pytest.raises(argparse.ArgumentTypeError):
+        servers_mod._positive_int("0")
+
+
+def test_servers_list_empty_shows_only_zero_player_servers(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [
+            [
+                {"name": "empty-one", "ip": "1.1.1.1", "port": 2302, "players": 0},
+                {"name": "busy-one", "ip": "2.2.2.2", "port": 2302, "players": 9},
+            ]
+        ]
+    )
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"server_source": source})
+    )
+
+    assert main(["servers", "list", "--empty"]) == 0
+    out = capsys.readouterr().out
+    assert "empty-one" in out
+    assert "busy-one" not in out
+
+
+def test_servers_list_global_json_is_parseable(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [
+            [
+                {
+                    "name": "srv",
+                    "ip": "1.1.1.1",
+                    "port": 2302,
+                    "players": 5,
+                    "maxPlayers": 40,
+                    "id": "abc",
+                }
+            ]
+        ]
+    )
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"server_source": source})
+    )
+
+    assert main(["--json", "servers", "list"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data[0]["players"] == 5
+    assert data[0]["id"] == "abc"
+
+
+def test_servers_connect_enriches_missing_mods(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    source = MagicMock()
+    source.get_server_by_id.return_value = {
+        "name": "srv",
+        "ip": "1.2.3.4",
+        "port": 2302,
+    }
+    controller = MagicMock()
+    controller.launch_game.return_value = MagicMock(success=True, message="ok")
+    a2s = MagicMock()
+    a2s.get_full_server_data.return_value = (
+        [MagicMock(workshop_id=777)],
+        None,
+        "A2S",
+    )
+    services = {
+        "server_source": source,
+        "launcher_controller": controller,
+        "a2s_query_service": a2s,
+    }
+    ctx = _ctx(services)
+    ctx.has_service.side_effect = lambda name: name in services
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+    monkeypatch.setattr(servers_mod, "run_async", lambda factory: factory())
+
+    assert main(["servers", "connect", "srv1", "-y"]) == 0
+    sent = controller.launch_game.call_args[0][0]
+    assert sent["details"]["modIds"] == ["777"]
