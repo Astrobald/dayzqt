@@ -46,6 +46,21 @@ def test_services_lists_registered(
     assert "(no" not in capsys.readouterr().out
 
 
+def test_services_json_output(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
+    import json
+
+    from core.cli import render
+
+    ctx = _make_ctx({})
+    ctx.get_service_names.return_value = ["b", "a"]
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+    try:
+        assert main(["--json", "services"]) == 0
+        assert json.loads(capsys.readouterr().out) == ["a", "b"]
+    finally:
+        render.set_json(False)
+
+
 def test_config_set_then_get(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     prefs = MagicMock()
     prefs.get.return_value = "value"

@@ -6,6 +6,7 @@ import argparse
 from typing import Any
 
 from core.application_context import ApplicationContext
+from core.cli.render import json_enabled, print_json
 
 
 def register(subparsers: Any) -> None:
@@ -23,6 +24,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     names = sorted(ctx.get_service_names())
     if args.initialized:
         names = [name for name in names if ctx.get_initialized(name) is not None]
+    if json_enabled():
+        print_json(names)
+        return 0
     for name in names:
         print(name)
     return 0

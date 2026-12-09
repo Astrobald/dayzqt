@@ -119,6 +119,27 @@ def test_mods_unsubscribe_sync(
     assert facade.unsubscribe_from_mods.call_args.args[0] == ["1", "2"]
 
 
+def test_mods_list_json(
+    monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
+) -> None:
+    import json
+
+    from core.cli import render
+
+    facade.get_installed_mods.return_value = {"1"}
+    facade.get_mod_details.return_value = {"1": {"title": "Community Mod"}}
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"mod_management_facade": facade})
+    )
+    try:
+        assert main(["--json", "mods", "list"]) == 0
+        assert json.loads(capsys.readouterr().out) == [
+            {"id": "1", "name": "Community Mod"}
+        ]
+    finally:
+        render.set_json(False)
+
+
 def test_mods_update(
     monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
 ) -> None:

@@ -10,7 +10,7 @@ from typing import Any
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
 from core.cli.progress import mod_progress_callback
-from core.cli.render import print_json
+from core.cli.render import json_enabled, print_json
 from core.i18n import _
 
 
@@ -60,10 +60,16 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
                 details = fetched
         except Exception:  # pylint: disable=broad-exception-caught
             details = {}
+        entries = []
         for mod_id in sorted(installed):
             entry = details.get(mod_id) or {}
             name = entry.get("title") or entry.get("name") or mod_id
-            print(f"{mod_id}\t{name}")
+            entries.append({"id": mod_id, "name": name})
+        if json_enabled():
+            print_json(entries)
+            return 0
+        for entry in entries:
+            print(f"{entry['id']}\t{entry['name']}")
         return 0
 
     if args.mods_action == "info":
