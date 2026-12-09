@@ -14,12 +14,16 @@ Note:
 
 from __future__ import annotations
 
+import concurrent.futures
+import contextlib
+import threading
 from typing import Any
 
 from PyQt6.QtCore import QCoreApplication, QObject, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QMessageBox, QWidget
 
 from core.utils.safe_logging import get_safe_logger
+from gui.common.gui_thread_safe import DeletedReceiverError
 
 logger = get_safe_logger(__name__)
 
@@ -52,17 +56,63 @@ class GUIBridgeService(QObject):
         self._logger = get_safe_logger(__name__)
         self._theme_manager = theme_manager
         self._preferences_controller = preferences_controller
+        self._pending_futures: set[concurrent.futures.Future[Any]] = set()
+        self._pending_lock = threading.Lock()
+        # Affinity guarantee: with the receiver on the GUI thread,
+        # AutoConnection queues cross-thread emissions and delivers
+        # same-thread ones directly — no explicit QueuedConnection
+        # needed, and no dependence on where the bridge was created.
+        app = QCoreApplication.instance()
+        if app is not None:
+            if self.thread() is not app.thread():
+                self.moveToThread(app.thread())
+            app.aboutToQuit.connect(self._cancel_pending_futures)
         self._call_ready.connect(self._run_queued_call)
+
+    def _forget_future(self, future: concurrent.futures.Future[Any]) -> None:
+        """Drop a settled future from the pending registry."""
+        with self._pending_lock:
+            self._pending_futures.discard(future)
+
+    def _cancel_pending_futures(self) -> None:
+        """Cancel queued calls still waiting when the application quits.
+
+        Worker threads blocked in ``future.result()`` then wake with
+        ``CancelledError`` instead of hanging past application exit.
+        A call already running on the GUI thread is not interrupted;
+        its settle attempt finds the future cancelled and is ignored.
+        """
+        with self._pending_lock:
+            pending = list(self._pending_futures)
+        for future in pending:
+            future.cancel()
+
+    def _log_future_failure(self, future: concurrent.futures.Future[Any]) -> None:
+        """Log a fire-and-forget failure instead of losing it silently."""
+        if future.cancelled():
+            return
+        try:
+            exc = future.exception()
+        except concurrent.futures.CancelledError:
+            return
+        if exc is not None:
+            self._logger.error(f"Queued GUI call failed: {exc}")
 
     def _run_queued_call(self, payload: Any) -> None:
         """Execute a queued callable and settle its future (GUI thread)."""
         func, future = payload
+        if future.cancelled():
+            return
         try:
-            future.set_result(func())
+            result = func()
         except (
             Exception
         ) as e:  # pylint: disable=broad-exception-caught  # Callable boundary: any error must reach the waiting caller
-            future.set_exception(e)
+            with contextlib.suppress(concurrent.futures.InvalidStateError):
+                future.set_exception(e)
+        else:
+            with contextlib.suppress(concurrent.futures.InvalidStateError):
+                future.set_result(result)
 
     def show_confirmation(
         self, title: str, message: str, parent: QWidget | None = None
@@ -277,12 +327,25 @@ class GUIBridgeService(QObject):
             # Queue for execution in GUI thread through a queued signal:
             # works from threads that have no Qt event loop of their own
             # (AsyncRuntime, QThreadPool workers), unlike QTimer.singleShot.
-            import concurrent.futures
-
             from gui.common.gui_thread_safe import guard_deleted_qobjects
 
             future: concurrent.futures.Future[Any] = concurrent.futures.Future()
+            with self._pending_lock:
+                self._pending_futures.add(future)
+            future.add_done_callback(self._forget_future)
             self._call_ready.emit((guard_deleted_qobjects(func), future))
             if not wait:
+                future.add_done_callback(self._log_future_failure)
                 return None
-            return future.result()
+            try:
+                return future.result()
+            except (
+                DeletedReceiverError,
+                concurrent.futures.CancelledError,
+            ) as e:
+                # Deleted receiver, or application quit while waiting:
+                # same "dialog unavailable" outcome as the direct path.
+                # A genuine RuntimeError from the callable itself is NOT
+                # converted: it propagates to the waiting worker.
+                self._logger.warning(f"Queued GUI call did not complete: {e}")
+                return False

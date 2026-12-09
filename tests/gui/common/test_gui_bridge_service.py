@@ -4,6 +4,7 @@ Unit tests for GUIBridgeService.
 Covers thread-safe GUI operations, dialog display, and thread detection.
 """
 
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -394,3 +395,104 @@ class TestIsGuiThreadEdgeCases:
             return_value=None,
         ):
             assert gui_bridge._is_gui_thread() is False
+
+
+def _pump_until(qapp: QApplication, predicate: Any, timeout: float = 5.0) -> bool:
+    """Process GUI events until ``predicate`` holds or timeout elapses."""
+    import time
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate():
+            return True
+        qapp.processEvents()
+        time.sleep(0.005)
+    return bool(predicate())
+
+
+class TestQueuedPath:
+    """Real cross-thread queued delivery through the _call_ready signal."""
+
+    def test_worker_call_runs_on_gui_thread(
+        self, gui_bridge: GUIBridgeService, qapp: QApplication
+    ) -> None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        from PyQt6.QtCore import QThread
+
+        ran_on: list[Any] = []
+
+        def work() -> int:
+            ran_on.append(QThread.currentThread())
+            return 42
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(gui_bridge._queue_gui_call, work)
+            assert _pump_until(qapp, future.done)
+            assert future.result(timeout=5) == 42
+        assert ran_on == [qapp.thread()]
+
+    def test_worker_runtime_error_propagates(
+        self, gui_bridge: GUIBridgeService, qapp: QApplication
+    ) -> None:
+        """A genuine RuntimeError from the callable is not masked as False."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        def boom() -> None:
+            raise RuntimeError("genuine bug in dialog code")
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(gui_bridge._queue_gui_call, boom)
+            assert _pump_until(qapp, future.done)
+            with pytest.raises(RuntimeError, match="genuine bug"):
+                future.result(timeout=5)
+
+    def test_worker_deleted_receiver_returns_false(
+        self, gui_bridge: GUIBridgeService, qapp: QApplication
+    ) -> None:
+        """Only the deleted-receiver sentinel converts to False."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        from gui.common.gui_thread_safe import DeletedReceiverError
+
+        def boom() -> None:
+            raise DeletedReceiverError("receiver destroyed")
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(gui_bridge._queue_gui_call, boom)
+            assert _pump_until(qapp, future.done)
+            assert future.result(timeout=5) is False
+
+    def test_pending_call_cancelled_on_quit_returns_false(
+        self, gui_bridge: GUIBridgeService, qapp: QApplication
+    ) -> None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(gui_bridge._queue_gui_call, lambda: 1)
+            # Wait until the call is registered as pending, then simulate
+            # application quit instead of delivering it.
+            assert _pump_until(
+                qapp, lambda: len(gui_bridge._pending_futures) == 1, timeout=2.0
+            )
+            gui_bridge._cancel_pending_futures()
+            assert future.result(timeout=5) is False
+
+    def test_fire_and_forget_failure_is_logged(
+        self, gui_bridge: GUIBridgeService, qapp: QApplication
+    ) -> None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        fake_logger = MagicMock()
+        gui_bridge._logger = fake_logger
+
+        def boom() -> None:
+            raise ValueError("queued boom")
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(gui_bridge._queue_gui_call, boom, wait=False)
+            # wait=False returns immediately with None.
+            assert _pump_until(qapp, future.done)
+            assert future.result(timeout=5) is None
+            assert _pump_until(qapp, lambda: fake_logger.error.called, timeout=2.0)
+        assert "queued boom" in str(fake_logger.error.call_args)

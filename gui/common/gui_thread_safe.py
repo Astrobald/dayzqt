@@ -55,8 +55,18 @@ def qobject_references(func: Callable[..., Any]) -> list[QObject]:
     return refs
 
 
+class DeletedReceiverError(RuntimeError):
+    """A deferred call's captured QObject was destroyed before it ran.
+
+    Subclasses ``RuntimeError`` so existing ``except RuntimeError``
+    handlers keep working, while callers that distinguish "receiver
+    gone" from a genuine ``RuntimeError`` bug in the callable can
+    catch this type specifically.
+    """
+
+
 def guard_deleted_qobjects[T](func: Callable[[], T]) -> Callable[[], T]:
-    """Return a wrapper raising RuntimeError if a captured QObject died.
+    """Return a wrapper raising DeletedReceiverError if a captured QObject died.
 
     Deferred GUI calls (queued signals, timers) can fire after the widget
     they belong to was destroyed; invoking the callable then segfaults the
@@ -70,7 +80,9 @@ def guard_deleted_qobjects[T](func: Callable[[], T]) -> Callable[[], T]:
     @wraps(func)
     def _guarded() -> T:
         if any(sip.isdeleted(ref) for ref in refs):
-            raise RuntimeError("QObject receiver was destroyed before the call ran")
+            raise DeletedReceiverError(
+                "QObject receiver was destroyed before the call ran"
+            )
         return func()
 
     return _guarded

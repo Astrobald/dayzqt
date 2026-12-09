@@ -268,6 +268,31 @@ class TestSingleShot:
 
         assert mock_single_shot.call_args.args[1] is callback
 
+    def test_guard_raises_deleted_receiver_error(self, qapp: Any) -> None:
+        """guard_deleted_qobjects raises the dedicated sentinel type."""
+        from PyQt6.QtCore import QEvent
+        from PyQt6.QtWidgets import QWidget
+
+        from gui.common.gui_thread_safe import (
+            DeletedReceiverError,
+            guard_deleted_qobjects,
+        )
+
+        receiver = QWidget()
+
+        def callback() -> None:
+            receiver.isVisible()
+
+        guarded = guard_deleted_qobjects(callback)
+        receiver.deleteLater()
+        qapp.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        qapp.processEvents()
+
+        with pytest.raises(DeletedReceiverError):
+            guarded()
+        # Backward compatible: catchable as a plain RuntimeError too.
+        assert issubclass(DeletedReceiverError, RuntimeError)
+
     def test_skips_callback_when_receiver_deleted(self, qapp: Any) -> None:
         """A callback capturing a destroyed QObject is skipped, not invoked."""
         from PyQt6.QtCore import QEvent
