@@ -82,13 +82,15 @@ Filter keys: `map`, `search_text`, `country`, `server_type`, `perspective`,
 `hide_modded`.
 
 Sorting: `--sort-by` is repeatable (`name`, `ip`, `port`, `players`,
-`maxPlayers`, `id`, `rank`); `--sort-order` is matched **by position** to
-`--sort-by` (`asc`/`desc`, default `asc`). Missing values always sort last.
+`maxPlayers`, `id`); `--sort-order` is matched **by position** to
+`--sort-by` (`asc`/`desc`, default `desc` for every key without an
+explicit order). Missing values always sort last.
 Contradictory flags are rejected: `--modded` + `--vanilla`,
 `--online-only` + `--empty`.
 
-Pagination info (`Page X of Y — N of M servers`) goes to stdout, or to
-**stderr** when `--output` is used so the file stays clean.
+Pagination info (`Page X of Y — N of M servers`) goes to stdout in table
+mode, or to **stderr** for machine-readable output (`--json`,
+`--format json|csv`, `--output`) so stdout/the file stays parseable.
 
 ## Favorites
 
@@ -203,7 +205,9 @@ dayzqt doctor --format json
 
 Each check prints a status symbol (`ok` / `error` / `skipped`) and a
 message. Checks that cannot run (e.g. DayZ path unknown) are marked as
-skipped rather than failed.
+skipped rather than failed. The exit code is `1` when at least one
+non-skipped check reports an error, `0` otherwise — usable as a health
+gate in scripts.
 
 ## Services
 
