@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import argparse
 import sys
+from asyncio import iscoroutine
 from pathlib import Path
 from typing import Any
 
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
 from core.i18n import _
+from core.types.ownership_status import OwnershipStatus
 
 
 def register(subparsers: Any) -> None:
@@ -36,7 +38,25 @@ def register(subparsers: Any) -> None:
 
 
 def _steam_path(ctx: ApplicationContext) -> Path | None:
+    """Return the configured Steam path, falling back to auto-detection.
+
+    Mirrors ``doctor``: the ``STEAM_PATH`` preference wins when it points
+    at an existing directory, otherwise the integration service resolver
+    is consulted so an auto-detectable install works without a stale or
+    missing preference.
+    """
     raw = ctx.get("preferences_controller").get("STEAM_PATH", "")
+    if raw and Path(raw).is_dir():
+        return Path(raw)
+    try:
+        steam = ctx.get("steam_integration_service")
+        resolved = steam.find_steam_path()
+        if iscoroutine(resolved):
+            resolved = run_async(lambda: resolved)
+        if resolved and Path(resolved).is_dir():
+            return Path(resolved)
+    except Exception:  # pylint: disable=broad-exception-caught
+        pass
     return Path(raw) if raw else None
 
 
@@ -50,7 +70,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
 
     if args.steam_action == "verify-ownership":
         steam_id = args.steam_id or ctx.get("preferences_controller").get(
-            "STEAM_ID", ""
+            "USER_STEAM_ID", ""
         )
         if not steam_id:
             print(_("no Steam ID provided or configured"), file=sys.stderr)
@@ -58,7 +78,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         verifier = ctx.get("steam_ownership_verifier")
         status = run_async(lambda: verifier.verify_dayz_ownership(str(steam_id)))
         print(str(status))
-        return 0 if str(status) == "OWNED" else 1
+        return 0 if status == OwnershipStatus.OWNED else 1
 
     if args.steam_action == "launch-options":
         service = ctx.get("steam_launch_options_service")
@@ -68,7 +88,13 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             return 1
         if args.options_action == "get":
             value = service.read_launch_options(steam_path)
-            print(value if value is not None else "")
+            if value is None:
+                print(
+                    _("could not read launch options (Steam path not found?)"),
+                    file=sys.stderr,
+                )
+                return 1
+            print(value)
             return 0
         if args.options_action == "set":
             ok = service.write_launch_options(steam_path, args.value)
