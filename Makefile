@@ -79,6 +79,10 @@ install: check-python-version
 
 dev-install: check-python-version
 	$(PIP) install -e .[dev]
+	@if [ ! -f pyrightconfig.json ] && [ -f pyrightconfig.json.example ]; then \
+		cp pyrightconfig.json.example pyrightconfig.json; \
+		echo "Created pyrightconfig.json from pyrightconfig.json.example"; \
+	fi
 
 run: check-python-version
 	$(PYTHON) main.py
@@ -369,6 +373,10 @@ rebuild-env: clean
 
 	@echo "Installing project in editable mode with dev dependencies..."
 	@.venv/bin/pip install -e .[dev]
+	@if [ ! -f pyrightconfig.json ] && [ -f pyrightconfig.json.example ]; then \
+		cp pyrightconfig.json.example pyrightconfig.json; \
+		echo "Created pyrightconfig.json from pyrightconfig.json.example"; \
+	fi
 
 	@if [ -f "package.json" ]; then \
 		if ! command -v npm > /dev/null 2>&1; then \
