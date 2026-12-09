@@ -558,7 +558,8 @@ class TestDayZQtPassword:
             )
 
         assert "s3cret" not in caplog.text
-        assert "password%3D***" in caplog.text
+        # The masked ``***`` value is URL-encoded like every parameter.
+        assert "password%3D%2A%2A%2A" in caplog.text
 
     def test_mask_password_in_params(self, dayzqt: DayZQt) -> None:
         """_mask_password_in_params masks only the password value."""
