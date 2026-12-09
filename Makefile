@@ -31,7 +31,7 @@ RSYNC_EXCLUDES := --exclude=.git --exclude=.idea --exclude=.vscode \
 # baseline as files are split (entries that drop under 500 lines are reported).
 LINE_LIMIT_BASELINE := scripts/quality_gates_baseline.txt
 
-.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates lock pkgbuild pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
+.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates lock pkgbuild srcinfo pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
 
 help:
 	@echo "dayzqt Makefile"
@@ -58,6 +58,7 @@ help:
 	@echo "  make quality              Run all quality checks (black, flake8, mypy, pylint)"
 	@echo "  make quality-gates        Run quality gates (file length ratchet, resolve() audit)"
 	@echo "  make pkgbuild             Generate PKGBUILD template for Arch Linux"
+	@echo "  make srcinfo              Regenerate .SRCINFO from PKGBUILD (AUR metadata)"
 	@echo "  make pkg                  Build and install the Arch Linux package (clean chroot)"
 	@echo "  make pkg-local            Build the Arch Linux package locally (faster, no chroot)"
 	@echo "  make rpm                  Build RPM package for Fedora/RHEL/CentOS"
@@ -260,6 +261,11 @@ pkgbuild: check-python-version
 	else \
 		echo "PKGBUILD already exists. Edit it manually for your packaging needs."; \
 	fi
+
+srcinfo:
+	@echo "Regenerating .SRCINFO from PKGBUILD..."
+	@makepkg --printsrcinfo > .SRCINFO
+	@echo ".SRCINFO updated."
 
 # Build Arch Linux package
 pkg: check-python-version

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Update version across PKGBUILD, Debian, and RPM packaging files.
+Update version across PKGBUILD, .SRCINFO, Debian, and RPM packaging files.
 
 This script reads the version from pyproject.toml and updates:
 - PKGBUILD (pkgver=)
+- .SRCINFO (regenerated via makepkg --printsrcinfo)
 - debian/changelog (via dch)
 - dayzqt.spec (Version:)
 """
@@ -52,6 +53,31 @@ def update_pkgbuild(new_version: str) -> None:
         print(f"\u2705 Updated PKGBUILD to pkgver={new_version}")
     else:
         print("[i]  PKGBUILD already up to date")
+
+
+def update_srcinfo() -> None:
+    """Regenerate .SRCINFO from PKGBUILD when makepkg is available."""
+    repo_root = Path(__file__).parent.parent.parent
+    srcinfo_path = repo_root / ".SRCINFO"
+
+    if not (repo_root / "PKGBUILD").exists() or not srcinfo_path.exists():
+        return
+
+    try:
+        result = subprocess.run(
+            ["makepkg", "--printsrcinfo"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        # makepkg is Arch-only; skip silently on other platforms.
+        print(f"[i]  .SRCINFO not regenerated (makepkg unavailable: {e})")
+        return
+
+    srcinfo_path.write_text(result.stdout, encoding="utf-8")
+    print("\u2705 Regenerated .SRCINFO")
 
 
 def update_debian_changelog(new_version: str) -> None:
@@ -135,6 +161,7 @@ def main() -> int:
         print(f"\U0001f4cb Version from pyproject.toml: {version}")
 
         update_pkgbuild(version)
+        update_srcinfo()
         update_debian_changelog(version)
         update_rpm_spec(version)
 

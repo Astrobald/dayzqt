@@ -1,6 +1,6 @@
 pkgbase = dayzqt-git
-	pkgdesc = A modern launcher for DayZ with server browser and mod management. Optional: python-maxminddb enables IP geolocation
-	pkgver = 0.1.0b1
+	pkgdesc = A modern launcher for DayZ with server browser and mod management
+	pkgver = 0.1.0b7
 	pkgrel = 1
 	url = https://github.com/Astrobald/dayzqt
 	arch = any
@@ -8,18 +8,19 @@ pkgbase = dayzqt-git
 	makedepends = python-setuptools
 	makedepends = python-pip
 	makedepends = python-wheel
-	depends = python>=3.11
+	depends = python>=3.12
+	depends = hicolor-icon-theme
 	depends = python-aiofiles
 	depends = python-aiohttp
 	depends = python-cryptography
 	depends = python-keyring
+	depends = python-maxminddb
 	depends = python-psutil
 	depends = python-pyqt6
 	depends = python-pyqt6-sip
 	depends = python-qasync
 	depends = python-requests
 	depends = python-vdf
-	optdepends = python-maxminddb: enables IP geolocation (country lookup) for the server browser
 	optdepends = steam: required for mod downloads, installed mod detection, and game launch (Flatpak users: com.valvesoftware.Steam)
 	provides = dayzqt
 	conflicts = dayzqt
