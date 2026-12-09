@@ -45,6 +45,12 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         return 0 if ok else 1
 
     if args.favorites_action == "remove":
+        if manager.get_favorite_server_by_canonical_id(args.server_id) is None:
+            print(
+                _("favorite not found: {server_id}").format(server_id=args.server_id),
+                file=sys.stderr,
+            )
+            return 1
         manager.remove_favorite_server_by_id(args.server_id)
         print(_("removed {server_id}").format(server_id=args.server_id))
         return 0
