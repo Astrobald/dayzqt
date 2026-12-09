@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock
 
 import pytest
@@ -700,7 +700,9 @@ def test_connect_alias_dispatches_to_launch(
 
 def test_main_stops_async_runtime(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     runtime = MagicMock()
-    runtime.is_running.return_value = True
+    # Not running at entry (started by the context), still running at
+    # cleanup: this invocation owns it and must stop it.
+    runtime.is_running.side_effect = [False, True, True]
     monkeypatch.setattr(cli_main, "async_runtime", runtime)
     monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
 
@@ -776,6 +778,62 @@ def test_main_broken_pipe_is_clean(
         assert main(["services"]) == 1
     finally:
         sys.stdout = saved_stdout
+
+
+def test_main_keeps_foreign_runtime_running(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    runtime = MagicMock()
+    runtime.is_running.side_effect = [True, True]
+    monkeypatch.setattr(cli_main, "async_runtime", runtime)
+    monkeypatch.setattr(cli_main, "_dispatch", lambda *a: 0)
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
+
+    assert main(["services"]) == 0
+    runtime.stop.assert_not_called()
+
+
+def test_main_context_failure_stops_started_runtime(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    runtime = MagicMock()
+    runtime.is_running.side_effect = [False, True]
+    monkeypatch.setattr(cli_main, "async_runtime", runtime)
+
+    def _fail_create() -> Any:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(cli_main, "create_cli_context", _fail_create)
+
+    with pytest.raises(RuntimeError, match="boom"):
+        main(["services"])
+    runtime.stop.assert_called_once()
+
+
+def test_main_sigterm_exits_143_and_restores_handler(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    import signal as signal_module
+
+    runtime = MagicMock()
+    runtime.is_running.return_value = False
+    monkeypatch.setattr(cli_main, "async_runtime", runtime)
+    monkeypatch.setattr(cli_main, "_aclose_network_clients", lambda ctx: None)
+    monkeypatch.setattr(cli_main, "_drain_acf_queue", lambda ctx: None)
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _make_ctx({}))
+
+    def _dispatch_via_sigterm(*a: Any) -> int:
+        handler = cast(Any, signal_module.getsignal(signal_module.SIGTERM))
+        handler(signal_module.SIGTERM, None)
+        return 0
+
+    monkeypatch.setattr(cli_main, "_dispatch", _dispatch_via_sigterm)
+    previous = signal_module.getsignal(signal_module.SIGTERM)
+
+    with pytest.raises(SystemExit) as exc_info:
+        main(["services"])
+    assert exc_info.value.code == 143
+    assert signal_module.getsignal(signal_module.SIGTERM) == previous
 
 
 def test_drain_acf_queue_waits_for_completion() -> None:

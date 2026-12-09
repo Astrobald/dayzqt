@@ -6,10 +6,11 @@ import argparse
 import contextlib
 import logging
 import os
+import signal
 import sys
 from collections.abc import Callable, Sequence
 from types import ModuleType
-from typing import cast
+from typing import Any, cast
 
 from core.application_context import ApplicationContext
 from core.async_runtime import async_runtime
@@ -186,6 +187,33 @@ def _drain_acf_queue(ctx: ApplicationContext) -> None:
         )
 
 
+def _install_sigterm_handler() -> Any:
+    """Route SIGTERM through the normal cleanup path (exit 143).
+
+    The handler raises ``SystemExit`` in the main thread, so the
+    ``finally`` cleanup in :func:`main` (network clients, ACF drain,
+    runtime stop) runs instead of the process dying mid-operation.
+    Returns the previous handler for restoration, or ``None`` when a
+    handler cannot be installed (e.g. not the main thread).
+    """
+
+    def _handler(signum: int, frame: Any) -> None:
+        raise SystemExit(128 + signum)
+
+    try:
+        return signal.signal(signal.SIGTERM, _handler)
+    except (ValueError, OSError):
+        return None
+
+
+def _restore_sigterm_handler(previous: Any) -> None:
+    """Restore the SIGTERM handler replaced by :func:`_install_sigterm_handler`."""
+    if previous is None:
+        return
+    with contextlib.suppress(ValueError, OSError):
+        signal.signal(signal.SIGTERM, previous)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the CLI.
 
@@ -215,8 +243,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     render.set_json(args.json)
 
-    ctx = create_cli_context()
+    # The async runtime is a process singleton: only stop it if this
+    # invocation started it (via the context). A host embedding the CLI
+    # in its own process keeps ownership of a runtime it already runs.
+    runtime_was_running = async_runtime.is_running()
+    previous_sigterm_handler = _install_sigterm_handler()
+    ctx: ApplicationContext | None = None
     try:
+        try:
+            ctx = create_cli_context()
+        except BaseException:
+            # Context creation may have started the runtime before
+            # failing; with no context to clean up, stop it here so it
+            # is not orphaned (only when this invocation started it).
+            if not runtime_was_running:
+                with contextlib.suppress(
+                    RuntimeError, OSError, ValueError, TimeoutError
+                ):
+                    if async_runtime.is_running():
+                        async_runtime.stop()
+            raise
         return _dispatch(ctx, args)
     except KeyboardInterrupt:
         with contextlib.suppress(BrokenPipeError, OSError):
@@ -233,26 +279,33 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(_("error: {error}").format(error=exc), file=sys.stderr)
         return 1
     finally:
-        # Each cleanup step is isolated: a second Ctrl-C (or any other
-        # failure) during one step must not skip the remaining steps,
-        # in particular stopping the async runtime.
-        try:
-            _aclose_network_clients(ctx)
-        except KeyboardInterrupt:
-            pass
-        except Exception as e:  # pylint: disable=broad-exception-caught
-            logging.getLogger(__name__).debug("Network client cleanup failed: %s", e)
-        try:
-            _drain_acf_queue(ctx)
-        except KeyboardInterrupt:
-            pass
-        except Exception as e:  # pylint: disable=broad-exception-caught
-            logging.getLogger(__name__).debug("ACF queue drain failed: %s", e)
-        try:
-            if async_runtime.is_running():
-                async_runtime.stop()
-        except (KeyboardInterrupt, RuntimeError, OSError, ValueError):
-            pass
+        # Restore the previous SIGTERM handler first: a second SIGTERM
+        # during cleanup then uses the host's disposition instead of
+        # re-raising SystemExit through the cleanup steps below.
+        _restore_sigterm_handler(previous_sigterm_handler)
+        if ctx is not None:
+            # Each cleanup step is isolated: a second Ctrl-C (or any other
+            # failure) during one step must not skip the remaining steps,
+            # in particular stopping the async runtime.
+            try:
+                _aclose_network_clients(ctx)
+            except KeyboardInterrupt:
+                pass
+            except Exception as e:  # pylint: disable=broad-exception-caught
+                logging.getLogger(__name__).debug(
+                    "Network client cleanup failed: %s", e
+                )
+            try:
+                _drain_acf_queue(ctx)
+            except KeyboardInterrupt:
+                pass
+            except Exception as e:  # pylint: disable=broad-exception-caught
+                logging.getLogger(__name__).debug("ACF queue drain failed: %s", e)
+            try:
+                if not runtime_was_running and async_runtime.is_running():
+                    async_runtime.stop()
+            except (KeyboardInterrupt, RuntimeError, OSError, ValueError):
+                pass
 
 
 if __name__ == "__main__":  # pragma: no cover
