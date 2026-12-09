@@ -279,11 +279,21 @@ class DayZQt(IDayZQt):
         launch_url = DayZQt._build_steam_url_from_params(game_app_id, params)
 
         try:
-            # Never log the server password: mask ``?password=`` in the raw
-            # launch parameters, then build the logged URL from them.
-            log_url = DayZQt._build_steam_url_from_params(
-                game_app_id, DayZQt._mask_password_in_params(params)
+            # Never log the server password: rebuild the launch parameters
+            # without it so the secret has no dataflow into the log, and
+            # mask ``?password=`` values that may come from extra_params.
+            log_params = DayZQt._mask_password_in_params(
+                DayZQt._build_launch_params(
+                    ip,
+                    port,
+                    mod_string,
+                    player_name,
+                    ui_options,
+                    performance_options,
+                    extra_params,
+                )
             )
+            log_url = DayZQt._build_steam_url_from_params(game_app_id, log_params)
             logging.info("Launching DayZ with URL: %s", log_url)
             self.external_link_service.open_url(launch_url)
             logging.info("Steam launch URL opened successfully.")

@@ -545,7 +545,7 @@ class TestDayZQtPassword:
         mock_external_link_service: MagicMock,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """The encoded password must be masked in the steam:// URL log."""
+        """The logged steam:// URL must not carry the server password."""
         import logging
 
         with caplog.at_level(logging.INFO):
@@ -558,8 +558,9 @@ class TestDayZQtPassword:
             )
 
         assert "s3cret" not in caplog.text
-        # The masked ``***`` value is URL-encoded like every parameter.
-        assert "password%3D%2A%2A%2A" in caplog.text
+        assert "password" not in caplog.text
+        # The logged connect target stays bare ip:port.
+        assert "-connect%3D127.0.0.1%3A2302" in caplog.text
 
     def test_mask_password_in_params(self, dayzqt: DayZQt) -> None:
         """_mask_password_in_params masks only the password value."""
