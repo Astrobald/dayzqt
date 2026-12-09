@@ -20,6 +20,7 @@ import logging
 import logging.handlers
 import os
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 # Validate Python version before importing project modules: they (and this
@@ -36,7 +37,9 @@ from core.utils.safe_logging import SanitizingLogFilter, get_safe_logger
 
 
 # Parse CLI arguments early to provide help and determine log level
-def _parse_args() -> tuple[argparse.Namespace, list[str]]:
+def _parse_args(
+    argv: list[str] | None = None,
+) -> tuple[argparse.Namespace, list[str]]:
     """Parse CLI arguments, returning unknown args for the frontend."""
     parser = argparse.ArgumentParser(
         description="DayZQt - DayZ Server Browser and Mod Manager",
@@ -101,119 +104,148 @@ Examples:
         metavar="NAME",
         help="Frontend to use: qt, gtk, js or cli (default: qt)",
     )
-    return parser.parse_known_args()
+    return parser.parse_known_args(argv)
 
 
-_args, _unknown_args = _parse_args()
+# Custom level below DEBUG, used by --trace
+TRACE_LEVEL = 5
 
-# Setup file logging if --log-file is provided.
-# The handler accepts every level, but records below the effective log
-# level are never created by the loggers, so the file captures the same
-# records as the console at the configured level.
-if _args.log_file:
-    log_file_path = Path(_args.log_file).expanduser()
-    try:
-        log_file_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # Use rotating file handler to prevent unlimited log growth
-        # Keep 5 backups of 10MB each = 50MB max total
-        max_bytes = 10 * 1024 * 1024  # 10MB
-        backup_count = 5
+@dataclass(frozen=True)
+class _Bootstrap:
+    """Result of one-time process initialization performed by ``main``."""
 
-        file_handler = logging.handlers.RotatingFileHandler(
-            log_file_path,
-            mode="a",  # append mode for rotation
-            maxBytes=max_bytes,
-            backupCount=backup_count,
-            encoding="utf-8",
+    args: argparse.Namespace
+    unknown_args: list[str]
+    log_level_override: int | None
+    cli_platform: str | None
+
+
+_BOOTSTRAP: _Bootstrap | None = None
+
+
+def _bootstrap(argv: list[str] | None = None) -> _Bootstrap:
+    """Parse arguments and apply process-wide setup, once per process.
+
+    Everything with a side effect (argv parsing, file logging, log level,
+    exception hooks, ``QT_QPA_PLATFORM`` cleanup) lives here so that
+    ``import main`` stays side-effect free and the module can be tested.
+    """
+    global _BOOTSTRAP
+    if _BOOTSTRAP is not None:
+        return _BOOTSTRAP
+
+    args, unknown_args = _parse_args(argv)
+
+    # Setup file logging if --log-file is provided.
+    # The handler accepts every level, but records below the effective log
+    # level are never created by the loggers, so the file captures the same
+    # records as the console at the configured level.
+    if args.log_file:
+        log_file_path = Path(args.log_file).expanduser()
+        try:
+            log_file_path.parent.mkdir(parents=True, exist_ok=True)
+
+            # Use rotating file handler to prevent unlimited log growth
+            # Keep 5 backups of 10MB each = 50MB max total
+            max_bytes = 10 * 1024 * 1024  # 10MB
+            backup_count = 5
+
+            file_handler = logging.handlers.RotatingFileHandler(
+                log_file_path,
+                mode="a",  # append mode for rotation
+                maxBytes=max_bytes,
+                backupCount=backup_count,
+                encoding="utf-8",
+            )
+        except OSError as exc:
+            print(
+                f"Error: cannot open log file {log_file_path}: {exc}", file=sys.stderr
+            )
+            sys.exit(1)
+        file_handler.setLevel(5)  # TRACE_LEVEL (custom level below DEBUG)
+        # Use a simple formatter for file logs
+        file_formatter = logging.Formatter(
+            "%(asctime)s [%(levelname)-8s] %(name)s: %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
         )
-    except OSError as exc:
-        print(f"Error: cannot open log file {log_file_path}: {exc}", file=sys.stderr)
-        sys.exit(1)
-    file_handler.setLevel(5)  # TRACE_LEVEL (custom level below DEBUG)
-    # Use a simple formatter for file logs
-    file_formatter = logging.Formatter(
-        "%(asctime)s [%(levelname)-8s] %(name)s: %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
+        file_handler.setFormatter(file_formatter)
+        file_handler.addFilter(SanitizingLogFilter())
+        logging.getLogger().addHandler(file_handler)
+        _safe_logger = get_safe_logger("DayZQt")
+        _safe_logger.info(
+            f"Logging to file: {log_file_path} (max {max_bytes // 1024 // 1024}MB, {backup_count} backups)"
+        )
+
+    # Determine log level from CLI flags (default: WARNING for production)
+    log_level_override = _get_cli_log_level(args)
+    # Early log level: use CLI override if provided, else default WARNING
+    early_log_level = (
+        log_level_override if log_level_override is not None else logging.WARNING
     )
-    file_handler.setFormatter(file_formatter)
-    file_handler.addFilter(SanitizingLogFilter())
-    logging.getLogger().addHandler(file_handler)
-    _safe_logger = get_safe_logger("DayZQt")
-    _safe_logger.info(
-        f"Logging to file: {log_file_path} (max {max_bytes // 1024 // 1024}MB, {backup_count} backups)"
+    logging.getLogger().setLevel(early_log_level)
+
+    # Disable verbose qasync logs that pollute the output
+    logging.getLogger("qasync").setLevel(logging.WARNING)
+
+    # Install global exception hooks (sys.excepthook + threading.excepthook).
+    # The asyncio handler is wired up later in gui/__init__.py once qasync
+    # has created the event loop, so the QMessageBox path activates then.
+    install_global_excepthooks()
+
+    # Process Wayland-related CLI flags: the forced platform is passed
+    # explicitly to the frontend entry point so it takes priority over the
+    # user preference and environment detection (handled in gui/__init__.py).
+    # Clean up invalid QT_QPA_PLATFORM values from environment
+    existing_platform = (
+        os.environ.get("QT_QPA_PLATFORM", "").strip().strip('"').strip("'")
     )
+    valid_plugins = {
+        "auto",
+        "xcb",
+        "xcb-egl",
+        "wayland",
+        "wayland-egl",
+        "offscreen",
+        "minimal",
+        "vnc",
+        "eglfs",
+    }
+    if existing_platform and existing_platform not in valid_plugins:
+        # Remove invalid platform value to let gui/__init__.py handle detection
+        del os.environ["QT_QPA_PLATFORM"]
+
+    # Suppress noisy Wayland text-input warnings; must be set before Qt starts.
+    os.environ.setdefault("QT_LOGGING_RULES", "qt.qpa.wayland.textinput=false")
+
+    cli_platform: str | None = None
+    if args.force_x11 or args.no_wayland:
+        cli_platform = "xcb"
+    elif args.force_wayland:
+        cli_platform = "wayland"
+
+    _BOOTSTRAP = _Bootstrap(args, unknown_args, log_level_override, cli_platform)
+    return _BOOTSTRAP
 
 
-# Create and attach the log buffer immediately to capture startup logs
-# (created lazily in the Qt branch so importing this module never needs Qt).
-
-# Determine log level from CLI flags (default: WARNING for production)
-TRACE_LEVEL = 5  # custom level below DEBUG
-
-
-def _get_cli_log_level() -> int | None:
+def _get_cli_log_level(args: argparse.Namespace) -> int | None:
     """Determine log level from parsed CLI arguments."""
-    if _args.trace:
+    if args.trace:
         return TRACE_LEVEL
-    if _args.verbose:
+    if args.verbose:
         return logging.DEBUG
-    if _args.silent:
+    if args.silent:
         return logging.ERROR
-    if _args.quiet:
+    if args.quiet:
         return logging.WARNING
     return None  # No flag specified, use default
 
 
-_cli_log_level_override = _get_cli_log_level()
-# Early log level: use CLI override if provided, else default WARNING
-_early_log_level = (
-    _cli_log_level_override if _cli_log_level_override is not None else logging.WARNING
-)
-logging.getLogger().setLevel(_early_log_level)
-
-# Disable verbose qasync logs that pollute the output
-logging.getLogger("qasync").setLevel(logging.WARNING)
-
 # Create a named logger for the main application with safe sanitization
 logger = get_safe_logger("DayZQt")
 
-# Install global exception hooks (sys.excepthook + threading.excepthook).
-# The asyncio handler is wired up later in gui/__init__.py once qasync
-# has created the event loop, so the QMessageBox path activates then.
-install_global_excepthooks()
 
-# Process Wayland-related CLI flags: the forced platform is passed
-# explicitly to main_qt() so it takes priority over the user preference
-# and environment detection (handled in gui/__init__.py).
-# Clean up invalid QT_QPA_PLATFORM values from environment
-existing_platform = os.environ.get("QT_QPA_PLATFORM", "").strip().strip('"').strip("'")
-valid_plugins = {
-    "auto",
-    "xcb",
-    "xcb-egl",
-    "wayland",
-    "wayland-egl",
-    "offscreen",
-    "minimal",
-    "vnc",
-    "eglfs",
-}
-if existing_platform and existing_platform not in valid_plugins:
-    # Remove invalid platform value to let gui/__init__.py handle detection
-    del os.environ["QT_QPA_PLATFORM"]
-
-# Suppress noisy Wayland text-input warnings; must be set before Qt starts.
-os.environ.setdefault("QT_LOGGING_RULES", "qt.qpa.wayland.textinput=false")
-
-_cli_platform: str | None = None
-if _args.force_x11 or _args.no_wayland:
-    _cli_platform = "xcb"
-elif _args.force_wayland:
-    _cli_platform = "wayland"
-
-
-def _resolve_frontend() -> str:
+def _resolve_frontend(args: argparse.Namespace, unknown_args: list[str]) -> str:
     """Determine which frontend to launch.
 
     Priority: ``--frontend`` flag > ``FRONTEND`` env var > CLI command
@@ -221,48 +253,71 @@ def _resolve_frontend() -> str:
     the first positional argument matches a known CLI command, the CLI is
     selected so ``dayzqt servers list`` does not silently open the GUI.
     """
-    explicit = _args.frontend or os.environ.get("FRONTEND")
+    explicit = args.frontend or os.environ.get("FRONTEND")
     if explicit:
         return explicit
-    if _unknown_args:
+    if unknown_args:
         from core.cli.main import looks_like_cli_invocation
 
-        if looks_like_cli_invocation(_unknown_args):
+        if looks_like_cli_invocation(unknown_args):
             return "cli"
     return "qt"
 
 
-def main() -> int:
+def _cli_argv(args: argparse.Namespace, unknown_args: list[str]) -> list[str]:
+    """Return the argv handed to the CLI frontend.
+
+    ``--verbose``/``--trace`` are consumed by this module's own parser
+    (GUI log level), so without re-injecting ``-v`` the CLI would lose
+    the requested debug logging that ``dayzqt-cli -v`` honors. The
+    short flag must precede the subcommand to be parsed as a CLI global.
+    """
+    argv = list(unknown_args)
+    if (args.verbose or args.trace) and "-v" not in argv and "--verbose" not in argv:
+        argv.insert(0, "-v")
+    return argv
+
+
+def main(argv: list[str] | None = None) -> int:
     """Run the main entry point for the DayZQt application.
 
     Resolves the requested frontend and dispatches to it. Falls back to the
     CLI when the chosen frontend is unavailable (e.g. Qt not installed).
 
+    Args:
+        argv: Optional argument list overriding ``sys.argv[1:]``; mainly
+            for tests. ``None`` parses the real process arguments.
+
     Returns:
         Process exit code.
 
     """
+    state = _bootstrap(argv)
+
     # Set process name for better system identification
     set_process_name("dayzqt")
 
-    frontend = _resolve_frontend()
+    frontend = _resolve_frontend(state.args, state.unknown_args)
 
     if frontend == "cli":
         from core.cli.main import main as cli_main
 
-        return cli_main(_unknown_args)
+        return cli_main(_cli_argv(state.args, state.unknown_args))
 
     try:
         from gui import resolve
 
         entry = resolve(frontend)
-    except ImportError as exc:
+    except (ImportError, KeyError) as exc:
+        # ``resolve`` raises KeyError for an unregistered frontend name
+        # (e.g. ``--frontend bogus`` or ``FRONTEND=bogus``) and ImportError
+        # when a registered toolkit is missing; both mean "unavailable".
         logger.warning(
             "Frontend '%s' unavailable (%s); falling back to CLI", frontend, exc
         )
         from core.cli.main import main as cli_main
 
-        return cli_main(_unknown_args)
+        return cli_main(_cli_argv(state.args, state.unknown_args))
 
     if frontend == "qt":
         from gui.common.log_buffer import LogBuffer
@@ -272,8 +327,8 @@ def main() -> int:
         logging.getLogger().addHandler(startup_log_buffer)
         entry(
             startup_log_buffer,
-            log_level=_cli_log_level_override,
-            cli_platform=_cli_platform,
+            log_level=state.log_level_override,
+            cli_platform=state.cli_platform,
         )
     else:
         entry()
