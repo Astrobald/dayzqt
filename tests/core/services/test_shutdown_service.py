@@ -466,6 +466,106 @@ class TestShutdownApplicationAsync:
         bm_client.close.assert_awaited_once()
 
     @pytest.mark.asyncio
+    async def test_shutdown_application_async_hung_close_times_out(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A network close that never returns is bounded, not a hang."""
+        import asyncio
+
+        async def _hang() -> None:
+            await asyncio.Event().wait()
+
+        http_client = MagicMock()
+        http_client.close = AsyncMock(side_effect=_hang)
+        ctx = MagicMock()
+        ctx.get_initialized.side_effect = lambda key: (
+            http_client if key == "async_http_client" else None
+        )
+        shutdown_service = ShutdownService(ctx)
+        monkeypatch.setattr(
+            "core.services.shutdown_service._CLOSE_TIMEOUT_SECONDS", 0.1
+        )
+
+        with (
+            patch("PyQt6.QtCore.QThreadPool"),
+            patch("core.utils.signal_manager.SignalManager"),
+            patch("core.services.shutdown_service.GeolocationService"),
+        ):
+            await shutdown_service.shutdown_application_async()
+
+        assert shutdown_service.is_shutdown_complete
+
+    @pytest.mark.asyncio
+    async def test_shutdown_application_async_suppressing_close_is_abandoned(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A close suppressing CancelledError is abandoned at the bound.
+
+        The shielded wait returns at the timeout instead of waiting for
+        the cancellation-suppressing cleanup tail to finish.
+        """
+        import asyncio
+        import time
+
+        async def _suppressing_close() -> None:
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                await asyncio.sleep(0.3)
+
+        http_client = MagicMock()
+        http_client.close = AsyncMock(side_effect=_suppressing_close)
+        ctx = MagicMock()
+        ctx.get_initialized.side_effect = lambda key: (
+            http_client if key == "async_http_client" else None
+        )
+        shutdown_service = ShutdownService(ctx)
+        monkeypatch.setattr(
+            "core.services.shutdown_service._CLOSE_TIMEOUT_SECONDS", 0.1
+        )
+
+        with (
+            patch("PyQt6.QtCore.QThreadPool"),
+            patch("core.utils.signal_manager.SignalManager"),
+            patch("core.services.shutdown_service.GeolocationService"),
+        ):
+            start = time.monotonic()
+            await shutdown_service.shutdown_application_async()
+            elapsed = time.monotonic() - start
+
+        assert shutdown_service.is_shutdown_complete
+        assert elapsed < 0.29
+
+    @pytest.mark.asyncio
+    async def test_close_failure_before_bound_is_not_double_logged(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Ordinary close failures keep single logging (no abandoned tag)."""
+        import asyncio
+
+        from core.services import shutdown_service as shutdown_module
+
+        callback = MagicMock()
+        monkeypatch.setattr(shutdown_module, "_log_abandoned_close_failure", callback)
+
+        async def _fail() -> None:
+            raise ValueError("close boom")
+
+        with pytest.raises(ValueError, match="close boom"):
+            await shutdown_module._await_close_with_timeout(_fail())
+        # Let any registered done-callbacks fire.
+        await asyncio.sleep(0)
+        callback.assert_not_called()
+
+        async def _raise_timeout() -> None:
+            raise TimeoutError("inner timeout")
+
+        with pytest.raises(TimeoutError, match="inner timeout"):
+            await shutdown_module._await_close_with_timeout(_raise_timeout())
+        await asyncio.sleep(0)
+        callback.assert_not_called()
+
+    @pytest.mark.asyncio
     async def test_shutdown_application_async_handles_missing_context(self) -> None:
         """A missing context completes the sequence without raising."""
         shutdown_service = ShutdownService(None)

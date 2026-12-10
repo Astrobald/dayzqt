@@ -23,6 +23,46 @@ from core.utils.safe_logging import get_safe_logger
 
 logger = get_safe_logger(__name__)
 
+# Bound for each network client close, mirroring the synchronous
+# shutdown path's future.result(timeout=5.0): a hung close must not
+# stall application shutdown indefinitely.
+_CLOSE_TIMEOUT_SECONDS = 5.0
+
+
+def _log_abandoned_close_failure(task: asyncio.Task[Any]) -> None:
+    """Log a failure from a close task abandoned at its timeout."""
+    if task.cancelled():
+        return
+    try:
+        exc = task.exception()
+    except asyncio.CancelledError:
+        return
+    if exc is not None:
+        logger.error(f"Abandoned network close failed: {exc}")
+
+
+async def _await_close_with_timeout(coro: Awaitable[Any]) -> None:
+    """Await a network close with a hard bound.
+
+    ``asyncio.wait_for`` alone waits for cancellation to be honoured,
+    so a close that suppresses ``CancelledError`` could still stall
+    shutdown. Shielding the inner task aligns with the synchronous
+    path (``future.result(timeout=...)``): at the bound, shutdown
+    proceeds and the close is abandoned in the background, its
+    eventual failure logged instead of lost.
+    """
+    task = asyncio.ensure_future(coro)
+    try:
+        await asyncio.wait_for(asyncio.shield(task), timeout=_CLOSE_TIMEOUT_SECONDS)
+    except TimeoutError:
+        # A timeout raised by the coroutine itself leaves the task done:
+        # only a still-running task was actually abandoned at the bound,
+        # so only then attach the failure logger (avoids double-logging
+        # ordinary close failures, which callers log as warnings).
+        if not task.done():
+            task.add_done_callback(_log_abandoned_close_failure)
+        raise
+
 
 class ShutdownService(IShutdownService):
     """Service for handling application shutdown operations."""
@@ -293,7 +333,7 @@ class ShutdownService(IShutdownService):
                 steam_user_api_client, "shutdown", None
             )
             if shutdown is not None and callable(shutdown):
-                await shutdown()
+                await _await_close_with_timeout(shutdown())
                 logger.debug("SteamUserAPIClient session closed")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error shutting down SteamUserAPIClient: {e}")
@@ -314,7 +354,7 @@ class ShutdownService(IShutdownService):
                 async_http_client, "close", None
             )
             if close is not None and callable(close):
-                await close()
+                await _await_close_with_timeout(close())
                 logger.debug("AsyncHttpClient session closed")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error shutting down AsyncHttpClient: {e}")
@@ -330,7 +370,7 @@ class ShutdownService(IShutdownService):
             close = getattr(bm_client, "close", None)
             typed_close: Callable[[], Awaitable[None]] | None = close
             if typed_close is not None and callable(typed_close):
-                await typed_close()
+                await _await_close_with_timeout(typed_close())
                 preferences = self._ctx.get_initialized("preferences_controller")
                 enabled = bool(
                     preferences.get("battlemetrics_api_enabled", False)
