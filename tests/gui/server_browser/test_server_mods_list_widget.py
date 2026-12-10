@@ -2205,10 +2205,10 @@ class TestLifecycleAndDelegates:
         assert len(refreshes) == 1
         assert refreshes[0].reason == "manual_refresh"
 
-    def test_on_refresh_mods_ignored_while_refresh_running(
+    def test_on_refresh_mods_queued_while_refresh_running(
         self, qapp: QApplication
     ) -> None:
-        """A manual refresh during an in-flight refresh is dropped."""
+        """A manual refresh during an in-flight refresh queues behind it."""
         widget = ServerModsListWidget(
             MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
@@ -2217,7 +2217,10 @@ class TestLifecycleAndDelegates:
         _stub_widget_actor(widget)
         widget._on_refresh_mods()
         events = _drain_widget_queue(widget)
-        assert [e for e in events if isinstance(e, RefreshEvent)] == []
+        refreshes = [e for e in events if isinstance(e, RefreshEvent)]
+        assert len(refreshes) == 1
+        assert refreshes[0].reason == "manual_refresh"
+        assert refreshes[0].force_refresh is True
 
     def test_setup_repair_progress_delegates(self, qapp: QApplication) -> None:
         """setup_repair_progress forwards to mod operations."""

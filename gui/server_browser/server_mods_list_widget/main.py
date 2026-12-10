@@ -643,10 +643,12 @@ class ServerModsListWidget(
         self._mod_operations.handle_repair_recent_mods()
 
     def _on_refresh_mods(self) -> None:
-        """Trigger a manual refresh of the mod list."""
-        if self._refresh_in_progress:
-            logger.debug("Refresh already in progress; ignoring manual refresh")
-            return
+        """Trigger a manual refresh of the mod list.
+
+        Enqueued even while another refresh runs: the actor serialises
+        events, so the manual request replays after the current fetch
+        instead of being silently dropped.
+        """
         if self._current_mod_ids:
             self.request_refresh(
                 self._current_mod_ids, force_refresh=True, reason="manual_refresh"
