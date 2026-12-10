@@ -157,6 +157,18 @@ class TestRefresh:
         assert mock_controller._pending_refresh is None
         assert mock_controller._is_refreshing is True
 
+    def test_stale_sort_result_discarded(
+        self, loader: ServerLoader, mock_controller: MagicMock
+    ) -> None:
+        """A sort result from a superseded fetch is not applied."""
+        loader._refresh_seq = 2
+        with patch.object(loader, "on_sort_filter_done") as applied:
+            loader._dispatch_sort_result(1, [{"id": "stale"}])
+            applied.assert_not_called()
+
+            loader._dispatch_sort_result(2, [{"id": "fresh"}])
+            applied.assert_called_once_with([{"id": "fresh"}])
+
     def test_complete_refresh_without_pending(
         self, loader: ServerLoader, mock_controller: MagicMock
     ) -> None:

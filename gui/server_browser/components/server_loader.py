@@ -652,20 +652,24 @@ class ServerLoader:
                             "Early display failed, waiting for full sort: %s", exc
                         )
 
+                sort_seq = self._refresh_seq
                 worker = Worker(
                     controller._sort_and_filter_servers,
                     servers=list(server_list),
                     filters=dict(controller._current_filters),
                     name="Sort/Apply Filters",
                 )
-                worker.signals.result.connect(controller._on_sort_filter_done, Qt.ConnectionType.UniqueConnection)  # type: ignore[call-arg]
+                worker.signals.result.connect(
+                    lambda res, seq=sort_seq: self._dispatch_sort_result(seq, res),
+                    Qt.ConnectionType.UniqueConnection,  # type: ignore[call-arg]
+                )
                 if controller.threadpool is not None:
                     controller.threadpool.start(worker)
                 else:
                     result = controller._sort_and_filter_servers(
                         list(server_list), dict(controller._current_filters)
                     )
-                    controller._on_sort_filter_done(result)
+                    self._dispatch_sort_result(sort_seq, result)
 
                 controller._on_load_finished()
 
@@ -677,6 +681,21 @@ class ServerLoader:
         finally:
             controller.signals.refresh_finished.emit()
             self._complete_refresh()
+
+    def _dispatch_sort_result(
+        self, seq: int, filtered: list[dict[str, Any]] | None
+    ) -> None:
+        """Apply a sort result only if its fetch is still the current one.
+
+        A newer fetch (replay, manual refresh, source switch) increments
+        ``_refresh_seq``; a sort worker from an older fetch landing after
+        it would otherwise overwrite the newer filtered list with stale
+        data — and, if it landed last, keep it.
+        """
+        if seq != self._refresh_seq:
+            logger.info("Discarding stale sort/filter result")
+            return
+        self.on_sort_filter_done(filtered)
 
     def on_sort_filter_done(self, filtered: list[dict[str, Any]] | None) -> None:
         """Apply sort/filter result on the main thread and refresh UI."""
