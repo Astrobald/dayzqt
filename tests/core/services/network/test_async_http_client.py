@@ -286,6 +286,29 @@ class TestGetSession:
         assert results[1] is fresh_session
 
     @pytest.mark.asyncio
+    async def test_stale_lock_from_failed_creation_is_replaced(self) -> None:
+        """Lock orphaned by a failed creation on a dead loop is swapped."""
+        client = _make_client()
+        stale_lock = asyncio.Lock()
+        client._session_lock = stale_lock
+        client._session_lock_loop = MagicMock()  # a dead loop, not running
+        client._bound_loop = None
+        client._session = None
+        fresh_session = MagicMock()
+        fresh_session.closed = False
+        with (
+            patch("core.services.network.async_http_client.aiohttp.TCPConnector"),
+            patch(
+                "core.services.network.async_http_client.aiohttp.ClientSession",
+                return_value=fresh_session,
+            ),
+        ):
+            result = await client._get_session()
+        assert result is fresh_session
+        assert client._session_lock is not stale_lock
+        assert client._session_lock_loop is asyncio.get_running_loop()
+
+    @pytest.mark.asyncio
     async def test_loop_change_stale_close_failure_does_not_block_creation(
         self,
     ) -> None:

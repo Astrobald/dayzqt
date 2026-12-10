@@ -135,6 +135,32 @@ class AsyncUDPClient:
         """Ensure an active UDP connection for the target address family."""
         family = self._get_address_family(address[0]) if address else socket.AF_INET
 
+        # A transport (and the asyncio locks) from a previous loop is dead
+        # even when not closing: after a runtime restart the old loop may
+        # be closed while is_closing() still reports False. Swap the
+        # loop-bound state synchronously, before any await, then fall
+        # through to recreation below.
+        current_loop = asyncio.get_running_loop()
+        # Keyed on _loop alone: a failed create_datagram_endpoint leaves
+        # _transport None but _loop (and the locks) bound to the old loop.
+        if self._loop is not None and self._loop is not current_loop:
+            logger.debug("UDP event loop changed, recreating endpoint and locks")
+            old_transport = self._transport
+            self._transport = None
+            self._protocol = None
+            self._loop = None
+            self._family = None
+            self._pending_requests = {}
+            self._pending_headers = {}
+            self._pending_lock = asyncio.Lock()
+            self._init_lock = asyncio.Lock()
+            self._all_protocols.clear()
+            if old_transport is not None:
+                try:
+                    old_transport.close()
+                except EXPECTED_ERRORS as e:
+                    logger.debug(f"Error closing stale UDP transport: {e}")
+
         if (
             self._transport is not None
             and not self._transport.is_closing()

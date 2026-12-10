@@ -142,6 +142,69 @@ class TestAsyncUDPClientNetwork:
         finally:
             await client.close()
 
+    async def test_loop_change_recreates_transport_and_locks(self) -> None:
+        """A stale-loop transport must not be reused after loop change."""
+        client = AsyncUDPClient()
+        transports = []
+        for _ in range(2):
+            t = MagicMock()
+            t.is_closing.return_value = False
+            transports.append(t)
+
+        def _mock_loop(name: str) -> MagicMock:
+            mock = MagicMock()
+            mock.create_datagram_endpoint = AsyncMock(
+                side_effect=(
+                    [(transports[0], MagicMock())]
+                    if name == "a"
+                    else [(transports[1], MagicMock())]
+                )
+            )
+            return mock
+
+        loop_a, loop_b = _mock_loop("a"), _mock_loop("b")
+        try:
+            with patch("asyncio.get_running_loop", return_value=loop_a):
+                await client._ensure_connection(("127.0.0.1", 9999))
+            old_lock = client._pending_lock
+
+            with patch("asyncio.get_running_loop", return_value=loop_b):
+                await client._ensure_connection(("127.0.0.1", 9999))
+
+            assert client._transport is transports[1]
+            transports[0].close.assert_called_once()
+            assert client._pending_lock is not old_lock
+        finally:
+            await client.close()
+
+    async def test_failed_creation_on_dead_loop_recovers_next_loop(self) -> None:
+        """Failed endpoint creation leaves _loop set; next loop must swap."""
+        client = AsyncUDPClient()
+        transport_b = MagicMock()
+        transport_b.is_closing.return_value = False
+        loop_a = MagicMock()
+        loop_a.create_datagram_endpoint = AsyncMock(side_effect=OSError("cannot bind"))
+        loop_b = MagicMock()
+        loop_b.create_datagram_endpoint = AsyncMock(
+            return_value=(transport_b, MagicMock())
+        )
+        try:
+            with (
+                patch("asyncio.get_running_loop", return_value=loop_a),
+                pytest.raises(OSError, match="cannot bind"),
+            ):
+                await client._ensure_connection(("127.0.0.1", 9999))
+            assert client._transport is None
+            old_lock = client._pending_lock
+
+            with patch("asyncio.get_running_loop", return_value=loop_b):
+                await client._ensure_connection(("127.0.0.1", 9999))
+
+            assert client._transport is transport_b
+            assert client._pending_lock is not old_lock
+        finally:
+            await client.close()
+
     async def test_close_is_idempotent(self) -> None:
         client = AsyncUDPClient()
         await client._ensure_connection(("127.0.0.1", 9999))

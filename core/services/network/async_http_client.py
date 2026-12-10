@@ -152,6 +152,7 @@ class AsyncHttpClient:
 
         self._session: aiohttp.ClientSession | None = None
         self._session_lock: asyncio.Lock | None = None
+        self._session_lock_loop: asyncio.AbstractEventLoop | None = None
         self._bound_loop: asyncio.AbstractEventLoop | None = None
 
         # Statistics
@@ -192,6 +193,7 @@ class AsyncHttpClient:
             old_session = self._session
             self._session = None
             self._session_lock = asyncio.Lock()
+            self._session_lock_loop = current_loop
             self._bound_loop = None
             self._rate_limiters.clear()
             if old_session is not None and not old_session.closed:
@@ -204,9 +206,22 @@ class AsyncHttpClient:
                 except EXPECTED_ERRORS as e:
                     logger.warning(f"Error closing stale HTTP session: {e}")
 
+        # A lock left behind by a failed creation on a now-dead loop is
+        # stale even though _bound_loop is None (it is only set after a
+        # session exists): replace it synchronously on loop change.
+        if (
+            self._session_lock is not None
+            and self._session_lock_loop is not None
+            and self._session_lock_loop is not current_loop
+            and self._bound_loop is None
+        ):
+            self._session_lock = asyncio.Lock()
+            self._session_lock_loop = current_loop
+
         # Create lock lazily - NEVER create asyncio primitives in __init__ !
         if self._session_lock is None:
             self._session_lock = asyncio.Lock()
+            self._session_lock_loop = current_loop
 
         # Protect session creation with lock to prevent race condition
         async with self._session_lock:
