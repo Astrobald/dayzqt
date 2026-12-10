@@ -185,12 +185,24 @@ class AsyncHttpClient:
         # If the loop was closed and replaced, EVERYTHING is dead, even if `closed` is False
         if self._bound_loop is not None and self._bound_loop is not current_loop:
             logger.debug("\U0001f504 Event loop changed, recreating session and lock")
-            await self.close()
-            # Reinitialize EVERYTHING, absolutely nothing survives a loop change
+            # Swap the loop-bound state synchronously, before any await:
+            # a concurrent coroutine on the new loop then sees the fresh
+            # lock instead of racing the reset (double session creation,
+            # orphaned first session) while the old close is in flight.
+            old_session = self._session
             self._session = None
-            self._session_lock = None
+            self._session_lock = asyncio.Lock()
             self._bound_loop = None
             self._rate_limiters.clear()
+            if old_session is not None and not old_session.closed:
+                # Best-effort, as the previous self.close() call was: the
+                # owner loop may be dead precisely in this scenario, and
+                # a failed stale-session close must not fail the request
+                # that triggered the loop change.
+                try:
+                    await close_aiohttp_session(old_session)
+                except EXPECTED_ERRORS as e:
+                    logger.warning(f"Error closing stale HTTP session: {e}")
 
         # Create lock lazily - NEVER create asyncio primitives in __init__ !
         if self._session_lock is None:

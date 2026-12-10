@@ -237,7 +237,10 @@ class TestGetSession:
         fresh_session = MagicMock()
         fresh_session.closed = False
         with (
-            patch.object(client, "close", new=AsyncMock()) as close_mock,
+            patch(
+                "core.services.network.async_http_client.close_aiohttp_session",
+                new=AsyncMock(),
+            ) as close_mock,
             patch("core.services.network.async_http_client.aiohttp.TCPConnector"),
             patch(
                 "core.services.network.async_http_client.aiohttp.ClientSession",
@@ -245,9 +248,69 @@ class TestGetSession:
             ),
         ):
             result = await client._get_session()
-        close_mock.assert_awaited_once()
+        close_mock.assert_awaited_once_with(old_session)
         assert result is fresh_session
         assert client._bound_loop is asyncio.get_running_loop()
+
+    @pytest.mark.asyncio
+    async def test_loop_change_concurrent_calls_share_one_session(self) -> None:
+        """Concurrent first calls after a loop change create one session."""
+        import asyncio
+
+        client = _make_client()
+        old_session = MagicMock()
+        old_session.closed = False
+        client._session = old_session
+        client._session_lock = asyncio.Lock()
+        client._bound_loop = MagicMock()
+        fresh_session = MagicMock()
+        fresh_session.closed = False
+
+        async def _slow_close(_session: Any) -> None:
+            await asyncio.sleep(0.05)
+
+        with (
+            patch(
+                "core.services.network.async_http_client.close_aiohttp_session",
+                side_effect=_slow_close,
+            ),
+            patch("core.services.network.async_http_client.aiohttp.TCPConnector"),
+            patch(
+                "core.services.network.async_http_client.aiohttp.ClientSession",
+                return_value=fresh_session,
+            ) as session_mock,
+        ):
+            results = await asyncio.gather(client._get_session(), client._get_session())
+        assert session_mock.call_count == 1
+        assert results[0] is fresh_session
+        assert results[1] is fresh_session
+
+    @pytest.mark.asyncio
+    async def test_loop_change_stale_close_failure_does_not_block_creation(
+        self,
+    ) -> None:
+        """A failing stale-session close is logged, creation proceeds."""
+        client = _make_client()
+        old_session = MagicMock()
+        old_session.closed = False
+        client._session = old_session
+        client._session_lock = asyncio.Lock()
+        client._bound_loop = MagicMock()
+        fresh_session = MagicMock()
+        fresh_session.closed = False
+        with (
+            patch(
+                "core.services.network.async_http_client.close_aiohttp_session",
+                new=AsyncMock(side_effect=RuntimeError("loop is closed")),
+            ),
+            patch("core.services.network.async_http_client.aiohttp.TCPConnector"),
+            patch(
+                "core.services.network.async_http_client.aiohttp.ClientSession",
+                return_value=fresh_session,
+            ),
+        ):
+            result = await client._get_session()
+        assert result is fresh_session
 
     @pytest.mark.asyncio
     async def test_session_creation_error_closes_partial_session(self) -> None:
