@@ -252,6 +252,98 @@ async def test_prepare_launch_no_mods_success(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
+async def test_prepare_callbacks_not_clobbered_by_queued_prepare() -> None:
+    """A queued then cancelled prepare must not steal/clear callbacks."""
+    import asyncio
+    import contextlib
+
+    svc = _service()
+    started = asyncio.Event()
+    release = asyncio.Event()
+
+    async def _first_steps(*_args: Any, **_kwargs: Any) -> GameLaunchResult:
+        svc._status("first-inside")
+        started.set()
+        await release.wait()
+        svc._status("first-after-wait")
+        return GameLaunchResult(True, "ok", launch_params={})
+
+    svc._prepare_launch_steps = _first_steps  # type: ignore[method-assign]
+    first_messages: list[str] = []
+    second_messages: list[str] = []
+    server_data: dict[str, Any] = {"ip": "1.2.3.4", "port": 2302}
+
+    task1 = asyncio.create_task(
+        svc.prepare_launch(server_data, status_callback=first_messages.append)
+    )
+    await started.wait()
+
+    task2 = asyncio.create_task(
+        svc.prepare_launch(server_data, status_callback=second_messages.append)
+    )
+    await asyncio.sleep(0.05)
+    task2.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await task2
+
+    release.set()
+    result = await task1
+
+    assert result.success is True
+    assert "first-after-wait" in first_messages
+    assert second_messages == ["Waiting for another launch to finish..."]
+
+
+@pytest.mark.asyncio
+async def test_prepare_uncontended_emits_no_waiting_message() -> None:
+    """Without contention the zero-timeout probe acquires silently."""
+    svc = _service()
+
+    async def _steps(*_args: Any, **_kwargs: Any) -> GameLaunchResult:
+        return GameLaunchResult(True, "ok", launch_params={})
+
+    svc._prepare_launch_steps = _steps  # type: ignore[method-assign]
+    messages: list[str] = []
+
+    result = await svc.prepare_launch(
+        {"ip": "1.2.3.4", "port": 2302}, status_callback=messages.append
+    )
+
+    assert result.success is True
+    assert not any("Waiting for another launch" in m for m in messages)
+
+
+@pytest.mark.asyncio
+async def test_raising_wait_callback_does_not_orphan_lock() -> None:
+    """A status callback raising during the wait must not strand the lock."""
+    import asyncio
+
+    svc = _service()
+
+    async def _steps(*_args: Any, **_kwargs: Any) -> GameLaunchResult:
+        return GameLaunchResult(True, "ok", launch_params={})
+
+    svc._prepare_launch_steps = _steps  # type: ignore[method-assign]
+
+    def _raising_callback(message: str) -> None:
+        if "Waiting for another launch" in message:
+            raise RuntimeError("ui gone")
+
+    await svc._launch_lock.acquire()
+    task = asyncio.create_task(
+        svc.prepare_launch(
+            {"ip": "1.2.3.4", "port": 2302}, status_callback=_raising_callback
+        )
+    )
+    await asyncio.sleep(0.05)
+    svc._launch_lock.release()
+
+    result = await asyncio.wait_for(task, timeout=5)
+    assert result.success is True
+    assert not svc._launch_lock.locked()
+
+
+@pytest.mark.asyncio
 async def test_prepare_launch_prereq_failure(tmp_path: Path) -> None:
     from unittest.mock import AsyncMock
 

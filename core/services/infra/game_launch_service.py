@@ -131,7 +131,65 @@ class GameLaunchService(BaseAsyncService):
             dayzqt=self.dayzqt,
         )
 
+    async def _acquire_launch_lock(
+        self, status_callback: Callable[[str], None] | None
+    ) -> None:
+        """Acquire the launch lock, announcing only a real wait.
+
+        The acquire runs as its own task given one loop pass: the fast
+        path (free lock, no queue) completes within that pass, while a
+        contended acquire suspends on its waiter future. Only in the
+        latter case is the lock genuinely held ahead of us, so only
+        then is "Waiting..." emitted — no check-then-acquire race on
+        ``locked()``, and no reliance on ``wait_for(timeout=0)``, which
+        expires before the probe coroutine even runs.
+        """
+        acquire_task = asyncio.ensure_future(self._launch_lock.acquire())
+        try:
+            await asyncio.sleep(0)
+        except asyncio.CancelledError:
+            acquire_task.cancel()
+            raise
+        if not acquire_task.done() and status_callback is not None:
+            try:
+                status_callback(_("Waiting for another launch to finish..."))
+            except Exception:  # pylint: disable=broad-exception-caught
+                # A failing UI callback must not orphan acquire_task: it
+                # would take the lock later with nobody to release it.
+                logger.warning("Launch-wait status callback failed", exc_info=True)
+        await acquire_task
+
     async def prepare_launch(
+        self,
+        server_data: dict[str, Any],
+        force_validation: bool = False,
+        progress_callback: Callable[[str, int], None] | None = None,
+        status_callback: Callable[[str], None] | None = None,
+        mod_progress_callback: Callable[[ModProgress], None] | None = None,
+        cancellation_token: Any | None = None,
+    ) -> GameLaunchResult:
+        """Prepare launch without executing it (see ``_prepare_launch_locked``)."""
+        await self._acquire_launch_lock(status_callback)
+        try:
+            # Install callbacks only under the lock: installing before
+            # acquiring it lets a queued/cancelled waiter clobber the
+            # running operation's callbacks (and lose its own on clear).
+            self._set_callbacks(status_callback, progress_callback)
+            try:
+                return await self._prepare_launch_locked(
+                    server_data,
+                    force_validation,
+                    progress_callback,
+                    status_callback,
+                    mod_progress_callback,
+                    cancellation_token,
+                )
+            finally:
+                self._clear_callbacks()
+        finally:
+            self._launch_lock.release()
+
+    async def _prepare_launch_locked(
         self,
         server_data: dict[str, Any],
         force_validation: bool = False,
@@ -150,54 +208,77 @@ class GameLaunchService(BaseAsyncService):
         3. Validate and prepare mods
         4. Build launch command
         """
-        self._set_callbacks(status_callback, progress_callback)
         try:
-            if self._launch_lock.locked():
-                self._status(_("Waiting for another launch to finish..."))
-            async with self._launch_lock:
-                prep_start = time.time()
+            prep_start = time.time()
+            logger.info(
+                "prepare_launch start server=%s",
+                server_data.get("server_id")
+                or server_data.get("id")
+                or server_data.get("ip"),
+            )
+            self._status(_("\U0001f680 Initializing launch process..."))
+
+            logger.debug("\U0001f680 Preparing launch (no execution)...")
+
+            prep_result = await self._prepare_launch_steps(
+                server_data,
+                force_validation,
+                status_callback,
+                progress_callback,
+                mod_progress_callback,
+                cancellation_token,
+            )
+            if not prep_result.success:
                 logger.info(
-                    "prepare_launch start server=%s",
-                    server_data.get("server_id")
-                    or server_data.get("id")
-                    or server_data.get("ip"),
+                    "prepare_launch finished success=False "
+                    "reason=prepare elapsed=%.1fs",
+                    time.time() - prep_start,
                 )
-                self._status(_("\U0001f680 Initializing launch process..."))
+                return prep_result
 
-                logger.debug("\U0001f680 Preparing launch (no execution)...")
-
-                prep_result = await self._prepare_launch_steps(
-                    server_data,
-                    force_validation,
-                    status_callback,
-                    progress_callback,
-                    mod_progress_callback,
-                    cancellation_token,
-                )
-                if not prep_result.success:
-                    logger.info(
-                        "prepare_launch finished success=False "
-                        "reason=prepare elapsed=%.1fs",
-                        time.time() - prep_start,
-                    )
-                    return prep_result
-
-                # NOTE: Step 5 (Execute launch) is NOT called here
-                # User must click "Connect to Server" button to trigger actual launch
-                self._status(_("\u2705 Launch prepared"))
-                return GameLaunchResult(
-                    True,
-                    _("Launch prepared"),
-                    launch_params=prep_result.launch_params,
-                )
+            # NOTE: Step 5 (Execute launch) is NOT called here
+            # User must click "Connect to Server" button to trigger actual launch
+            self._status(_("\u2705 Launch prepared"))
+            return GameLaunchResult(
+                True,
+                _("Launch prepared"),
+                launch_params=prep_result.launch_params,
+            )
 
         except Exception as e:
             logger.error(f"Launch preparation failed: {e}")
             return GameLaunchResult(False, str(e))
-        finally:
-            self._clear_callbacks()
 
     async def launch_game(
+        self,
+        server_data: dict[str, Any],
+        force_validation: bool = False,
+        progress_callback: Callable[[str, int], None] | None = None,
+        status_callback: Callable[[str], None] | None = None,
+        mod_progress_callback: Callable[[ModProgress], None] | None = None,
+        prepared_launch_params: dict[str, Any] | None = None,
+        cancellation_token: Any | None = None,
+    ) -> GameLaunchResult:
+        """Launch the game (see ``_launch_game_locked``)."""
+        await self._acquire_launch_lock(status_callback)
+        try:
+            self._set_callbacks(status_callback, progress_callback)
+            try:
+                return await self._launch_game_locked(
+                    server_data,
+                    force_validation,
+                    progress_callback,
+                    status_callback,
+                    mod_progress_callback,
+                    prepared_launch_params,
+                    cancellation_token,
+                )
+            finally:
+                self._clear_callbacks()
+        finally:
+            self._launch_lock.release()
+
+    async def _launch_game_locked(
         self,
         server_data: dict[str, Any],
         force_validation: bool = False,
@@ -216,129 +297,121 @@ class GameLaunchService(BaseAsyncService):
         4. Build launch command (skipped if prepared_launch_params provided)
         5. Execute launch
         """
-        self._set_callbacks(status_callback, progress_callback)
         try:
-            if self._launch_lock.locked():
-                self._status(_("Waiting for another launch to finish..."))
-            async with self._launch_lock:
-                launch_start = time.time()
-                if prepared_launch_params is not None:
-                    # Use prepared parameters, skip validation
-                    if not self._launch_params_match_server(
-                        server_data, prepared_launch_params
-                    ):
-                        logger.info(
-                            "launch_session finished success=False "
-                            "reason=param_mismatch elapsed=%.1fs",
-                            time.time() - launch_start,
-                        )
-                        return GameLaunchResult(
-                            False,
-                            _(
-                                "Prepared launch parameters do not match "
-                                "the selected server"
-                            ),
-                        )
-                    self._status(_("\U0001f680 Launching game..."))
-                    self._progress(_("Launching..."), 95)
-                    logger.debug(
-                        "\U0001f680 Starting game launch (using prepared parameters)..."
-                    )
-                    # X10: Revalidate prerequisites and mods before final launch
-                    # to catch stale state between preparation and connection.
-                    revalidation_result = await self._revalidate_for_final_launch(
-                        server_data, prepared_launch_params, status_callback
-                    )
-                    if not revalidation_result.success:
-                        logger.info(
-                            "launch_session finished success=False "
-                            "reason=revalidation elapsed=%.1fs",
-                            time.time() - launch_start,
-                        )
-                        return revalidation_result
-                    launch_result = await self._executor._execute_launch(
-                        prepared_launch_params,
-                        status_callback=status_callback,
-                        progress_callback=progress_callback,
-                    )
-                    if launch_result.success:
-                        self._status(_("\u2705 Game launched"))
-                        logger.info(
-                            "launch_session finished success=True "
-                            "mode=prepared elapsed=%.1fs",
-                            time.time() - launch_start,
-                        )
-                        return GameLaunchResult(
-                            True,
-                            _("Game launched"),
-                            launch_params=prepared_launch_params,
-                        )
-                    else:
-                        self._status(_("\u274c Launch failed"))
-                        logger.info(
-                            "launch_session finished success=False "
-                            "mode=prepared elapsed=%.1fs",
-                            time.time() - launch_start,
-                        )
-                        return GameLaunchResult(
-                            False,
-                            launch_result.message or _("Launch failed"),
-                            launch_params=prepared_launch_params,
-                        )
-
-                # Full validation and launch
-                self._status(_("\U0001f680 Initializing launch process..."))
-
-                logger.debug("\U0001f680 Starting game launch...")
-
-                prep_result = await self._prepare_launch_steps(
-                    server_data,
-                    force_validation,
-                    status_callback,
-                    progress_callback,
-                    mod_progress_callback,
-                    cancellation_token,
-                )
-                if not prep_result.success:
-                    return prep_result
-                launch_params = prep_result.launch_params or {}
-
-                # Step 5: Execute launch
-                launch_result = await self._executor._execute_launch(
-                    launch_params,
-                    status_callback=status_callback,
-                    progress_callback=progress_callback,
-                )
-
-                if launch_result.success:
-                    # Note: mod_info is already added above for LaunchCoordinator
-                    self._status(_("\u2705 Game launched"))
+            launch_start = time.time()
+            if prepared_launch_params is not None:
+                # Use prepared parameters, skip validation
+                if not self._launch_params_match_server(
+                    server_data, prepared_launch_params
+                ):
                     logger.info(
-                        "launch_session finished success=True mode=full "
-                        "elapsed=%.1fs",
+                        "launch_session finished success=False "
+                        "reason=param_mismatch elapsed=%.1fs",
                         time.time() - launch_start,
                     )
                     return GameLaunchResult(
-                        True, _("Game launched"), launch_params=launch_params
+                        False,
+                        _(
+                            "Prepared launch parameters do not match "
+                            "the selected server"
+                        ),
+                    )
+                self._status(_("\U0001f680 Launching game..."))
+                self._progress(_("Launching..."), 95)
+                logger.debug(
+                    "\U0001f680 Starting game launch (using prepared parameters)..."
+                )
+                # X10: Revalidate prerequisites and mods before final launch
+                # to catch stale state between preparation and connection.
+                revalidation_result = await self._revalidate_for_final_launch(
+                    server_data, prepared_launch_params, status_callback
+                )
+                if not revalidation_result.success:
+                    logger.info(
+                        "launch_session finished success=False "
+                        "reason=revalidation elapsed=%.1fs",
+                        time.time() - launch_start,
+                    )
+                    return revalidation_result
+                launch_result = await self._executor._execute_launch(
+                    prepared_launch_params,
+                    status_callback=status_callback,
+                    progress_callback=progress_callback,
+                )
+                if launch_result.success:
+                    self._status(_("\u2705 Game launched"))
+                    logger.info(
+                        "launch_session finished success=True "
+                        "mode=prepared elapsed=%.1fs",
+                        time.time() - launch_start,
+                    )
+                    return GameLaunchResult(
+                        True,
+                        _("Game launched"),
+                        launch_params=prepared_launch_params,
                     )
                 else:
                     self._status(_("\u274c Launch failed"))
                     logger.info(
-                        "launch_session finished success=False mode=full "
-                        "elapsed=%.1fs",
+                        "launch_session finished success=False "
+                        "mode=prepared elapsed=%.1fs",
                         time.time() - launch_start,
                     )
                     return GameLaunchResult(
                         False,
                         launch_result.message or _("Launch failed"),
-                        launch_params=launch_params,
+                        launch_params=prepared_launch_params,
                     )
+
+            # Full validation and launch
+            self._status(_("\U0001f680 Initializing launch process..."))
+
+            logger.debug("\U0001f680 Starting game launch...")
+
+            prep_result = await self._prepare_launch_steps(
+                server_data,
+                force_validation,
+                status_callback,
+                progress_callback,
+                mod_progress_callback,
+                cancellation_token,
+            )
+            if not prep_result.success:
+                return prep_result
+            launch_params = prep_result.launch_params or {}
+
+            # Step 5: Execute launch
+            launch_result = await self._executor._execute_launch(
+                launch_params,
+                status_callback=status_callback,
+                progress_callback=progress_callback,
+            )
+
+            if launch_result.success:
+                # Note: mod_info is already added above for LaunchCoordinator
+                self._status(_("\u2705 Game launched"))
+                logger.info(
+                    "launch_session finished success=True mode=full elapsed=%.1fs",
+                    time.time() - launch_start,
+                )
+                return GameLaunchResult(
+                    True, _("Game launched"), launch_params=launch_params
+                )
+            else:
+                self._status(_("\u274c Launch failed"))
+                logger.info(
+                    "launch_session finished success=False mode=full elapsed=%.1fs",
+                    time.time() - launch_start,
+                )
+                return GameLaunchResult(
+                    False,
+                    launch_result.message or _("Launch failed"),
+                    launch_params=launch_params,
+                )
 
         except Exception as e:
             logger.error(f"Launch failed: {e}")
             return GameLaunchResult(False, str(e))
-        finally:
-            self._clear_callbacks()
 
     async def _prepare_launch_steps(
         self,
