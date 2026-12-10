@@ -263,7 +263,7 @@ class TestWorkerRun:
         """Shutdown requested after entry check but inside managed_worker."""
         worker = Worker(_simple_fn)
         out = self._collect(worker)
-        # First check (before managed_worker) -> False, second -> True.
+        # First in-context check -> False, pre-execution check -> True.
         with patch.object(
             SignalManager,
             "is_shutdown_requested",
@@ -305,6 +305,20 @@ class TestWorkerRun:
         worker.signals.finished.connect(lambda: finished.append(True))
         worker.run()
         assert finished == [True]
+
+    def test_shutdown_before_start_still_finishes_and_unregisters(
+        self, qapp: Any
+    ) -> None:
+        """Pre-start shutdown goes through managed_worker cleanup."""
+        worker = Worker(_simple_fn)
+        finished: list[bool] = []
+        worker.signals.finished.connect(lambda: finished.append(True))
+        SignalManager().request_shutdown()
+
+        worker.run()
+
+        assert finished == [True]
+        assert SignalManager().get_signals(worker._worker_id) is None
 
 
 @pytest.mark.qt_test

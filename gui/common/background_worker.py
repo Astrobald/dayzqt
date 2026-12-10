@@ -186,12 +186,10 @@ class Worker(QRunnable):
     @pyqtSlot()
     def run(self) -> None:
         """Initialise the runner function with passed args, kwargs."""
-        # Check if shutdown was requested before starting
-        if self._signal_manager.is_shutdown_requested():
-            logger.debug(f"Worker {self._worker_id} cancelled before start")
-            return
-
-        # Use managed context for guaranteed cleanup
+        # Use managed context for guaranteed cleanup. The shutdown check
+        # inside the context also covers the before-start case: returning
+        # before entering it would skip the finished emission and leak
+        # the signals registration.
         with managed_worker(self._worker_id, self.signals):
             # Check for shutdown during execution
             if self._signal_manager.is_shutdown_requested():
