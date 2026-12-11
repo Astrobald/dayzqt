@@ -121,7 +121,6 @@ def test_load_config_sets_all_ui_options(qtbot: Any) -> None:
         "UI_OPTION_NOLAUNCHER": False,
         "UI_OPTION_NOSPLASH": False,
         "UI_OPTION_SKIPINTRO": False,
-        "AUTO_CONNECT_WHEN_READY": True,
         # Skip PERF_OPTION_CPU_COUNT due to QSpinBox special value behavior in test environment
         "PERF_OPTION_EXTHREADS": 7,
         "PERF_OPTION_MALLOC_SYSTEM": True,
@@ -142,7 +141,6 @@ def test_load_config_sets_all_ui_options(qtbot: Any) -> None:
     assert page.nolauncher_checkbox.isChecked() is False
     assert page.nosplash_checkbox.isChecked() is False
     assert page.skipintro_checkbox.isChecked() is False
-    assert page.auto_connect_checkbox.isChecked() is True
     # Skip cpu_count_spin assertion due to QSpinBox special value behavior in test environment
     assert page.exthreads_spin.value() == 7
     assert page.malloc_system_checkbox.isChecked() is True
@@ -165,7 +163,6 @@ def test_save_config_persists_all_values(qtbot: Any) -> None:
     page.nolauncher_checkbox.setChecked(False)
     page.nosplash_checkbox.setChecked(False)
     page.skipintro_checkbox.setChecked(False)
-    page.auto_connect_checkbox.setChecked(True)
     # Skip cpu_count_spin due to QSpinBox special value behavior in test environment
     page.exthreads_spin.setValue(7)
     page.malloc_system_checkbox.setChecked(True)
@@ -185,7 +182,6 @@ def test_save_config_persists_all_values(qtbot: Any) -> None:
     assert prefs.get("UI_OPTION_NOLAUNCHER") is False
     assert prefs.get("UI_OPTION_NOSPLASH") is False
     assert prefs.get("UI_OPTION_SKIPINTRO") is False
-    assert prefs.get("AUTO_CONNECT_WHEN_READY") is True
     # Skip PERF_OPTION_CPU_COUNT assertion due to QSpinBox special value behavior in test environment
     assert prefs.get("PERF_OPTION_EXTHREADS") == 7
     assert prefs.get("PERF_OPTION_MALLOC_SYSTEM") is True
@@ -209,7 +205,6 @@ def test_reset_to_defaults_restores_defaults(qtbot: Any) -> None:
     page.nolauncher_checkbox.setChecked(False)
     page.nosplash_checkbox.setChecked(False)
     page.skipintro_checkbox.setChecked(False)
-    page.auto_connect_checkbox.setChecked(True)
     # Skip cpu_count_spin due to QSpinBox special value behavior in test environment
     page.exthreads_spin.setValue(5)
     page.malloc_system_checkbox.setChecked(True)
@@ -231,9 +226,6 @@ def test_reset_to_defaults_restores_defaults(qtbot: Any) -> None:
     assert page.nolauncher_checkbox.isChecked() == DefaultConfig.UI_OPTION_NOLAUNCHER
     assert page.nosplash_checkbox.isChecked() == DefaultConfig.UI_OPTION_NOSPLASH
     assert page.skipintro_checkbox.isChecked() == DefaultConfig.UI_OPTION_SKIPINTRO
-    assert (
-        page.auto_connect_checkbox.isChecked() == DefaultConfig.AUTO_CONNECT_WHEN_READY
-    )
     # Skip cpu_count_spin assertion due to QSpinBox special value behavior in test environment
     assert page.exthreads_spin.value() == DefaultConfig.PERF_OPTION_EXTHREADS
     assert (
@@ -334,7 +326,6 @@ def test_reset_config_custom_qt_platform_not_in_combo(qtbot: Any) -> None:
         mock_config.UI_OPTION_NOLAUNCHER = False
         mock_config.UI_OPTION_NOSPLASH = False
         mock_config.UI_OPTION_SKIPINTRO = False
-        mock_config.AUTO_CONNECT_WHEN_READY = False
         mock_config.PERF_OPTION_EXTHREADS = 7
         mock_config.PERF_OPTION_MALLOC_SYSTEM = False
         mock_config.PERF_OPTION_WINXP = False

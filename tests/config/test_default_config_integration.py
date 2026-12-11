@@ -35,7 +35,6 @@ class TestDefaultConfigIntegration:
         assert isinstance(DefaultConfig.UI_OPTION_NOLAUNCHER, bool)
         assert isinstance(DefaultConfig.UI_OPTION_NOSPLASH, bool)
         assert isinstance(DefaultConfig.UI_OPTION_SKIPINTRO, bool)
-        assert isinstance(DefaultConfig.AUTO_CONNECT_WHEN_READY, bool)
 
         # Steam settings
         assert isinstance(DefaultConfig.USE_DIRECT_LAUNCH, bool)
@@ -84,7 +83,6 @@ class TestDefaultConfigIntegration:
             "UI_OPTION_NOLAUNCHER",
             "UI_OPTION_NOSPLASH",
             "UI_OPTION_SKIPINTRO",
-            "AUTO_CONNECT_WHEN_READY",
             # UI performance options
             "UI_BATCH_PROCESSING",
             "UI_BATCH_SIZE",

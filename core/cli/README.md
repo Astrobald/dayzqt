@@ -175,7 +175,7 @@ dayzqt config list --user-only          # only keys differing from defaults
 # In table/lines formats, keys differing from the defaults are marked with "*"
 dayzqt config get SERVER_PAGE_SIZE      # one value (exit 1 when unset)
 dayzqt config set SERVER_PAGE_SIZE 100  # auto-typed: stored as int 100
-dayzqt config set AUTO_CONNECT_WHEN_READY true --type bool
+dayzqt config set UI_OPTION_NOSPLASH true --type bool
 dayzqt config set GAME_PATH "/games/dayz" --type str
 dayzqt config unset OLD_KEY             # remove a preference
 ```

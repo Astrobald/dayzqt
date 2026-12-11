@@ -96,7 +96,6 @@ class DefaultConfigDict(TypedDict, total=False):
     UI_OPTION_NOLAUNCHER: bool
     UI_OPTION_NOSPLASH: bool
     UI_OPTION_SKIPINTRO: bool
-    AUTO_CONNECT_WHEN_READY: bool
 
     # Performance Options
     PERF_OPTION_CPU_COUNT: int
@@ -546,8 +545,6 @@ class DefaultConfig:
     UI_OPTION_NOLAUNCHER: Final[bool] = True
     UI_OPTION_NOSPLASH: Final[bool] = True
     UI_OPTION_SKIPINTRO: Final[bool] = True
-    # Connect automatically once launch preparation completes
-    AUTO_CONNECT_WHEN_READY: Final[bool] = False
 
     # Performance Options
     PERF_OPTION_CPU_COUNT: Final[int] = 0  # Auto-detect

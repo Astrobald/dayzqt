@@ -54,7 +54,6 @@ class GeneralSettingsPage(BaseSettingsPage):
         nolauncher_checkbox: Toggle for -nolauncher flag.
         nosplash_checkbox: Toggle for -nosplash flag.
         skipintro_checkbox: Toggle for -skipintro flag.
-        auto_connect_checkbox: Toggle for auto-connect after launch preparation.
         cpu_count_spin: Spin box for CPU core count allocation.
         exthreads_spin: Spin box for extension thread count.
         malloc_system_checkbox: Toggle for system memory allocator.
@@ -255,24 +254,6 @@ class GeneralSettingsPage(BaseSettingsPage):
             )
         )
         launch_layout.addRow(self.skipintro_checkbox)
-
-        self.auto_connect_checkbox = QCheckBox(
-            _("Auto-connect when launch preparation completes")
-        )
-        self.auto_connect_checkbox.setChecked(False)
-        self.auto_connect_checkbox.setToolTip(
-            _(
-                "<b>Auto-Connect When Ready</b><br><br>"
-                "Automatically launches the game and connects to the selected server "
-                "as soon as the launch preparation completes.<br><br>"
-                "<b>Note:</b><br>"
-                "• When enabled, clicking '\U0001f3ae Play DayZ' handles everything in one step.<br>"
-                "• When disabled, you review the launch plan and click "
-                "'\U0001f680 Connect to Server' yourself.<br><br>"
-                "<i>Default: Disabled</i>"
-            )
-        )
-        launch_layout.addRow(self.auto_connect_checkbox)
 
         self.main_layout.addWidget(launch_group)
 
@@ -531,12 +512,6 @@ class GeneralSettingsPage(BaseSettingsPage):
                 "UI_OPTION_SKIPINTRO", DefaultConfig.UI_OPTION_SKIPINTRO
             )
         )
-        self.auto_connect_checkbox.setChecked(
-            preferences_controller.get(
-                "AUTO_CONNECT_WHEN_READY", DefaultConfig.AUTO_CONNECT_WHEN_READY
-            )
-        )
-
         # Load Game Performance Options
         self.cpu_count_spin.setValue(
             pref_int(
@@ -597,10 +572,6 @@ class GeneralSettingsPage(BaseSettingsPage):
         preferences_controller.set(
             "UI_OPTION_SKIPINTRO", self.skipintro_checkbox.isChecked()
         )
-        preferences_controller.set(
-            "AUTO_CONNECT_WHEN_READY", self.auto_connect_checkbox.isChecked()
-        )
-
         # Save Game Performance Options
         preferences_controller.set("PERF_OPTION_CPU_COUNT", self.cpu_count_spin.value())
         preferences_controller.set("PERF_OPTION_EXTHREADS", self.exthreads_spin.value())
@@ -648,7 +619,6 @@ class GeneralSettingsPage(BaseSettingsPage):
         self.nolauncher_checkbox.setChecked(DefaultConfig.UI_OPTION_NOLAUNCHER)
         self.nosplash_checkbox.setChecked(DefaultConfig.UI_OPTION_NOSPLASH)
         self.skipintro_checkbox.setChecked(DefaultConfig.UI_OPTION_SKIPINTRO)
-        self.auto_connect_checkbox.setChecked(DefaultConfig.AUTO_CONNECT_WHEN_READY)
 
         # Reset Game Performance Options
         self.cpu_count_spin.setValue(DefaultConfig.PERF_OPTION_CPU_COUNT)
