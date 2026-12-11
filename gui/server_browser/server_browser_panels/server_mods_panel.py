@@ -22,7 +22,6 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from core.config.default_config import DefaultConfig
 from core.i18n import _
 from core.interfaces.infrastructure_interfaces import (
     IAsyncRuntime,
@@ -46,23 +45,23 @@ logger = get_safe_logger(__name__)
 
 
 class LaunchFlowState(Enum):
-    """States of the single action button in the right panel."""
+    """States of the single action button in the right panel.
+
+    PLAY is the single entry point: clicking it installs required mods
+    (if any) and launches DayZ in one step.
+    """
 
     NO_SERVER = auto()
     PLAY = auto()
-    INSTALL_MODS = auto()
-    UPDATE_MODS = auto()
     PREPARING = auto()
-    CONNECT = auto()
     RUNNING = auto()
-    WAITING = auto()
 
 
 class ServerModsPanel(QWidget):
     """Right panel hosting the mods list, the embedded launch progress view.
 
     and the single state action button driving the launch flow:
-    Play DayZ -> Connect to Server.
+    Play DayZ (installs required mods if any, then launches).
     """
 
     launch_requested = Signal()
@@ -71,14 +70,11 @@ class ServerModsPanel(QWidget):
     _dayz_running_checked = Signal(bool)
 
     # States whose action requires reachable Steam services (launch prep,
-    # mod downloads, final connect). Transient states (PREPARING, WAITING,
+    # mod downloads, final connect). Transient states (PREPARING,
     # RUNNING) and NO_SERVER are left untouched by the degraded-mode gate.
     _STEAM_GATED_STATES = frozenset(
         {
             LaunchFlowState.PLAY,
-            LaunchFlowState.INSTALL_MODS,
-            LaunchFlowState.UPDATE_MODS,
-            LaunchFlowState.CONNECT,
         }
     )
 
@@ -105,6 +101,7 @@ class ServerModsPanel(QWidget):
         self._services_available: bool = True
         self._launch_in_progress_flag = ThreadSafeFlag()
         self._connect_in_progress = False
+        self._awaiting_process = False
         self._process_check_in_flight = False
         self._launch_grace_until: float = 0.0
         self._LAUNCH_GRACE_SECONDS: float = 15.0
@@ -204,9 +201,9 @@ class ServerModsPanel(QWidget):
     def update_theme(self) -> None:
         """Re-apply the action-button colors on theme change.
 
-        Re-running ``_set_state`` keeps the status colours (red/yellow) for the
-        Stop/Waiting states while refreshing the default fill (accent on Native)
-        for the Play/Connect states. The launch progress panel is refreshed too.
+        Re-running ``_set_state`` keeps the status colour (red) for the
+        Stop state while refreshing the default fill (accent on Native)
+        for the Play state. The launch progress panel is refreshed too.
         """
         self._set_state(self._state)
         with contextlib.suppress(Exception):
@@ -226,13 +223,16 @@ class ServerModsPanel(QWidget):
         """Update mods for the selected server and reset the launch flow."""
         if self._connect_in_progress and self._is_same_server(server):
             # The final launch is in flight: a same-server refresh must not
-            # recompute the action state (CONNECT would degrade to PLAY and
-            # offer a duplicate launch that cancels the running one) nor swap
-            # the progress view back to the mods widget mid-connect.
+            # recompute the action state (PLAY would offer a duplicate
+            # launch that cancels the running one) nor swap the progress
+            # view back to the mods widget mid-connect.
             return
-        if self._launch_in_progress and self._is_same_server(server):
+        if (
+            self._launch_in_progress or self._awaiting_process
+        ) and self._is_same_server(server):
             # Ignore background refreshes of the same server while a launch
-            # preparation is in progress (keep the progress view visible).
+            # preparation is in progress (keep the progress view visible)
+            # or while waiting for the DayZ process to be detected.
             return
 
         if self._launch_in_progress:
@@ -245,38 +245,43 @@ class ServerModsPanel(QWidget):
         self._current_server = server
         self.stack.setCurrentWidget(self.widget)
         self.widget.update_mods(server)
-        self._update_action_button_state()
+        self._update_action_button_state(force=True)
 
-    def _update_action_button_state(self) -> None:
+    def _update_action_button_state(self, force: bool = False) -> None:
         """Update the action button state based on current mod status.
 
-        WAITING/RUNNING are owned by the game-process check: a mod-status
-        refresh must not downgrade the button back to "Play DayZ" while
-        DayZ is launching or running (that would offer a clickable
-        duplicate launch until the next 2s process probe repairs it).
-        State-machine transitions that must recompute regardless use
+        RUNNING is owned by the game-process check, and an in-flight
+        launch (preparation or final connect) owns the button until its
+        completion handler clears the launch flags and recomputes: a
+        mod-status refresh must not downgrade the button to a clickable
+        "Play DayZ" mid-launch (that would offer a duplicate launch).
+        Selection changes pass ``force`` to recompute for the newly
+        selected server. Transitions that must recompute regardless use
         ``_apply_mod_status_state`` directly.
         """
-        if self._state in (LaunchFlowState.WAITING, LaunchFlowState.RUNNING):
+        if not force and (
+            self._state == LaunchFlowState.RUNNING
+            or self._launch_in_progress
+            or self._connect_in_progress
+            or self._awaiting_process
+        ):
             return
         self._apply_mod_status_state()
 
     def _apply_mod_status_state(self) -> None:
-        """Recompute the action button state from the current mod status."""
-        mod_status = self.widget.get_mod_status()
-        if mod_status == "install_and_update" or mod_status == "install":
-            self._set_state(LaunchFlowState.INSTALL_MODS)
-        elif mod_status == "update":
-            self._set_state(LaunchFlowState.UPDATE_MODS)
-        else:
-            warning_hint = ""
-            if self.widget.has_version_warnings():
-                warning_hint = _(
-                    "<b>\u26a0\ufe0f Version Warning:</b><br>"
-                    "Some mods have version warnings.<br>"
-                    "The server might still be running an older version."
-                )
-            self._set_state(LaunchFlowState.PLAY, warning_hint=warning_hint)
+        """Recompute the action button state from the current mod status.
+
+        ``PLAY`` is the only action state: clicking it installs required
+        mods (if any) and launches DayZ in one step.
+        """
+        warning_hint = ""
+        if self.widget.has_version_warnings():
+            warning_hint = _(
+                "<b>\u26a0\ufe0f Version Warning:</b><br>"
+                "Some mods have version warnings.<br>"
+                "The server might still be running an older version."
+            )
+        self._set_state(LaunchFlowState.PLAY, warning_hint=warning_hint)
 
     def _is_same_server(self, server: dict[str, Any]) -> bool:
         """Check whether the given server matches the current one."""
@@ -293,38 +298,10 @@ class ServerModsPanel(QWidget):
         if not self._services_available and self._state in self._STEAM_GATED_STATES:
             return
         if self._state == LaunchFlowState.PLAY:
+            # One-step launch: install required mods (if any), then launch DayZ.
             self._start_launch_flow()
-        elif self._state == LaunchFlowState.INSTALL_MODS:
-            if self.widget.get_mod_status() == "install_and_update":
-                self._start_install_and_update_mods()
-            else:
-                self._start_install_mods()
-        elif self._state == LaunchFlowState.UPDATE_MODS:
-            self._start_update_mods()
-        elif self._state == LaunchFlowState.CONNECT:
-            self._start_connect_flow()
-        elif self._state == LaunchFlowState.WAITING:
-            # Cancel waiting: reset grace period and go back to the
-            # mod-status-driven state (bypasses the WAITING guard).
-            self._launch_grace_until = 0.0
-            self._apply_mod_status_state()
         elif self._state == LaunchFlowState.RUNNING:
             self._stop_dayz_process()
-
-    def _start_install_mods(self) -> None:
-        """Install all missing mods."""
-        self._set_state(LaunchFlowState.PREPARING)
-        self.widget._mod_operations.install_all_missing()
-
-    def _start_install_and_update_mods(self) -> None:
-        """Install and update all mods in a single operation."""
-        self._set_state(LaunchFlowState.PREPARING)
-        self.widget._mod_operations.install_and_update_all()
-
-    def _start_update_mods(self) -> None:
-        """Update all outdated mods."""
-        self._set_state(LaunchFlowState.PREPARING)
-        self.widget._mod_operations.update_all_outdated()
 
     def start_launch(self) -> None:
         """Begin the launch flow for the current server.
@@ -339,6 +316,7 @@ class ServerModsPanel(QWidget):
         """Show the LaunchProgressPanel and start the launch flow."""
         if self._current_server is None:
             return
+        self._awaiting_process = False
         self._launch_in_progress = True
         server_name = str(self._current_server.get("name", _("Unknown")))
         if self.show_launch_progress_checkbox.isChecked():
@@ -358,20 +336,16 @@ class ServerModsPanel(QWidget):
 
     @Slot()
     def _on_launch_ready(self) -> None:
-        """Handle launch preparation completion."""
+        """Handle launch preparation completion.
+
+        One-step launch: once preparation (mod validation/download) is
+        done, proceed directly to the final game launch.
+        """
         # Restore all mod status cells
         self.widget._progress_handlers.restore_all_mod_statuses()
 
-        # Update the action button state based on current mod status
-        self._update_action_button_state()
-
-        auto_connect = self._preferences_controller.get(
-            "AUTO_CONNECT_WHEN_READY", DefaultConfig.AUTO_CONNECT_WHEN_READY
-        )
-        if auto_connect:
-            self._start_connect_flow()
-        else:
-            self._set_state(LaunchFlowState.CONNECT)
+        # Proceed directly to final launch (Play = install mods + launch)
+        self._start_connect_flow()
 
     @Slot(str)
     def _on_launch_error(self, error_message: str) -> None:
@@ -379,6 +353,7 @@ class ServerModsPanel(QWidget):
         del error_message  # Details are shown in the progress panel log
         self._launch_in_progress = False
         self._connect_in_progress = False
+        self._awaiting_process = False
 
         # Restore all mod status cells and go back to mods widget
         self.widget._progress_handlers.restore_all_mod_statuses()
@@ -388,10 +363,15 @@ class ServerModsPanel(QWidget):
 
     @Slot()
     def _on_game_launched(self) -> None:
-        """Game launched successfully: switch to waiting state."""
+        """Game launched successfully: wait for the process to appear.
+
+        The DayZ process may take a few seconds to show up after Steam
+        accepts the launch request. The periodic process check (which now
+        monitors PREPARING as well) will switch to RUNNING once detected.
+        """
         self._connect_in_progress = False
-        self._launch_grace_until = time.monotonic() + self._LAUNCH_GRACE_SECONDS
-        self._set_state(LaunchFlowState.WAITING)
+        self._awaiting_process = True
+        self._launch_grace_until = 0.0
 
     def _on_show_launch_progress_toggled(self, checked: bool) -> None:
         """Persist the launch progress panel visibility preference."""
@@ -402,6 +382,8 @@ class ServerModsPanel(QWidget):
     def _set_state(self, state: LaunchFlowState, warning_hint: str = "") -> None:
         """Apply text/tooltip/enabled state to the action button."""
         self._state = state
+        if state != LaunchFlowState.PREPARING:
+            self._awaiting_process = False
         button = self.action_button
         # Reset palette to the action-button color (Native follows the accent)
         color = action_button_color()
@@ -410,7 +392,7 @@ class ServerModsPanel(QWidget):
         text_color = PaletteEngine.contrast_text(color)
         palette.setColor(QPalette.ColorRole.ButtonText, QColor(text_color))
         button.setPalette(palette)
-        # Paint the default (Play/Connect) fill explicitly so the accent colour
+        # Paint the default (Play) fill explicitly so the accent colour
         # is visible even after a status state cleared the inline stylesheet.
         button.setStyleSheet(f"background-color: {color}; color: {text_color};")
 
@@ -434,64 +416,13 @@ class ServerModsPanel(QWidget):
                 "<br>"
                 "<b>What it does:</b><br>"
                 "• Verifies Steam and DayZ prerequisites<br>"
-                "• Downloads/updates missing server mods<br>"
-                "• Prepares the launch command<br>"
-                "<br>"
-                "<i>Nothing is launched until you click <b>Connect</b></i>"
+                "• Installs/updates required server mods (if any)<br>"
+                "• Launches DayZ and connects to the server"
             )
             if warning_hint:
                 tooltip += "<br><br>" + warning_hint
             tooltip += "</div>"
             button.setToolTip(tooltip)
-            button.setEnabled(True)
-        elif state == LaunchFlowState.INSTALL_MODS:
-            if self.widget.get_mod_status() == "install_and_update":
-                button.setText(_("\U0001f4e5 Install & Update Mods"))
-                button.setToolTip(
-                    _(
-                        '<div style="text-align: left;">'
-                        "<b>\U0001f4e5 Install & Update Mods</b><br>"
-                        "<br>"
-                        "<b>What it does:</b><br>"
-                        "• Downloads all missing server mods<br>"
-                        "• Updates outdated server mods<br>"
-                        "• Validates mod integrity<br>"
-                        "<br>"
-                        "<i>Click to install and update mods before playing</i>"
-                    )
-                    + "</div>"
-                )
-            else:
-                button.setText(_("\U0001f4e5 Install Required Mods"))
-                button.setToolTip(
-                    _(
-                        '<div style="text-align: left;">'
-                        "<b>\U0001f4e5 Install Required Mods</b><br>"
-                        "<br>"
-                        "<b>What it does:</b><br>"
-                        "• Downloads all missing server mods<br>"
-                        "• Validates mod integrity<br>"
-                        "<br>"
-                        "<i>Click to install mods before playing</i>"
-                    )
-                    + "</div>"
-                )
-            button.setEnabled(True)
-        elif state == LaunchFlowState.UPDATE_MODS:
-            button.setText(_("\U0001f504 Update Required Mods"))
-            button.setToolTip(
-                _(
-                    '<div style="text-align: left;">'
-                    "<b>\U0001f504 Update Required Mods</b><br>"
-                    "<br>"
-                    "<b>What it does:</b><br>"
-                    "• Updates outdated server mods<br>"
-                    "• Validates mod integrity<br>"
-                    "<br>"
-                    "<i>Click to update mods before playing</i>"
-                )
-                + "</div>"
-            )
             button.setEnabled(True)
         elif state == LaunchFlowState.PREPARING:
             button.setText(_("\u23f3 Preparing launch..."))
@@ -506,18 +437,6 @@ class ServerModsPanel(QWidget):
                 )
             )
             button.setEnabled(False)
-        elif state == LaunchFlowState.CONNECT:
-            button.setText(_("\U0001f680 Connect to Server"))
-            button.setToolTip(
-                _(
-                    "<div>"
-                    "<b>\U0001f680 Connect to Server</b><br>"
-                    "<br>"
-                    "Launch DayZ and connect to the selected server."
-                    "</div>"
-                )
-            )
-            button.setEnabled(True)
         elif state == LaunchFlowState.RUNNING:
             button.setText(_("\U0001f6d1 Stop DayZ"))
             button.setToolTip(
@@ -539,32 +458,6 @@ class ServerModsPanel(QWidget):
             button.setPalette(palette)
             button.setStyleSheet(
                 f"background-color: {stop_color}; color: {text_color};"
-            )
-
-        elif state == LaunchFlowState.WAITING:
-            button.setText(_("\U000023f3 Waiting DayZ"))
-            button.setToolTip(
-                _(
-                    "<div>"
-                    "<b>\U000023f3 Waiting DayZ</b><br>"
-                    "<br>"
-                    "Waiting for the DayZ process to start...<br>"
-                    "The button will switch to <b>Stop DayZ</b> once detected.<br>"
-                    "<br>"
-                    "<i>Click to cancel waiting.</i>"
-                    "</div>"
-                )
-            )
-            button.setEnabled(True)
-            # Apply yellow background via palette
-            waiting_color = current_palette().YELLOW
-            palette = button.palette()
-            palette.setColor(QPalette.ColorRole.Button, QColor(waiting_color))
-            text_color = PaletteEngine.get_contrasting_text_color(QColor(waiting_color))
-            palette.setColor(QPalette.ColorRole.ButtonText, QColor(text_color))
-            button.setPalette(palette)
-            button.setStyleSheet(
-                f"background-color: {waiting_color}; color: {text_color};"
             )
 
         # Degraded mode: Steam-dependent actions are disabled while services
@@ -595,8 +488,8 @@ class ServerModsPanel(QWidget):
         if self._state in self._STEAM_GATED_STATES:
             # Re-render the CURRENT state: _update_action_button_state()
             # would recompute from mod status and silently downgrade
-            # CONNECT (or INSTALL/UPDATE) back to PLAY on a connectivity
-            # flap, forcing the user to redo the whole preparation.
+            # PLAY on a connectivity flap, forcing the user to redo
+            # the whole preparation.
             self._set_state(self._state)
 
     @Slot()
@@ -606,11 +499,8 @@ class ServerModsPanel(QWidget):
             return
         if self._state not in (
             LaunchFlowState.PLAY,
-            LaunchFlowState.INSTALL_MODS,
-            LaunchFlowState.UPDATE_MODS,
-            LaunchFlowState.CONNECT,
+            LaunchFlowState.PREPARING,
             LaunchFlowState.RUNNING,
-            LaunchFlowState.WAITING,
         ):
             return
         if self._process_check_in_flight:
@@ -645,55 +535,29 @@ class ServerModsPanel(QWidget):
     def _on_dayz_running_checked(self, is_running: bool) -> None:
         """Apply the probed process state to the launch flow."""
         self._process_check_in_flight = False
-        if self._state == LaunchFlowState.WAITING:
-            if is_running:
+        if (
+            self._state == LaunchFlowState.PREPARING
+            and self._awaiting_process
+            and not is_running
+        ):
+            # The process never appeared (or died instantly): leave the
+            # launch flow instead of staying disabled in PREPARING. The
+            # next probe re-detects a late process via PLAY -> RUNNING.
+            self._apply_mod_status_state()
+        elif self._state == LaunchFlowState.PREPARING and is_running:
+            # DayZ process detected during launch: switch to RUNNING.
+            # During preparation (_launch_in_progress) the process cannot
+            # come from this launch yet (the final connect has not issued
+            # it), so detection is ignored until the connect phase starts.
+            if not self._launch_in_progress:
                 self._launch_grace_until = 0.0
                 self._set_state(LaunchFlowState.RUNNING)
-            elif time.monotonic() >= self._launch_grace_until:
-                # Grace period expired without detecting the process:
-                # show the Launch Progress Panel for diagnostics and error label
-                self._launch_grace_until = 0.0
-                self._set_state(LaunchFlowState.PLAY)
-                self.action_button.setText(_("\U000026a0 DayZ not detected"))
-                self.action_button.setToolTip(
-                    _(
-                        "<div>"
-                        "<b>\U000026a0 DayZ not detected</b><br>"
-                        "<br>"
-                        "The game process was not detected after launching.<br>"
-                        "Check the Launch Progress Panel for details."
-                        "</div>"
-                    )
-                )
-                self.action_button.setEnabled(True)
-                error_color = current_palette().RED
-                palette = self.action_button.palette()
-                palette.setColor(QPalette.ColorRole.Button, QColor(error_color))
-                text_color = PaletteEngine.get_contrasting_text_color(
-                    QColor(error_color)
-                )
-                palette.setColor(QPalette.ColorRole.ButtonText, QColor(text_color))
-                self.action_button.setPalette(palette)
-                self.action_button.setStyleSheet(
-                    f"background-color: {error_color}; color: {text_color};"
-                )
-                if self.show_launch_progress_checkbox.isChecked():
-                    self.stack.setCurrentWidget(self.progress_panel)
         elif self._state == LaunchFlowState.RUNNING and not is_running:
             # Give Steam/DayZ time to start the process before switching back
             if time.monotonic() < self._launch_grace_until:
                 return
             self._apply_mod_status_state()
-        elif (
-            self._state
-            in (
-                LaunchFlowState.PLAY,
-                LaunchFlowState.INSTALL_MODS,
-                LaunchFlowState.UPDATE_MODS,
-                LaunchFlowState.CONNECT,
-            )
-            and is_running
-        ):
+        elif self._state == LaunchFlowState.PLAY and is_running:
             self._set_state(LaunchFlowState.RUNNING)
 
     def _stop_dayz_process(self) -> None:

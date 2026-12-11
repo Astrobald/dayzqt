@@ -170,7 +170,8 @@ class LaunchCoordinator:
             self.signals.summary_updated.emit([], [])
 
             # Use GameLaunchService to prepare launch parameters WITHOUT executing launch
-            # The actual launch will only happen when user clicks "Connect to Server" button
+            # The final launch starts automatically once preparation completes:
+            # the panel requests it as soon as launch_ready is emitted.
             try:
                 # Create thread-safe callbacks that emit signals instead of direct UI updates
                 def progress_callback(message: str, percentage: int) -> None:
@@ -297,7 +298,8 @@ class LaunchCoordinator:
     def _on_launch_ready(self, launch_params: Any) -> None:
         """Store launch parameters and display the launch summary."""
         logger.info(
-            "Launch preparation is complete. Waiting for user to click 'Launch Game'."
+            "Launch preparation is complete; starting the final launch "
+            "automatically."
         )
         logger.info(
             "[LaunchCoordinator] Launch params keys: %s",
@@ -322,7 +324,7 @@ class LaunchCoordinator:
             updated_count,
         )
 
-        # Show detailed summary with real data, then morph the action button
+        # Show the detailed summary with real data, then mark ready
         self.progress_view.show_launch_summary(
             server_name=self._server_name,
             server_address=self._server_address,
@@ -375,9 +377,10 @@ class LaunchCoordinator:
     def execute_final_launch(self, server_data: dict[str, Any] | None = None) -> None:
         """Execute the final game launch using the prepared parameters.
 
-        Called when the user clicks the 'Connect to Server' action button.
-        ``server_data`` carries the freshest known selection so the launch
-        can be refused when the server changed since preparation.
+        Called automatically once launch preparation completes: Play DayZ
+        is a one-step flow. ``server_data`` carries the freshest known
+        selection so the launch can be refused when the server changed
+        since preparation.
         """
         if self.launch_params:
             if self._final_launch_active:

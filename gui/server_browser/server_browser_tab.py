@@ -520,7 +520,7 @@ class ServerBrowserTab(
             self.table_panel.hide_mods_button.setVisible(True)
 
         # Wire the launch flow: right panel action button drives preparation
-        # and final connect through the selected server widget.
+        # and automatic final launch through the selected server widget.
         self.selected_server_widget.launch_manager.set_progress_view(
             self.mods_panel.progress_panel
         )
@@ -712,11 +712,11 @@ class ServerBrowserTab(
     def _on_server_launch_requested(self, server: dict[str, Any]) -> None:
         """Handle double-click on a server row to start launch preparation.
 
-        Only ``request_launch_preparation`` is called here.  The actual
-        connect is triggered later, when ``launch_ready`` fires and
-        ``_on_launch_ready`` honors ``AUTO_CONNECT_WHEN_READY`` — the same
-        path used by the 'Play DayZ' button.  Calling ``request_final_connect``
-        immediately would race with the still-running preparation and emit
+        Only ``request_launch_preparation`` is called here.  Preparation
+        (mod validation/download) runs, and once complete the final launch
+        is started automatically — the same one-step path used by the
+        'Play DayZ' button.  Calling ``request_final_connect`` immediately
+        would race with the still-running preparation and emit
         "Launch parameters not available." prematurely.
         """
         self.selected_server_widget.update_selected_server(server, display_rank=None)

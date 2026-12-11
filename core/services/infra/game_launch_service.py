@@ -174,6 +174,7 @@ class GameLaunchService(BaseAsyncService):
             # Install callbacks only under the lock: installing before
             # acquiring it lets a queued/cancelled waiter clobber the
             # running operation's callbacks (and lose its own on clear).
+            self._executor.reset_cancel_state()
             self._set_callbacks(status_callback, progress_callback)
             try:
                 return await self._prepare_launch_locked(
@@ -236,8 +237,9 @@ class GameLaunchService(BaseAsyncService):
                 )
                 return prep_result
 
-            # NOTE: Step 5 (Execute launch) is NOT called here
-            # User must click "Connect to Server" button to trigger actual launch
+            # NOTE: Step 5 (Execute launch) is NOT called here; the caller
+            # starts the final launch automatically once preparation
+            # completes (one-step Play DayZ flow).
             self._status(_("\u2705 Launch prepared"))
             return GameLaunchResult(
                 True,
@@ -262,6 +264,11 @@ class GameLaunchService(BaseAsyncService):
         """Launch the game (see ``_launch_game_locked``)."""
         await self._acquire_launch_lock(status_callback)
         try:
+            # Full launches start a fresh attempt here. Prepared launches
+            # keep any cancellation requested during preparation (e.g. a
+            # Stop pressed while launch_game was queued on the lock).
+            if prepared_launch_params is None:
+                self._executor.reset_cancel_state()
             self._set_callbacks(status_callback, progress_callback)
             try:
                 return await self._launch_game_locked(
@@ -277,6 +284,15 @@ class GameLaunchService(BaseAsyncService):
                 self._clear_callbacks()
         finally:
             self._launch_lock.release()
+
+    def cancel_launch(self) -> None:
+        """Cancel any in-flight game launch definitively.
+
+        The pending launch attempt aborts without issuing further launch
+        commands. Terminating DayZ processes that already started remains
+        the responsibility of the launcher controller's stop operation.
+        """
+        self._executor.cancel_launch()
 
     async def _launch_game_locked(
         self,

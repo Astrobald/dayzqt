@@ -2190,53 +2190,138 @@ async def test_download_mods_outer_guard_does_not_preempt_the_budget(
     assert captured["timeout"] > TimeoutConfig.calculate_download_timeout(1)
 
 
-# _wait_for_dayz_process
+# _wait_for_dayz_process / cancel_launch
 
 
 @pytest.mark.asyncio
 async def test_wait_for_dayz_process_true_when_running() -> None:
-    """Returns True on the first poll; no launch retry is issued."""
+    """Returns True on the first poll; no launch is issued."""
     svc = _service()
     ex = svc._executor
     ex._dayz_process_running = MagicMock(return_value=True)  # type: ignore[method-assign]
     ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
     ex.GAME_APPEARANCE_TIMEOUT = 5
     ex.GAME_MONITOR_INTERVAL = 0.01  # type: ignore[assignment]
-    assert await ex._wait_for_dayz_process({"ip": "1.2.3.4"}) is True
+    assert await ex._wait_for_dayz_process() is True
     ex._launch_dayz.assert_not_called()
 
 
 @pytest.mark.asyncio
-async def test_wait_for_dayz_process_retry_then_appears() -> None:
-    """A swallowed launch request is re-issued once, then detected."""
+async def test_wait_for_dayz_process_appears_without_relaunch() -> None:
+    """A late-appearing process is detected by polling; no relaunch."""
     svc = _service()
     ex = svc._executor
-    state = {"retried": False}
-
-    def fake_launch(_params: Any) -> bool:
-        state["retried"] = True
-        return True
+    polls = {"count": 0}
 
     def fake_running() -> bool:
-        return state["retried"]
+        polls["count"] += 1
+        return polls["count"] >= 3
 
     ex._dayz_process_running = fake_running  # type: ignore[method-assign]
-    ex._launch_dayz = MagicMock(side_effect=fake_launch)  # type: ignore[method-assign]
-    ex.GAME_APPEARANCE_TIMEOUT = 0.2  # type: ignore[assignment]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 5
     ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
-    assert await ex._wait_for_dayz_process({"ip": "1.2.3.4"}) is True
-    assert state["retried"] is True
+    assert await ex._wait_for_dayz_process() is True
+    ex._launch_dayz.assert_not_called()
 
 
 @pytest.mark.asyncio
 async def test_wait_for_dayz_process_times_out() -> None:
-    """Returns False after the appearance timeout; launch retried once."""
+    """Returns False after the appearance timeout; no launch is re-issued."""
     svc = _service()
     ex = svc._executor
     ex._dayz_process_running = MagicMock(return_value=False)  # type: ignore[method-assign]
     ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
     ex.GAME_APPEARANCE_TIMEOUT = 0.05  # type: ignore[assignment]
     ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
-    assert await ex._wait_for_dayz_process({"ip": "1.2.3.4"}) is False
-    # Only the mid-wait retry, not the initial launch.
-    ex._launch_dayz.assert_called_once()
+    assert await ex._wait_for_dayz_process() is False
+    ex._launch_dayz.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_cancelled_aborts_without_launch() -> None:
+    """Cancellation aborts the wait promptly; no launch is re-issued."""
+    svc = _service()
+    ex = svc._executor
+    polls = {"count": 0}
+
+    def fake_running() -> bool:
+        polls["count"] += 1
+        if polls["count"] == 2:
+            ex.cancel_launch()
+        return False
+
+    ex._dayz_process_running = fake_running  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 30
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    assert await ex._wait_for_dayz_process() is False
+    assert polls["count"] <= 3
+    ex._launch_dayz.assert_not_called()
+
+
+def test_cancel_launch_delegates_to_executor() -> None:
+    """Service cancellation reaches the executor."""
+    svc = _service()
+    svc._executor.cancel_launch = MagicMock()  # type: ignore[method-assign]
+    svc.cancel_launch()
+    svc._executor.cancel_launch.assert_called_once_with()
+
+
+def test_reset_cancel_state_clears_cancellation() -> None:
+    """A new attempt starts from a cleared cancellation flag."""
+    svc = _service()
+    svc._executor.cancel_launch()
+    assert svc._executor._launch_cancelled.is_set()
+    svc._executor.reset_cancel_state()
+    assert not svc._executor._launch_cancelled.is_set()
+
+
+@pytest.mark.asyncio
+async def test_prepare_launch_resets_cancellation() -> None:
+    """Preparation entry clears a cancellation from a previous attempt."""
+    svc = _service()
+    svc._executor.cancel_launch()
+    svc._prepare_launch_locked = AsyncMock(  # type: ignore[method-assign]
+        return_value=GameLaunchResult(True, "ok")
+    )
+    result = await svc.prepare_launch({"ip": "1.2.3.4", "port": 2302})
+    assert result.success is True
+    assert not svc._executor._launch_cancelled.is_set()
+
+
+@pytest.mark.asyncio
+async def test_prepared_launch_preserves_cancellation() -> None:
+    """Prepared launch entry must not clear a Stop from preparation time."""
+    svc = _service()
+    svc._executor.cancel_launch()
+    svc._revalidate_for_final_launch = AsyncMock(  # type: ignore[method-assign]
+        return_value=GameLaunchResult(True, "ok")
+    )
+    svc._executor._execute_launch = AsyncMock(  # type: ignore[method-assign]
+        return_value=GameLaunchResult(True, "ok")
+    )
+    result = await svc.launch_game(
+        {"ip": "1.2.3.4", "port": 2302},
+        prepared_launch_params={"ip": "1.2.3.4", "port": 2302},
+    )
+    assert result.success is True
+    assert svc._executor._launch_cancelled.is_set()
+
+
+@pytest.mark.asyncio
+async def test_full_launch_resets_cancellation_at_entry() -> None:
+    """A fresh full launch starts from a cleared cancellation flag."""
+    svc = _service()
+    svc._executor.cancel_launch()
+    svc._prepare_launch_steps = AsyncMock(  # type: ignore[method-assign]
+        return_value=GameLaunchResult(
+            True, "ok", launch_params={"ip": "1.2.3.4", "port": 2302}
+        )
+    )
+    svc._executor._execute_launch = AsyncMock(  # type: ignore[method-assign]
+        return_value=GameLaunchResult(True, "ok")
+    )
+    result = await svc.launch_game({"ip": "1.2.3.4", "port": 2302})
+    assert result.success is True
+    assert not svc._executor._launch_cancelled.is_set()

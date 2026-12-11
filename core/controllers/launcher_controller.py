@@ -171,8 +171,10 @@ class ILauncherController:
     async def stop_dayz_process(self) -> bool:
         """Stop any running DayZ processes.
 
-        Terminates DayZ directly per platform: a graceful pass first
-        (window close on Windows, SIGTERM on Linux), then a forced kill
+        Cancels any in-flight launch attempt first so that no pending
+        launch can restart the game afterwards, then terminates DayZ
+        directly per platform: a graceful pass first (window close on
+        Windows, SIGTERM on Linux), then a forced kill
         (SIGKILL/taskkill /F) if processes survive, each step confirmed
         via the platform process check.
 
@@ -401,11 +403,18 @@ class LauncherController(ILauncherController):
         client silently ignores it, so it only added latency and misleading
         success logs.
 
+        Also cancels any in-flight launch attempt first, so its pending
+        process wait aborts definitively instead of polling on (or
+        relaunching after) the termination below.
+
         Returns:
             True if processes were stopped successfully, False otherwise.
 
         """
         try:
+            # Cancel any in-flight launch first: the executor's process wait
+            # must abort instead of issuing further launch attempts.
+            self.game_launcher.cancel_launch()
             # Process termination polls with sleeps; keep it off the event loop.
             return await asyncio.to_thread(self._terminate_processes_directly)
         except (OSError, RuntimeError, subprocess.SubprocessError) as e:

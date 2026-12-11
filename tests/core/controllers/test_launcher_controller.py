@@ -300,6 +300,20 @@ class TestLauncherController:
         assert result is True
 
     @pytest.mark.asyncio
+    async def test_stop_dayz_process_cancels_inflight_launch(self) -> None:
+        """Stop cancels the in-flight launch before terminating processes."""
+        # Setup
+        with patch.object(
+            self.controller, "_terminate_processes_directly", return_value=True
+        ):
+            # Execute
+            result = await self.controller.stop_dayz_process()
+
+        # Verify
+        assert result is True
+        self.mock_game_launcher.cancel_launch.assert_called_once_with()
+
+    @pytest.mark.asyncio
     async def test_stop_dayz_process_failure(self) -> None:
         """stop_dayz_process propagates the termination failure."""
         # Setup

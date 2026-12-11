@@ -67,7 +67,7 @@ _MAX_LOG_LINES = 1000
 class LaunchProgressPanel(QWidget):
     """Embedded view displaying game launch preparation progress."""
 
-    launch_ready = pyqtSignal()  # Preparation complete, ready to connect
+    launch_ready = pyqtSignal()  # Preparation complete; final launch follows
     launch_error = pyqtSignal(str)  # Preparation or launch failed
     game_launched = pyqtSignal()  # Final game launch succeeded
 
@@ -753,7 +753,7 @@ class LaunchProgressPanel(QWidget):
             return False
 
     def log_connect_requested(self) -> None:
-        """Log the final launch request triggered by the user, with Steam status check."""
+        """Log the final launch request started after preparation, with Steam check."""
         self._append_log(_("\U0001f680 Launching game and connecting to server..."))
 
         try:

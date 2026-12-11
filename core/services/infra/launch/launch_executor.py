@@ -38,9 +38,8 @@ logger = get_safe_logger(__name__)
 # All three executables count as "game running": under Proton the whole
 # launch chain (steam-runtime-launch-client, reaper, proton, steam.exe)
 # carries DayZLauncher.exe in its command line from the start, while
-# DayZ_x64.exe only appears after pressure-vessel and Proton init — which
-# can exceed the retry delay and trigger a spurious relaunch. DayZ_BE.exe
-# covers the BattlEye startup phase.
+# DayZ_x64.exe only appears after pressure-vessel and Proton init.
+# DayZ_BE.exe covers the BattlEye startup phase.
 DAYZ_PROCESS_PATTERN = (
     r"(^|[^A-Za-z0-9_.-])DayZ(_x64|_BE|Launcher)\.exe([^A-Za-z0-9_.-]|$)"
 )
@@ -74,6 +73,7 @@ class LaunchExecutor:
         )
         self._status_callback: Callable[[str], None] | None = None
         self._progress_callback: Callable[[str, int], None] | None = None
+        self._launch_cancelled = threading.Event()
 
     def _set_callbacks(
         self,
@@ -88,6 +88,18 @@ class LaunchExecutor:
         """Clear stored callbacks."""
         self._status_callback = None
         self._progress_callback = None
+
+    def cancel_launch(self) -> None:
+        """Cancel any in-flight launch definitively.
+
+        The current process wait aborts and no further launch command is
+        issued for the cancelled attempt.
+        """
+        self._launch_cancelled.set()
+
+    def reset_cancel_state(self) -> None:
+        """Clear a previous cancellation before a new launch attempt."""
+        self._launch_cancelled.clear()
 
     def _status(self, message: str) -> None:
         """Send status message via callback if available."""
@@ -143,6 +155,10 @@ class LaunchExecutor:
                 timeout=TimeoutConfig.STEAM_ENSURE_RUNNING_TIMEOUT
             )
 
+            if self._launch_cancelled.is_set():
+                self._status(_("Launch stopped by user."))
+                return GameLaunchResult(False, _("Launch stopped by user."))
+
             if not steam_running:
                 self._status(_("Steam did not start within timeout"))
                 logger.warning("Steam did not start within timeout.")
@@ -171,6 +187,9 @@ class LaunchExecutor:
                 self._status(_("Steam is running, launching DayZ..."))
 
             try:
+                if self._launch_cancelled.is_set():
+                    self._status(_("Launch stopped by user."))
+                    return GameLaunchResult(False, _("Launch stopped by user."))
                 success = await asyncio.to_thread(self._launch_dayz, launch_params)
 
                 if not success:
@@ -182,10 +201,14 @@ class LaunchExecutor:
                 # The launch command only means Steam accepted the
                 # request: the game process can take a while to appear
                 # (Steam startup, account selection, file verification).
-                if await self._wait_for_dayz_process(launch_params):
+                if await self._wait_for_dayz_process():
                     self._status(_("Game launched successfully"))
                     self._progress(_("DayZ launched"), 100)
                     return GameLaunchResult(True, _("Game launched"))
+
+                if self._launch_cancelled.is_set():
+                    self._status(_("Launch stopped by user."))
+                    return GameLaunchResult(False, _("Launch stopped by user."))
 
                 self._status(_("DayZ did not start in time"))
                 self._progress(_("Launch failed"), 100)
@@ -432,18 +455,14 @@ class LaunchExecutor:
             logger.error(f"DayZ launch execution failed: {e}")
             return False
 
-    async def _wait_for_dayz_process(self, launch_params: dict[str, Any]) -> bool:
+    async def _wait_for_dayz_process(self) -> bool:
         """Wait for the DayZ process to appear after a launch request.
 
         Polls ``_dayz_process_running`` until ``GAME_APPEARANCE_TIMEOUT``.
-        Halfway through, the launch command is re-issued once: Steam can
-        swallow ``-applaunch``/``steam://`` requests issued while the
-        client is still starting up. Re-issuing is safe — Steam dedupes
-        launches of the same app and DayZ is single-instance.
-
-        Args:
-            launch_params: Launch parameters forwarded to ``_launch_dayz``
-                on the retry.
+        The launch command is issued exactly once by the caller and is
+        never re-issued here: a late-appearing process (slow Proton
+        startup) is still detected by polling. Returns False on timeout
+        or when the launch was cancelled via ``cancel_launch``.
 
         Returns:
             True if the DayZ process appeared within the timeout.
@@ -451,19 +470,17 @@ class LaunchExecutor:
         """
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.GAME_APPEARANCE_TIMEOUT
-        retry_at = loop.time() + self.GAME_APPEARANCE_TIMEOUT / 2
-        retried = False
         self._status(_("Waiting for DayZ to start..."))
         while loop.time() < deadline:
+            if self._launch_cancelled.is_set():
+                return False
             if await asyncio.to_thread(self._dayz_process_running):
                 return True
-            if not retried and loop.time() >= retry_at:
-                retried = True
-                self._status(_("DayZ did not start yet — retrying launch..."))
-                retry_ok = await asyncio.to_thread(self._launch_dayz, launch_params)
-                if not retry_ok:
-                    logger.warning("DayZ launch retry command failed")
-            await asyncio.sleep(self.GAME_MONITOR_INTERVAL)
+            # Wake immediately on cancellation instead of sleeping out
+            # the whole polling interval.
+            await asyncio.to_thread(
+                self._launch_cancelled.wait, self.GAME_MONITOR_INTERVAL
+            )
         return False
 
     @staticmethod

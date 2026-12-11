@@ -53,7 +53,7 @@ class LaunchMixin(SelectedServerWidgetBase):
         if self._final_mod_ids is not None:
             server["final_mod_ids"] = self._final_mod_ids
 
-        # Always prepare launch and wait for user to click "Connect to Server"
+        # Prepare launch and start the final launch automatically once ready
         force_check = bool(
             self.preferences_controller.get("force_mod_verification", False)
         )
@@ -99,7 +99,7 @@ class LaunchMixin(SelectedServerWidgetBase):
         self._update_favorite_button(server)
 
     def request_final_connect(self) -> None:
-        """Execute the final game launch (user clicked 'Connect to Server')."""
+        """Execute the final game launch (started automatically after preparation)."""
         self.launch_manager.execute_final_connect(
             self._current_selected_server_full_data
         )

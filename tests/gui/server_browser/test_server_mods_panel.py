@@ -2,7 +2,9 @@
 Tests for the ServerModsPanel launch flow state machine.
 
 The panel drives the single action button through the states:
-NO_SERVER -> PLAY -> PREPARING -> CONNECT.
+NO_SERVER -> PLAY -> PREPARING -> RUNNING. Clicking PLAY installs any
+required mods and then launches DayZ automatically once preparation
+is complete.
 """
 
 import asyncio
@@ -42,7 +44,6 @@ def panel(qapp: QApplication) -> ServerModsPanel:
     theme_manager.get_primary_color.return_value = None
 
     preferences_controller = MagicMock()
-    # Default preferences: auto-connect disabled
     preferences_controller.get.return_value = False
 
     async_runtime = MagicMock()
@@ -109,7 +110,7 @@ class TestActionButtonPalette:
 
 
 class TestStateTransitions:
-    """Tests for PLAY -> PREPARING -> CONNECT transitions."""
+    """Tests for PLAY -> PREPARING -> RUNNING transitions."""
 
     def test_server_selection_enables_play_state(self, panel: ServerModsPanel) -> None:
         panel.update_mods(SERVER_A)
@@ -139,21 +140,16 @@ class TestStateTransitions:
         assert not panel.action_button.isEnabled()
         assert panel._launch_in_progress
 
-    def test_launch_ready_morphs_button_to_connect(
-        self, panel: ServerModsPanel
+    @pytest.mark.parametrize("auto_connect", [False, True])
+    def test_launch_ready_starts_final_connect_automatically(
+        self, panel: ServerModsPanel, auto_connect: bool
     ) -> None:
-        panel.update_mods(SERVER_A)
-        panel.action_button.click()
+        """Preparation completion launches DayZ without a second click.
 
-        panel.progress_panel.launch_ready.emit()
-        assert panel._state == LaunchFlowState.CONNECT
-        assert panel.action_button.text() == "\U0001f680 Connect to Server"
-        assert panel.action_button.isEnabled()
-
-    def test_launch_ready_auto_connects_when_preference_enabled(
-        self, panel: ServerModsPanel
-    ) -> None:
-        cast(MagicMock, panel._preferences_controller).get.return_value = True
+        The final connect starts systematically, regardless of the legacy
+        auto-connect preference.
+        """
+        cast(MagicMock, panel._preferences_controller).get.return_value = auto_connect
         connect_spy = MagicMock()
         panel.connect_requested.connect(connect_spy)
 
@@ -162,33 +158,34 @@ class TestStateTransitions:
         panel.progress_panel.launch_ready.emit()
 
         connect_spy.assert_called_once()
+        assert panel._connect_in_progress
         assert not panel._launch_in_progress
-
-    def test_connect_click_emits_connect_requested(
-        self, panel: ServerModsPanel
-    ) -> None:
-        panel.update_mods(SERVER_A)
-        panel.action_button.click()
-        panel.progress_panel.launch_ready.emit()
-
-        connect_spy = MagicMock()
-        panel.connect_requested.connect(connect_spy)
-        panel.action_button.click()
-
-        connect_spy.assert_called_once()
+        assert panel._state == LaunchFlowState.PREPARING
+        assert panel.action_button.text() == "\U0001f680 Connecting..."
         assert not panel.action_button.isEnabled()
-        assert not panel._launch_in_progress
 
-    def test_game_launched_switches_to_running(self, panel: ServerModsPanel) -> None:
+    def test_on_game_launched_stays_preparing(self, panel: ServerModsPanel) -> None:
+        """After the final launch, stay PREPARING until the process probe.
+
+        The periodic process check switches to RUNNING once the DayZ
+        process is detected.
+        """
         panel.update_mods(SERVER_A)
         panel.action_button.click()
         panel.progress_panel.launch_ready.emit()
-        panel.action_button.click()  # Connect
 
         panel.progress_panel.game_launched.emit()
-        assert panel._state == LaunchFlowState.WAITING
-        assert panel.action_button.isEnabled()
+        assert panel._state == LaunchFlowState.PREPARING
+        assert not panel._connect_in_progress
         assert not panel._launch_in_progress
+        assert panel._launch_grace_until == 0.0
+
+        # While awaiting process detection, refreshes must not re-enable PLAY.
+        assert panel._awaiting_process
+        panel.widget.mods_status_changed.emit()
+        panel.update_mods(dict(SERVER_A))
+        assert panel._state == LaunchFlowState.PREPARING
+        assert not panel.action_button.isEnabled()
 
     def test_launch_error_allows_retry(self, panel: ServerModsPanel) -> None:
         panel.update_mods(SERVER_A)
@@ -229,27 +226,30 @@ class TestServerChangesDuringLaunch:
         assert panel._state == LaunchFlowState.PLAY
 
     def _reach_connect_state(self, panel: ServerModsPanel) -> None:
-        """Drive the panel to CONNECT with the final launch in flight."""
+        """Drive the panel to the final launch in flight.
+
+        Preparation completion starts the final connect automatically, so
+        the panel is in PREPARING with ``_connect_in_progress`` set.
+        """
         panel.update_mods(SERVER_A)
         panel.action_button.click()
         panel.progress_panel.launch_ready.emit()
-        panel.action_button.click()  # Connect to Server
         assert panel._connect_in_progress
 
     def test_same_server_refresh_ignored_during_connect(
         self, panel: ServerModsPanel
     ) -> None:
-        """A2S refresh of the same server must not degrade CONNECT to PLAY.
+        """A2S refresh of the same server must not degrade the launch to PLAY.
 
         Regression: ``_launch_in_progress`` is cleared when the final
         connect starts, so ``update_mods`` recomputed the action state from
-        the mod status — flipping CONNECT back to a clickable PLAY whose
-        new preparation would cancel the in-flight launch.
+        the mod status — flipping the in-flight launch back to a clickable
+        PLAY whose new preparation would cancel it.
         """
         self._reach_connect_state(panel)
         panel.update_mods(dict(SERVER_A))
 
-        assert panel._state == LaunchFlowState.CONNECT
+        assert panel._state == LaunchFlowState.PREPARING
         assert not panel.action_button.isEnabled()
         assert panel._connect_in_progress
 
@@ -268,7 +268,7 @@ class TestServerChangesDuringLaunch:
         panel.progress_panel.game_launched.emit()
 
         assert not panel._connect_in_progress
-        assert panel._state == LaunchFlowState.WAITING
+        assert panel._state == LaunchFlowState.PREPARING
 
     def test_other_server_still_updates_during_connect(
         self, panel: ServerModsPanel
@@ -284,15 +284,22 @@ class TestServerChangesDuringLaunch:
 class TestRunningState:
     """Tests for the RUNNING state when DayZ process is active."""
 
-    def test_game_launched_switches_to_running(self, panel: ServerModsPanel) -> None:
+    def test_game_launched_stays_preparing_until_process_detected(
+        self, panel: ServerModsPanel
+    ) -> None:
         panel.update_mods(SERVER_A)
         panel.action_button.click()
         panel.progress_panel.launch_ready.emit()
-        panel.action_button.click()  # Connect
 
         panel.progress_panel.game_launched.emit()
-        assert panel._state == LaunchFlowState.WAITING
-        assert panel.action_button.text() == "\U000023f3 Waiting DayZ"
+        assert panel._state == LaunchFlowState.PREPARING
+        assert panel.action_button.text() == "\U0001f680 Connecting..."
+        assert not panel.action_button.isEnabled()
+
+        panel._launcher_controller.is_dayz_running.return_value = True  # type: ignore[union-attr]  # pyright: ignore[reportOptionalMemberAccess]
+        panel._check_game_process()
+        assert panel._state == LaunchFlowState.RUNNING  # type: ignore[comparison-overlap]
+        assert panel.action_button.text() == "\U0001f6d1 Stop DayZ"
         assert panel.action_button.isEnabled()
 
     def test_running_button_click_stops_process(self, panel: ServerModsPanel) -> None:
@@ -332,18 +339,31 @@ class TestRunningState:
         assert panel._state == LaunchFlowState.RUNNING  # type: ignore[comparison-overlap]
         assert panel.action_button.text() == "\U0001f6d1 Stop DayZ"
 
-    def test_check_game_process_ignored_when_preparing(
+    def test_check_game_process_ignores_external_process_while_preparing(
         self, panel: ServerModsPanel
     ) -> None:
+        """A pre-existing DayZ process must not flip preparation to RUNNING.
+
+        During preparation the final connect has not issued our launch
+        yet, so any detected process is external. Detection applies once
+        the connect phase starts.
+        """
         panel.update_mods(SERVER_A)
         panel.action_button.click()
         assert panel._state == LaunchFlowState.PREPARING
+        assert panel._launch_in_progress
 
         panel._launcher_controller.is_dayz_running.return_value = True  # type: ignore[union-attr]  # pyright: ignore[reportOptionalMemberAccess]
         panel._check_game_process()
 
         assert panel._state == LaunchFlowState.PREPARING
-        panel._launcher_controller.is_dayz_running.assert_not_called()  # type: ignore[union-attr]  # pyright: ignore[reportOptionalMemberAccess]
+        assert not panel.action_button.isEnabled()
+
+        panel.progress_panel.launch_ready.emit()
+        panel._check_game_process()
+
+        assert panel._state == LaunchFlowState.RUNNING  # type: ignore[comparison-overlap]
+        assert panel.action_button.text() == "\U0001f6d1 Stop DayZ"
 
     def test_check_game_process_ignored_when_no_server(
         self, panel: ServerModsPanel
@@ -365,38 +385,6 @@ class TestRunningState:
         panel._check_game_process()
 
         assert panel._state == LaunchFlowState.RUNNING
-
-
-class TestPreparingNeverFreezes:
-    """Regression (doc 07 V2): the action button is always re-synced.
-
-    When the user clicks "Install Required Mods" / "Update Required Mods"
-    and there is nothing left to do, the operation returns early. Previously
-    no signal was emitted, so the button stayed on ``PREPARING`` (disabled)
-    until the user selected another server.
-    """
-
-    def test_install_with_nothing_to_do_returns_to_play(
-        self, panel: ServerModsPanel
-    ) -> None:
-        panel.update_mods(SERVER_VANILLA)
-        panel._state = LaunchFlowState.INSTALL_MODS
-
-        panel._start_install_mods()
-
-        assert panel._state == LaunchFlowState.PLAY
-        assert panel.action_button.isEnabled()
-
-    def test_update_with_nothing_to_do_returns_to_play(
-        self, panel: ServerModsPanel
-    ) -> None:
-        panel.update_mods(SERVER_VANILLA)
-        panel._state = LaunchFlowState.UPDATE_MODS
-
-        panel._start_update_mods()
-
-        assert panel._state == LaunchFlowState.PLAY
-        assert panel.action_button.isEnabled()
 
 
 class TestDegradedMode:
@@ -431,7 +419,7 @@ class TestDegradedMode:
         assert not panel.action_button.isEnabled()
 
     def test_transient_states_not_gated(self, panel: ServerModsPanel) -> None:
-        """RUNNING/WAITING/PREPARING are left alone by the degraded gate."""
+        """RUNNING/PREPARING are left alone by the degraded gate."""
         panel.update_mods(SERVER_A)
         panel._set_state(LaunchFlowState.RUNNING)
         panel.set_services_available(False)
@@ -458,26 +446,19 @@ class TestActionButtonStateBranches:
         panel.widget.get_mod_status = MagicMock(return_value=status)  # type: ignore[method-assign]
         panel.widget.has_version_warnings = MagicMock(return_value=False)  # type: ignore[method-assign]
 
-    def test_install_status_sets_install_state(self, panel: ServerModsPanel) -> None:
-        self._status(panel, "install")
+    @pytest.mark.parametrize(
+        "status", ["install", "update", "install_and_update", "play"]
+    )
+    def test_any_mod_status_sets_play_state(
+        self, panel: ServerModsPanel, status: str
+    ) -> None:
+        """Every mod status leads to PLAY: installation happens on click."""
+        self._status(panel, status)
         panel.update_mods(SERVER_A)
         panel._update_action_button_state()
-        assert panel._state == LaunchFlowState.INSTALL_MODS
-        assert "Install Required Mods" in panel.action_button.text()
-
-    def test_install_and_update_status(self, panel: ServerModsPanel) -> None:
-        self._status(panel, "install_and_update")
-        panel.update_mods(SERVER_A)
-        panel._update_action_button_state()
-        assert panel._state == LaunchFlowState.INSTALL_MODS
-        assert "Install & Update Mods" in panel.action_button.text()
-
-    def test_update_status_sets_update_state(self, panel: ServerModsPanel) -> None:
-        self._status(panel, "update")
-        panel.update_mods(SERVER_A)
-        panel._update_action_button_state()
-        assert panel._state == LaunchFlowState.UPDATE_MODS
-        assert "Update Required Mods" in panel.action_button.text()
+        assert panel._state == LaunchFlowState.PLAY
+        assert panel.action_button.text() == "\U0001f3ae Play DayZ"
+        assert panel.action_button.isEnabled()
 
     def test_version_warnings_add_tooltip_hint(self, panel: ServerModsPanel) -> None:
         panel.widget.get_mod_status = MagicMock(return_value="play")  # type: ignore[method-assign]
@@ -487,71 +468,84 @@ class TestActionButtonStateBranches:
         assert panel._state == LaunchFlowState.PLAY
         assert "Version Warning" in panel.action_button.toolTip()
 
-    @pytest.mark.parametrize(
-        "state", [LaunchFlowState.WAITING, LaunchFlowState.RUNNING]
-    )
-    def test_transient_launch_states_not_downgraded_by_mod_refresh(
-        self, panel: ServerModsPanel, state: LaunchFlowState
-    ) -> None:
-        """Mod-status refreshes must not flip WAITING/RUNNING back to PLAY.
-
-        Regression: ``_update_action_button_state`` recomputed the state
-        from ``get_mod_status()`` unconditionally, so any server refresh or
-        ``mods_status_changed`` while DayZ was launching/running showed a
-        clickable "Play DayZ" until the 2s process probe repaired it.
-        """
-        panel.update_mods(SERVER_A)
-        panel._set_state(state)
-        panel._update_action_button_state()
-        panel.widget.mods_status_changed.emit()
-        assert panel._state == state
-
-    def test_waiting_click_still_recovers_via_forced_recompute(
+    def test_running_state_not_downgraded_by_mod_refresh(
         self, panel: ServerModsPanel
     ) -> None:
-        """Cancelling WAITING must bypass the transient-state guard."""
+        """Mod-status refreshes must not flip RUNNING back to PLAY.
+
+        ``_update_action_button_state`` recomputes the state from the mod
+        status, so any server refresh or ``mods_status_changed`` while
+        DayZ is running would otherwise show a clickable "Play DayZ"
+        until the 2s process probe repairs it.
+        """
         panel.update_mods(SERVER_A)
-        panel._set_state(LaunchFlowState.WAITING)
-        panel._on_action_clicked()
-        assert panel._state == LaunchFlowState.PLAY
+        panel._set_state(LaunchFlowState.RUNNING)
+        panel._update_action_button_state()
+        panel.widget.mods_status_changed.emit()
+        assert panel._state == LaunchFlowState.RUNNING
+
+    def test_preparing_not_downgraded_by_mod_refresh(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """Mod-status refreshes must not flip an in-flight preparation to PLAY.
+
+        Download completion emits ``mods_status_changed`` during
+        preparation; recomputing would re-enable a clickable "Play DayZ"
+        mid-launch and allow a duplicate launch request.
+        """
+        panel.update_mods(SERVER_A)
+        panel.action_button.click()
+        assert panel._state == LaunchFlowState.PREPARING
+        assert panel._launch_in_progress
+
+        panel.widget.mods_status_changed.emit()
+
+        assert panel._state == LaunchFlowState.PREPARING
+        assert not panel.action_button.isEnabled()
+
+    def test_connect_not_downgraded_by_mod_refresh(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """The final-connect window is protected like the preparation window."""
+        panel.update_mods(SERVER_A)
+        panel.action_button.click()
+        panel.progress_panel.launch_ready.emit()
+        assert panel._connect_in_progress
+
+        panel.widget.mods_status_changed.emit()
+
+        assert panel._state == LaunchFlowState.PREPARING
+        assert panel._connect_in_progress
+        assert panel.action_button.text() == "\U0001f680 Connecting..."
+        assert not panel.action_button.isEnabled()
 
 
 class TestActionClickDispatch:
     """_on_action_clicked state dispatch branches."""
 
-    def test_install_mods_click_starts_install(self, panel: ServerModsPanel) -> None:
+    def test_play_click_starts_launch_flow(self, panel: ServerModsPanel) -> None:
         panel.update_mods(SERVER_A)
-        panel._state = LaunchFlowState.INSTALL_MODS
-        panel.widget.get_mod_status = MagicMock(return_value="install")  # type: ignore[method-assign]
-        install = MagicMock()
-        panel.widget._mod_operations.install_all_missing = install  # type: ignore[method-assign]
-        panel._on_action_clicked()
-        install.assert_called_once()
-
-    def test_update_mods_click_starts_update(self, panel: ServerModsPanel) -> None:
-        panel.update_mods(SERVER_A)
-        panel._state = LaunchFlowState.UPDATE_MODS
-        update = MagicMock()
-        panel.widget._mod_operations.update_all_outdated = update  # type: ignore[method-assign]
-        panel._on_action_clicked()
-        update.assert_called_once()
-
-    def test_connect_click_requests_connect(self, panel: ServerModsPanel) -> None:
-        panel.update_mods(SERVER_A)
-        panel._set_state(LaunchFlowState.CONNECT)
-        connected: list[Any] = []
-        panel.connect_requested.connect(lambda: connected.append(1))
-        panel._on_action_clicked()
-        assert connected == [1]
-        assert panel.action_button.text() == "\U0001f680 Connecting..."
-
-    def test_waiting_click_cancels_back_to_play(self, panel: ServerModsPanel) -> None:
-        panel.update_mods(SERVER_A)
-        panel._set_state(LaunchFlowState.WAITING)
-        panel._launch_grace_until = 123.0
-        panel._on_action_clicked()
-        assert panel._launch_grace_until == 0.0
         assert panel._state == LaunchFlowState.PLAY
+        launched: list[Any] = []
+        panel.launch_requested.connect(lambda: launched.append(1))
+
+        panel._on_action_clicked()
+
+        assert launched == [1]
+        assert panel._state == LaunchFlowState.PREPARING  # type: ignore[comparison-overlap]
+        assert panel._launch_in_progress
+
+    def test_preparing_click_is_noop(self, panel: ServerModsPanel) -> None:
+        panel.update_mods(SERVER_A)
+        panel.action_button.click()
+        assert panel._state == LaunchFlowState.PREPARING
+        launched: list[Any] = []
+        panel.launch_requested.connect(lambda: launched.append(1))
+
+        panel._on_action_clicked()
+
+        assert launched == []
+        assert panel._state == LaunchFlowState.PREPARING
 
 
 class TestSetStateBranches:
@@ -562,12 +556,8 @@ class TestSetStateBranches:
         [
             LaunchFlowState.NO_SERVER,
             LaunchFlowState.PLAY,
-            LaunchFlowState.INSTALL_MODS,
-            LaunchFlowState.UPDATE_MODS,
             LaunchFlowState.PREPARING,
-            LaunchFlowState.CONNECT,
             LaunchFlowState.RUNNING,
-            LaunchFlowState.WAITING,
         ],
     )
     def test_each_state_renders(
@@ -617,41 +607,46 @@ class TestLaunchFlowBranches:
         assert not panel.action_button.isEnabled()
 
 
-class TestProcessCheckWaiting:
-    """_check_game_process WAITING-state branches."""
+class TestProcessCheckPreparingRunning:
+    """_check_game_process PREPARING/RUNNING-state branches."""
 
-    def _to_waiting(self, panel: ServerModsPanel) -> None:
+    def _to_preparing(self, panel: ServerModsPanel) -> None:
         panel.update_mods(SERVER_A)
-        panel._set_state(LaunchFlowState.WAITING)
+        panel._set_state(LaunchFlowState.PREPARING)
 
-    def test_waiting_detects_process_switches_to_running(
+    def test_preparing_detects_process_switches_to_running(
         self, panel: ServerModsPanel
     ) -> None:
-        self._to_waiting(panel)
+        """Connect-phase PREPARING (preparation flag cleared): process -> RUNNING."""
+        self._to_preparing(panel)
         panel._launcher_controller.is_dayz_running.return_value = True  # type: ignore[union-attr]
         panel._check_game_process()
         assert panel._state == LaunchFlowState.RUNNING
 
-    def test_waiting_grace_expired_shows_not_detected(
+    def test_preparing_without_process_stays_preparing(
         self, panel: ServerModsPanel
     ) -> None:
-        self._to_waiting(panel)
+        self._to_preparing(panel)
         panel._launcher_controller.is_dayz_running.return_value = False  # type: ignore[union-attr]
-        panel._launch_grace_until = 0.0
-        panel.show_launch_progress_checkbox.setChecked(True)
         panel._check_game_process()
-        assert panel._state == LaunchFlowState.PLAY
-        assert "not detected" in panel.action_button.text()
-        assert panel.stack.currentWidget() is panel.progress_panel
+        assert panel._state == LaunchFlowState.PREPARING
 
-    def test_waiting_grace_not_expired_keeps_waiting(
+    def test_awaiting_process_absent_returns_to_play(
         self, panel: ServerModsPanel
     ) -> None:
-        self._to_waiting(panel)
+        """Confirmed launch but no process: leave PREPARING instead of sticking."""
+        panel.update_mods(SERVER_A)
+        panel.action_button.click()
+        panel.progress_panel.launch_ready.emit()
+        panel.progress_panel.game_launched.emit()
+        assert panel._awaiting_process
+
         panel._launcher_controller.is_dayz_running.return_value = False  # type: ignore[union-attr]
-        panel._launch_grace_until = 999999.0
         panel._check_game_process()
-        assert panel._state == LaunchFlowState.WAITING
+
+        assert panel._state == LaunchFlowState.PLAY
+        assert not panel._awaiting_process
+        assert panel.action_button.isEnabled()
 
     def test_running_process_stopped_within_grace_keeps_running(
         self, panel: ServerModsPanel
@@ -703,25 +698,15 @@ class TestStopDayzProcess:
         panel._stop_dayz_process()
         submit.assert_called_once()
 
-    def test_on_game_launched_sets_waiting(self, panel: ServerModsPanel) -> None:
+    def test_on_game_launched_stays_preparing(self, panel: ServerModsPanel) -> None:
+        panel._set_state(LaunchFlowState.PREPARING)
+        panel._connect_in_progress = True
         panel._on_game_launched()
-        assert panel._state == LaunchFlowState.WAITING
-        assert panel._launch_grace_until > 0
+        assert panel._state == LaunchFlowState.PREPARING
+        assert not panel._connect_in_progress
+        assert panel._launch_grace_until == 0.0
 
     def test_on_launch_error_restores_widget(self, panel: ServerModsPanel) -> None:
         panel._set_state(LaunchFlowState.PREPARING)
         panel._on_launch_error("boom")
         assert panel.stack.currentWidget() is panel.widget
-
-
-class TestInstallAndUpdateDispatch:
-    def test_install_and_update_click_calls_combined_op(
-        self, panel: ServerModsPanel
-    ) -> None:
-        panel.update_mods(SERVER_A)
-        panel._state = LaunchFlowState.INSTALL_MODS
-        panel.widget.get_mod_status = MagicMock(return_value="install_and_update")  # type: ignore[method-assign]
-        combined = MagicMock()
-        panel.widget._mod_operations.install_and_update_all = combined  # type: ignore[method-assign]
-        panel._on_action_clicked()
-        combined.assert_called_once()
