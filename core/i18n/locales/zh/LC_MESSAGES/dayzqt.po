@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 22:24+0100\n"
+"POT-Creation-Date: 2026-12-11 22:40+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -23,50 +23,74 @@ msgstr ""
 msgid "Add '{name}' to favorites? [y/N] "
 msgstr "将“{name}”添加到收藏？[y/N] "
 
-#: core/cli/favorite_prompt.py:71
+#: core/cli/favorite_prompt.py:76
 #, python-brace-format
 msgid "Could not add '{name}' to favorites: {error}"
 msgstr "无法将“{name}”添加到收藏：{error}"
 
-#: core/cli/favorite_prompt.py:78
+#: core/cli/favorite_prompt.py:83
 #, python-brace-format
 msgid "Added '{name}' to favorites."
 msgstr "已将“{name}”添加到收藏。"
 
-#: core/cli/favorite_prompt.py:81
+#: core/cli/favorite_prompt.py:86
 #, python-brace-format
 msgid "Could not add '{name}' to favorites."
 msgstr "无法将“{name}”添加到收藏。"
 
-#: core/cli/render.py:88
+#: core/cli/main.py:279
+#, python-brace-format
+msgid "error: {error}"
+msgstr "错误：{error}"
+
+#: core/cli/render.py:115
 msgid "(no results)"
 msgstr "（无结果）"
 
-#: core/cli/commands/cache.py:39
+#: core/cli/commands/cache.py:42
+#, python-brace-format
+msgid "unknown cache domain '{domain}' (valid: mods, mod_cache, all)"
+msgstr "未知的缓存域 '{domain}'（有效值：mods、mod_cache、all）"
+
+#: core/cli/commands/cache.py:50
+msgid "failed to clear timestamp cache"
+msgstr "清除时间戳缓存失败"
+
+#: core/cli/commands/cache.py:57
+#, python-brace-format
+msgid "failed to invalidate cache domain '{domain}'"
+msgstr "使缓存域 '{domain}' 失效失败"
+
+#: core/cli/commands/cache.py:64
 msgid "cache cleared"
 msgstr "缓存已清除"
 
-#: core/cli/commands/config.py:45
+#: core/cli/commands/config.py:62
 #, python-brace-format
 msgid "warning: unknown preference '{key}'"
 msgstr "警告：未知的偏好设置“{key}”"
 
-#: core/cli/commands/config.py:64
-#, python-brace-format
-msgid "invalid value: {error}"
-msgstr "无效值：{error}"
-
-#: core/cli/commands/config.py:69
-#, python-brace-format
-msgid "{key} = {value}"
-msgstr "{key} = {value}"
-
-#: core/cli/commands/config.py:74
+#: core/cli/commands/config.py:159 core/cli/commands/config.py:183
 #, python-brace-format
 msgid "{key} is not set"
 msgstr "{key} 未设置"
 
-#: core/cli/commands/config.py:77
+#: core/cli/commands/config.py:168
+#, python-brace-format
+msgid "invalid value: {error}"
+msgstr "无效值：{error}"
+
+#: core/cli/commands/config.py:174 core/cli/commands/config.py:187
+#, python-brace-format
+msgid "failed to save {key}"
+msgstr "保存 {key} 失败"
+
+#: core/cli/commands/config.py:178
+#, python-brace-format
+msgid "{key} = {value}"
+msgstr "{key} = {value}"
+
+#: core/cli/commands/config.py:191
 #, python-brace-format
 msgid "{key} removed"
 msgstr "已移除 {key}"
@@ -75,63 +99,90 @@ msgstr "已移除 {key}"
 msgid "added"
 msgstr "已添加"
 
-#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:110
-#: core/cli/commands/mods.py:123 core/cli/commands/mods.py:143
-#: core/cli/commands/steam.py:76
+#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:94
+#: core/cli/commands/mods.py:107 core/cli/commands/mods.py:131
+#: core/cli/commands/steam.py:108
 msgid "failed"
 msgstr "失败"
 
-#: core/cli/commands/favorites.py:49
+#: core/cli/commands/favorites.py:50
+#, python-brace-format
+msgid "favorite not found: {server_id}"
+msgstr "未找到收藏：{server_id}"
+
+#: core/cli/commands/favorites.py:56
+#, python-brace-format
+msgid "failed to remove {server_id}"
+msgstr "删除 {server_id} 失败"
+
+#: core/cli/commands/favorites.py:60
 #, python-brace-format
 msgid "removed {server_id}"
 msgstr "已移除 {server_id}"
 
-#: core/cli/commands/launch.py:85
+#: core/cli/commands/launch.py:102
 msgid "Querying server mods via A2S..."
 msgstr "正在通过 A2S 查询服务器模组..."
 
-#: core/cli/commands/launch.py:95 core/cli/commands/servers.py:646
+#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:803
 msgid "warning: could not query server mods; launching without a mod list"
 msgstr "警告：无法查询服务器模组；将不带模组列表启动"
 
-#: core/cli/commands/launch.py:108 core/cli/commands/servers.py:641
+#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:798
 #, python-brace-format
 msgid "Server requires {count} mod(s)"
 msgstr "服务器需要 {count} 个模组"
 
-#: core/cli/commands/launch.py:117
+#: core/cli/commands/launch.py:135
 #, python-brace-format
 msgid ""
-"server not found: {server} (use a server id or ip:port — see 'servers "
-"list')"
-msgstr "未找到服务器：{server}（请使用服务器 ID 或 ip:port — 参见 'servers list'）"
+"no server at rank {rank} or with id {rank} (see 'servers list' for the "
+"current ranking)"
+msgstr "没有排名为 {rank} 或 ID 为 {rank} 的服务器（当前排名见 'servers list'）"
 
-#: core/cli/commands/mods.py:110
+#: core/cli/commands/launch.py:143
+#, python-brace-format
+msgid ""
+"server not found: {server} (use a server id, ip:port or rank — see "
+"'servers list')"
+msgstr "未找到服务器：{server}（请使用服务器 ID、ip:port 或排名 — 见 'servers list'）"
+
+#: core/cli/commands/mods.py:79
+#, python-brace-format
+msgid "mod not found: {mod_id}"
+msgstr "未找到模组：{mod_id}"
+
+#: core/cli/commands/mods.py:94
 msgid "subscribed"
 msgstr "已订阅"
 
-#: core/cli/commands/mods.py:123
+#: core/cli/commands/mods.py:107
 msgid "unsubscribed"
 msgstr "已取消订阅"
 
-#: core/cli/commands/mods.py:134
+#: core/cli/commands/mods.py:120
 #, python-brace-format
 msgid "updated={updated} failed={failed}"
 msgstr "已更新={updated} 失败={failed}"
 
-#: core/cli/commands/mods.py:143
+#: core/cli/commands/mods.py:131
 msgid "cleaned"
 msgstr "已清理"
 
-#: core/cli/commands/servers.py:388
+#: core/cli/commands/servers.py:485
+#, python-brace-format
+msgid "--limit must be >= 1, got {limit}"
+msgstr "--limit 必须 >= 1，实际值：{limit}"
+
+#: core/cli/commands/servers.py:490
 msgid "--modded and --vanilla are mutually exclusive"
 msgstr "--modded 与 --vanilla 互斥"
 
-#: core/cli/commands/servers.py:392
+#: core/cli/commands/servers.py:494
 msgid "--online-only and --empty are mutually exclusive"
 msgstr "--online-only 与 --empty 互斥"
 
-#: core/cli/commands/servers.py:460
+#: core/cli/commands/servers.py:573
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
@@ -140,71 +191,80 @@ msgstr ""
 "第 {current_page} 页，共 {total_pages} 页 — 显示 {total_count} 个服务器中的 "
 "{shown_count} 个"
 
-#: core/cli/commands/servers.py:520
+#: core/cli/commands/servers.py:612
+#, python-brace-format
+msgid "could not open output file '{path}': {error}"
+msgstr "无法打开输出文件 '{path}'：{error}"
+
+#: core/cli/commands/servers.py:645
 #, python-brace-format
 msgid "server not found: {server_id}"
 msgstr "未找到服务器：{server_id}"
 
-#: core/cli/commands/servers.py:563
+#: core/cli/commands/servers.py:695
 #, python-brace-format
 msgid "Total servers: {total}"
 msgstr "服务器总数：{total}"
 
-#: core/cli/commands/servers.py:564
+#: core/cli/commands/servers.py:696
 #, python-brace-format
 msgid "Players online: {players}"
 msgstr "在线玩家：{players}"
 
-#: core/cli/commands/servers.py:565
+#: core/cli/commands/servers.py:697
 #, python-brace-format
 msgid "Empty servers: {empty}"
 msgstr "空服务器：{empty}"
 
-#: core/cli/commands/servers.py:566
+#: core/cli/commands/servers.py:698
 #, python-brace-format
 msgid "Modded: {modded}"
 msgstr "Modded：{modded}"
 
-#: core/cli/commands/servers.py:567
+#: core/cli/commands/servers.py:699
 #, python-brace-format
 msgid "Vanilla: {vanilla}"
 msgstr "Vanilla：{vanilla}"
 
-#: core/cli/commands/servers.py:569
+#: core/cli/commands/servers.py:701
 msgid "Top 5 countries:"
 msgstr "国家/地区前 5："
 
-#: core/cli/commands/servers.py:594
+#: core/cli/commands/servers.py:747
 #, python-brace-format
 msgid "server not found: {server_ref}"
 msgstr "未找到服务器：{server_ref}"
 
-#: core/cli/commands/servers.py:601
+#: core/cli/commands/servers.py:754
 msgid "launcher controller not available"
 msgstr "启动控制器不可用"
 
-#: core/cli/commands/servers.py:651
+#: core/cli/commands/servers.py:808
 msgid "launching without mod list"
 msgstr "不带模组列表启动"
 
-#: core/cli/commands/steam.py:48 gui/common/launch_progress_panel.py:283
+#: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:283
 #: gui/common/launch_progress_panel.py:737
 msgid "running"
 msgstr "运行中"
 
-#: core/cli/commands/steam.py:48
+#: core/cli/commands/steam.py:72
 msgid "stopped"
 msgstr "已停止"
 
-#: core/cli/commands/steam.py:56
+#: core/cli/commands/steam.py:82
 msgid "no Steam ID provided or configured"
 msgstr "未提供或未配置 Steam ID"
 
-#: core/cli/commands/steam.py:76
+#: core/cli/commands/steam.py:99
+msgid "could not read launch options (Steam path not found?)"
+msgstr "无法读取启动选项（未找到 Steam 路径？）"
+
+#: core/cli/commands/steam.py:108
 msgid "written"
 msgstr "已写入"
 
-#: core/controllers/launcher_controller.py:281
+#: core/controllers/launcher_controller.py:283
 msgid "DayZ ownership verification failed: ownership_verifier not available."
 msgstr "DayZ 所有权验证失败：ownership_verifier 不可用。"
 
@@ -236,186 +296,185 @@ msgstr "请求退订失败（数据无效）：{}"
 msgid "Failed to request unsubscription: {}"
 msgstr "请求退订失败：{}"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:486
+#: core/controllers/mod_management_facade/mod_operations_section.py:488
 msgid "Deleting local files"
 msgstr "删除本地文件"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:504
+#: core/controllers/mod_management_facade/mod_operations_section.py:506
 msgid "Delete failed"
 msgstr "删除失败"
 
-#: core/services/infra/game_launch_service.py:156
-#: core/services/infra/game_launch_service.py:222
+#: core/services/infra/game_launch_service.py:155
 msgid "Waiting for another launch to finish..."
 msgstr "等待另一个启动完成..."
 
-#: core/services/infra/game_launch_service.py:165
-#: core/services/infra/game_launch_service.py:290
+#: core/services/infra/game_launch_service.py:219
+#: core/services/infra/game_launch_service.py:377
 msgid "🚀 Initializing launch process..."
 msgstr "🚀 正在初始化启动流程……"
 
-#: core/services/infra/game_launch_service.py:187
+#: core/services/infra/game_launch_service.py:242
 msgid "✅ Launch prepared"
 msgstr "✅ 启动已准备就绪"
 
-#: core/services/infra/game_launch_service.py:190
+#: core/services/infra/game_launch_service.py:245
 msgid "Launch prepared"
 msgstr "启动已准备就绪"
 
-#: core/services/infra/game_launch_service.py:238
+#: core/services/infra/game_launch_service.py:325
 msgid "Prepared launch parameters do not match the selected server"
 msgstr "准备好的启动参数与所选服务器不匹配"
 
-#: core/services/infra/game_launch_service.py:242
+#: core/services/infra/game_launch_service.py:329
 msgid "🚀 Launching game..."
 msgstr "🚀 正在启动游戏……"
 
-#: core/services/infra/game_launch_service.py:243
+#: core/services/infra/game_launch_service.py:330
 msgid "Launching..."
 msgstr "正在启动……"
 
-#: core/services/infra/game_launch_service.py:265
-#: core/services/infra/game_launch_service.py:315
+#: core/services/infra/game_launch_service.py:352
+#: core/services/infra/game_launch_service.py:402
 msgid "✅ Game launched"
 msgstr "✅ 游戏已启动"
 
-#: core/services/infra/game_launch_service.py:273
-#: core/services/infra/game_launch_service.py:322
-#: core/services/infra/launch/launch_executor.py:188
+#: core/services/infra/game_launch_service.py:360
+#: core/services/infra/game_launch_service.py:408
+#: core/services/infra/launch/launch_executor.py:200
 msgid "Game launched"
 msgstr "游戏已启动"
 
-#: core/services/infra/game_launch_service.py:277
-#: core/services/infra/game_launch_service.py:325
+#: core/services/infra/game_launch_service.py:364
+#: core/services/infra/game_launch_service.py:411
 #: gui/common/launch_progress_panel.py:710
 msgid "❌ Launch failed"
 msgstr "启动失败"
 
-#: core/services/infra/game_launch_service.py:285
-#: core/services/infra/game_launch_service.py:333
-#: core/services/infra/launch/launch_executor.py:178
-#: core/services/infra/launch/launch_executor.py:191
-#: gui/common/launch_coordinator.py:432
+#: core/services/infra/game_launch_service.py:372
+#: core/services/infra/game_launch_service.py:418
+#: core/services/infra/launch/launch_executor.py:190
+#: core/services/infra/launch/launch_executor.py:207
+#: gui/common/launch_coordinator.py:435
 msgid "Launch failed"
 msgstr "启动失败"
 
-#: core/services/infra/game_launch_service.py:369
+#: core/services/infra/game_launch_service.py:452
 msgid "Ownership verified"
 msgstr "所有权已验证"
 
-#: core/services/infra/game_launch_service.py:382
+#: core/services/infra/game_launch_service.py:465
 msgid "Mods verified"
 msgstr "模组已验证"
 
-#: core/services/infra/game_launch_service.py:392
+#: core/services/infra/game_launch_service.py:475
 #, python-brace-format
 msgid "Warning: {} mod(s) have no local files and will be missing"
 msgstr "警告：{} 模组没有本地文件将会丢失"
 
-#: core/services/infra/game_launch_service.py:397
+#: core/services/infra/game_launch_service.py:480
 msgid "Launch command ready"
 msgstr "启动命令已就绪"
 
-#: core/services/infra/game_launch_service.py:411
+#: core/services/infra/game_launch_service.py:494
 msgid "Launch parameters ready"
 msgstr "启动参数已就绪"
 
-#: core/services/infra/game_launch_service.py:455
+#: core/services/infra/game_launch_service.py:538
 msgid "Revalidating prerequisites..."
 msgstr "正在重新验证前提条件..."
 
-#: core/services/infra/game_launch_service.py:462
+#: core/services/infra/game_launch_service.py:545
 msgid "Workshop path no longer available"
 msgstr "Workshop 路径已不可用"
 
-#: core/services/infra/game_launch_service.py:478
+#: core/services/infra/game_launch_service.py:561
 #, python-brace-format
 msgid "Mods missing since preparation: {}"
 msgstr "自准备以来缺失的模组：{}"
 
-#: core/services/infra/game_launch_service.py:493
+#: core/services/infra/game_launch_service.py:576
 #, python-brace-format
 msgid "{} mods became outdated since preparation (threshold: {})"
 msgstr "自准备以来 {} 个模组已过时（阈值：{}）"
 
-#: core/services/infra/game_launch_service.py:503
+#: core/services/infra/game_launch_service.py:586
 msgid "Revalidation passed"
 msgstr "重新验证通过"
 
-#: core/services/infra/game_launch_service.py:507
+#: core/services/infra/game_launch_service.py:590
 #, python-brace-format
 msgid "Revalidation failed: {}"
 msgstr "重新验证失败：{}"
 
-#: core/services/infra/game_launch_service.py:525
+#: core/services/infra/game_launch_service.py:608
 msgid "Server IP/port not available"
 msgstr "服务器 IP/端口不可用"
 
-#: core/services/infra/game_launch_service.py:532
+#: core/services/infra/game_launch_service.py:615
 msgid "Force verification: Fetching fresh mod data from Steam Workshop..."
 msgstr "强制验证：正在从 Steam Workshop 获取最新模组数据……"
 
-#: core/services/infra/game_launch_service.py:537
+#: core/services/infra/game_launch_service.py:620
 msgid "Checking for mod updates..."
 msgstr "正在检查模组更新……"
 
-#: core/services/infra/game_launch_service.py:539
+#: core/services/infra/game_launch_service.py:622
 msgid "Checking mod versions..."
 msgstr "正在检查模组版本……"
 
-#: core/services/infra/game_launch_service.py:548
+#: core/services/infra/game_launch_service.py:631
 msgid "No mods required for this server"
 msgstr "此服务器无需模组"
 
-#: core/services/infra/game_launch_service.py:549
+#: core/services/infra/game_launch_service.py:632
 #: gui/server_browser/server_mods_list_widget/main.py:332
 msgid "No mods required"
 msgstr "无需模组"
 
-#: core/services/infra/game_launch_service.py:558
+#: core/services/infra/game_launch_service.py:641
 #, python-brace-format
 msgid "Warning: {}"
 msgstr "警告：{}"
 
-#: core/services/infra/game_launch_service.py:567
+#: core/services/infra/game_launch_service.py:650
 #: core/services/infra/launch/launch_downloader.py:62
 msgid "Workshop path not available"
 msgstr "Workshop 路径不可用"
 
-#: core/services/infra/game_launch_service.py:587
+#: core/services/infra/game_launch_service.py:670
 #, python-brace-format
 msgid "Mod validation failed: {}"
 msgstr "模组验证失败：{}"
 
-#: core/services/infra/game_launch_service.py:596
+#: core/services/infra/game_launch_service.py:679
 #, python-brace-format
 msgid "Downloading {} mods..."
 msgstr "正在下载 {} 个模组……"
 
-#: core/services/infra/game_launch_service.py:616
+#: core/services/infra/game_launch_service.py:699
 msgid "All mods are up-to-date."
 msgstr "所有模组均已是最新。"
 
-#: core/services/infra/game_launch_service.py:620
+#: core/services/infra/game_launch_service.py:703
 #, python-brace-format
 msgid "Mods ready - {} total"
 msgstr "模组已就绪 - 共 {} 个"
 
-#: core/services/infra/game_launch_service.py:651
+#: core/services/infra/game_launch_service.py:734
 #, python-brace-format
 msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
 msgstr "检测到重复的模组：{}。请在启动前移除重复项。"
 
-#: core/services/infra/game_launch_service.py:679
+#: core/services/infra/game_launch_service.py:762
 #, python-brace-format
 msgid "Potential conflict: mod {} conflicts with {}"
 msgstr "潜在冲突：模组 {} 与 {} 冲突"
 
-#: core/services/infra/game_launch_service.py:719
+#: core/services/infra/game_launch_service.py:802
 msgid "Verifying DayZ ownership..."
 msgstr "正在验证 DayZ 所有权……"
 
-#: core/services/infra/game_launch_service.py:727
+#: core/services/infra/game_launch_service.py:810
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "您必须在 Steam 上拥有 DayZ 才能启动游戏。"
 
@@ -448,28 +507,28 @@ msgstr "仅下载了 {}/{} 个模组。缺失：{}"
 msgid "Download failed: {}"
 msgstr "下载失败：{}"
 
-#: core/services/infra/launch/launch_executor.py:117
+#: core/services/infra/launch/launch_executor.py:126
 #, python-brace-format
 msgid "Launching DayZ on {}:{}..."
 msgstr "正在启动 DayZ（{}:{}）……"
 
-#: core/services/infra/launch/launch_executor.py:121
+#: core/services/infra/launch/launch_executor.py:130
 msgid "Cleaning DayZ logs..."
 msgstr "正在清理 DayZ 日志……"
 
-#: core/services/infra/launch/launch_executor.py:138
+#: core/services/infra/launch/launch_executor.py:147
 msgid "Steam launch options synced"
 msgstr "Steam Launch Options 已同步"
 
-#: core/services/infra/launch/launch_executor.py:140
+#: core/services/infra/launch/launch_executor.py:149
 msgid "Starting Steam..."
 msgstr "正在启动 Steam……"
 
-#: core/services/infra/launch/launch_executor.py:147
+#: core/services/infra/launch/launch_executor.py:156
 msgid "Steam did not start within timeout"
 msgstr "Steam 未能及时启动。"
 
-#: core/services/infra/launch/launch_executor.py:154
+#: core/services/infra/launch/launch_executor.py:163
 #: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
@@ -478,99 +537,102 @@ msgstr ""
 " 在 Linux 上，请确保已安装 Steam（例如 apt install steam 或 Flatpak），或在设置中指定 "
 "'steam_path'。"
 
-#: core/services/infra/launch/launch_executor.py:160
+#: core/services/infra/launch/launch_executor.py:169
 msgid "Steam could not be started — launch blocked."
 msgstr "无法启动 Steam —— 启动已被阻止。"
 
-#: core/services/infra/launch/launch_executor.py:162
+#: core/services/infra/launch/launch_executor.py:171
 msgid " Set 'allow_launch_without_steam' to override."
 msgstr " 设置 'allow_launch_without_steam' 以覆盖。"
 
-#: core/services/infra/launch/launch_executor.py:169
+#: core/services/infra/launch/launch_executor.py:178
 msgid "Waiting for Steam to initialize..."
 msgstr "正在等待 Steam 启动……"
 
-#: core/services/infra/launch/launch_executor.py:171
+#: core/services/infra/launch/launch_executor.py:180
 msgid "Steam is running, launching DayZ..."
 msgstr "Steam 正在运行，正在启动 DayZ……"
 
-#: core/services/infra/launch/launch_executor.py:177
-#: core/services/infra/launch/launch_executor.py:179
+#: core/services/infra/launch/launch_executor.py:184
+#: core/services/infra/launch/launch_executor.py:185
+#: core/services/infra/launch/launch_executor.py:203
+#: core/services/infra/launch/launch_executor.py:204
+msgid "Launch stopped by user."
+msgstr "启动已由用户停止。"
+
+#: core/services/infra/launch/launch_executor.py:189
+#: core/services/infra/launch/launch_executor.py:191
 msgid "DayZ launch execution failed"
 msgstr "DayZ 启动执行失败"
 
-#: core/services/infra/launch/launch_executor.py:186
+#: core/services/infra/launch/launch_executor.py:198
 msgid "Game launched successfully"
 msgstr "游戏启动成功。"
 
-#: core/services/infra/launch/launch_executor.py:187
+#: core/services/infra/launch/launch_executor.py:199
 msgid "DayZ launched"
 msgstr "DayZ 已启动"
 
-#: core/services/infra/launch/launch_executor.py:190
+#: core/services/infra/launch/launch_executor.py:206
 msgid "DayZ did not start in time"
 msgstr "DayZ 未能及时启动。"
 
-#: core/services/infra/launch/launch_executor.py:195
+#: core/services/infra/launch/launch_executor.py:211
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
 msgstr "DayZ 未能启动——Steam 可能仍在忙（帐户选择、文件验证）。请检查 Steam 客户端后重试。"
 
-#: core/services/infra/launch/launch_executor.py:203
+#: core/services/infra/launch/launch_executor.py:219
 #, python-brace-format
 msgid "Launch error: {}"
 msgstr "启动错误：{}"
 
-#: core/services/infra/launch/launch_executor.py:288
+#: core/services/infra/launch/launch_executor.py:304
 #, python-brace-format
 msgid "PipeWire low-latency applied (48kHz, {} samples)"
 msgstr "已应用 PipeWire 低延迟（48kHz，{} 个采样）"
 
-#: core/services/infra/launch/launch_executor.py:304
+#: core/services/infra/launch/launch_executor.py:320
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr "PipeWire 低延迟不可用：{}"
 
-#: core/services/infra/launch/launch_executor.py:327
+#: core/services/infra/launch/launch_executor.py:343
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr "未找到 Steam 路径；无法同步 Launch Options"
 
-#: core/services/infra/launch/launch_executor.py:334
+#: core/services/infra/launch/launch_executor.py:350
 msgid "Could not read current Launch Options"
 msgstr "无法读取当前 Launch Options"
 
-#: core/services/infra/launch/launch_executor.py:345
+#: core/services/infra/launch/launch_executor.py:361
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr "Launch Options 由用户管理；保持不变"
 
-#: core/services/infra/launch/launch_executor.py:353
+#: core/services/infra/launch/launch_executor.py:369
 msgid "Syncing Steam Launch Options..."
 msgstr "正在同步 Steam Launch Options……"
 
-#: core/services/infra/launch/launch_executor.py:355
+#: core/services/infra/launch/launch_executor.py:371
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr "无法停止 Steam；Launch Options 未更新"
 
-#: core/services/infra/launch/launch_executor.py:370
+#: core/services/infra/launch/launch_executor.py:386
 msgid "Steam Launch Options synced and verified"
 msgstr "Steam Launch Options 已同步并验证"
 
-#: core/services/infra/launch/launch_executor.py:373
+#: core/services/infra/launch/launch_executor.py:389
 msgid "Steam Launch Options written but verification failed"
 msgstr "Steam Launch Options 已写入，但验证失败"
 
-#: core/services/infra/launch/launch_executor.py:381
+#: core/services/infra/launch/launch_executor.py:397
 msgid "Failed to write Steam Launch Options"
 msgstr "写入 Steam Launch Options 失败"
 
-#: core/services/infra/launch/launch_executor.py:456
+#: core/services/infra/launch/launch_executor.py:466
 msgid "Waiting for DayZ to start..."
 msgstr "正在等待 DayZ 启动……"
-
-#: core/services/infra/launch/launch_executor.py:462
-msgid "DayZ did not start yet — retrying launch..."
-msgstr "DayZ 尚未启动——正在重试……"
 
 #: core/services/infra/launch/launch_validator.py:98
 msgid "Checking prerequisites..."
@@ -744,11 +806,11 @@ msgstr "完整性错误"
 msgid "Structure issues"
 msgstr "结构问题"
 
-#: core/utils/global_excepthook.py:171
+#: core/utils/global_excepthook.py:150
 msgid "DayZQt — Unexpected error"
 msgstr "DayZQt — 意外错误"
 
-#: core/utils/global_excepthook.py:174
+#: core/utils/global_excepthook.py:153
 msgid ""
 "An unexpected error occurred. The details are below and have been written"
 " to the log.\n"
@@ -757,23 +819,23 @@ msgstr ""
 "发生意外错误。详情如下，并已写入日志。\n"
 "\n"
 
-#: gui/composition_root.py:94
+#: gui/composition_root.py:98
 msgid "server list cache"
 msgstr "服务器缓存"
 
-#: gui/composition_root.py:95
+#: gui/composition_root.py:99
 msgid "mods cache"
 msgstr "模组缓存"
 
-#: gui/composition_root.py:96
+#: gui/composition_root.py:100
 msgid "configuration store"
 msgstr "配置存储"
 
-#: gui/composition_root.py:97
+#: gui/composition_root.py:101
 msgid "preferences"
 msgstr "首选项……"
 
-#: gui/composition_root.py:102
+#: gui/composition_root.py:106
 #, python-brace-format
 msgid ""
 "Some services failed to initialize ({}). Some features may not work "
@@ -860,19 +922,19 @@ msgid "Resume"
 msgstr "继续"
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:361 gui/main/system_menu.py:42
+#: gui/main/main_window.py:362 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "最小化"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/main/main_window.py:363 gui/main/system_menu.py:47
+#: gui/main/main_window.py:364 gui/main/system_menu.py:47
 #: gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "最大化"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:484
-#: gui/main/main_window.py:365 gui/main/system_menu.py:57
+#: gui/main/main_window.py:366 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "关闭"
 
@@ -935,7 +997,7 @@ msgstr "选择目录"
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:343
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:309
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
 #: gui/server_browser/server_display_formatter.py:212
@@ -950,8 +1012,8 @@ msgstr "选择目录"
 msgid "Unknown"
 msgstr "未知"
 
-#: gui/common/launch_coordinator.py:136 gui/common/launch_coordinator.py:456
-#: gui/common/launch_coordinator.py:465
+#: gui/common/launch_coordinator.py:136 gui/common/launch_coordinator.py:459
+#: gui/common/launch_coordinator.py:468
 msgid "Launch could not be started."
 msgstr "无法开始启动。"
 
@@ -961,20 +1023,20 @@ msgid ""
 "Workshop..."
 msgstr "强制验证：正在绕过缓存，从 Steam Workshop 获取最新数据……"
 
-#: gui/common/launch_coordinator.py:202
+#: gui/common/launch_coordinator.py:203
 msgid "Launch preparation failed"
 msgstr "启动准备失败"
 
-#: gui/common/launch_coordinator.py:210 gui/common/launch_coordinator.py:218
+#: gui/common/launch_coordinator.py:211 gui/common/launch_coordinator.py:219
 #, python-brace-format
 msgid "Launch preparation failed: {}"
 msgstr "启动准备失败：{}"
 
-#: gui/common/launch_coordinator.py:390
+#: gui/common/launch_coordinator.py:393
 msgid "Launch parameters not available."
 msgstr "启动参数不可用。"
 
-#: gui/common/launch_coordinator.py:440
+#: gui/common/launch_coordinator.py:443
 #, python-brace-format
 msgid "Launch failed: {}"
 msgstr "启动失败：{}"
@@ -1710,26 +1772,26 @@ msgstr ""
 "DayZ 路径：\n"
 "  {}"
 
-#: gui/main/main_window.py:531
+#: gui/main/main_window.py:532
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
 msgstr "⚠ Steam 服务不可达——游戏启动和模组下载已禁用。请检查您的网络连接。"
 
-#: gui/main/main_window.py:551
+#: gui/main/main_window.py:552
 msgid "Loading server browser..."
 msgstr "正在加载服务器浏览器……"
 
-#: gui/main/main_window.py:553
+#: gui/main/main_window.py:554
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "服务器浏览器"
 
-#: gui/main/main_window.py:631
+#: gui/main/main_window.py:632
 msgid "Refreshing servers..."
 msgstr "正在刷新服务器……"
 
-#: gui/main/main_window.py:877
+#: gui/main/main_window.py:878
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1741,23 +1803,23 @@ msgid ""
 "server</td></tr></table>"
 msgstr "<b>键盘快捷键</b><br><br><table><tr><td><b>F11</b></td><td>切换全屏</td></tr><tr><td><b>Ctrl+M</b></td><td>最小化窗口</td></tr><tr><td><b>Esc</b></td><td>退出全屏</td></tr><tr><td><b>Ctrl+Q</b></td><td>退出应用程序</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>切换左侧面板</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>切换模组列表</td></tr><tr><td><b>双击</b></td><td>启动服务器</td></tr></table>"
 
-#: gui/main/main_window.py:892
+#: gui/main/main_window.py:893
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: gui/main/main_window.py:908 gui/main/main_window_components/menu_bar.py:397
+#: gui/main/main_window.py:909 gui/main/main_window_components/menu_bar.py:397
 msgid "Save Diagnostic Report"
 msgstr "保存诊断报告"
 
-#: gui/main/main_window.py:913
+#: gui/main/main_window.py:914
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON 文件 (*.json);;所有文件 (*)"
 
-#: gui/main/main_window.py:926
+#: gui/main/main_window.py:927
 msgid "Diagnostic Report Saved"
 msgstr "诊断报告已保存"
 
-#: gui/main/main_window.py:927
+#: gui/main/main_window.py:928
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1766,11 +1828,11 @@ msgstr ""
 "诊断报告已保存到：\n"
 "{}"
 
-#: gui/main/main_window.py:934
+#: gui/main/main_window.py:935
 msgid "Diagnostic Report Failed"
 msgstr "诊断报告失败"
 
-#: gui/main/main_window.py:935
+#: gui/main/main_window.py:936
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "生成诊断报告失败。详情请查看日志。"
 
@@ -3251,7 +3313,7 @@ msgstr "清除缓存失败"
 msgid "The cache could not be cleared. Please try again."
 msgstr "无法清除缓存，请重试。"
 
-#: gui/main/settings/general_settings_page.py:80
+#: gui/main/settings/general_settings_page.py:79
 msgid ""
 "Configure basic application settings and preferences.\n"
 "Set your player name, logging options, and UI preferences."
@@ -3259,7 +3321,7 @@ msgstr ""
 "配置基本应用设置和首选项。\n"
 "设置您的玩家名称、日志选项和界面首选项。"
 
-#: gui/main/settings/general_settings_page.py:89
+#: gui/main/settings/general_settings_page.py:88
 msgid ""
 "<b>Player Name</b><br><br>Sets the in-game name that will be visible to "
 "other players and on server lists.<br>If left empty, DayZ will use your "
@@ -3268,11 +3330,11 @@ msgstr ""
 "<b>玩家名称</b><br><br>设置游戏内名称，其他玩家和服务器列表可见。<br>留空则使用 Steam "
 "默认个人资料名称。<br><br><i>示例：Survivor</i>"
 
-#: gui/main/settings/general_settings_page.py:95
+#: gui/main/settings/general_settings_page.py:94
 msgid "Player Name:"
 msgstr "玩家名称："
 
-#: gui/main/settings/general_settings_page.py:101
+#: gui/main/settings/general_settings_page.py:100
 msgid ""
 "<b>Log Level</b><br><br>Controls the amount of information written to the"
 " application's log file.<br>This is useful for troubleshooting "
@@ -3289,15 +3351,15 @@ msgstr ""
 "<b>WARNING：</b>不影响应用运行的问题。<br>• <b>ERROR：</b>可能导致功能无法使用的问题。<br>• "
 "<b>CRITICAL：</b>可能导致应用崩溃的严重错误。<br><br><i>更改在应用重启后生效。</i>"
 
-#: gui/main/settings/general_settings_page.py:113
+#: gui/main/settings/general_settings_page.py:112
 msgid "Log Level:"
 msgstr "日志级别："
 
-#: gui/main/settings/general_settings_page.py:115
+#: gui/main/settings/general_settings_page.py:114
 msgid "Redact Sensitive Paths in Logs"
 msgstr "在日志中隐去敏感路径"
 
-#: gui/main/settings/general_settings_page.py:120
+#: gui/main/settings/general_settings_page.py:119
 msgid ""
 "<b>Redact Sensitive Paths in Logs</b><br><br>Controls whether sensitive "
 "user information in log messages is sanitized:<br>• When <b>enabled</b> "
@@ -3320,15 +3382,15 @@ msgstr ""
 "IP、应用路径（~/.config/dayzqt）<br><br><b>注意：</b><br>• 非 DEBUG "
 "模式下此设置始终启用以保证安全。<br>• DEBUG 模式下可禁用以便排查。<br><i>默认：启用</i>"
 
-#: gui/main/settings/general_settings_page.py:143
+#: gui/main/settings/general_settings_page.py:142
 msgid "Application UI"
 msgstr "应用界面"
 
-#: gui/main/settings/general_settings_page.py:146
+#: gui/main/settings/general_settings_page.py:145
 msgid "Use Custom Title Bar"
 msgstr "使用自定义标题栏"
 
-#: gui/main/settings/general_settings_page.py:150
+#: gui/main/settings/general_settings_page.py:149
 msgid ""
 "<b>Use Custom Title Bar</b><br><br>Enables a custom title bar that "
 "integrates with the application's theme.<br>The custom title bar provides"
@@ -3345,11 +3407,11 @@ msgstr ""
 "窗口控件（关闭、最小化、最大化）由自定义标题栏提供。<br>• 双击标题栏可最大化/还原窗口。<br>• "
 "拖动标题栏可移动窗口。<br><br><i>更改在应用重启后生效。</i>"
 
-#: gui/main/settings/general_settings_page.py:164
+#: gui/main/settings/general_settings_page.py:163
 msgid "Save Window Geometry"
 msgstr "保存窗口位置"
 
-#: gui/main/settings/general_settings_page.py:168
+#: gui/main/settings/general_settings_page.py:167
 msgid ""
 "<b>Save Window Geometry</b><br><br>Save the window's position, size, and "
 "maximized state when closing the application.<br>The window will be "
@@ -3363,11 +3425,11 @@ msgstr ""
 " 启用后，窗口将在相同位置和大小重新打开。<br>• 禁用后，窗口将以默认位置和大小打开。<br>• "
 "此设置仅适用于主窗口。<br><br><i>更改立即生效。</i>"
 
-#: gui/main/settings/general_settings_page.py:180
+#: gui/main/settings/general_settings_page.py:179
 msgid "Qt Platform:"
 msgstr "Qt 平台："
 
-#: gui/main/settings/general_settings_page.py:186
+#: gui/main/settings/general_settings_page.py:185
 msgid ""
 "<b>Qt Platform</b><br><br>Select the Qt platform backend for window "
 "rendering.<br><br><b>Options:</b><br>• <b>auto</b>: Let Qt automatically "
@@ -3384,30 +3446,30 @@ msgstr ""
 "合成器必需）。<br><br><b>注意：</b><br>• 更改需要完全重启应用。<br>• 混合系统上 'auto' 通常效果最好。<br>•"
 " 如遇显示问题，请尝试在 xcb 和 wayland 之间切换。<br><br><i>默认：auto</i>"
 
-#: gui/main/settings/general_settings_page.py:201
+#: gui/main/settings/general_settings_page.py:200
 msgid "Language:"
 msgstr "语言："
 
-#: gui/main/settings/general_settings_page.py:204
+#: gui/main/settings/general_settings_page.py:203
 msgid "System default"
 msgstr "跟随系统"
 
-#: gui/main/settings/general_settings_page.py:209
+#: gui/main/settings/general_settings_page.py:208
 msgid ""
 "<b>Language</b><br><br>Select the language used for the application "
 "interface.<br>'System default' follows your operating system "
 "locale.<br><br><i>Changes take effect on application restart.</i>"
 msgstr "<b>语言</b><br><br>选择应用界面使用的语言。<br>'跟随系统'将遵循您的操作系统区域设置。<br><br><i>更改在应用重启后生效。</i>"
 
-#: gui/main/settings/general_settings_page.py:220
+#: gui/main/settings/general_settings_page.py:219
 msgid "DayZ Launch Options"
 msgstr "DayZ 启动选项"
 
-#: gui/main/settings/general_settings_page.py:223
+#: gui/main/settings/general_settings_page.py:222
 msgid "Disable Steam Launcher (-nolauncher)"
 msgstr "禁用 Steam 启动器（-nolauncher）"
 
-#: gui/main/settings/general_settings_page.py:227
+#: gui/main/settings/general_settings_page.py:226
 msgid ""
 "<b>Disable Steam Launcher (-nolauncher)</b><br><br>Skips the official "
 "DayZQt and starts the game directly.<br>This is recommended for a faster "
@@ -3418,22 +3480,22 @@ msgstr ""
 "<b>禁用 Steam 启动器（-nolauncher）</b><br><br>跳过官方 DayZQt "
 "启动器，直接启动游戏。<br>推荐启用以获得更快的启动速度，并避免与此启动器的潜在冲突。<br><br><i>仅当您需要在游戏启动前使用官方启动器的功能时才取消勾选。</i>"
 
-#: gui/main/settings/general_settings_page.py:235
+#: gui/main/settings/general_settings_page.py:234
 msgid "Skip Splash Screen (-nosplash)"
 msgstr "跳过闪屏（-nosplash）"
 
-#: gui/main/settings/general_settings_page.py:239
+#: gui/main/settings/general_settings_page.py:238
 msgid ""
 "<b>Skip Splash Screen (-nosplash)</b><br><br>Skips the introductory "
 "splash screens when the game loads.<br>This helps you get to the main "
 "menu faster.<br><br><i>A purely cosmetic change for quicker startup.</i>"
 msgstr "<b>跳过闪屏（-nosplash）</b><br><br>跳过游戏加载时的开场闪屏。<br>帮助您更快进入主菜单。<br><br><i>纯粹的外观更改，可加快启动。</i>"
 
-#: gui/main/settings/general_settings_page.py:247
+#: gui/main/settings/general_settings_page.py:246
 msgid "Skip Intro Videos (-skipintro)"
 msgstr "跳过开场动画（-skipintro）"
 
-#: gui/main/settings/general_settings_page.py:251
+#: gui/main/settings/general_settings_page.py:250
 msgid ""
 "<b>Skip Intro Videos (-skipintro)</b><br><br>Skips the cinematic intro "
 "videos at the start of the game.<br>This significantly speeds up the time"
@@ -3441,32 +3503,15 @@ msgid ""
 "launch the game frequently.</i>"
 msgstr "<b>跳过开场动画（-skipintro）</b><br><br>跳过游戏开始时的电影式开场动画。<br>可显著缩短进入主菜单的时间。<br><br><i>推荐经常启动游戏的玩家使用。</i>"
 
-#: gui/main/settings/general_settings_page.py:260
-msgid "Auto-connect when launch preparation completes"
-msgstr "启动准备完成后自动连接"
-
-#: gui/main/settings/general_settings_page.py:265
-msgid ""
-"<b>Auto-Connect When Ready</b><br><br>Automatically launches the game and"
-" connects to the selected server as soon as the launch preparation "
-"completes.<br><br><b>Note:</b><br>• When enabled, clicking '🎮 Play DayZ' "
-"handles everything in one step.<br>• When disabled, you review the launch"
-" plan and click '🚀 Connect to Server' yourself.<br><br><i>Default: "
-"Disabled</i>"
-msgstr ""
-"<b>准备就绪时自动连接</b><br><br>启动准备完成后，自动启动游戏并连接到所选服务器。<br><br><b>注意：</b><br>• "
-"启用后，点击'🎮 Play DayZ'将一步完成所有操作。<br>• 禁用后，您需要查看启动计划并自行点击'🚀 Connect to "
-"Server'。<br><br><i>默认：禁用</i>"
-
-#: gui/main/settings/general_settings_page.py:280
+#: gui/main/settings/general_settings_page.py:261
 msgid "Game Performance"
 msgstr "游戏性能"
 
-#: gui/main/settings/general_settings_page.py:287
+#: gui/main/settings/general_settings_page.py:268
 msgid "Auto"
 msgstr "自动"
 
-#: gui/main/settings/general_settings_page.py:290
+#: gui/main/settings/general_settings_page.py:271
 msgid ""
 "<b>CPU Core Count (-cpuCount)</b><br><br>Specifies the number of CPU "
 "cores the game should use.<br>Set to 'Auto' to let the game decide, which"
@@ -3478,11 +3523,11 @@ msgstr ""
 "让游戏自行决定，通常效果最好。<br><br><b>何时更改：</b><br>• 如果遇到卡顿，请尝试设为 CPU 的物理核心数（例如 6 或 "
 "8）。<br>• 不要计算超线程/虚拟核心。"
 
-#: gui/main/settings/general_settings_page.py:298
+#: gui/main/settings/general_settings_page.py:279
 msgid "CPU Core Count:"
 msgstr "CPU 核心数："
 
-#: gui/main/settings/general_settings_page.py:305
+#: gui/main/settings/general_settings_page.py:286
 msgid ""
 "<b>Extension Threads (-exThreads)</b><br><br>Configures threading for "
 "game data loading (files, textures, geometry).<br>The value is a bitmask,"
@@ -3498,15 +3543,15 @@ msgstr ""
 "7？</b><br>它启用三个专用加载线程（1+2+4），这是游戏引擎设计上能有效利用的最大数量。<br>使用更多线程不会提升性能，甚至可能引发问题。<br><br><i>强烈建议保持为"
 " 7。</i>"
 
-#: gui/main/settings/general_settings_page.py:314
+#: gui/main/settings/general_settings_page.py:295
 msgid "Extension Threads:"
 msgstr "扩展线程："
 
-#: gui/main/settings/general_settings_page.py:322
+#: gui/main/settings/general_settings_page.py:303
 msgid "System Memory Allocator (-malloc=system)"
 msgstr "系统内存分配器（-malloc=system）"
 
-#: gui/main/settings/general_settings_page.py:327
+#: gui/main/settings/general_settings_page.py:308
 msgid ""
 "<b>System Memory Allocator (-malloc=system)</b><br><br>Forces the game to"
 " use the operating system's default memory allocator instead of its "
@@ -3519,11 +3564,11 @@ msgstr ""
 " 如果遇到与内存相关的频繁崩溃，可尝试启用。<br>• "
 "在某些系统配置下有时能提高稳定性。<br><br><i>除非在排查崩溃问题，否则请保持禁用。</i>"
 
-#: gui/main/settings/general_settings_page.py:337
+#: gui/main/settings/general_settings_page.py:318
 msgid "Windows XP Compatibility (-winxp)"
 msgstr "Windows XP 兼容模式（-winxp）"
 
-#: gui/main/settings/general_settings_page.py:341
+#: gui/main/settings/general_settings_page.py:322
 msgid ""
 "<b>Windows XP Compatibility (-winxp)</b><br><br>This is a legacy option "
 "and should not be used on modern systems.<br>It can cause more problems "
@@ -3533,11 +3578,11 @@ msgstr ""
 "<b>Windows XP "
 "兼容模式（-winxp）</b><br><br>这是一个遗留选项，不应用于现代系统。<br>它造成的问题可能多于解决的问题。<br><br><i>仅在非常老旧的硬件上作为最后手段考虑。</i>"
 
-#: gui/main/settings/general_settings_page.py:352
+#: gui/main/settings/general_settings_page.py:333
 msgid "Disable Game Logs (-nologs)"
 msgstr "禁用游戏日志（-nologs）"
 
-#: gui/main/settings/general_settings_page.py:356
+#: gui/main/settings/general_settings_page.py:337
 msgid ""
 "<b>Disable Game Logs (-nologs)</b><br><br>Prevents the game from writing "
 "log files to your disk during gameplay.<br>This can provide a minor "
@@ -3548,11 +3593,11 @@ msgstr ""
 "<b>禁用游戏日志（-nologs）</b><br><br>阻止游戏在游玩期间向磁盘写入日志文件。<br>通过减少磁盘 I/O "
 "可带来轻微的性能提升。<br><br><b>注意：</b><br>禁用日志会使崩溃或其他问题的诊断困难得多。<br>此启动器的日志不受影响。"
 
-#: gui/main/settings/general_settings_page.py:368
+#: gui/main/settings/general_settings_page.py:349
 msgid "Clean DayZ logs on launch (AppData\\Local\\DayZ)"
 msgstr "启动时清理 DayZ 日志（AppData\\Local\\DayZ）"
 
-#: gui/main/settings/general_settings_page.py:373
+#: gui/main/settings/general_settings_page.py:354
 msgid ""
 "<b>Clean DayZ Logs on Launch</b><br><br>Automatically deletes DayZ client"
 " log files (*.rpt, *.mdmp, *.log) from the DayZ logs folder before the "
@@ -3568,15 +3613,15 @@ msgstr ""
 " Windows 上目标为 %LOCALAPPDATA%\\DayZ。<br>• Linux（Proton）上目标为游戏的 Proton "
 "前缀（compatdata/221100/.../steamuser/AppData/Local/DayZ）。<br><i>默认：禁用</i>"
 
-#: gui/main/settings/general_settings_page.py:387
+#: gui/main/settings/general_settings_page.py:368
 msgid "Additional launch parameters:"
 msgstr "其他启动参数："
 
-#: gui/main/settings/general_settings_page.py:390
+#: gui/main/settings/general_settings_page.py:371
 msgid "e.g., -maxMem=8192 -maxVRAM=4096"
 msgstr "例如 -maxMem=8192 -maxVRAM=4096"
 
-#: gui/main/settings/general_settings_page.py:393
+#: gui/main/settings/general_settings_page.py:374
 msgid ""
 "<b>Additional Launch Parameters</b><br><br>Enter any other command-line "
 "parameters to pass to the DayZ executable.<br>Use this for advanced "
@@ -3593,15 +3638,15 @@ msgstr ""
 "4GB）<br>• <b>-hugepages</b>（在 Linux "
 "上可能提升性能）<br><br><i>参数之间用空格分隔。请勿添加上方复选框已管理的参数。</i>"
 
-#: gui/main/settings/general_settings_page.py:684
+#: gui/main/settings/general_settings_page.py:654
 msgid "Player name must be 32 characters or less"
 msgstr "玩家名称不能超过 32 个字符"
 
-#: gui/main/settings/general_settings_page.py:689
+#: gui/main/settings/general_settings_page.py:659
 msgid "Additional launch parameters must be 256 characters or less"
 msgstr "其他启动参数不能超过 256 个字符"
 
-#: gui/main/settings/general_settings_page.py:713
+#: gui/main/settings/general_settings_page.py:683
 #, python-brace-format
 msgid "Launch parameters contain potentially dangerous characters: {}"
 msgstr "启动参数包含潜在危险字符：{}"
@@ -4789,28 +4834,28 @@ msgstr ""
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ A2S 查询进行中……"
 
-#: gui/server_browser/server_browser_tab.py:654
+#: gui/server_browser/server_browser_tab.py:659
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
 "immediately."
 msgstr "绕过缓存重新从 {} 获取服务器列表，以立即获得最新数据。"
 
-#: gui/server_browser/server_browser_tab.py:742
-#: gui/server_browser/server_browser_tab.py:753
-#: gui/server_browser/server_browser_tab.py:774
+#: gui/server_browser/server_browser_tab.py:747
+#: gui/server_browser/server_browser_tab.py:758
+#: gui/server_browser/server_browser_tab.py:779
 msgid "Direct Connect"
 msgstr "直接连接"
 
-#: gui/server_browser/server_browser_tab.py:743
+#: gui/server_browser/server_browser_tab.py:748
 msgid "Address cannot be empty."
 msgstr "地址不能为空。"
 
-#: gui/server_browser/server_browser_tab.py:755
+#: gui/server_browser/server_browser_tab.py:760
 msgid "Invalid address format. Please use IP:Port (e.g., 127.0.0.1:2302)."
 msgstr "地址格式无效。请使用 IP:Port（例如 127.0.0.1:2302）。"
 
-#: gui/server_browser/server_browser_tab.py:775
+#: gui/server_browser/server_browser_tab.py:780
 msgid "Invalid port number."
 msgstr "端口号无效。"
 
@@ -5392,7 +5437,7 @@ msgstr "{}x 黑夜"
 msgid "Time accel"
 msgstr "时间加速"
 
-#: gui/server_browser/components/favorites_manager.py:506
+#: gui/server_browser/components/favorites_manager.py:511
 #, python-brace-format
 msgid "Error refreshing favorites: {}"
 msgstr "刷新收藏出错：{}"
@@ -5411,41 +5456,41 @@ msgstr "地理定位完成。"
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "服务器筛选失败；正在显示未筛选的列表。"
 
-#: gui/server_browser/components/server_loader.py:690
+#: gui/server_browser/components/server_loader.py:731
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "刷新服务器出错：{}"
 
-#: gui/server_browser/components/server_loader.py:735
+#: gui/server_browser/components/server_loader.py:776
 msgid "Critical error loading servers."
 msgstr "加载服务器时发生严重错误。"
 
-#: gui/server_browser/components/server_loader.py:755
+#: gui/server_browser/components/server_loader.py:796
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
 msgstr "网络连接不可用。正在显示缓存数据（只读）。连接和下载将无法使用。"
 
-#: gui/server_browser/components/server_loader.py:764
+#: gui/server_browser/components/server_loader.py:805
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr "网络连接不可用。正在显示缓存数据（只读）。"
 
-#: gui/server_browser/components/server_loader.py:772
-#: gui/server_browser/components/server_loader.py:782
+#: gui/server_browser/components/server_loader.py:813
+#: gui/server_browser/components/server_loader.py:823
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
 msgstr "网络连接不可用且无可用缓存。无法显示服务器。"
 
-#: gui/server_browser/components/server_loader.py:788
+#: gui/server_browser/components/server_loader.py:829
 msgid "No cache available"
 msgstr "无可用缓存"
 
-#: gui/server_browser/components/server_loader.py:794
+#: gui/server_browser/components/server_loader.py:835
 msgid "Server List Load Failed"
 msgstr "服务器列表加载失败"
 
-#: gui/server_browser/components/server_loader.py:796
+#: gui/server_browser/components/server_loader.py:837
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5453,12 +5498,12 @@ msgstr ""
 "服务器列表无法加载且无可用缓存数据。\n"
 "请检查您的连接和服务器源设置。"
 
-#: gui/server_browser/components/server_loader.py:810
+#: gui/server_browser/components/server_loader.py:851
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "加载服务器失败：{}"
 
-#: gui/server_browser/components/server_loader.py:818
+#: gui/server_browser/components/server_loader.py:859
 msgid "Failed to load servers and the fallback cache."
 msgstr "加载服务器和备用缓存均失败。"
 
@@ -5860,21 +5905,21 @@ msgstr "正在计算……"
 msgid "Refresh Server Details"
 msgstr "刷新服务器详情"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:284
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:299
 #, python-brace-format
 msgid "Currently showing {} of {} servers"
 msgstr "当前显示 {}/{} 台服务器"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:286
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:301
 #, python-brace-format
 msgid "Currently showing {} servers"
 msgstr "当前显示 {} 台服务器"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:147
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:143
 msgid "Show launch progress"
 msgstr "显示启动进度"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:150
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:146
 msgid ""
 "<div><b>Show launch progress</b><br><br>Check this box to display the "
 "detailed progress panel<br>during game launch (mod downloads, "
@@ -5882,122 +5927,54 @@ msgid ""
 "launch.</i></div>"
 msgstr "<div><b>显示启动进度</b><br><br>勾选此框以在游戏启动期间显示<br>详细的进度面板（模组下载、前置条件检查等）。<br><br><i>默认不勾选，以获得更快的启动。</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:275
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:269
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
 msgstr "<b>⚠️ 版本警告：</b><br>部分模组存在版本警告。<br>服务器可能仍在运行旧版本。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:354
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:320
 msgid "🚀 Connecting..."
 msgstr "🚀 正在连接……"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:418
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:430
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:384
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:396
 msgid "🎮 Play DayZ"
 msgstr "🎮 游玩 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:421
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:387
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 游玩 DayZ</b><br><br><i>请先从列表中选择服务器</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:432
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:398
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
-"Downloads/updates missing server mods<br>• Prepares the launch "
-"command<br><br><i>Nothing is launched until you click <b>Connect</b></i>"
-msgstr ""
-"<div style=\"text-align: left;\"><b>🎮 游玩 DayZ</b><br><br><b>功能：</b><br>• "
-"验证 Steam 和 DayZ 前置条件<br>• 下载/更新缺失的服务器模组<br>• 准备启动命令<br><br><i>在点击 "
-"<b>Connect</b> 之前不会启动任何内容</i>"
+"Installs/updates required server mods (if any)<br>• Launches DayZ and "
+"connects to the server"
+msgstr "<div style=\"text-align: left;\"><b>🎮 玩 DayZ</b><br><br><b>功能说明：</b><br>• 检查 Steam 和 DayZ 的前提条件<br>• 安装/更新服务器所需模组（如有）<br>• 启动 DayZ 并连接到服务器"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:449
-msgid "📥 Install & Update Mods"
-msgstr "📥 安装并更新模组"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:452
-msgid ""
-"<div style=\"text-align: left;\"><b>📥 Install & Update "
-"Mods</b><br><br><b>What it does:</b><br>• Downloads all missing server "
-"mods<br>• Updates outdated server mods<br>• Validates mod "
-"integrity<br><br><i>Click to install and update mods before playing</i>"
-msgstr ""
-"<div style=\"text-align: left;\"><b>📥 安装并更新模组</b><br><br><b>功能：</b><br>• "
-"下载所有缺失的服务器模组<br>• 更新过期的服务器模组<br>• 验证模组完整性<br><br><i>点击在游玩前安装和更新模组</i>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:465
-msgid "📥 Install Required Mods"
-msgstr "📥 安装所需模组"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:468
-msgid ""
-"<div style=\"text-align: left;\"><b>📥 Install Required "
-"Mods</b><br><br><b>What it does:</b><br>• Downloads all missing server "
-"mods<br>• Validates mod integrity<br><br><i>Click to install mods before "
-"playing</i>"
-msgstr ""
-"<div style=\"text-align: left;\"><b>📥 安装所需模组</b><br><br><b>功能：</b><br>• "
-"下载所有缺失的服务器模组<br>• 验证模组完整性<br><br><i>点击在游玩前安装模组</i>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:481
-msgid "🔄 Update Required Mods"
-msgstr "🔄 更新所需模组"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:484
-msgid ""
-"<div style=\"text-align: left;\"><b>🔄 Update Required "
-"Mods</b><br><br><b>What it does:</b><br>• Updates outdated server "
-"mods<br>• Validates mod integrity<br><br><i>Click to update mods before "
-"playing</i>"
-msgstr ""
-"<div style=\"text-align: left;\"><b>🔄 更新所需模组</b><br><br><b>功能：</b><br>• "
-"更新过期的服务器模组<br>• 验证模组完整性<br><br><i>点击在游玩前更新模组</i>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:497
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:412
 msgid "⏳ Preparing launch..."
 msgstr "⏳ 正在准备启动……"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:500
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:415
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
 msgstr "<div><b>⏳ 正在准备启动……</b><br><br>正在验证前置条件并下载模组。<br>请稍候。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:510
-msgid "🚀 Connect to Server"
-msgstr "🚀 连接服务器"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:513
-msgid ""
-"<div><b>🚀 Connect to Server</b><br><br>Launch DayZ and connect to the "
-"selected server.</div>"
-msgstr "<div><b>🚀 连接服务器</b><br><br>启动 DayZ 并连接到所选服务器。</div>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:522
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:425
 msgid "🛑 Stop DayZ"
 msgstr "🛑 停止 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:525
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:428
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 停止 DayZ</b><br><br>终止正在运行的 DayZ 进程。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:545
-msgid "⏳ Waiting DayZ"
-msgstr "⏳ 等待 DayZ"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:548
-msgid ""
-"<div><b>⏳ Waiting DayZ</b><br><br>Waiting for the DayZ process to "
-"start...<br>The button will switch to <b>Stop DayZ</b> once "
-"detected.<br><br><i>Click to cancel waiting.</i></div>"
-msgstr ""
-"<div><b>⏳ 等待 DayZ</b><br><br>正在等待 DayZ 进程启动……<br>检测到后按钮将切换为 <b>Stop "
-"DayZ</b>。<br><br><i>点击可取消等待。</i></div>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:581
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:458
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
@@ -6005,16 +5982,6 @@ msgid ""
 msgstr ""
 "<div style=\"text-align: left;\"><b>⚠ Steam 服务无法访问</b><br><br>没有互联网连接或 "
 "Steam 服务不可用。<br>游戏启动和 mod 下载已禁用。</div>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:657
-msgid "⚠ DayZ not detected"
-msgstr "⚠ 未检测到 DayZ"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:660
-msgid ""
-"<div><b>⚠ DayZ not detected</b><br><br>The game process was not detected "
-"after launching.<br>Check the Launch Progress Panel for details.</div>"
-msgstr "<div><b>⚠ 未检测到 DayZ</b><br><br>启动后未检测到游戏进程。<br>详情请查看启动进度面板。</div>"
 
 #: gui/server_browser/server_browser_panels/table_panel.py:71
 msgid "Show the left panel with search and filters."
@@ -6669,4 +6636,105 @@ msgstr ""
 #~ msgid "Deleted {} mod folder from disk."
 #~ msgid_plural "Deleted {} mod folders from disk."
 #~ msgstr[0] "🗑️ 已删除模组文件夹 {}"
+
+#~ msgid "Auto-connect when launch preparation completes"
+#~ msgstr "启动准备完成后自动连接"
+
+#~ msgid ""
+#~ "<b>Auto-Connect When Ready</b><br><br>Automatically"
+#~ " launches the game and connects to"
+#~ " the selected server as soon as "
+#~ "the launch preparation "
+#~ "completes.<br><br><b>Note:</b><br>• When enabled, "
+#~ "clicking '🎮 Play DayZ' handles "
+#~ "everything in one step.<br>• When "
+#~ "disabled, you review the launch plan "
+#~ "and click '🚀 Connect to Server' "
+#~ "yourself.<br><br><i>Default: Disabled</i>"
+#~ msgstr ""
+#~ "<b>准备就绪时自动连接</b><br><br>启动准备完成后，自动启动游戏并连接到所选服务器。<br><br><b>注意：</b><br>•"
+#~ " 启用后，点击'🎮 Play DayZ'将一步完成所有操作。<br>• "
+#~ "禁用后，您需要查看启动计划并自行点击'🚀 Connect to "
+#~ "Server'。<br><br><i>默认：禁用</i>"
+
+#~ msgid "📥 Install & Update Mods"
+#~ msgstr "📥 安装并更新模组"
+
+#~ msgid ""
+#~ "<div style=\"text-align: left;\"><b>📥 Install"
+#~ " & Update Mods</b><br><br><b>What it "
+#~ "does:</b><br>• Downloads all missing server"
+#~ " mods<br>• Updates outdated server "
+#~ "mods<br>• Validates mod integrity<br><br><i>Click"
+#~ " to install and update mods before"
+#~ " playing</i>"
+#~ msgstr ""
+#~ "<div style=\"text-align: left;\"><b>📥 "
+#~ "安装并更新模组</b><br><br><b>功能：</b><br>• 下载所有缺失的服务器模组<br>• "
+#~ "更新过期的服务器模组<br>• 验证模组完整性<br><br><i>点击在游玩前安装和更新模组</i>"
+
+#~ msgid "📥 Install Required Mods"
+#~ msgstr "📥 安装所需模组"
+
+#~ msgid ""
+#~ "<div style=\"text-align: left;\"><b>📥 Install"
+#~ " Required Mods</b><br><br><b>What it "
+#~ "does:</b><br>• Downloads all missing server"
+#~ " mods<br>• Validates mod "
+#~ "integrity<br><br><i>Click to install mods "
+#~ "before playing</i>"
+#~ msgstr ""
+#~ "<div style=\"text-align: left;\"><b>📥 "
+#~ "安装所需模组</b><br><br><b>功能：</b><br>• 下载所有缺失的服务器模组<br>• "
+#~ "验证模组完整性<br><br><i>点击在游玩前安装模组</i>"
+
+#~ msgid "🔄 Update Required Mods"
+#~ msgstr "🔄 更新所需模组"
+
+#~ msgid ""
+#~ "<div style=\"text-align: left;\"><b>🔄 Update"
+#~ " Required Mods</b><br><br><b>What it "
+#~ "does:</b><br>• Updates outdated server "
+#~ "mods<br>• Validates mod integrity<br><br><i>Click"
+#~ " to update mods before playing</i>"
+#~ msgstr ""
+#~ "<div style=\"text-align: left;\"><b>🔄 "
+#~ "更新所需模组</b><br><br><b>功能：</b><br>• 更新过期的服务器模组<br>• "
+#~ "验证模组完整性<br><br><i>点击在游玩前更新模组</i>"
+
+#~ msgid "🚀 Connect to Server"
+#~ msgstr "🚀 连接服务器"
+
+#~ msgid ""
+#~ "<div><b>🚀 Connect to Server</b><br><br>Launch "
+#~ "DayZ and connect to the selected "
+#~ "server.</div>"
+#~ msgstr "<div><b>🚀 连接服务器</b><br><br>启动 DayZ 并连接到所选服务器。</div>"
+
+#~ msgid "⏳ Waiting DayZ"
+#~ msgstr "⏳ 等待 DayZ"
+
+#~ msgid ""
+#~ "<div><b>⏳ Waiting DayZ</b><br><br>Waiting for "
+#~ "the DayZ process to start...<br>The "
+#~ "button will switch to <b>Stop DayZ</b>"
+#~ " once detected.<br><br><i>Click to cancel "
+#~ "waiting.</i></div>"
+#~ msgstr ""
+#~ "<div><b>⏳ 等待 DayZ</b><br><br>正在等待 DayZ "
+#~ "进程启动……<br>检测到后按钮将切换为 <b>Stop "
+#~ "DayZ</b>。<br><br><i>点击可取消等待。</i></div>"
+
+#~ msgid "⚠ DayZ not detected"
+#~ msgstr "⚠ 未检测到 DayZ"
+
+#~ msgid ""
+#~ "<div><b>⚠ DayZ not detected</b><br><br>The "
+#~ "game process was not detected after "
+#~ "launching.<br>Check the Launch Progress Panel"
+#~ " for details.</div>"
+#~ msgstr "<div><b>⚠ 未检测到 DayZ</b><br><br>启动后未检测到游戏进程。<br>详情请查看启动进度面板。</div>"
+
+#~ msgid "DayZ did not start yet — retrying launch..."
+#~ msgstr "DayZ 尚未启动——正在重试……"
 

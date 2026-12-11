@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 22:24+0100\n"
+"POT-Creation-Date: 2026-12-11 22:40+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -24,50 +24,74 @@ msgstr ""
 msgid "Add '{name}' to favorites? [y/N] "
 msgstr "هل تريد إضافة \"{name}\" إلى المفضلة؟ [y/N] "
 
-#: core/cli/favorite_prompt.py:71
+#: core/cli/favorite_prompt.py:76
 #, python-brace-format
 msgid "Could not add '{name}' to favorites: {error}"
 msgstr "تعذر إضافة \"{name}\" إلى المفضلة: {error}"
 
-#: core/cli/favorite_prompt.py:78
+#: core/cli/favorite_prompt.py:83
 #, python-brace-format
 msgid "Added '{name}' to favorites."
 msgstr "تمت إضافة \"{name}\" إلى المفضلة."
 
-#: core/cli/favorite_prompt.py:81
+#: core/cli/favorite_prompt.py:86
 #, python-brace-format
 msgid "Could not add '{name}' to favorites."
 msgstr "تعذر إضافة \"{name}\" إلى المفضلة."
 
-#: core/cli/render.py:88
+#: core/cli/main.py:279
+#, python-brace-format
+msgid "error: {error}"
+msgstr "خطأ: {error}"
+
+#: core/cli/render.py:115
 msgid "(no results)"
 msgstr "(لا نتائج)"
 
-#: core/cli/commands/cache.py:39
+#: core/cli/commands/cache.py:42
+#, python-brace-format
+msgid "unknown cache domain '{domain}' (valid: mods, mod_cache, all)"
+msgstr "نطاق ذاكرة تخزين مؤقت غير معروف '{domain}' (القيم الصالحة: mods، mod_cache، all)"
+
+#: core/cli/commands/cache.py:50
+msgid "failed to clear timestamp cache"
+msgstr "تعذّر مسح ذاكرة التخزين المؤقت للطوابع الزمنية"
+
+#: core/cli/commands/cache.py:57
+#, python-brace-format
+msgid "failed to invalidate cache domain '{domain}'"
+msgstr "تعذّر إبطال نطاق ذاكرة التخزين المؤقت '{domain}'"
+
+#: core/cli/commands/cache.py:64
 msgid "cache cleared"
 msgstr "تم مسح ذاكرة التخزين المؤقت"
 
-#: core/cli/commands/config.py:45
+#: core/cli/commands/config.py:62
 #, python-brace-format
 msgid "warning: unknown preference '{key}'"
 msgstr "تحذير: تفضيل غير معروف \"{key}\""
 
-#: core/cli/commands/config.py:64
-#, python-brace-format
-msgid "invalid value: {error}"
-msgstr "قيمة غير صالحة: {error}"
-
-#: core/cli/commands/config.py:69
-#, python-brace-format
-msgid "{key} = {value}"
-msgstr "{key} = {value}"
-
-#: core/cli/commands/config.py:74
+#: core/cli/commands/config.py:159 core/cli/commands/config.py:183
 #, python-brace-format
 msgid "{key} is not set"
 msgstr "{key} غير معيّن"
 
-#: core/cli/commands/config.py:77
+#: core/cli/commands/config.py:168
+#, python-brace-format
+msgid "invalid value: {error}"
+msgstr "قيمة غير صالحة: {error}"
+
+#: core/cli/commands/config.py:174 core/cli/commands/config.py:187
+#, python-brace-format
+msgid "failed to save {key}"
+msgstr "تعذّر حفظ {key}"
+
+#: core/cli/commands/config.py:178
+#, python-brace-format
+msgid "{key} = {value}"
+msgstr "{key} = {value}"
+
+#: core/cli/commands/config.py:191
 #, python-brace-format
 msgid "{key} removed"
 msgstr "تمت إزالة {key}"
@@ -76,65 +100,90 @@ msgstr "تمت إزالة {key}"
 msgid "added"
 msgstr "تمت الإضافة"
 
-#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:110
-#: core/cli/commands/mods.py:123 core/cli/commands/mods.py:143
-#: core/cli/commands/steam.py:76
+#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:94
+#: core/cli/commands/mods.py:107 core/cli/commands/mods.py:131
+#: core/cli/commands/steam.py:108
 msgid "failed"
 msgstr "فشل"
 
-#: core/cli/commands/favorites.py:49
+#: core/cli/commands/favorites.py:50
+#, python-brace-format
+msgid "favorite not found: {server_id}"
+msgstr "المفضلة غير موجودة: {server_id}"
+
+#: core/cli/commands/favorites.py:56
+#, python-brace-format
+msgid "failed to remove {server_id}"
+msgstr "تعذّر إزالة {server_id}"
+
+#: core/cli/commands/favorites.py:60
 #, python-brace-format
 msgid "removed {server_id}"
 msgstr "تمت إزالة {server_id}"
 
-#: core/cli/commands/launch.py:85
+#: core/cli/commands/launch.py:102
 msgid "Querying server mods via A2S..."
 msgstr "جارٍ الاستعلام عن mods الخادم عبر A2S..."
 
-#: core/cli/commands/launch.py:95 core/cli/commands/servers.py:646
+#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:803
 msgid "warning: could not query server mods; launching without a mod list"
 msgstr "تحذير: تعذر الاستعلام عن mods الخادم؛ سيتم التشغيل بدون قائمة mods"
 
-#: core/cli/commands/launch.py:108 core/cli/commands/servers.py:641
+#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:798
 #, python-brace-format
 msgid "Server requires {count} mod(s)"
 msgstr "يتطلب الخادم {count} mod(s)"
 
-#: core/cli/commands/launch.py:117
+#: core/cli/commands/launch.py:135
 #, python-brace-format
 msgid ""
-"server not found: {server} (use a server id or ip:port — see 'servers "
-"list')"
-msgstr ""
-"الخادم غير موجود: {server} (استخدم معرّف الخادم أو ip:port — راجع "
-"'servers list')"
+"no server at rank {rank} or with id {rank} (see 'servers list' for the "
+"current ranking)"
+msgstr "لا يوجد خادم بالترتيب {rank} ولا بالمعرّف {rank} (اطّلع على 'servers list' للترتيب الحالي)"
 
-#: core/cli/commands/mods.py:110
+#: core/cli/commands/launch.py:143
+#, python-brace-format
+msgid ""
+"server not found: {server} (use a server id, ip:port or rank — see "
+"'servers list')"
+msgstr "الخادم غير موجود: {server} (استخدم معرّف الخادم أو ip:port أو الترتيب — راجع 'servers list')"
+
+#: core/cli/commands/mods.py:79
+#, python-brace-format
+msgid "mod not found: {mod_id}"
+msgstr "المود غير موجود: {mod_id}"
+
+#: core/cli/commands/mods.py:94
 msgid "subscribed"
 msgstr "تم الاشتراك"
 
-#: core/cli/commands/mods.py:123
+#: core/cli/commands/mods.py:107
 msgid "unsubscribed"
 msgstr "تم إلغاء الاشتراك"
 
-#: core/cli/commands/mods.py:134
+#: core/cli/commands/mods.py:120
 #, python-brace-format
 msgid "updated={updated} failed={failed}"
 msgstr "تم التحديث={updated} فشل={failed}"
 
-#: core/cli/commands/mods.py:143
+#: core/cli/commands/mods.py:131
 msgid "cleaned"
 msgstr "تم التنظيف"
 
-#: core/cli/commands/servers.py:388
+#: core/cli/commands/servers.py:485
+#, python-brace-format
+msgid "--limit must be >= 1, got {limit}"
+msgstr "يجب أن يكون --limit >= 1، القيمة المستلمة: {limit}"
+
+#: core/cli/commands/servers.py:490
 msgid "--modded and --vanilla are mutually exclusive"
 msgstr "--modded و --vanilla متنافيان"
 
-#: core/cli/commands/servers.py:392
+#: core/cli/commands/servers.py:494
 msgid "--online-only and --empty are mutually exclusive"
 msgstr "--online-only و --empty متنافيان"
 
-#: core/cli/commands/servers.py:460
+#: core/cli/commands/servers.py:573
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
@@ -143,71 +192,80 @@ msgstr ""
 "الصفحة {current_page} من {total_pages} — {shown_count} من {total_count} "
 "خادمًا"
 
-#: core/cli/commands/servers.py:520
+#: core/cli/commands/servers.py:612
+#, python-brace-format
+msgid "could not open output file '{path}': {error}"
+msgstr "تعذّر فتح ملف الإخراج '{path}': {error}"
+
+#: core/cli/commands/servers.py:645
 #, python-brace-format
 msgid "server not found: {server_id}"
 msgstr "الخادم غير موجود: {server_id}"
 
-#: core/cli/commands/servers.py:563
+#: core/cli/commands/servers.py:695
 #, python-brace-format
 msgid "Total servers: {total}"
 msgstr "إجمالي الخوادم: {total}"
 
-#: core/cli/commands/servers.py:564
+#: core/cli/commands/servers.py:696
 #, python-brace-format
 msgid "Players online: {players}"
 msgstr "اللاعبون المتصلون: {players}"
 
-#: core/cli/commands/servers.py:565
+#: core/cli/commands/servers.py:697
 #, python-brace-format
 msgid "Empty servers: {empty}"
 msgstr "الخوادم الفارغة: {empty}"
 
-#: core/cli/commands/servers.py:566
+#: core/cli/commands/servers.py:698
 #, python-brace-format
 msgid "Modded: {modded}"
 msgstr "Modded: {modded}"
 
-#: core/cli/commands/servers.py:567
+#: core/cli/commands/servers.py:699
 #, python-brace-format
 msgid "Vanilla: {vanilla}"
 msgstr "Vanilla: {vanilla}"
 
-#: core/cli/commands/servers.py:569
+#: core/cli/commands/servers.py:701
 msgid "Top 5 countries:"
 msgstr "أفضل 5 دول:"
 
-#: core/cli/commands/servers.py:594
+#: core/cli/commands/servers.py:747
 #, python-brace-format
 msgid "server not found: {server_ref}"
 msgstr "الخادم غير موجود: {server_ref}"
 
-#: core/cli/commands/servers.py:601
+#: core/cli/commands/servers.py:754
 msgid "launcher controller not available"
 msgstr "وحدة تحكم التشغيل غير متوفرة"
 
-#: core/cli/commands/servers.py:651
+#: core/cli/commands/servers.py:808
 msgid "launching without mod list"
 msgstr "جارٍ التشغيل بدون قائمة mods"
 
-#: core/cli/commands/steam.py:48 gui/common/launch_progress_panel.py:283
+#: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:283
 #: gui/common/launch_progress_panel.py:737
 msgid "running"
 msgstr "قيد التشغيل"
 
-#: core/cli/commands/steam.py:48
+#: core/cli/commands/steam.py:72
 msgid "stopped"
 msgstr "تم الإيقاف"
 
-#: core/cli/commands/steam.py:56
+#: core/cli/commands/steam.py:82
 msgid "no Steam ID provided or configured"
 msgstr "لم يتم توفير أو تكوين معرف Steam"
 
-#: core/cli/commands/steam.py:76
+#: core/cli/commands/steam.py:99
+msgid "could not read launch options (Steam path not found?)"
+msgstr "تعذّرت قراءة خيارات الإطلاق (مسار Steam غير موجود؟)"
+
+#: core/cli/commands/steam.py:108
 msgid "written"
 msgstr "تمت الكتابة"
 
-#: core/controllers/launcher_controller.py:281
+#: core/controllers/launcher_controller.py:283
 msgid "DayZ ownership verification failed: ownership_verifier not available."
 msgstr "فشل التحقق من ملكية DayZ: ownership_verifier غير متاح."
 
@@ -239,186 +297,185 @@ msgstr "فشل طلب إلغاء الاشتراك (بيانات غير صالح�
 msgid "Failed to request unsubscription: {}"
 msgstr "فشل طلب إلغاء الاشتراك: {}"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:486
+#: core/controllers/mod_management_facade/mod_operations_section.py:488
 msgid "Deleting local files"
 msgstr "جارٍ حذف الملفات المحلية"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:504
+#: core/controllers/mod_management_facade/mod_operations_section.py:506
 msgid "Delete failed"
 msgstr "فشل الحذف"
 
-#: core/services/infra/game_launch_service.py:156
-#: core/services/infra/game_launch_service.py:222
+#: core/services/infra/game_launch_service.py:155
 msgid "Waiting for another launch to finish..."
 msgstr "في انتظار اكتمال عملية إطلاق أخرى..."
 
-#: core/services/infra/game_launch_service.py:165
-#: core/services/infra/game_launch_service.py:290
+#: core/services/infra/game_launch_service.py:219
+#: core/services/infra/game_launch_service.py:377
 msgid "🚀 Initializing launch process..."
 msgstr "🚀 جارٍ تهيئة عملية الإطلاق..."
 
-#: core/services/infra/game_launch_service.py:187
+#: core/services/infra/game_launch_service.py:242
 msgid "✅ Launch prepared"
 msgstr "✅ تم تحضير الإطلاق"
 
-#: core/services/infra/game_launch_service.py:190
+#: core/services/infra/game_launch_service.py:245
 msgid "Launch prepared"
 msgstr "تم تحضير الإطلاق"
 
-#: core/services/infra/game_launch_service.py:238
+#: core/services/infra/game_launch_service.py:325
 msgid "Prepared launch parameters do not match the selected server"
 msgstr "معلمات الإطلاق المُعدّة لا تتطابق مع الخادم المحدد"
 
-#: core/services/infra/game_launch_service.py:242
+#: core/services/infra/game_launch_service.py:329
 msgid "🚀 Launching game..."
 msgstr "🚀 جارٍ إطلاق اللعبة..."
 
-#: core/services/infra/game_launch_service.py:243
+#: core/services/infra/game_launch_service.py:330
 msgid "Launching..."
 msgstr "جارٍ الإطلاق..."
 
-#: core/services/infra/game_launch_service.py:265
-#: core/services/infra/game_launch_service.py:315
+#: core/services/infra/game_launch_service.py:352
+#: core/services/infra/game_launch_service.py:402
 msgid "✅ Game launched"
 msgstr "✅ تم إطلاق اللعبة"
 
-#: core/services/infra/game_launch_service.py:273
-#: core/services/infra/game_launch_service.py:322
-#: core/services/infra/launch/launch_executor.py:188
+#: core/services/infra/game_launch_service.py:360
+#: core/services/infra/game_launch_service.py:408
+#: core/services/infra/launch/launch_executor.py:200
 msgid "Game launched"
 msgstr "تم إطلاق اللعبة"
 
-#: core/services/infra/game_launch_service.py:277
-#: core/services/infra/game_launch_service.py:325
+#: core/services/infra/game_launch_service.py:364
+#: core/services/infra/game_launch_service.py:411
 #: gui/common/launch_progress_panel.py:710
 msgid "❌ Launch failed"
 msgstr "❌ فشل الإطلاق"
 
-#: core/services/infra/game_launch_service.py:285
-#: core/services/infra/game_launch_service.py:333
-#: core/services/infra/launch/launch_executor.py:178
-#: core/services/infra/launch/launch_executor.py:191
-#: gui/common/launch_coordinator.py:432
+#: core/services/infra/game_launch_service.py:372
+#: core/services/infra/game_launch_service.py:418
+#: core/services/infra/launch/launch_executor.py:190
+#: core/services/infra/launch/launch_executor.py:207
+#: gui/common/launch_coordinator.py:435
 msgid "Launch failed"
 msgstr "فشل الإطلاق"
 
-#: core/services/infra/game_launch_service.py:369
+#: core/services/infra/game_launch_service.py:452
 msgid "Ownership verified"
 msgstr "تم التحقق من الملكية"
 
-#: core/services/infra/game_launch_service.py:382
+#: core/services/infra/game_launch_service.py:465
 msgid "Mods verified"
 msgstr "تم التحقق من الإضافات"
 
-#: core/services/infra/game_launch_service.py:392
+#: core/services/infra/game_launch_service.py:475
 #, python-brace-format
 msgid "Warning: {} mod(s) have no local files and will be missing"
 msgstr "تحذير: {} تعديل(ات) بدون ملفات محلية وستكون مفقودة"
 
-#: core/services/infra/game_launch_service.py:397
+#: core/services/infra/game_launch_service.py:480
 msgid "Launch command ready"
 msgstr "أمر الإطلاق جاهز"
 
-#: core/services/infra/game_launch_service.py:411
+#: core/services/infra/game_launch_service.py:494
 msgid "Launch parameters ready"
 msgstr "معلمات الإطلاق جاهزة"
 
-#: core/services/infra/game_launch_service.py:455
+#: core/services/infra/game_launch_service.py:538
 msgid "Revalidating prerequisites..."
 msgstr "جارٍ إعادة التحقق من المتطلبات الأساسية..."
 
-#: core/services/infra/game_launch_service.py:462
+#: core/services/infra/game_launch_service.py:545
 msgid "Workshop path no longer available"
 msgstr "مسار الورشة لم يعد متاحًا"
 
-#: core/services/infra/game_launch_service.py:478
+#: core/services/infra/game_launch_service.py:561
 #, python-brace-format
 msgid "Mods missing since preparation: {}"
 msgstr "وحدات مفقودة منذ التحضير: {}"
 
-#: core/services/infra/game_launch_service.py:493
+#: core/services/infra/game_launch_service.py:576
 #, python-brace-format
 msgid "{} mods became outdated since preparation (threshold: {})"
 msgstr "أصبحت {} وحدات قديمة منذ التحضير (الحد: {})"
 
-#: core/services/infra/game_launch_service.py:503
+#: core/services/infra/game_launch_service.py:586
 msgid "Revalidation passed"
 msgstr "نجحت إعادة التحقق"
 
-#: core/services/infra/game_launch_service.py:507
+#: core/services/infra/game_launch_service.py:590
 #, python-brace-format
 msgid "Revalidation failed: {}"
 msgstr "فشلت إعادة التحقق: {}"
 
-#: core/services/infra/game_launch_service.py:525
+#: core/services/infra/game_launch_service.py:608
 msgid "Server IP/port not available"
 msgstr "عنوان IP/المنفذ الخاص بالخادم غير متاح"
 
-#: core/services/infra/game_launch_service.py:532
+#: core/services/infra/game_launch_service.py:615
 msgid "Force verification: Fetching fresh mod data from Steam Workshop..."
 msgstr "التحقق الإجباري: جارٍ جلب بيانات إضافات جديدة من Steam Workshop..."
 
-#: core/services/infra/game_launch_service.py:537
+#: core/services/infra/game_launch_service.py:620
 msgid "Checking for mod updates..."
 msgstr "جارٍ التحقق من تحديثات الإضافات..."
 
-#: core/services/infra/game_launch_service.py:539
+#: core/services/infra/game_launch_service.py:622
 msgid "Checking mod versions..."
 msgstr "جارٍ التحقق من إصدارات الإضافات..."
 
-#: core/services/infra/game_launch_service.py:548
+#: core/services/infra/game_launch_service.py:631
 msgid "No mods required for this server"
 msgstr "لا توجد إضافات مطلوبة لهذا الخادم"
 
-#: core/services/infra/game_launch_service.py:549
+#: core/services/infra/game_launch_service.py:632
 #: gui/server_browser/server_mods_list_widget/main.py:332
 msgid "No mods required"
 msgstr "لا تتطلب إضافات"
 
-#: core/services/infra/game_launch_service.py:558
+#: core/services/infra/game_launch_service.py:641
 #, python-brace-format
 msgid "Warning: {}"
 msgstr "تحذير: {}"
 
-#: core/services/infra/game_launch_service.py:567
+#: core/services/infra/game_launch_service.py:650
 #: core/services/infra/launch/launch_downloader.py:62
 msgid "Workshop path not available"
 msgstr "مسار Workshop غير متاح"
 
-#: core/services/infra/game_launch_service.py:587
+#: core/services/infra/game_launch_service.py:670
 #, python-brace-format
 msgid "Mod validation failed: {}"
 msgstr "فشل التحقق من الإضافات: {}"
 
-#: core/services/infra/game_launch_service.py:596
+#: core/services/infra/game_launch_service.py:679
 #, python-brace-format
 msgid "Downloading {} mods..."
 msgstr "جارٍ تنزيل {} إضافة..."
 
-#: core/services/infra/game_launch_service.py:616
+#: core/services/infra/game_launch_service.py:699
 msgid "All mods are up-to-date."
 msgstr "جميع الإضافات محدّثة."
 
-#: core/services/infra/game_launch_service.py:620
+#: core/services/infra/game_launch_service.py:703
 #, python-brace-format
 msgid "Mods ready - {} total"
 msgstr "الوحدات جاهزة - المجموع {}"
 
-#: core/services/infra/game_launch_service.py:651
+#: core/services/infra/game_launch_service.py:734
 #, python-brace-format
 msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
 msgstr "تم اكتشاف وحدات مكررة: {}. يرجى إزالة التكرارات قبل التشغيل."
 
-#: core/services/infra/game_launch_service.py:679
+#: core/services/infra/game_launch_service.py:762
 #, python-brace-format
 msgid "Potential conflict: mod {} conflicts with {}"
 msgstr "تعارض محتمل: الوحدة {} تتعارض مع {}"
 
-#: core/services/infra/game_launch_service.py:719
+#: core/services/infra/game_launch_service.py:802
 msgid "Verifying DayZ ownership..."
 msgstr "جارٍ التحقق من ملكية DayZ..."
 
-#: core/services/infra/game_launch_service.py:727
+#: core/services/infra/game_launch_service.py:810
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "يجب أن تمتلك DayZ على Steam لتشغيل اللعبة."
 
@@ -451,28 +508,28 @@ msgstr "تم تنزيل {}/{} وحدات فقط. المفقود: {}"
 msgid "Download failed: {}"
 msgstr "فشل التنزيل: {}"
 
-#: core/services/infra/launch/launch_executor.py:117
+#: core/services/infra/launch/launch_executor.py:126
 #, python-brace-format
 msgid "Launching DayZ on {}:{}..."
 msgstr "جارٍ إطلاق DayZ على {}:{}..."
 
-#: core/services/infra/launch/launch_executor.py:121
+#: core/services/infra/launch/launch_executor.py:130
 msgid "Cleaning DayZ logs..."
 msgstr "جارٍ تنظيف سجلات DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:138
+#: core/services/infra/launch/launch_executor.py:147
 msgid "Steam launch options synced"
 msgstr "تمت مزامنة خيارات إطلاق Steam"
 
-#: core/services/infra/launch/launch_executor.py:140
+#: core/services/infra/launch/launch_executor.py:149
 msgid "Starting Steam..."
 msgstr "جارٍ تشغيل Steam..."
 
-#: core/services/infra/launch/launch_executor.py:147
+#: core/services/infra/launch/launch_executor.py:156
 msgid "Steam did not start within timeout"
 msgstr "لم يبدأ Steam خلال المهلة المحددة"
 
-#: core/services/infra/launch/launch_executor.py:154
+#: core/services/infra/launch/launch_executor.py:163
 #: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
@@ -481,40 +538,47 @@ msgstr ""
 " على Linux، تأكد من تثبيت Steam (مثلاً apt install steam أو Flatpak) أو "
 "عيّن 'steam_path' في الإعدادات."
 
-#: core/services/infra/launch/launch_executor.py:160
+#: core/services/infra/launch/launch_executor.py:169
 msgid "Steam could not be started — launch blocked."
 msgstr "تعذّر تشغيل Steam — تم حظر الإطلاق."
 
-#: core/services/infra/launch/launch_executor.py:162
+#: core/services/infra/launch/launch_executor.py:171
 msgid " Set 'allow_launch_without_steam' to override."
 msgstr " عيّن 'allow_launch_without_steam' لتجاوز ذلك."
 
-#: core/services/infra/launch/launch_executor.py:169
+#: core/services/infra/launch/launch_executor.py:178
 msgid "Waiting for Steam to initialize..."
 msgstr "جارٍ انتظار بدء Steam..."
 
-#: core/services/infra/launch/launch_executor.py:171
+#: core/services/infra/launch/launch_executor.py:180
 msgid "Steam is running, launching DayZ..."
 msgstr "Steam قيد التشغيل، جارٍ إطلاق DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:177
-#: core/services/infra/launch/launch_executor.py:179
+#: core/services/infra/launch/launch_executor.py:184
+#: core/services/infra/launch/launch_executor.py:185
+#: core/services/infra/launch/launch_executor.py:203
+#: core/services/infra/launch/launch_executor.py:204
+msgid "Launch stopped by user."
+msgstr "أوقَف المستخدم عملية الإطلاق."
+
+#: core/services/infra/launch/launch_executor.py:189
+#: core/services/infra/launch/launch_executor.py:191
 msgid "DayZ launch execution failed"
 msgstr "فشل تنفيذ إطلاق DayZ"
 
-#: core/services/infra/launch/launch_executor.py:186
+#: core/services/infra/launch/launch_executor.py:198
 msgid "Game launched successfully"
 msgstr "تم إطلاق اللعبة بنجاح"
 
-#: core/services/infra/launch/launch_executor.py:187
+#: core/services/infra/launch/launch_executor.py:199
 msgid "DayZ launched"
 msgstr "تم إطلاق DayZ"
 
-#: core/services/infra/launch/launch_executor.py:190
+#: core/services/infra/launch/launch_executor.py:206
 msgid "DayZ did not start in time"
 msgstr "لم يبدأ DayZ في الوقت المحدد."
 
-#: core/services/infra/launch/launch_executor.py:195
+#: core/services/infra/launch/launch_executor.py:211
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
@@ -522,60 +586,56 @@ msgstr ""
 "لم يبدأ DayZ — قد يكون Steam لا يزال مشغولاً (اختيار الحساب، التحقق من "
 "الملفات). تحقق من عميل Steam وحاول مرة أخرى."
 
-#: core/services/infra/launch/launch_executor.py:203
+#: core/services/infra/launch/launch_executor.py:219
 #, python-brace-format
 msgid "Launch error: {}"
 msgstr "خطأ في الإطلاق: {}"
 
-#: core/services/infra/launch/launch_executor.py:288
+#: core/services/infra/launch/launch_executor.py:304
 #, python-brace-format
 msgid "PipeWire low-latency applied (48kHz, {} samples)"
 msgstr "تم تطبيق زمن الاستجابة المنخفض لـ PipeWire (48kHz، {} عيّنة)"
 
-#: core/services/infra/launch/launch_executor.py:304
+#: core/services/infra/launch/launch_executor.py:320
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr "زمن الاستجابة المنخفض لـ PipeWire غير متاح: {}"
 
-#: core/services/infra/launch/launch_executor.py:327
+#: core/services/infra/launch/launch_executor.py:343
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr "لم يتم العثور على مسار Steam؛ تعذر مزامنة خيارات التشغيل"
 
-#: core/services/infra/launch/launch_executor.py:334
+#: core/services/infra/launch/launch_executor.py:350
 msgid "Could not read current Launch Options"
 msgstr "تعذّرت قراءة خيارات الإطلاق الحالية"
 
-#: core/services/infra/launch/launch_executor.py:345
+#: core/services/infra/launch/launch_executor.py:361
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr "خيارات التشغيل يديرها المستخدم؛ تُركت دون تغيير"
 
-#: core/services/infra/launch/launch_executor.py:353
+#: core/services/infra/launch/launch_executor.py:369
 msgid "Syncing Steam Launch Options..."
 msgstr "جارٍ مزامنة خيارات إطلاق Steam..."
 
-#: core/services/infra/launch/launch_executor.py:355
+#: core/services/infra/launch/launch_executor.py:371
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr "تعذر إيقاف Steam؛ لم يتم تحديث خيارات التشغيل"
 
-#: core/services/infra/launch/launch_executor.py:370
+#: core/services/infra/launch/launch_executor.py:386
 msgid "Steam Launch Options synced and verified"
 msgstr "تمت مزامنة خيارات إطلاق Steam والتحقق منها"
 
-#: core/services/infra/launch/launch_executor.py:373
+#: core/services/infra/launch/launch_executor.py:389
 msgid "Steam Launch Options written but verification failed"
 msgstr "تمت كتابة خيارات تشغيل Steam لكن التحقق فشل"
 
-#: core/services/infra/launch/launch_executor.py:381
+#: core/services/infra/launch/launch_executor.py:397
 msgid "Failed to write Steam Launch Options"
 msgstr "فشل كتابة خيارات إطلاق Steam"
 
-#: core/services/infra/launch/launch_executor.py:456
+#: core/services/infra/launch/launch_executor.py:466
 msgid "Waiting for DayZ to start..."
 msgstr "جارٍ انتظار بدء DayZ..."
-
-#: core/services/infra/launch/launch_executor.py:462
-msgid "DayZ did not start yet — retrying launch..."
-msgstr "لم يبدأ DayZ بعد — تتم إعادة المحاولة..."
 
 #: core/services/infra/launch/launch_validator.py:98
 msgid "Checking prerequisites..."
@@ -758,11 +818,11 @@ msgstr "خطأ في السلامة"
 msgid "Structure issues"
 msgstr "مشاكل في البنية"
 
-#: core/utils/global_excepthook.py:171
+#: core/utils/global_excepthook.py:150
 msgid "DayZQt — Unexpected error"
 msgstr "DayZQt — خطأ غير متوقع"
 
-#: core/utils/global_excepthook.py:174
+#: core/utils/global_excepthook.py:153
 msgid ""
 "An unexpected error occurred. The details are below and have been written"
 " to the log.\n"
@@ -771,23 +831,23 @@ msgstr ""
 "حدث خطأ غير متوقع. التفاصيل أدناه وقد كُتبت في السجل.\n"
 "\n"
 
-#: gui/composition_root.py:94
+#: gui/composition_root.py:98
 msgid "server list cache"
 msgstr "ذاكرة تخزين قائمة الخوادم"
 
-#: gui/composition_root.py:95
+#: gui/composition_root.py:99
 msgid "mods cache"
 msgstr "ذاكرة تخزين التعديلات"
 
-#: gui/composition_root.py:96
+#: gui/composition_root.py:100
 msgid "configuration store"
 msgstr "مخزن الإعدادات"
 
-#: gui/composition_root.py:97
+#: gui/composition_root.py:101
 msgid "preferences"
 msgstr "التفضيلات"
 
-#: gui/composition_root.py:102
+#: gui/composition_root.py:106
 #, python-brace-format
 msgid ""
 "Some services failed to initialize ({}). Some features may not work "
@@ -880,19 +940,19 @@ msgid "Resume"
 msgstr "استئناف"
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:361 gui/main/system_menu.py:42
+#: gui/main/main_window.py:362 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "تصغير"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/main/main_window.py:363 gui/main/system_menu.py:47
+#: gui/main/main_window.py:364 gui/main/system_menu.py:47
 #: gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "تكبير"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:484
-#: gui/main/main_window.py:365 gui/main/system_menu.py:57
+#: gui/main/main_window.py:366 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "إغلاق"
 
@@ -955,7 +1015,7 @@ msgstr "تحديد مجلد"
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:343
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:309
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
 #: gui/server_browser/server_display_formatter.py:212
@@ -970,8 +1030,8 @@ msgstr "تحديد مجلد"
 msgid "Unknown"
 msgstr "غير معروف"
 
-#: gui/common/launch_coordinator.py:136 gui/common/launch_coordinator.py:456
-#: gui/common/launch_coordinator.py:465
+#: gui/common/launch_coordinator.py:136 gui/common/launch_coordinator.py:459
+#: gui/common/launch_coordinator.py:468
 msgid "Launch could not be started."
 msgstr "تعذر بدء عملية الإطلاق."
 
@@ -983,20 +1043,20 @@ msgstr ""
 "التحقق الإجباري: تجاوز ذاكرة التخزين المؤقت وجلب بيانات جديدة من Steam "
 "Workshop..."
 
-#: gui/common/launch_coordinator.py:202
+#: gui/common/launch_coordinator.py:203
 msgid "Launch preparation failed"
 msgstr "فشل تحضير الإطلاق"
 
-#: gui/common/launch_coordinator.py:210 gui/common/launch_coordinator.py:218
+#: gui/common/launch_coordinator.py:211 gui/common/launch_coordinator.py:219
 #, python-brace-format
 msgid "Launch preparation failed: {}"
 msgstr "فشل تحضير الإطلاق: {}"
 
-#: gui/common/launch_coordinator.py:390
+#: gui/common/launch_coordinator.py:393
 msgid "Launch parameters not available."
 msgstr "معاملات الإطلاق غير متوفرة."
 
-#: gui/common/launch_coordinator.py:440
+#: gui/common/launch_coordinator.py:443
 #, python-brace-format
 msgid "Launch failed: {}"
 msgstr "فشل الإطلاق: {}"
@@ -1788,7 +1848,7 @@ msgstr ""
 "مسار DayZ:\n"
 "  {}"
 
-#: gui/main/main_window.py:531
+#: gui/main/main_window.py:532
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
@@ -1796,20 +1856,20 @@ msgstr ""
 "⚠ خدمات Steam غير متاحة — تم تعطيل إطلاق اللعبة وتنزيل الإضافات. تحقق من "
 "اتصالك بالإنترنت."
 
-#: gui/main/main_window.py:551
+#: gui/main/main_window.py:552
 msgid "Loading server browser..."
 msgstr "جارٍ تحميل متصفح الخوادم..."
 
-#: gui/main/main_window.py:553
+#: gui/main/main_window.py:554
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "متصفح الخوادم"
 
-#: gui/main/main_window.py:631
+#: gui/main/main_window.py:632
 msgid "Refreshing servers..."
 msgstr "جارٍ تحديث الخوادم..."
 
-#: gui/main/main_window.py:877
+#: gui/main/main_window.py:878
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1830,23 +1890,23 @@ msgstr ""
 "الإضافات</td></tr><tr><td><b>نقر مزدوج</b></td><td>تشغيل "
 "خادم</td></tr></table>"
 
-#: gui/main/main_window.py:892
+#: gui/main/main_window.py:893
 msgid "Keyboard shortcuts"
 msgstr "اختصارات لوحة المفاتيح"
 
-#: gui/main/main_window.py:908 gui/main/main_window_components/menu_bar.py:397
+#: gui/main/main_window.py:909 gui/main/main_window_components/menu_bar.py:397
 msgid "Save Diagnostic Report"
 msgstr "حفظ تقرير تشخيصي"
 
-#: gui/main/main_window.py:913
+#: gui/main/main_window.py:914
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "ملفات JSON (*.json);;كل الملفات (*)"
 
-#: gui/main/main_window.py:926
+#: gui/main/main_window.py:927
 msgid "Diagnostic Report Saved"
 msgstr "تم حفظ التقرير التشخيصي"
 
-#: gui/main/main_window.py:927
+#: gui/main/main_window.py:928
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1855,11 +1915,11 @@ msgstr ""
 "تم حفظ التقرير التشخيصي في:\n"
 "{}"
 
-#: gui/main/main_window.py:934
+#: gui/main/main_window.py:935
 msgid "Diagnostic Report Failed"
 msgstr "فشل التقرير التشخيصي"
 
-#: gui/main/main_window.py:935
+#: gui/main/main_window.py:936
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "فشل إنشاء التقرير التشخيصي. تحقق من السجلات للتفاصيل."
 
@@ -3414,7 +3474,7 @@ msgstr "فشل مسح ذاكرة التخزين"
 msgid "The cache could not be cleared. Please try again."
 msgstr "تعذر مسح ذاكرة التخزين. حاول مرة أخرى."
 
-#: gui/main/settings/general_settings_page.py:80
+#: gui/main/settings/general_settings_page.py:79
 msgid ""
 "Configure basic application settings and preferences.\n"
 "Set your player name, logging options, and UI preferences."
@@ -3422,7 +3482,7 @@ msgstr ""
 "قم بتكوين الإعدادات والتفضيلات الأساسية للتطبيق.\n"
 "عيّن اسم لاعبك وخيارات التسجيل وتفضيلات واجهة المستخدم."
 
-#: gui/main/settings/general_settings_page.py:89
+#: gui/main/settings/general_settings_page.py:88
 msgid ""
 "<b>Player Name</b><br><br>Sets the in-game name that will be visible to "
 "other players and on server lists.<br>If left empty, DayZ will use your "
@@ -3432,11 +3492,11 @@ msgstr ""
 "للاعبين الآخرين وفي قوائم الخوادم.<br>إذا تُرك فارغًا، سيستخدم DayZ اسم "
 "ملف Steam الافتراضي لديك.<br><br><i>مثال: Survivor</i>"
 
-#: gui/main/settings/general_settings_page.py:95
+#: gui/main/settings/general_settings_page.py:94
 msgid "Player Name:"
 msgstr "اسم اللاعب:"
 
-#: gui/main/settings/general_settings_page.py:101
+#: gui/main/settings/general_settings_page.py:100
 msgid ""
 "<b>Log Level</b><br><br>Controls the amount of information written to the"
 " application's log file.<br>This is useful for troubleshooting "
@@ -3456,15 +3516,15 @@ msgstr ""
 "<b>CRITICAL:</b> أخطاء خطيرة قد تسبب تعطّل التطبيق.<br><br><i>تسري "
 "التغييرات عند إعادة تشغيل التطبيق.</i>"
 
-#: gui/main/settings/general_settings_page.py:113
+#: gui/main/settings/general_settings_page.py:112
 msgid "Log Level:"
 msgstr "مستوى السجل:"
 
-#: gui/main/settings/general_settings_page.py:115
+#: gui/main/settings/general_settings_page.py:114
 msgid "Redact Sensitive Paths in Logs"
 msgstr "إخفاء المسارات الحساسة في السجلات"
 
-#: gui/main/settings/general_settings_page.py:120
+#: gui/main/settings/general_settings_page.py:119
 msgid ""
 "<b>Redact Sensitive Paths in Logs</b><br><br>Controls whether sensitive "
 "user information in log messages is sanitized:<br>• When <b>enabled</b> "
@@ -3492,15 +3552,15 @@ msgstr ""
 "هذا الإعداد مفعَّلًا دائمًا للأمان.<br>• في وضع DEBUG، يمكنك تعطيله "
 "لاستكشاف الأخطاء.<br><i>الافتراضي: مفعَّل</i>"
 
-#: gui/main/settings/general_settings_page.py:143
+#: gui/main/settings/general_settings_page.py:142
 msgid "Application UI"
 msgstr "واجهة مستخدم التطبيق"
 
-#: gui/main/settings/general_settings_page.py:146
+#: gui/main/settings/general_settings_page.py:145
 msgid "Use Custom Title Bar"
 msgstr "استخدام شريط عنوان مخصص"
 
-#: gui/main/settings/general_settings_page.py:150
+#: gui/main/settings/general_settings_page.py:149
 msgid ""
 "<b>Use Custom Title Bar</b><br><br>Enables a custom title bar that "
 "integrates with the application's theme.<br>The custom title bar provides"
@@ -3521,11 +3581,11 @@ msgstr ""
 "النافذة.<br>• اسحب شريط العنوان لتحريك النافذة.<br><br><i>تسري التغييرات "
 "عند إعادة تشغيل التطبيق.</i>"
 
-#: gui/main/settings/general_settings_page.py:164
+#: gui/main/settings/general_settings_page.py:163
 msgid "Save Window Geometry"
 msgstr "حفظ هندسة النافذة"
 
-#: gui/main/settings/general_settings_page.py:168
+#: gui/main/settings/general_settings_page.py:167
 msgid ""
 "<b>Save Window Geometry</b><br><br>Save the window's position, size, and "
 "maximized state when closing the application.<br>The window will be "
@@ -3542,11 +3602,11 @@ msgstr ""
 "الافتراضيين.<br>• ينطبق هذا الإعداد على النافذة الرئيسية "
 "فقط.<br><br><i>تسري التغييرات فورًا.</i>"
 
-#: gui/main/settings/general_settings_page.py:180
+#: gui/main/settings/general_settings_page.py:179
 msgid "Qt Platform:"
 msgstr "منصة Qt:"
 
-#: gui/main/settings/general_settings_page.py:186
+#: gui/main/settings/general_settings_page.py:185
 msgid ""
 "<b>Qt Platform</b><br><br>Select the Qt platform backend for window "
 "rendering.<br><br><b>Options:</b><br>• <b>auto</b>: Let Qt automatically "
@@ -3566,15 +3626,15 @@ msgstr ""
 "'auto' يعمل عادةً بشكل أفضل.<br>• إذا واجهت مشاكل في العرض، جرّب التبديل "
 "بين xcb وwayland.<br><br><i>الافتراضي: auto</i>"
 
-#: gui/main/settings/general_settings_page.py:201
+#: gui/main/settings/general_settings_page.py:200
 msgid "Language:"
 msgstr "اللغة:"
 
-#: gui/main/settings/general_settings_page.py:204
+#: gui/main/settings/general_settings_page.py:203
 msgid "System default"
 msgstr "افتراضي النظام"
 
-#: gui/main/settings/general_settings_page.py:209
+#: gui/main/settings/general_settings_page.py:208
 msgid ""
 "<b>Language</b><br><br>Select the language used for the application "
 "interface.<br>'System default' follows your operating system "
@@ -3584,15 +3644,15 @@ msgstr ""
 "النظام' يتبع لغة نظام التشغيل لديك.<br><br><i>تسري التغييرات عند إعادة "
 "تشغيل التطبيق.</i>"
 
-#: gui/main/settings/general_settings_page.py:220
+#: gui/main/settings/general_settings_page.py:219
 msgid "DayZ Launch Options"
 msgstr "خيارات إطلاق DayZ"
 
-#: gui/main/settings/general_settings_page.py:223
+#: gui/main/settings/general_settings_page.py:222
 msgid "Disable Steam Launcher (-nolauncher)"
 msgstr "تعطيل مشغّل Steam (-nolauncher)"
 
-#: gui/main/settings/general_settings_page.py:227
+#: gui/main/settings/general_settings_page.py:226
 msgid ""
 "<b>Disable Steam Launcher (-nolauncher)</b><br><br>Skips the official "
 "DayZQt and starts the game directly.<br>This is recommended for a faster "
@@ -3605,11 +3665,11 @@ msgstr ""
 "المحتملة مع هذا المشغّل.<br><br><i>ألغِ تحديده فقط إذا كنت تحتاج إلى ميزة"
 " من المشغّل الرسمي قبل بدء اللعبة.</i>"
 
-#: gui/main/settings/general_settings_page.py:235
+#: gui/main/settings/general_settings_page.py:234
 msgid "Skip Splash Screen (-nosplash)"
 msgstr "تخطي شاشة البداية (-nosplash)"
 
-#: gui/main/settings/general_settings_page.py:239
+#: gui/main/settings/general_settings_page.py:238
 msgid ""
 "<b>Skip Splash Screen (-nosplash)</b><br><br>Skips the introductory "
 "splash screens when the game loads.<br>This helps you get to the main "
@@ -3619,11 +3679,11 @@ msgstr ""
 "التمهيدية عند تحميل اللعبة.<br>هذا يساعدك على الوصول إلى القائمة الرئيسية"
 " بشكل أسرع.<br><br><i>تغيير تجميلي بحت لبدء تشغيل أسرع.</i>"
 
-#: gui/main/settings/general_settings_page.py:247
+#: gui/main/settings/general_settings_page.py:246
 msgid "Skip Intro Videos (-skipintro)"
 msgstr "تخطي مقاطع المقدمة (-skipintro)"
 
-#: gui/main/settings/general_settings_page.py:251
+#: gui/main/settings/general_settings_page.py:250
 msgid ""
 "<b>Skip Intro Videos (-skipintro)</b><br><br>Skips the cinematic intro "
 "videos at the start of the game.<br>This significantly speeds up the time"
@@ -3635,34 +3695,15 @@ msgstr ""
 "إلى القائمة الرئيسية.<br><br><i>موصى به للاعبين الذين يشغّلون اللعبة بشكل"
 " متكرر.</i>"
 
-#: gui/main/settings/general_settings_page.py:260
-msgid "Auto-connect when launch preparation completes"
-msgstr "الاتصال التلقائي عند اكتمال تحضير الإطلاق"
-
-#: gui/main/settings/general_settings_page.py:265
-msgid ""
-"<b>Auto-Connect When Ready</b><br><br>Automatically launches the game and"
-" connects to the selected server as soon as the launch preparation "
-"completes.<br><br><b>Note:</b><br>• When enabled, clicking '🎮 Play DayZ' "
-"handles everything in one step.<br>• When disabled, you review the launch"
-" plan and click '🚀 Connect to Server' yourself.<br><br><i>Default: "
-"Disabled</i>"
-msgstr ""
-"<b>الاتصال التلقائي عند الجاهزية</b><br><br>يطلق اللعبة ويتصل بالخادم "
-"المحدد تلقائيًا فور اكتمال تحضير الإطلاق.<br><br><b>ملاحظة:</b><br>• عند "
-"التفعيل، يتولى '🎮 لعب DayZ' كل شيء في خطوة واحدة.<br>• عند التعطيل، تراجع"
-" خطة الإطلاق وتنقر '🚀 الاتصال بالخادم' بنفسك.<br><br><i>الافتراضي: "
-"معطَّل</i>"
-
-#: gui/main/settings/general_settings_page.py:280
+#: gui/main/settings/general_settings_page.py:261
 msgid "Game Performance"
 msgstr "أداء اللعبة"
 
-#: gui/main/settings/general_settings_page.py:287
+#: gui/main/settings/general_settings_page.py:268
 msgid "Auto"
 msgstr "تلقائي"
 
-#: gui/main/settings/general_settings_page.py:290
+#: gui/main/settings/general_settings_page.py:271
 msgid ""
 "<b>CPU Core Count (-cpuCount)</b><br><br>Specifies the number of CPU "
 "cores the game should use.<br>Set to 'Auto' to let the game decide, which"
@@ -3676,11 +3717,11 @@ msgstr ""
 "تعيينه على عدد الأنوية الفعلية في معالجك (مثلاً 6 أو 8).<br>• لا تحتسب "
 "الأنوية الافتراضية/الافتراضية المتعددة."
 
-#: gui/main/settings/general_settings_page.py:298
+#: gui/main/settings/general_settings_page.py:279
 msgid "CPU Core Count:"
 msgstr "عدد أنوية المعالج:"
 
-#: gui/main/settings/general_settings_page.py:305
+#: gui/main/settings/general_settings_page.py:286
 msgid ""
 "<b>Extension Threads (-exThreads)</b><br><br>Configures threading for "
 "game data loading (files, textures, geometry).<br>The value is a bitmask,"
@@ -3698,15 +3739,15 @@ msgstr ""
 "بفعالية.<br>استخدام خيوط أكثر لن يحسّن الأداء وقد يسبب "
 "مشاكل.<br><br><i>يوصى بشدة بإبقائه عند 7.</i>"
 
-#: gui/main/settings/general_settings_page.py:314
+#: gui/main/settings/general_settings_page.py:295
 msgid "Extension Threads:"
 msgstr "خيوط التوسعة:"
 
-#: gui/main/settings/general_settings_page.py:322
+#: gui/main/settings/general_settings_page.py:303
 msgid "System Memory Allocator (-malloc=system)"
 msgstr "موزّع ذاكرة النظام (-malloc=system)"
 
-#: gui/main/settings/general_settings_page.py:327
+#: gui/main/settings/general_settings_page.py:308
 msgid ""
 "<b>System Memory Allocator (-malloc=system)</b><br><br>Forces the game to"
 " use the operating system's default memory allocator instead of its "
@@ -3721,11 +3762,11 @@ msgstr ""
 "متكررة متعلقة بالذاكرة.<br>• قد يحسّن الاستقرار أحيانًا في تكوينات نظام "
 "معينة.<br><br><i>أبقِه معطَّلًا ما لم تكن تستكشف أعطالًا.</i>"
 
-#: gui/main/settings/general_settings_page.py:337
+#: gui/main/settings/general_settings_page.py:318
 msgid "Windows XP Compatibility (-winxp)"
 msgstr "توافق Windows XP (-winxp)"
 
-#: gui/main/settings/general_settings_page.py:341
+#: gui/main/settings/general_settings_page.py:322
 msgid ""
 "<b>Windows XP Compatibility (-winxp)</b><br><br>This is a legacy option "
 "and should not be used on modern systems.<br>It can cause more problems "
@@ -3736,11 +3777,11 @@ msgstr ""
 "على الأنظمة الحديثة.<br>قد يسبب مشاكل أكثر مما يحل.<br><br><i>فكّر فيه "
 "فقط كملاذ أخير على الأجهزة القديمة جدًا.</i>"
 
-#: gui/main/settings/general_settings_page.py:352
+#: gui/main/settings/general_settings_page.py:333
 msgid "Disable Game Logs (-nologs)"
 msgstr "تعطيل سجلات اللعبة (-nologs)"
 
-#: gui/main/settings/general_settings_page.py:356
+#: gui/main/settings/general_settings_page.py:337
 msgid ""
 "<b>Disable Game Logs (-nologs)</b><br><br>Prevents the game from writing "
 "log files to your disk during gameplay.<br>This can provide a minor "
@@ -3754,11 +3795,11 @@ msgstr ""
 "تشخيص الأعطال أو المشاكل الأخرى أصعب بكثير.<br>سجلات هذا المشغّل لا "
 "تتأثر."
 
-#: gui/main/settings/general_settings_page.py:368
+#: gui/main/settings/general_settings_page.py:349
 msgid "Clean DayZ logs on launch (AppData\\Local\\DayZ)"
 msgstr "تنظيف سجلات DayZ عند الإطلاق (AppData\\Local\\DayZ)"
 
-#: gui/main/settings/general_settings_page.py:373
+#: gui/main/settings/general_settings_page.py:354
 msgid ""
 "<b>Clean DayZ Logs on Launch</b><br><br>Automatically deletes DayZ client"
 " log files (*.rpt, *.mdmp, *.log) from the DayZ logs folder before the "
@@ -3777,15 +3818,15 @@ msgstr ""
 "(compatdata/221100/.../steamuser/AppData/Local/DayZ).<br><i>الافتراضي: "
 "معطَّل</i>"
 
-#: gui/main/settings/general_settings_page.py:387
+#: gui/main/settings/general_settings_page.py:368
 msgid "Additional launch parameters:"
 msgstr "معاملات إطلاق إضافية:"
 
-#: gui/main/settings/general_settings_page.py:390
+#: gui/main/settings/general_settings_page.py:371
 msgid "e.g., -maxMem=8192 -maxVRAM=4096"
 msgstr "مثال: -maxMem=8192 -maxVRAM=4096"
 
-#: gui/main/settings/general_settings_page.py:393
+#: gui/main/settings/general_settings_page.py:374
 msgid ""
 "<b>Additional Launch Parameters</b><br><br>Enter any other command-line "
 "parameters to pass to the DayZ executable.<br>Use this for advanced "
@@ -3804,15 +3845,15 @@ msgstr ""
 "Linux)<br><br><i>افصل المعاملات بمسافات. لا تُضف معاملات مُدارة بالفعل "
 "بواسطة خانات الاختيار أعلاه.</i>"
 
-#: gui/main/settings/general_settings_page.py:684
+#: gui/main/settings/general_settings_page.py:654
 msgid "Player name must be 32 characters or less"
 msgstr "يجب ألا يتجاوز اسم اللاعب 32 حرفًا"
 
-#: gui/main/settings/general_settings_page.py:689
+#: gui/main/settings/general_settings_page.py:659
 msgid "Additional launch parameters must be 256 characters or less"
 msgstr "يجب ألا تتجاوز معاملات الإطلاق الإضافية 256 حرفًا"
 
-#: gui/main/settings/general_settings_page.py:713
+#: gui/main/settings/general_settings_page.py:683
 #, python-brace-format
 msgid "Launch parameters contain potentially dangerous characters: {}"
 msgstr "تحتوي معاملات الإطلاق على أحرف قد تكون خطرة: {}"
@@ -5095,7 +5136,7 @@ msgstr ""
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ استعلام A2S قيد التنفيذ..."
 
-#: gui/server_browser/server_browser_tab.py:654
+#: gui/server_browser/server_browser_tab.py:659
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
@@ -5104,21 +5145,21 @@ msgstr ""
 "إعادة جلب قائمة الخوادم من {}، متجاوزًا ذاكرة التخزين المؤقت للحصول على "
 "بيانات جديدة فورًا."
 
-#: gui/server_browser/server_browser_tab.py:742
-#: gui/server_browser/server_browser_tab.py:753
-#: gui/server_browser/server_browser_tab.py:774
+#: gui/server_browser/server_browser_tab.py:747
+#: gui/server_browser/server_browser_tab.py:758
+#: gui/server_browser/server_browser_tab.py:779
 msgid "Direct Connect"
 msgstr "اتصال مباشر"
 
-#: gui/server_browser/server_browser_tab.py:743
+#: gui/server_browser/server_browser_tab.py:748
 msgid "Address cannot be empty."
 msgstr "لا يمكن أن يكون العنوان فارغًا."
 
-#: gui/server_browser/server_browser_tab.py:755
+#: gui/server_browser/server_browser_tab.py:760
 msgid "Invalid address format. Please use IP:Port (e.g., 127.0.0.1:2302)."
 msgstr "تنسيق عنوان غير صالح. يرجى استخدام IP:Port (مثلاً 127.0.0.1:2302)."
 
-#: gui/server_browser/server_browser_tab.py:775
+#: gui/server_browser/server_browser_tab.py:780
 msgid "Invalid port number."
 msgstr "رقم منفذ غير صالح."
 
@@ -5714,7 +5755,7 @@ msgstr "{}x ليل"
 msgid "Time accel"
 msgstr "تسريع الوقت"
 
-#: gui/server_browser/components/favorites_manager.py:506
+#: gui/server_browser/components/favorites_manager.py:511
 #, python-brace-format
 msgid "Error refreshing favorites: {}"
 msgstr "خطأ في تحديث المفضلة: {}"
@@ -5733,16 +5774,16 @@ msgstr "اكتمل تحديد الموقع الجغرافي."
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "فشلت تصفية الخوادم؛ يتم عرض القائمة غير المصفاة."
 
-#: gui/server_browser/components/server_loader.py:690
+#: gui/server_browser/components/server_loader.py:731
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "خطأ في تحديث الخوادم: {}"
 
-#: gui/server_browser/components/server_loader.py:735
+#: gui/server_browser/components/server_loader.py:776
 msgid "Critical error loading servers."
 msgstr "خطأ حرج في تحميل الخوادم."
 
-#: gui/server_browser/components/server_loader.py:755
+#: gui/server_browser/components/server_loader.py:796
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -5750,26 +5791,26 @@ msgstr ""
 "اتصال الشبكة غير متاح. يتم عرض البيانات المخزنة مؤقتًا (للقراءة فقط). "
 "الاتصالات والتنزيلات لن تعمل."
 
-#: gui/server_browser/components/server_loader.py:764
+#: gui/server_browser/components/server_loader.py:805
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr "اتصال الشبكة غير متاح. يتم عرض البيانات المخزنة مؤقتًا (للقراءة فقط)."
 
-#: gui/server_browser/components/server_loader.py:772
-#: gui/server_browser/components/server_loader.py:782
+#: gui/server_browser/components/server_loader.py:813
+#: gui/server_browser/components/server_loader.py:823
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
 msgstr "اتصال الشبكة غير متاح ولا توجد ذاكرة تخزين مؤقت متاحة. تعذّر عرض الخوادم."
 
-#: gui/server_browser/components/server_loader.py:788
+#: gui/server_browser/components/server_loader.py:829
 msgid "No cache available"
 msgstr "لا توجد ذاكرة تخزين مؤقت متاحة"
 
-#: gui/server_browser/components/server_loader.py:794
+#: gui/server_browser/components/server_loader.py:835
 msgid "Server List Load Failed"
 msgstr "فشل تحميل قائمة الخوادم"
 
-#: gui/server_browser/components/server_loader.py:796
+#: gui/server_browser/components/server_loader.py:837
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5777,12 +5818,12 @@ msgstr ""
 "تعذّر تحميل قائمة الخوادم ولا توجد بيانات مخزنة مؤقتًا متاحة.\n"
 "يرجى التحقق من اتصالك وإعدادات مصدر الخوادم."
 
-#: gui/server_browser/components/server_loader.py:810
+#: gui/server_browser/components/server_loader.py:851
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "فشل تحميل الخوادم: {}"
 
-#: gui/server_browser/components/server_loader.py:818
+#: gui/server_browser/components/server_loader.py:859
 msgid "Failed to load servers and the fallback cache."
 msgstr "فشل تحميل الخوادم والذاكرة المؤقتة الاحتياطية."
 
@@ -6206,21 +6247,21 @@ msgstr "جارٍ الحساب..."
 msgid "Refresh Server Details"
 msgstr "تحديث تفاصيل الخادم"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:284
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:299
 #, python-brace-format
 msgid "Currently showing {} of {} servers"
 msgstr "يتم عرض {} من أصل {} خادم حاليًا"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:286
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:301
 #, python-brace-format
 msgid "Currently showing {} servers"
 msgstr "يتم عرض {} خادم حاليًا"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:147
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:143
 msgid "Show launch progress"
 msgstr "إظهار تقدم الإطلاق"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:150
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:146
 msgid ""
 "<div><b>Show launch progress</b><br><br>Check this box to display the "
 "detailed progress panel<br>during game launch (mod downloads, "
@@ -6231,7 +6272,7 @@ msgstr ""
 "التفصيلية<br>أثناء إطلاق اللعبة (تنزيل الإضافات، فحوصات المتطلبات، "
 "إلخ).<br><br><i>غير محدد افتراضيًا لإطلاق أسرع.</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:275
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:269
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
@@ -6239,86 +6280,34 @@ msgstr ""
 "<b>⚠️ تحذير إصدار:</b><br>بعض الإضافات بها تحذيرات إصدار.<br>قد يكون "
 "الخادم لا يزال يعمل بإصدار أقدم."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:354
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:320
 msgid "🚀 Connecting..."
 msgstr "🚀 جارٍ الاتصال..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:418
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:430
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:384
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:396
 msgid "🎮 Play DayZ"
 msgstr "🎮 لعب DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:421
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:387
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 لعب DayZ</b><br><br><i>حدد خادمًا من القائمة أولًا</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:432
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:398
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
-"Downloads/updates missing server mods<br>• Prepares the launch "
-"command<br><br><i>Nothing is launched until you click <b>Connect</b></i>"
-msgstr ""
-"<div style=\"text-align: left;\"><b>🎮 لعب DayZ</b><br><br><b>ماذا "
-"يفعل:</b><br>• يتحقق من متطلبات Steam وDayZ المسبقة<br>• ينزّل/يحدّث "
-"إضافات الخادم المفقودة<br>• يجهّز أمر الإطلاق<br><br><i>لا يُطلق شيء حتى "
-"تنقر <b>اتصال</b></i>"
+"Installs/updates required server mods (if any)<br>• Launches DayZ and "
+"connects to the server"
+msgstr "<div style=\"text-align: left;\"><b>🎮 العب DayZ</b><br><br><b>ما يفعله:</b><br>• يتحقق من متطلبات Steam وDayZ<br>• يثبّت/يحدّث مودات الخادم المطلوبة (إن وُجدت)<br>• يشغّل DayZ ويتصل بالخادم"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:449
-msgid "📥 Install & Update Mods"
-msgstr "📥 تثبيت وتحديث الإضافات"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:452
-msgid ""
-"<div style=\"text-align: left;\"><b>📥 Install & Update "
-"Mods</b><br><br><b>What it does:</b><br>• Downloads all missing server "
-"mods<br>• Updates outdated server mods<br>• Validates mod "
-"integrity<br><br><i>Click to install and update mods before playing</i>"
-msgstr ""
-"<div style=\"text-align: left;\"><b>📥 تثبيت وتحديث "
-"الإضافات</b><br><br><b>ماذا يفعل:</b><br>• ينزّل جميع إضافات الخادم "
-"المفقودة<br>• يحدّث إضافات الخادم القديمة<br>• يتحقق من سلامة "
-"الإضافات<br><br><i>انقر لتثبيت وتحديث الإضافات قبل اللعب</i>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:465
-msgid "📥 Install Required Mods"
-msgstr "📥 تثبيت الإضافات المطلوبة"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:468
-msgid ""
-"<div style=\"text-align: left;\"><b>📥 Install Required "
-"Mods</b><br><br><b>What it does:</b><br>• Downloads all missing server "
-"mods<br>• Validates mod integrity<br><br><i>Click to install mods before "
-"playing</i>"
-msgstr ""
-"<div style=\"text-align: left;\"><b>📥 تثبيت الإضافات "
-"المطلوبة</b><br><br><b>ماذا يفعل:</b><br>• ينزّل جميع إضافات الخادم "
-"المفقودة<br>• يتحقق من سلامة الإضافات<br><br><i>انقر لتثبيت الإضافات قبل "
-"اللعب</i>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:481
-msgid "🔄 Update Required Mods"
-msgstr "🔄 تحديث الإضافات المطلوبة"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:484
-msgid ""
-"<div style=\"text-align: left;\"><b>🔄 Update Required "
-"Mods</b><br><br><b>What it does:</b><br>• Updates outdated server "
-"mods<br>• Validates mod integrity<br><br><i>Click to update mods before "
-"playing</i>"
-msgstr ""
-"<div style=\"text-align: left;\"><b>🔄 تحديث الإضافات "
-"المطلوبة</b><br><br><b>ماذا يفعل:</b><br>• يحدّث إضافات الخادم "
-"القديمة<br>• يتحقق من سلامة الإضافات<br><br><i>انقر لتحديث الإضافات قبل "
-"اللعب</i>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:497
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:412
 msgid "⏳ Preparing launch..."
 msgstr "⏳ جارٍ تحضير الإطلاق..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:500
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:415
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
@@ -6326,41 +6315,15 @@ msgstr ""
 "<div><b>⏳ جارٍ تحضير الإطلاق...</b><br><br>جارٍ التحقق من المتطلبات "
 "المسبقة وتنزيل الإضافات.<br>يرجى الانتظار.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:510
-msgid "🚀 Connect to Server"
-msgstr "🚀 الاتصال بالخادم"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:513
-msgid ""
-"<div><b>🚀 Connect to Server</b><br><br>Launch DayZ and connect to the "
-"selected server.</div>"
-msgstr ""
-"<div><b>🚀 الاتصال بالخادم</b><br><br>إطلاق DayZ والاتصال بالخادم "
-"المحدد.</div>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:522
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:425
 msgid "🛑 Stop DayZ"
 msgstr "🛑 إيقاف DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:525
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:428
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 إيقاف DayZ</b><br><br>إنهاء عملية DayZ الجارية.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:545
-msgid "⏳ Waiting DayZ"
-msgstr "⏳ انتظار DayZ"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:548
-msgid ""
-"<div><b>⏳ Waiting DayZ</b><br><br>Waiting for the DayZ process to "
-"start...<br>The button will switch to <b>Stop DayZ</b> once "
-"detected.<br><br><i>Click to cancel waiting.</i></div>"
-msgstr ""
-"<div><b>⏳ انتظار DayZ</b><br><br>انتظار بدء عملية DayZ...<br>سيتحول الزر "
-"إلى <b>إيقاف DayZ</b> عند اكتشافه.<br><br><i>انقر لإلغاء "
-"الانتظار.</i></div>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:581
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:458
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
@@ -6369,18 +6332,6 @@ msgstr ""
 "<div style=\"text-align: left;\"><b>⚠ خدمات Steam يتعذّر الوصول "
 "إليها</b><br><br>لا يوجد اتصال بالإنترنت أو خدمات Steam غير متاحة.<br>تم "
 "تعطيل تشغيل اللعبة وتنزيلات التعديلات.</div>"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:657
-msgid "⚠ DayZ not detected"
-msgstr "⚠ لم يتم اكتشاف DayZ"
-
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:660
-msgid ""
-"<div><b>⚠ DayZ not detected</b><br><br>The game process was not detected "
-"after launching.<br>Check the Launch Progress Panel for details.</div>"
-msgstr ""
-"<div><b>⚠ لم يتم اكتشاف DayZ</b><br><br>لم يتم اكتشاف عملية اللعبة بعد "
-"الإطلاق.<br>تحقق من لوحة تقدم الإطلاق للتفاصيل.</div>"
 
 #: gui/server_browser/server_browser_panels/table_panel.py:71
 msgid "Show the left panel with search and filters."
@@ -7110,4 +7061,122 @@ msgstr ""
 #~ msgstr[3] ""
 #~ msgstr[4] ""
 #~ msgstr[5] ""
+
+#~ msgid "Auto-connect when launch preparation completes"
+#~ msgstr "الاتصال التلقائي عند اكتمال تحضير الإطلاق"
+
+#~ msgid ""
+#~ "<b>Auto-Connect When Ready</b><br><br>Automatically"
+#~ " launches the game and connects to"
+#~ " the selected server as soon as "
+#~ "the launch preparation "
+#~ "completes.<br><br><b>Note:</b><br>• When enabled, "
+#~ "clicking '🎮 Play DayZ' handles "
+#~ "everything in one step.<br>• When "
+#~ "disabled, you review the launch plan "
+#~ "and click '🚀 Connect to Server' "
+#~ "yourself.<br><br><i>Default: Disabled</i>"
+#~ msgstr ""
+#~ "<b>الاتصال التلقائي عند الجاهزية</b><br><br>يطلق "
+#~ "اللعبة ويتصل بالخادم المحدد تلقائيًا فور"
+#~ " اكتمال تحضير الإطلاق.<br><br><b>ملاحظة:</b><br>• "
+#~ "عند التفعيل، يتولى '🎮 لعب DayZ' كل"
+#~ " شيء في خطوة واحدة.<br>• عند التعطيل،"
+#~ " تراجع خطة الإطلاق وتنقر '🚀 الاتصال"
+#~ " بالخادم' بنفسك.<br><br><i>الافتراضي: معطَّل</i>"
+
+#~ msgid "📥 Install & Update Mods"
+#~ msgstr "📥 تثبيت وتحديث الإضافات"
+
+#~ msgid ""
+#~ "<div style=\"text-align: left;\"><b>📥 Install"
+#~ " & Update Mods</b><br><br><b>What it "
+#~ "does:</b><br>• Downloads all missing server"
+#~ " mods<br>• Updates outdated server "
+#~ "mods<br>• Validates mod integrity<br><br><i>Click"
+#~ " to install and update mods before"
+#~ " playing</i>"
+#~ msgstr ""
+#~ "<div style=\"text-align: left;\"><b>📥 تثبيت"
+#~ " وتحديث الإضافات</b><br><br><b>ماذا يفعل:</b><br>• "
+#~ "ينزّل جميع إضافات الخادم المفقودة<br>• "
+#~ "يحدّث إضافات الخادم القديمة<br>• يتحقق "
+#~ "من سلامة الإضافات<br><br><i>انقر لتثبيت وتحديث"
+#~ " الإضافات قبل اللعب</i>"
+
+#~ msgid "📥 Install Required Mods"
+#~ msgstr "📥 تثبيت الإضافات المطلوبة"
+
+#~ msgid ""
+#~ "<div style=\"text-align: left;\"><b>📥 Install"
+#~ " Required Mods</b><br><br><b>What it "
+#~ "does:</b><br>• Downloads all missing server"
+#~ " mods<br>• Validates mod "
+#~ "integrity<br><br><i>Click to install mods "
+#~ "before playing</i>"
+#~ msgstr ""
+#~ "<div style=\"text-align: left;\"><b>📥 تثبيت"
+#~ " الإضافات المطلوبة</b><br><br><b>ماذا يفعل:</b><br>•"
+#~ " ينزّل جميع إضافات الخادم المفقودة<br>• "
+#~ "يتحقق من سلامة الإضافات<br><br><i>انقر لتثبيت"
+#~ " الإضافات قبل اللعب</i>"
+
+#~ msgid "🔄 Update Required Mods"
+#~ msgstr "🔄 تحديث الإضافات المطلوبة"
+
+#~ msgid ""
+#~ "<div style=\"text-align: left;\"><b>🔄 Update"
+#~ " Required Mods</b><br><br><b>What it "
+#~ "does:</b><br>• Updates outdated server "
+#~ "mods<br>• Validates mod integrity<br><br><i>Click"
+#~ " to update mods before playing</i>"
+#~ msgstr ""
+#~ "<div style=\"text-align: left;\"><b>🔄 تحديث"
+#~ " الإضافات المطلوبة</b><br><br><b>ماذا يفعل:</b><br>•"
+#~ " يحدّث إضافات الخادم القديمة<br>• يتحقق "
+#~ "من سلامة الإضافات<br><br><i>انقر لتحديث "
+#~ "الإضافات قبل اللعب</i>"
+
+#~ msgid "🚀 Connect to Server"
+#~ msgstr "🚀 الاتصال بالخادم"
+
+#~ msgid ""
+#~ "<div><b>🚀 Connect to Server</b><br><br>Launch "
+#~ "DayZ and connect to the selected "
+#~ "server.</div>"
+#~ msgstr ""
+#~ "<div><b>🚀 الاتصال بالخادم</b><br><br>إطلاق DayZ "
+#~ "والاتصال بالخادم المحدد.</div>"
+
+#~ msgid "⏳ Waiting DayZ"
+#~ msgstr "⏳ انتظار DayZ"
+
+#~ msgid ""
+#~ "<div><b>⏳ Waiting DayZ</b><br><br>Waiting for "
+#~ "the DayZ process to start...<br>The "
+#~ "button will switch to <b>Stop DayZ</b>"
+#~ " once detected.<br><br><i>Click to cancel "
+#~ "waiting.</i></div>"
+#~ msgstr ""
+#~ "<div><b>⏳ انتظار DayZ</b><br><br>انتظار بدء "
+#~ "عملية DayZ...<br>سيتحول الزر إلى <b>إيقاف "
+#~ "DayZ</b> عند اكتشافه.<br><br><i>انقر لإلغاء "
+#~ "الانتظار.</i></div>"
+
+#~ msgid "⚠ DayZ not detected"
+#~ msgstr "⚠ لم يتم اكتشاف DayZ"
+
+#~ msgid ""
+#~ "<div><b>⚠ DayZ not detected</b><br><br>The "
+#~ "game process was not detected after "
+#~ "launching.<br>Check the Launch Progress Panel"
+#~ " for details.</div>"
+#~ msgstr ""
+#~ "<div><b>⚠ لم يتم اكتشاف DayZ</b><br><br>لم "
+#~ "يتم اكتشاف عملية اللعبة بعد "
+#~ "الإطلاق.<br>تحقق من لوحة تقدم الإطلاق "
+#~ "للتفاصيل.</div>"
+
+#~ msgid "DayZ did not start yet — retrying launch..."
+#~ msgstr "لم يبدأ DayZ بعد — تتم إعادة المحاولة..."
 
