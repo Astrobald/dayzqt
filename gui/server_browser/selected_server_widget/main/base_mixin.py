@@ -4,8 +4,8 @@ Declares the instance attributes that mixins rely on, so static
 type checkers (mypy/pyright) can resolve attribute access on ``self``.
 
 Data attributes are typed with their concrete types. Cross-mixin
-callable attributes use ``Callable`` with their actual signatures
-instead of ``Any`` for better type safety.
+methods are declared as stubs with their actual signatures so
+``self.<name>(...)`` type-checks across mixins.
 """
 
 from __future__ import annotations
@@ -132,58 +132,146 @@ class SelectedServerWidgetBase:
     # Computed property (delegates to _current_server_data)
     _current_selected_server_full_data: Any
 
-    # Cross-mixin callable attributes (resolved via MRO at runtime)
-    # Typed with Callable signatures instead of Any for type safety
-    _on_controller_server_selected: Callable[[dict[str, Any]], None]
-    _on_controller_server_save_requested: Callable[[dict[str, Any]], None]
-    _on_controller_launch_steam_requested: Callable[[], None]
-    _on_controller_external_link_requested: Callable[[str], None]
-    _setup_ui: Callable[[], None]
-    _create_server_group: Callable[[], Any]
-    _create_server_name_layout: Callable[[], Any]
-    _create_details_frame: Callable[[], Any]
-    _create_actions_frame: Callable[[], Any]
-    _apply_favorite_style: Callable[[dict[str, Any]], None]
+    # Cross-mixin methods (resolved via MRO at runtime): each is
+    # implemented by exactly one mixin; the stubs only declare the
+    # signatures so self.<name>(...) type-checks across mixins.
+    def _on_controller_server_selected(self, server: dict[str, Any]) -> None: ...
+
+    def _on_controller_server_save_requested(self, server: dict[str, Any]) -> None: ...
+
+    def _on_controller_launch_steam_requested(self) -> None: ...
+
+    def _on_controller_external_link_requested(self, url: str) -> None: ...
+
+    def _setup_ui(self) -> None: ...
+
+    def _create_server_group(self) -> Any: ...
+
+    def _create_server_name_layout(self) -> Any: ...
+
+    def _create_details_frame(self) -> Any: ...
+
+    def _create_actions_frame(self) -> Any: ...
+
+    def _apply_favorite_style(self, _server: dict[str, Any]) -> None: ...
+
     _final_mod_ids: Any
-    _reset_mod_query_buttons: Callable[[], None]
-    _next_mod_query_seq: Callable[[], int]
-    _is_mod_query_seq_current: Callable[[int], bool]
-    _make_stale_filtered_callback: Callable[
-        [Callable[[Any], None], int], Callable[[Any], None]
-    ]
-    update_selected_server: Callable[[dict[str, Any], int | None], None]
-    update_selected_server_cached_only: Callable[[dict[str, Any], int | None], None]
-    _display_cached_server_data: Callable[[dict[str, Any], int | None], None]
-    _update_favorite_button: Callable[[dict[str, Any]], None]
-    _should_refresh_server_cache: Callable[[str], bool]
-    _start_server_update_worker: Callable[[dict[str, Any], int | None], None]
-    update_theme: Callable[[], None]
-    _display_initial_server_data: Callable[[dict[str, Any], int | None], None]
-    _disable_buttons_during_update: Callable[[], None]
-    _enable_buttons_after_update: Callable[[], None]
-    _update_server_worker: Callable[[dict[str, Any], int | None], Any]
-    _on_server_update_finished: Callable[[dict[str, Any]], None]
-    _on_server_update_error: Callable[[tuple[type, BaseException, Any]], None]
-    _on_refresh_infos_clicked: Callable[[], None]
-    _on_find_mods_clicked: Callable[[], None]
-    _on_mods_query_finished: Callable[[dict[str, Any]], None]
-    _on_mods_query_error: Callable[[tuple[type, BaseException, Any]], None]
-    _on_mods_api_query_finished: Callable[[Any], None]
-    _on_mods_api_query_error: Callable[[tuple[type, BaseException, Any]], None]
-    on_favorites_changed: Callable[[], None]
-    _on_mod_query_progress: Callable[[str, str], None]
-    _show_offline_server_dialog: Callable[[str], None]
-    _on_battlemetrics_url_resolved: Callable[[str], None]
-    _on_battlemetrics_url_resolve_error: Callable[
-        [tuple[type, BaseException, Any]], None
-    ]
-    _open_url_external: Callable[[str], None]
-    _safe_set_enabled: Callable[[Any, bool], None]
-    _safe_set_tooltip: Callable[[Any, str], None]
-    request_launch_preparation: Callable[[], None]
-    request_final_connect: Callable[[], None]
-    cancel_launch_preparation: Callable[[], None]
-    _on_save_server_clicked: Callable[[], None]
-    _on_server_name_link_clicked: Callable[[str], None]
-    _on_launch_steam_clicked: Callable[[], None]
-    _connect_controller_signals: Callable[[], None]
+
+    def _reset_mod_query_buttons(self) -> None: ...
+
+    def _next_mod_query_seq(self) -> int:
+        return 0
+
+    def _is_mod_query_seq_current(self, seq: int) -> bool:
+        return False
+
+    def _make_stale_filtered_callback(
+        self, callback: Callable[[Any], None], seq: int
+    ) -> Callable[[Any], None]:
+        return lambda _result: None
+
+    def update_selected_server(
+        self, server: dict[str, Any], display_rank: int | None = None
+    ) -> None:
+        """Update the displayed server and refresh its data."""
+        ...
+
+    def update_selected_server_cached_only(
+        self, server: dict[str, Any], display_rank: int | None = None
+    ) -> None:
+        """Update the displayed server from cached data only."""
+        ...
+
+    def _display_cached_server_data(
+        self, server: dict[str, Any], display_rank: int | None
+    ) -> None: ...
+
+    def _update_favorite_button(self, server: dict[str, Any]) -> None: ...
+
+    def _should_refresh_server_cache(self, server_id: str) -> bool:
+        return False
+
+    def _start_server_update_worker(
+        self, server: dict[str, Any], display_rank: int | None
+    ) -> None: ...
+
+    def update_theme(self) -> None:
+        """Re-apply the current theme to the widget."""
+        ...
+
+    def _display_initial_server_data(
+        self, server: dict[str, Any], display_rank: int | None
+    ) -> None: ...
+
+    def _disable_buttons_during_update(self) -> None: ...
+
+    def _enable_buttons_after_update(self) -> None: ...
+
+    def _update_server_worker(
+        self, server: dict[str, Any], display_rank: int | None, **_: Any
+    ) -> dict[str, Any]:
+        return {}
+
+    def _on_server_update_finished(self, server: dict[str, Any]) -> None: ...
+
+    def _on_server_update_error(
+        self, error_tuple: tuple[type, BaseException, Any]
+    ) -> None: ...
+
+    def _on_refresh_infos_clicked(self) -> None: ...
+
+    def _on_find_mods_clicked(self) -> None: ...
+
+    def _on_mods_query_finished(self, server: dict[str, Any]) -> None: ...
+
+    def _on_mods_query_error(
+        self, error_tuple: tuple[type, BaseException, Any]
+    ) -> None: ...
+
+    def _on_mods_api_query_finished(self, result: object) -> None: ...
+
+    def _on_mods_api_query_error(
+        self, error_tuple: tuple[type, BaseException, Any]
+    ) -> None: ...
+
+    def on_favorites_changed(self) -> None:
+        """Refresh the favorite button state."""
+        ...
+
+    def _on_mod_query_progress(self, status: str, message: str) -> None: ...
+
+    def _show_offline_server_dialog(self, server_id: str) -> None: ...
+
+    def _on_battlemetrics_url_resolved(self, resolved_url: str) -> None: ...
+
+    def _on_battlemetrics_url_resolve_error(
+        self, error_tuple: tuple[type, BaseException, Any]
+    ) -> None: ...
+
+    def _open_url_external(self, url: str) -> None: ...
+
+    @staticmethod
+    def _safe_set_enabled(widget: QPushButton, enabled: bool) -> None: ...
+
+    @staticmethod
+    def _safe_set_tooltip(widget: QPushButton, tooltip: str) -> None: ...
+
+    def request_launch_preparation(self) -> None:
+        """Start launch preparation for the selected server."""
+        ...
+
+    def request_final_connect(self) -> None:
+        """Execute the final game launch after preparation."""
+        ...
+
+    def cancel_launch_preparation(self) -> None:
+        """Cancel the launch preparation in progress, if any."""
+        ...
+
+    def _on_save_server_clicked(self) -> None: ...
+
+    def _on_server_name_link_clicked(self, url: str) -> None: ...
+
+    def _on_launch_steam_clicked(self) -> None: ...
+
+    def _connect_controller_signals(self) -> None: ...
