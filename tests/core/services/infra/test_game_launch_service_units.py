@@ -108,6 +108,13 @@ def test_mod_list_filters_invalid_ids() -> None:
     assert result == ["12345678"]
 
 
+def test_mod_list_all_invalid_ids_raise() -> None:
+    """All-invalid declared IDs must fail instead of launching as vanilla."""
+    data = {"details": {"modIds": ["../evil", "not_a_number"]}}
+    with pytest.raises(ValueError, match="only invalid mod IDs"):
+        LaunchValidator.get_server_mod_list(data)
+
+
 # _scan_missing_mods (filesystem + path traversal security)
 
 
@@ -116,12 +123,12 @@ def test_scan_missing_mods_present(tmp_path: Path) -> None:
     mod = content / "123"
     mod.mkdir(parents=True)
     (mod / "meta.cpp").write_text("x", encoding="utf-8")
-    validator = LaunchValidator(None, None, None, None, None, None, app_id="221100")
+    validator = LaunchValidator(None, None, None, None, None, app_id="221100")
     assert validator._scan_missing_mods(["123"], tmp_path) == []
 
 
 def test_scan_missing_mods_absent(tmp_path: Path) -> None:
-    validator = LaunchValidator(None, None, None, None, None, None, app_id="221100")
+    validator = LaunchValidator(None, None, None, None, None, app_id="221100")
     assert validator._scan_missing_mods(["999"], tmp_path) == ["999"]
 
 
@@ -129,12 +136,12 @@ def test_scan_missing_mods_invalid_content(tmp_path: Path) -> None:
     content = tmp_path / "content" / "221100"
     mod = content / "123"
     mod.mkdir(parents=True)
-    validator = LaunchValidator(None, None, None, None, None, None, app_id="221100")
+    validator = LaunchValidator(None, None, None, None, None, app_id="221100")
     assert validator._scan_missing_mods(["123"], tmp_path) == ["123"]
 
 
 def test_scan_missing_mods_path_traversal_blocked(tmp_path: Path) -> None:
-    validator = LaunchValidator(None, None, None, None, None, None, app_id="221100")
+    validator = LaunchValidator(None, None, None, None, None, app_id="221100")
     # '../evil' resolves outside content_dir -> security block -> treated missing
     result = validator._scan_missing_mods(["../evil"], tmp_path)
     assert result == ["../evil"]
@@ -149,14 +156,14 @@ async def test_find_missing_and_outdated_present(tmp_path: Path) -> None:
     mod = content / "123"
     mod.mkdir(parents=True)
     (mod / "meta.cpp").write_text("x", encoding="utf-8")
-    validator = LaunchValidator(None, None, None, None, None, None, app_id="221100")
+    validator = LaunchValidator(None, None, None, None, None, app_id="221100")
     out = await validator.find_missing_and_outdated_mods(["123"], tmp_path)
     assert out == {"missing_mods": [], "outdated_mods": []}
 
 
 @pytest.mark.asyncio
 async def test_find_missing_and_outdated_absent(tmp_path: Path) -> None:
-    validator = LaunchValidator(None, None, None, None, None, None, app_id="221100")
+    validator = LaunchValidator(None, None, None, None, None, app_id="221100")
     out = await validator.find_missing_and_outdated_mods(["123"], tmp_path)
     assert out["missing_mods"] == ["123"]
     assert out["outdated_mods"] == []
@@ -166,7 +173,7 @@ async def test_find_missing_and_outdated_absent(tmp_path: Path) -> None:
 
 
 def test_ensure_address_provided() -> None:
-    validator = LaunchValidator(None, None, None, None, None, None, app_id="221100")
+    validator = LaunchValidator(None, None, None, None, None, app_id="221100")
     data: dict[str, Any] = {"ip": "1.2.3.4", "port": 2302}
     validator.ensure_server_address(data)
     assert data["server_ip"] == "1.2.3.4"
@@ -176,9 +183,7 @@ def test_ensure_address_provided() -> None:
 def test_ensure_address_via_server_source() -> None:
     server_source = MagicMock()
     server_source.get_server_by_id.return_value = {"ip": "9.9.9.9", "port": 1234}
-    validator = LaunchValidator(
-        server_source, None, None, None, None, None, app_id="221100"
-    )
+    validator = LaunchValidator(server_source, None, None, None, None, app_id="221100")
     data: dict[str, Any] = {"id": "server-1"}
     validator.ensure_server_address(data)
     assert data["server_ip"] == "9.9.9.9"
@@ -186,7 +191,7 @@ def test_ensure_address_via_server_source() -> None:
 
 
 def test_ensure_address_no_id_raises() -> None:
-    validator = LaunchValidator(None, None, None, None, None, None, app_id="221100")
+    validator = LaunchValidator(None, None, None, None, None, app_id="221100")
     with pytest.raises(KeyError):
         validator.ensure_server_address({})
 
@@ -194,9 +199,7 @@ def test_ensure_address_no_id_raises() -> None:
 def test_ensure_address_source_returns_none_raises() -> None:
     server_source = MagicMock()
     server_source.get_server_by_id.return_value = None
-    validator = LaunchValidator(
-        server_source, None, None, None, None, None, app_id="221100"
-    )
+    validator = LaunchValidator(server_source, None, None, None, None, app_id="221100")
     with pytest.raises(RuntimeError):
         validator.ensure_server_address({"id": "x"})
 
@@ -204,9 +207,7 @@ def test_ensure_address_source_returns_none_raises() -> None:
 def test_ensure_address_source_missing_ip_raises() -> None:
     server_source = MagicMock()
     server_source.get_server_by_id.return_value = {"name": "srv"}
-    validator = LaunchValidator(
-        server_source, None, None, None, None, None, app_id="221100"
-    )
+    validator = LaunchValidator(server_source, None, None, None, None, app_id="221100")
     with pytest.raises(RuntimeError):
         validator.ensure_server_address({"id": "x"})
 
@@ -295,6 +296,26 @@ async def test_prepare_callbacks_not_clobbered_by_queued_prepare() -> None:
 
 
 @pytest.mark.asyncio
+async def test_uncontended_cancel_during_acquire_probe_releases_lock() -> None:
+    """Cancelling during the yield must not leak a fast-path-acquired lock."""
+    import asyncio
+    import contextlib
+
+    svc = _service()
+    svc._prepare_launch_steps = AsyncMock(  # type: ignore[method-assign]
+        return_value=GameLaunchResult(True, "ok", launch_params={})
+    )
+
+    task = asyncio.create_task(svc.prepare_launch({"ip": "1.2.3.4", "port": 2302}))
+    await asyncio.sleep(0)
+    task.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await task
+
+    assert not svc._launch_lock.locked()
+
+
+@pytest.mark.asyncio
 async def test_prepare_uncontended_emits_no_waiting_message() -> None:
     """Without contention the zero-timeout probe acquires silently."""
     svc = _service()
@@ -375,49 +396,16 @@ async def test_prepare_launch_no_steam_libs(tmp_path: Path) -> None:
     assert result.success is False
 
 
-# _get_server_mod_details_with_retry
-
-
-@pytest.mark.asyncio
-async def test_get_server_mod_details_with_provider() -> None:
-    provider = AsyncMock()
-    provider.get_workshop_mod_details.return_value = {"1": {"title": "x"}}
-    validator = LaunchValidator(None, None, None, None, provider, None, app_id="221100")
-    assert await validator.get_server_mod_details_with_retry(["1"]) == {
-        "1": {"title": "x"}
-    }
-
-
-@pytest.mark.asyncio
-async def test_get_server_mod_details_via_mod_manager() -> None:
-    provider = AsyncMock()
-    provider.get_workshop_mod_details.return_value = {"2": {"title": "y"}}
-    manager = MagicMock()
-    manager.get_mod_metadata_provider.return_value = provider
-    validator = LaunchValidator(None, None, manager, None, None, None, app_id="221100")
-    assert await validator.get_server_mod_details_with_retry(["2"]) == {
-        "2": {"title": "y"}
-    }
-
-
-@pytest.mark.asyncio
-async def test_get_server_mod_details_no_provider() -> None:
-    validator = LaunchValidator(
-        None, None, MagicMock(spec=object), None, None, None, app_id="221100"
-    )
-    assert await validator.get_server_mod_details_with_retry(["1"]) == {}
-
-
-@pytest.mark.asyncio
-async def test_get_server_mod_details_retry_then_fail() -> None:
-    provider = AsyncMock()
-    provider.get_workshop_mod_details.side_effect = OSError("boom")
-    validator = LaunchValidator(None, None, None, None, provider, None, app_id="221100")
-    with patch("asyncio.sleep", new=AsyncMock()):
-        assert await validator.get_server_mod_details_with_retry(["1"]) == {}
-
-
 # _download_mods
+
+
+@pytest.mark.asyncio
+async def test_download_mods_empty_list_succeeds() -> None:
+    from core.services.infra.launch.launch_downloader import LaunchDownloader
+
+    downloader = LaunchDownloader(None, None)
+    result = await downloader.download_mods([])
+    assert result.success is True
 
 
 @pytest.mark.asyncio
@@ -468,6 +456,32 @@ async def test_download_mods_success(tmp_path: Path) -> None:
     )
     assert result.success is True
     assert result.downloaded_mods == ["1", "2"]
+
+
+@pytest.mark.asyncio
+async def test_download_mods_size_counts_completion_once(tmp_path: Path) -> None:
+    """Duplicate COMPLETED events for one mod must not double-count its size."""
+    from unittest.mock import AsyncMock
+
+    from core.services.infra.launch.launch_downloader import LaunchDownloader
+
+    steam = AsyncMock()
+    steam.get_steam_library_paths.return_value = [tmp_path]
+    steam.find_workshop_base_path.return_value = tmp_path
+    downloader = AsyncMock()
+
+    async def _fake(**kwargs: Any) -> Any:
+        cb = kwargs.get("mod_progress_callback")
+        if cb:
+            cb(ModProgress("1", ModDownloadPhase.COMPLETED, 100, 5, 5))
+            cb(ModProgress("1", ModDownloadPhase.COMPLETED, 100, 5, 5))
+        return ["1"]
+
+    downloader.download_mods.side_effect = _fake
+    dl = LaunchDownloader(steam, downloader)
+    result = await dl.download_mods(["1"])
+    assert result.success is True
+    assert result.downloaded_size == 5
 
 
 @pytest.mark.asyncio
@@ -586,8 +600,28 @@ def test_build_launch_command_missing_paths() -> None:
         "dayz_game_path": "/dayz",
         "final_mod_ids": ["123"],
     }
-    params = builder.build_launch_command(server_data, ["123"])
-    assert params["mod_string"] == ""
+    with pytest.raises(RuntimeError, match="Missing paths"):
+        builder.build_launch_command(server_data, ["123"])
+
+
+def test_build_launch_command_missing_mod_sources_fails() -> None:
+    """A vanished mod source must fail the build, not launch a partial set."""
+    from core.services.infra.launch.launch_builder import LaunchBuilder
+
+    mfs = MagicMock()
+    mfs.create_mod_symlinks.return_value = {"success": True, "missing": ["999"]}
+    builder = LaunchBuilder(mfs, FakePrefs({}))
+    server_data: dict[str, Any] = {
+        "server_ip": "1.2.3.4",
+        "server_port": 2302,
+        "workshop_base_path": "/ws",
+        "dayz_game_path": "/dayz",
+        "final_mod_ids": ["999"],
+        "mods_file_path": "/stale/dayzqt_mods_old.txt",
+    }
+    with pytest.raises(RuntimeError, match="source folders missing"):
+        builder.build_launch_command(server_data, ["999"])
+    assert "mods_file_path" not in server_data
 
 
 # build_mod_parameter / create_mods_file
@@ -2275,6 +2309,63 @@ def test_reset_cancel_state_clears_cancellation() -> None:
     assert svc._executor._launch_cancelled.is_set()
     svc._executor.reset_cancel_state()
     assert not svc._executor._launch_cancelled.is_set()
+
+
+def test_reset_cancel_state_skips_when_generation_changed() -> None:
+    """A Stop arriving after the generation snapshot is not cleared."""
+    svc = _service()
+    generation = svc._executor.cancel_generation()
+    svc._executor.cancel_launch()
+    svc._executor.reset_cancel_state(generation)
+    assert svc._executor._launch_cancelled.is_set()
+    svc._executor.reset_cancel_state(svc._executor.cancel_generation())
+    assert not svc._executor._launch_cancelled.is_set()
+
+
+@pytest.mark.asyncio
+async def test_queued_stop_survives_full_launch_entry_reset() -> None:
+    """Stop pressed while launch_game queues on the lock must survive entry."""
+    import asyncio
+
+    svc = _service()
+    svc._prepare_launch_steps = AsyncMock(  # type: ignore[method-assign]
+        return_value=GameLaunchResult(
+            True, "ok", launch_params={"ip": "1.2.3.4", "port": 2302}
+        )
+    )
+    svc._executor._execute_launch = AsyncMock(  # type: ignore[method-assign]
+        return_value=GameLaunchResult(True, "ok")
+    )
+
+    await svc._launch_lock.acquire()
+    task = asyncio.create_task(svc.launch_game({"ip": "1.2.3.4", "port": 2302}))
+    await asyncio.sleep(0.05)
+    svc.cancel_launch()
+    svc._launch_lock.release()
+
+    result = await asyncio.wait_for(task, timeout=5)
+    assert result.success is True  # executor mocked; flag preservation is the pin
+    assert svc._executor._launch_cancelled.is_set()
+
+
+@pytest.mark.asyncio
+async def test_prepare_steps_honor_cancelled_token_before_prerequisites() -> None:
+    """A cancelled token aborts preparation before prerequisite validation."""
+    from types import SimpleNamespace
+
+    svc = _service()
+    svc._validator.validate_prerequisites = AsyncMock()  # type: ignore[method-assign]
+    result = await svc._prepare_launch_steps(
+        {"ip": "1.2.3.4", "port": 2302},
+        False,
+        None,
+        None,
+        None,
+        SimpleNamespace(is_cancelled=True),
+    )
+    assert result.success is False
+    assert result.message == "Launch stopped by user."
+    svc._validator.validate_prerequisites.assert_not_called()
 
 
 @pytest.mark.asyncio

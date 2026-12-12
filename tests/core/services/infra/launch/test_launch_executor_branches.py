@@ -14,7 +14,9 @@ from core.services.infra.launch.launch_executor import LaunchExecutor
 
 def _executor() -> LaunchExecutor:
     """Executor instance without heavy service wiring."""
-    return LaunchExecutor.__new__(LaunchExecutor)
+    executor = LaunchExecutor.__new__(LaunchExecutor)
+    executor._launch_cancelled = threading.Event()
+    return executor
 
 
 class TestStatusProgressCallbacks:

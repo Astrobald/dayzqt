@@ -20,6 +20,7 @@ import re
 import shlex
 import subprocess
 import urllib.parse
+from collections.abc import Callable
 from typing import Any
 
 from core.config.default_config import DefaultConfig
@@ -36,6 +37,12 @@ from core.interfaces.infrastructure_interfaces import (
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.utils.display_detection import is_wayland_session
 from core.utils.game_app_id import get_game_app_id
+
+
+def _raise_if_cancelled(is_cancelled: Callable[[], bool] | None) -> None:
+    """Abort the launch when the caller cancelled it while Steam started."""
+    if is_cancelled is not None and is_cancelled():
+        raise RuntimeError("Launch cancelled by user")
 
 
 class DayZQt(IDayZQt):
@@ -221,6 +228,7 @@ class DayZQt(IDayZQt):
         performance_options: dict[str, Any] | None = None,
         extra_params: str = "",
         password: str = "",
+        is_cancelled: Callable[[], bool] | None = None,
     ) -> None:
         """Launch DayZ. Tries to use direct subprocess call to Steam first to avoid.
 
@@ -263,9 +271,11 @@ class DayZQt(IDayZQt):
             "use_direct_launch", DefaultConfig.USE_DIRECT_LAUNCH
         )
 
+        _raise_if_cancelled(is_cancelled)
+
         if use_direct_launch:
             # Try launching via subprocess (direct Steam executable)
-            if await self._launch_via_subprocess(game_app_id, params):
+            if await self._launch_via_subprocess(game_app_id, params, is_cancelled):
                 return
         else:
             logging.info("Direct launch disabled by user preference.")
@@ -283,6 +293,8 @@ class DayZQt(IDayZQt):
                 "when launching via steam:// URL."
             )
         launch_url = DayZQt._build_steam_url_from_params(game_app_id, params)
+
+        _raise_if_cancelled(is_cancelled)
 
         try:
             # Never log the server password: rebuild the launch parameters
@@ -306,7 +318,12 @@ class DayZQt(IDayZQt):
         except (OSError, RuntimeError, ValueError) as e:
             raise RuntimeError(f"Failed to launch DayZ via Steam URL: {e}") from e
 
-    async def _launch_via_subprocess(self, app_id: str, params: list[str]) -> bool:
+    async def _launch_via_subprocess(
+        self,
+        app_id: str,
+        params: list[str],
+        is_cancelled: Callable[[], bool] | None = None,
+    ) -> bool:
         """Attempt to launch the game by calling the Steam executable directly.
 
         This avoids the security confirmation dialog on some systems.
@@ -314,6 +331,8 @@ class DayZQt(IDayZQt):
         Args:
             app_id: Steam application ID
             params: Launch parameters
+            is_cancelled: Optional predicate; when it returns True before
+                the command is issued, the launch aborts.
 
         Returns:
             True if launch command was issued successfully, False otherwise.
@@ -360,6 +379,10 @@ class DayZQt(IDayZQt):
             ]
         else:
             cmd = [str(steam_exe), "-applaunch", app_id, *params]
+
+        # Last checkpoint before issuing the command: a Stop pressed
+        # during the Steam-startup awaits above must not start the game.
+        _raise_if_cancelled(is_cancelled)
 
         try:
             logging.info(

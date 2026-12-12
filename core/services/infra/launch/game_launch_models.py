@@ -30,17 +30,3 @@ class GameLaunchResult:
     def __bool__(self) -> bool:
         """Return True when the launch attempt was successful."""
         return self.success
-
-
-@dataclass
-class ModValidationStatus:
-    """Result of mod validation.
-
-    Attributes:
-        all_present: Whether all mods are present and valid.
-        missing_mods: List of missing mod IDs.
-
-    """
-
-    all_present: bool
-    missing_mods: list[str] = field(default_factory=list)

@@ -92,59 +92,6 @@ class TestLauncherController:
         assert result is None
         self.mock_server_source.get_server_by_id.assert_called_once_with("invalid")
 
-    def test_validate_server_selection_true(self) -> None:
-        """Test server selection validation when server is selected."""
-        # Setup
-        self.mock_preferences_controller.get.return_value = "server123"
-
-        # Execute
-        result = self.controller.validate_server_selection()
-
-        # Verify
-        assert result is True
-        self.mock_preferences_controller.get.assert_called_once_with("server_id")
-
-    def test_validate_server_selection_false(self) -> None:
-        """Test server selection validation when no server is selected."""
-        # Setup
-        self.mock_preferences_controller.get.return_value = None
-
-        # Execute
-        result = self.controller.validate_server_selection()
-
-        # Verify
-        assert result is False
-        self.mock_preferences_controller.get.assert_called_once_with("server_id")
-
-    def test_get_game_launcher(self) -> None:
-        """Test getting the game launcher."""
-        # Execute
-        result = self.controller.get_game_launcher()
-
-        # Verify
-        assert result == self.mock_game_launcher
-
-    def test_update_selected_server(self) -> None:
-        """Test updating selected server."""
-        # Setup
-        server_data = {
-            "id": "server123",
-            "name": "Test Server",
-            "ip": "127.0.0.1",
-            "port": 2302,
-        }
-
-        # Execute
-        self.controller.update_selected_server(server_data)
-
-        # Verify
-        self.mock_preferences_controller.set.assert_any_call("server_id", "server123")
-        self.mock_preferences_controller.set.assert_any_call(
-            "server_name", "Test Server"
-        )
-        self.mock_preferences_controller.set.assert_any_call("server_ip", "127.0.0.1")
-        self.mock_preferences_controller.set.assert_any_call("server_port", 2302)
-
     @pytest.mark.asyncio
     async def test_launch_game_success(self) -> None:
         """Test successful game launch."""
@@ -410,7 +357,7 @@ class TestLauncherController:
 
         # Verify
         assert result is True
-        assert mock_run.call_count == 2
+        assert mock_run.call_count == 3
 
     @patch(
         "core.controllers.launcher_controller.LauncherController.check_process_linux",
@@ -427,7 +374,7 @@ class TestLauncherController:
 
         # Verify
         assert result is True
-        assert mock_run.call_count == 2
+        assert mock_run.call_count == 3
 
     @patch(
         "core.controllers.launcher_controller.LauncherController.check_process_linux",
@@ -650,11 +597,12 @@ class TestLauncherControllerGaps:
             LauncherController._terminate_linux()
 
         patterns = [call.args[0][-1] for call in mock_run.call_args_list]
-        assert len(patterns) == 4
+        assert len(patterns) == 6
         for pattern in patterns:
             assert pattern.startswith("(^|[^A-Za-z0-9_.-])")
             assert pattern.endswith("([^A-Za-z0-9_.-]|$)")
             assert "\\.exe" in pattern
+        assert any("DayZLauncher" in pattern for pattern in patterns)
 
     @patch("subprocess.check_call")
     def test_check_process_linux_uses_bounded_patterns(self, mock_call: Mock) -> None:
@@ -663,10 +611,11 @@ class TestLauncherControllerGaps:
         LauncherController.check_process_linux()
 
         patterns = [call.args[0][-1] for call in mock_call.call_args_list]
-        assert len(patterns) == 2
+        assert len(patterns) == 3
         for pattern in patterns:
             assert pattern.startswith("(^|[^A-Za-z0-9_.-])")
             assert pattern.endswith("([^A-Za-z0-9_.-]|$)")
+        assert any("DayZLauncher" in pattern for pattern in patterns)
 
     @patch(
         "core.controllers.launcher_controller.LauncherController."

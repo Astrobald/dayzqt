@@ -9,13 +9,12 @@ This module handles:
 import asyncio
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from core.config.app_config import AppConfig
 from core.i18n import _
 from core.services.infra.launch.launch_components import is_mod_content_valid
 from core.utils.messages import ErrorMessages
-from core.utils.retry import retry_with_backoff
 from core.utils.safe_logging import get_safe_logger
 from core.utils.server_details import details_of
 
@@ -30,7 +29,6 @@ class LaunchValidator:
         server_source: Any,
         steam_service: Any,
         mod_manager: Any,
-        mod_downloader: Any,
         mod_metadata_provider: Any,
         workshop_mod_downloader: Any,
         app_id: str,
@@ -41,7 +39,6 @@ class LaunchValidator:
             server_source: Service for fetching server data.
             steam_service: Service for Steam operations.
             mod_manager: Service for managing local mods.
-            mod_downloader: Service for downloading mods (unused, reserved).
             mod_metadata_provider: Provider for mod metadata.
             workshop_mod_downloader: Downloader for workshop mods.
             app_id: Steam App ID whose workshop content is inspected.
@@ -50,7 +47,6 @@ class LaunchValidator:
         self.server_source = server_source
         self.steam_service = steam_service
         self.mod_manager = mod_manager
-        self.mod_downloader = mod_downloader
         self.mod_metadata_provider = mod_metadata_provider
         self.workshop_mod_downloader = workshop_mod_downloader
         self._app_id = app_id
@@ -196,6 +192,11 @@ class LaunchValidator:
                     error_msg,
                 )
 
+        if mod_ids and not valid_mod_ids:
+            # Every declared ID was filtered out: launching as vanilla
+            # would silently drop the server's required mods.
+            raise ValueError(f"Server returned only invalid mod IDs: {mod_ids[:5]}")
+
         return valid_mod_ids
 
     async def find_missing_and_outdated_mods(
@@ -203,6 +204,7 @@ class LaunchValidator:
         mod_ids: list[str],
         workshop_base_path: Path,
         force_validation: bool = False,
+        status_callback: Callable[[str], None] | None = None,
     ) -> dict[str, list[str]]:
         """Find mods that are missing or need updates by comparing versions.
 
@@ -218,7 +220,7 @@ class LaunchValidator:
         outdated_mods: list[str] = []
         if installed_mods:
             outdated_mods = await self._check_outdated_mods(
-                installed_mods, force_validation
+                installed_mods, force_validation, status_callback
             )
 
         logger.info(
@@ -238,7 +240,7 @@ class LaunchValidator:
         base = (workshop_base_path / "content" / self._app_id).resolve()
         for mod_id in mod_ids:
             mod_path = (base / mod_id).resolve()
-            if not str(mod_path).startswith(str(base)):
+            if not mod_path.is_relative_to(base):
                 logger.error(
                     "Security Alert: Blocked path traversal attempt for mod %s",
                     mod_id,
@@ -282,9 +284,17 @@ class LaunchValidator:
         return timestamps
 
     async def _check_outdated_mods(
-        self, mod_ids: list[str], force_refresh: bool = False
+        self,
+        mod_ids: list[str],
+        force_refresh: bool = False,
+        status_callback: Callable[[str], None] | None = None,
     ) -> list[str]:
-        """Compare local mod timestamps against remote workshop timestamps."""
+        """Compare local mod timestamps against remote workshop timestamps.
+
+        When freshness cannot be verified (no provider, fetch failure)
+        the installed mods are treated as current and a non-blocking
+        status warning is emitted instead of failing quietly.
+        """
         if not mod_ids:
             return []
 
@@ -295,7 +305,11 @@ class LaunchValidator:
             mod_metadata_provider = self.mod_manager.get_mod_metadata_provider()
 
         if not mod_metadata_provider:
-            logger.debug("No mod metadata provider; skipping outdated check")
+            logger.warning("No mod metadata provider; skipping outdated check")
+            if status_callback:
+                status_callback(
+                    _("Could not verify mod versions; launching with installed mods")
+                )
             return []
 
         try:
@@ -304,6 +318,10 @@ class LaunchValidator:
             )
         except (OSError, RuntimeError, ConnectionError, TimeoutError) as e:
             logger.warning(f"Failed to fetch mod details for outdated check: {e}")
+            if status_callback:
+                status_callback(
+                    _("Could not verify mod versions; launching with installed mods")
+                )
             return []
 
         versions_file = AppConfig.get_workshop_versions_path()
@@ -326,53 +344,3 @@ class LaunchValidator:
                 needs_update.append(mod_id)
 
         return needs_update
-
-    async def _get_mod_details_once(
-        self, mod_ids: list[str], force_refresh: bool
-    ) -> dict[str, Any]:
-        """Single attempt to fetch mod details from the metadata provider."""
-        mod_metadata_provider = self.mod_metadata_provider
-        if not mod_metadata_provider and hasattr(
-            self.mod_manager, "get_mod_metadata_provider"
-        ):
-            mod_metadata_provider = self.mod_manager.get_mod_metadata_provider()
-
-        if not mod_metadata_provider:
-            logger.warning("No mod metadata provider available")
-            return {}
-
-        mod_details = await mod_metadata_provider.get_workshop_mod_details(
-            mod_ids, force_refresh=force_refresh
-        )
-        return cast(dict[str, Any], mod_details)
-
-    async def get_server_mod_details_with_retry(
-        self, mod_ids: list[str], force_refresh: bool = False
-    ) -> dict[str, Any]:
-        """Get server mod details with retry logic.
-
-        Uses mod_metadata_provider to fetch mod information from the Steam
-        Workshop.
-        """
-        max_retries = 3
-        retry_delay = 2.0
-
-        def _on_retry(attempt: int, error: BaseException, _delay: float) -> None:
-            logger.warning(
-                "Attempt %d/%d failed to get mod details: %s",
-                attempt,
-                max_retries,
-                error,
-            )
-
-        try:
-            return await retry_with_backoff(
-                lambda _attempt: self._get_mod_details_once(mod_ids, force_refresh),
-                max_attempts=max_retries,
-                base_delay=retry_delay,
-                retryable=(OSError, RuntimeError, ConnectionError),
-                on_retry=_on_retry,
-            )
-        except (OSError, RuntimeError, ConnectionError):
-            logger.error("Failed to get mod details after %d attempts", max_retries)
-            return {}

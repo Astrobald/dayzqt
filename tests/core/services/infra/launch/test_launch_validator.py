@@ -22,7 +22,6 @@ def _make_validator(
         server_source=MagicMock(),
         steam_service=MagicMock(),
         mod_manager=mod_manager if mod_manager is not None else MagicMock(),
-        mod_downloader=MagicMock(),
         mod_metadata_provider=mod_metadata_provider,
         workshop_mod_downloader=MagicMock(),
         app_id="107410",
@@ -81,7 +80,13 @@ class TestCheckOutdatedMods:
     async def test_no_provider_returns_empty(self) -> None:
         v = _make_validator(mod_metadata_provider=None)
         v.mod_manager = MagicMock(spec=[])  # no get_mod_metadata_provider
-        assert await v._check_outdated_mods(["1"]) == []
+        statuses: list[str] = []
+        assert (
+            await v._check_outdated_mods(["1"], status_callback=statuses.append) == []
+        )
+        assert statuses == [
+            "Could not verify mod versions; launching with installed mods"
+        ]
 
     @pytest.mark.asyncio
     async def test_provider_from_mod_manager_fallback(self, tmp_path: Path) -> None:
@@ -109,7 +114,13 @@ class TestCheckOutdatedMods:
             side_effect=ConnectionError("steam down")
         )
         v = _make_validator(mod_metadata_provider=provider)
-        assert await v._check_outdated_mods(["1"]) == []
+        statuses: list[str] = []
+        assert (
+            await v._check_outdated_mods(["1"], status_callback=statuses.append) == []
+        )
+        assert statuses == [
+            "Could not verify mod versions; launching with installed mods"
+        ]
 
     @pytest.mark.asyncio
     async def test_timestamp_comparison(self, tmp_path: Path) -> None:

@@ -74,6 +74,8 @@ class LaunchExecutor:
         self._status_callback: Callable[[str], None] | None = None
         self._progress_callback: Callable[[str, int], None] | None = None
         self._launch_cancelled = threading.Event()
+        self._cancel_generation = 0
+        self._cancel_lock = threading.Lock()
 
     def _set_callbacks(
         self,
@@ -95,11 +97,29 @@ class LaunchExecutor:
         The current process wait aborts and no further launch command is
         issued for the cancelled attempt.
         """
-        self._launch_cancelled.set()
+        with self._cancel_lock:
+            self._cancel_generation += 1
+            self._launch_cancelled.set()
 
-    def reset_cancel_state(self) -> None:
-        """Clear a previous cancellation before a new launch attempt."""
-        self._launch_cancelled.clear()
+    def cancel_generation(self) -> int:
+        """Return the current cancellation generation counter."""
+        with self._cancel_lock:
+            return self._cancel_generation
+
+    def reset_cancel_state(self, expected_generation: int | None = None) -> None:
+        """Clear a previous cancellation before a new launch attempt.
+
+        When ``expected_generation`` is given (snapshotted before queueing
+        on the launch lock), the clear is skipped if a cancellation arrived
+        while this attempt was queued, so a queued Stop is not erased.
+        """
+        with self._cancel_lock:
+            if (
+                expected_generation is not None
+                and self._cancel_generation != expected_generation
+            ):
+                return
+            self._launch_cancelled.clear()
 
     def _status(self, message: str) -> None:
         """Send status message via callback if available."""
@@ -191,6 +211,10 @@ class LaunchExecutor:
                     self._status(_("Launch stopped by user."))
                     return GameLaunchResult(False, _("Launch stopped by user."))
                 success = await asyncio.to_thread(self._launch_dayz, launch_params)
+
+                if not success and self._launch_cancelled.is_set():
+                    self._status(_("Launch stopped by user."))
+                    return GameLaunchResult(False, _("Launch stopped by user."))
 
                 if not success:
                     self._status(_("DayZ launch execution failed"))
@@ -444,6 +468,7 @@ class LaunchExecutor:
                     ui_options=launch_params.get("ui_options"),
                     performance_options=launch_params.get("performance_options"),
                     extra_params=launch_params.get("extra_params", ""),
+                    is_cancelled=self._launch_cancelled.is_set,
                 )
             ).result(timeout=DefaultConfig.DIALOG_TASK_TIMEOUT)
             return True

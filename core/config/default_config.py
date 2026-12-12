@@ -108,7 +108,6 @@ class DefaultConfigDict(TypedDict, total=False):
     # UI Performance Options
     UI_BATCH_PROCESSING: bool
     UI_BATCH_SIZE: int
-    PERF_OPTION_NO_BENCHMARK: bool
 
     # Steam Settings
     USER_STEAM_ID: str

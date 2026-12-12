@@ -41,66 +41,73 @@ class LaunchBuilder:
 
         mod_string = ""
         missing_mod_sources: list[str] = []
-        if mod_ids and self.mod_file_system:
+        # A reused server_data dict must not leak the previous build's
+        # temp mods file into this launch's parameters.
+        server_data.pop("mods_file_path", None)
+        if mod_ids:
+            if not self.mod_file_system:
+                raise RuntimeError(
+                    "Mod file system unavailable for building the launch command"
+                )
             workshop_base_path = server_data.get("workshop_base_path")
             dayz_game_path = server_data.get("dayz_game_path")
             logger.debug("Workshop and DayZ paths resolved for mod symlinks")
 
-            if workshop_base_path and dayz_game_path:
-                try:
-                    logger.info("Creating mod symlinks...")
-                    symlink_result = self.mod_file_system.create_mod_symlinks(
-                        dayz_game_path, workshop_base_path, mod_ids
-                    )
-                    if not symlink_result.get("success", False):
-                        failed = symlink_result.get("failed", [])
-                        logger.error(
-                            f"Failed to create symlinks for {len(failed)} mods: {failed}"
-                        )
-                        raise RuntimeError(
-                            f"Symlink creation failed for {len(failed)} mods"
-                        )
-                    logger.info("Mod symlinks created successfully")
-
-                    missing_mods = symlink_result.get("missing", [])
-                    if isinstance(missing_mods, list) and missing_mods:
-                        missing_mod_sources = [str(m) for m in missing_mods]
-                        logger.error(
-                            f"Mod source folders missing for {len(missing_mods)} "
-                            f"mods: {missing_mods[:10]}"
-                        )
-
-                    logger.info("Building mod string...")
-                    from core.services.infra.launch.launch_components import (
-                        build_mod_parameter,
-                    )
-
-                    mod_list = self.mod_file_system.build_mod_string(
-                        mod_ids, dayz_game_path, workshop_base_path
-                    )
-                    mod_string, mods_file_path = build_mod_parameter(
-                        mod_list, len(mod_ids), logger
-                    )
-
-                    logger.info(
-                        f"Mod string built successfully: {len(mod_string)} chars"
-                    )
-
-                    if mods_file_path:
-                        server_data["mods_file_path"] = mods_file_path
-
-                except (OSError, RuntimeError) as e:
-                    logger.error(f"Failed to build mod string: {e}")
-                    logger.error(f"Mod IDs: {mod_ids[:5]}...")
-                    raise
-            else:
-                logger.error(
-                    f"Missing paths: workshop={workshop_base_path}, dayz={dayz_game_path}"
+            if not (workshop_base_path and dayz_game_path):
+                raise RuntimeError(
+                    "Missing paths for mod symlinks: "
+                    f"workshop={workshop_base_path}, dayz={dayz_game_path}"
                 )
-        else:
-            logger.info(
-                f"No mods to process or mod_file_system missing: {len(mod_ids)} mods"
-            )
+
+            try:
+                logger.info("Creating mod symlinks...")
+                symlink_result = self.mod_file_system.create_mod_symlinks(
+                    dayz_game_path, workshop_base_path, mod_ids
+                )
+                if not symlink_result.get("success", False):
+                    failed = symlink_result.get("failed", [])
+                    logger.error(
+                        f"Failed to create symlinks for {len(failed)} mods: {failed}"
+                    )
+                    raise RuntimeError(
+                        f"Symlink creation failed for {len(failed)} mods"
+                    )
+                logger.info("Mod symlinks created successfully")
+
+                missing_mods = symlink_result.get("missing", [])
+                if isinstance(missing_mods, list) and missing_mods:
+                    # Launching with a partial -mod= set would kick or
+                    # black-screen; fail preparation instead of warning.
+                    logger.error(
+                        f"Mod source folders missing for {len(missing_mods)} "
+                        f"mods: {missing_mods[:10]}"
+                    )
+                    raise RuntimeError(
+                        f"Mod source folders missing for {len(missing_mods)} mods: "
+                        f"{list(missing_mods)[:10]}"
+                    )
+
+                logger.info("Building mod string...")
+                from core.services.infra.launch.launch_components import (
+                    build_mod_parameter,
+                )
+
+                mod_list = self.mod_file_system.build_mod_string(
+                    mod_ids, dayz_game_path, workshop_base_path
+                )
+                mod_string, mods_file_path = build_mod_parameter(
+                    mod_list, len(mod_ids), logger
+                )
+
+                logger.info(f"Mod string built successfully: {len(mod_string)} chars")
+
+                if mods_file_path:
+                    server_data["mods_file_path"] = mods_file_path
+
+            except (OSError, RuntimeError) as e:
+                logger.error(f"Failed to build mod string: {e}")
+                logger.error(f"Mod IDs: {mod_ids[:5]}...")
+                raise
 
         player_name = self.preferences.get("player_name", "Survivor")
 

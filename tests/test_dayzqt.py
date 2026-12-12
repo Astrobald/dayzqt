@@ -70,6 +70,49 @@ class TestDayZQt:
         assert urllib.parse.quote("-name=TestPlayer") in call_args
 
     @pytest.mark.asyncio
+    async def test_launch_dayz_cancelled_before_url_fallback(
+        self, dayzqt: DayZQt, mock_external_link_service: MagicMock
+    ) -> None:
+        """A Stop during launch preparation must not open the steam:// URL."""
+        with pytest.raises(RuntimeError, match="cancelled"):
+            await dayzqt.launch_dayz(
+                ip="127.0.0.1",
+                port="2302",
+                mod_string="",
+                player_name="TestPlayer",
+                is_cancelled=lambda: True,
+            )
+        mock_external_link_service.open_url.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_launch_dayz_cancelled_before_subprocess_issues_command(
+        self,
+        dayzqt: DayZQt,
+        mock_steam_integration_service: MagicMock,
+        mocker: MockerFixture,
+    ) -> None:
+        """Cancellation during Steam startup awaits blocks the Steam command."""
+        mock_steam_integration_service.find_steam_executable = AsyncMock(
+            return_value="/usr/bin/steam"
+        )
+        mock_popen = mocker.patch("subprocess.Popen")
+        checks = {"count": 0}
+
+        def _cancelled_after_entry() -> bool:
+            checks["count"] += 1
+            return checks["count"] > 1
+
+        with pytest.raises(RuntimeError, match="cancelled"):
+            await dayzqt.launch_dayz(
+                ip="127.0.0.1",
+                port="2302",
+                mod_string="",
+                player_name="TestPlayer",
+                is_cancelled=_cancelled_after_entry,
+            )
+        mock_popen.assert_not_called()
+
+    @pytest.mark.asyncio
     async def test_launch_dayz_with_mods(
         self, dayzqt: DayZQt, mock_external_link_service: MagicMock
     ) -> None:

@@ -6,15 +6,15 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, cast, get_type_hints
+from typing import Any, cast
 
 from core.application_context import ApplicationContext
 from core.cli.coerce import CoerceKind, coerce_value
 from core.cli.render import YELLOW, paint, print_json, print_table
-from core.config.default_config import DefaultConfig, DefaultConfigDict
+from core.config.default_config import DefaultConfig
 from core.i18n import _
 
-_KNOWN_KEYS = frozenset(get_type_hints(DefaultConfigDict))
+_KNOWN_KEYS = frozenset(DefaultConfig.get_all_defaults())
 
 
 def register(subparsers: Any) -> None:

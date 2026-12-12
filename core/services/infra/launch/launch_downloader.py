@@ -44,6 +44,10 @@ class LaunchDownloader:
         failed = 0
         downloaded_mods: list[str] = []
         downloaded_size: int = 0
+        counted_size_ids: set[str] = set()
+
+        if not mod_ids:
+            return GameLaunchResult(True, _("No mods required"))
 
         if not self.workshop_mod_downloader:
             logger.error("WorkshopModDownloader not available")
@@ -53,10 +57,14 @@ class LaunchDownloader:
             logger.error("Steam service not available")
             return GameLaunchResult(False, _("Steam service not available"))
 
-        steam_library_paths = await self.steam_service.get_steam_library_paths()
-        workshop_base_path = await self.steam_service.find_workshop_base_path(
-            steam_library_paths
-        )
+        try:
+            steam_library_paths = await self.steam_service.get_steam_library_paths()
+            workshop_base_path = await self.steam_service.find_workshop_base_path(
+                steam_library_paths
+            )
+        except (OSError, RuntimeError, TimeoutError, ValueError) as e:
+            logger.error(f"Error resolving Steam workshop path: {e}")
+            return GameLaunchResult(False, _("Workshop path not available"))
         if not workshop_base_path:
             logger.error("Could not find workshop directory")
             return GameLaunchResult(False, _("Workshop path not available"))
@@ -67,8 +75,13 @@ class LaunchDownloader:
                 mod_progress_callback(progress)
             if progress.phase == ModDownloadPhase.COMPLETED:
                 completed += 1
-                downloaded_mods.append(progress.mod_id)
-                downloaded_size += progress.total if progress.total > 0 else 0
+                if progress.mod_id not in downloaded_mods:
+                    downloaded_mods.append(progress.mod_id)
+                # The coordinator may emit COMPLETED more than once per
+                # mod; count its size only on the first completion.
+                if progress.mod_id not in counted_size_ids:
+                    counted_size_ids.add(progress.mod_id)
+                    downloaded_size += progress.total if progress.total > 0 else 0
             elif progress.phase in (
                 ModDownloadPhase.FAILED,
                 ModDownloadPhase.INTEGRITY_ERROR,
@@ -136,7 +149,7 @@ class LaunchDownloader:
                     downloaded_size=downloaded_size,
                 )
 
-        except (OSError, RuntimeError, TimeoutError) as e:
+        except (OSError, RuntimeError, TimeoutError, ValueError) as e:
             logger.error(f"Error during mod download: {e}")
             if "timed out" in str(e).lower():
                 return GameLaunchResult(

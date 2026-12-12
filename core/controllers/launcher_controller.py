@@ -41,6 +41,21 @@ logger = get_safe_logger(__name__)
 # executable name (editors, log viewers), killing or misdetecting them.
 _DAYZ_X64_CMDLINE_PATTERN = r"(^|[^A-Za-z0-9_.-])DayZ_x64\.exe([^A-Za-z0-9_.-]|$)"
 _DAYZ_BE_CMDLINE_PATTERN = r"(^|[^A-Za-z0-9_.-])DayZ_BE\.exe([^A-Za-z0-9_.-]|$)"
+_DAYZ_LAUNCHER_CMDLINE_PATTERN = (
+    r"(^|[^A-Za-z0-9_.-])DayZLauncher\.exe([^A-Za-z0-9_.-]|$)"
+)
+# DayZLauncher.exe covers the startup phase before DayZ_x64.exe appears
+# (the executor's process pattern counts it as game-running for the same
+# reason); checks and termination must cover it or a Stop issued during
+# launcher startup reports success while the game still spawns.
+_DAYZ_CMDLINE_PATTERNS = (
+    _DAYZ_X64_CMDLINE_PATTERN,
+    _DAYZ_BE_CMDLINE_PATTERN,
+    _DAYZ_LAUNCHER_CMDLINE_PATTERN,
+)
+_DAYZ_PROCESS_NAMES = ("DayZ_x64.exe", "DayZ_BE.exe", "DayZLauncher.exe")
+_PROCESS_CHECK_TIMEOUT_SECONDS = 5
+_PROCESS_KILL_TIMEOUT_SECONDS = 10
 
 
 class ILauncherController:
@@ -134,36 +149,6 @@ class ILauncherController:
 
         Returns:
             GameLaunchResult; ``launch_params`` is set on success.
-
-        """
-        raise NotImplementedError
-
-    def validate_server_selection(self) -> bool:
-        """Validate that a server is currently selected.
-
-        Returns:
-            True if a server ID is set in preferences, False otherwise.
-
-        """
-        raise NotImplementedError
-
-    def update_selected_server(self, server: dict[str, Any]) -> None:
-        """Update preferences with the selected server data.
-
-        Stores the server's ID, name, IP, and port in the preferences
-        for persistence across application restarts.
-
-        Args:
-            server: Dictionary containing server information.
-
-        """
-        raise NotImplementedError
-
-    def get_game_launcher(self) -> GameLaunchService | None:
-        """Get the game launcher service instance.
-
-        Returns:
-            The GameLaunchService instance used for game launching.
 
         """
         raise NotImplementedError
@@ -357,41 +342,6 @@ class LauncherController(ILauncherController):
             logger.error("Failed to launch game: %s", e)
             return GameLaunchResult(success=False, message=str(e))
 
-    def update_selected_server(self, server: dict[str, Any]) -> None:
-        """Update preferences with selected server data.
-
-        Args:
-            server: Dictionary containing server information.
-
-        """
-        server_name = server.get("name", "Unknown")
-        server_id = server.get("id")
-        server_ip = server.get("ip")
-        server_port = server.get("port")
-
-        self.preferences_controller.set("server_id", server_id)
-        self.preferences_controller.set("server_name", server_name)
-        self.preferences_controller.set("server_ip", server_ip)
-        self.preferences_controller.set("server_port", server_port)
-
-    def get_game_launcher(self) -> GameLaunchService | None:
-        """Get the game launcher.
-
-        Returns:
-            The GameLaunchService instance used for game launching.
-
-        """
-        return self.game_launcher
-
-    def validate_server_selection(self) -> bool:
-        """Validate that a server is selected.
-
-        Returns:
-            True if a server ID is set in preferences, False otherwise.
-
-        """
-        return bool(self.preferences_controller.get("server_id"))
-
     async def stop_dayz_process(self) -> bool:
         """Stop any running DayZ processes.
 
@@ -455,10 +405,23 @@ class LauncherController(ILauncherController):
 
         """
         for _attempt in range(cls._TERMINATE_CONFIRM_ATTEMPTS):
-            if not check():
-                return True
+            try:
+                if not check():
+                    return True
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+                # Transient check failure must not abort termination:
+                # keep polling so the forced-kill step still runs.
+                logger.debug(
+                    "Process check failed during stop confirmation", exc_info=True
+                )
             time.sleep(cls._TERMINATE_CONFIRM_DELAY_SECONDS)
-        return not check()
+        try:
+            return not check()
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            logger.debug(
+                "Final process check failed during stop confirmation", exc_info=True
+            )
+            return False
 
     @staticmethod
     def _terminate_windows() -> bool:
@@ -472,36 +435,28 @@ class LauncherController(ILauncherController):
 
         """
         # Graceful pass: request window-close without /F
-        subprocess.run(
-            ["taskkill", "/IM", "DayZ_x64.exe"],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        subprocess.run(
-            ["taskkill", "/IM", "DayZ_BE.exe"],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        for name in _DAYZ_PROCESS_NAMES:
+            subprocess.run(
+                ["taskkill", "/IM", name],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=_PROCESS_KILL_TIMEOUT_SECONDS,
+            )
         if LauncherController._wait_until_stopped(
             LauncherController.check_process_windows
         ):
             logger.info("DayZ processes terminated gracefully on Windows")
             return True
         logger.info("DayZ still running after graceful stop; forcing kill on Windows")
-        subprocess.run(
-            ["taskkill", "/F", "/IM", "DayZ_x64.exe"],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        subprocess.run(
-            ["taskkill", "/F", "/IM", "DayZ_BE.exe"],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        for name in _DAYZ_PROCESS_NAMES:
+            subprocess.run(
+                ["taskkill", "/F", "/IM", name],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=_PROCESS_KILL_TIMEOUT_SECONDS,
+            )
         if LauncherController._wait_until_stopped(
             LauncherController.check_process_windows
         ):
@@ -524,36 +479,28 @@ class LauncherController(ILauncherController):
 
         """
         # Graceful pass: SIGTERM
-        subprocess.run(
-            ["pkill", "-f", _DAYZ_X64_CMDLINE_PATTERN],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        subprocess.run(
-            ["pkill", "-f", _DAYZ_BE_CMDLINE_PATTERN],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        for pattern in _DAYZ_CMDLINE_PATTERNS:
+            subprocess.run(
+                ["pkill", "-f", pattern],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=_PROCESS_KILL_TIMEOUT_SECONDS,
+            )
         if LauncherController._wait_until_stopped(
             LauncherController.check_process_linux
         ):
             logger.info("DayZ processes terminated gracefully on Linux")
             return True
         logger.info("DayZ still running after SIGTERM; sending SIGKILL")
-        subprocess.run(
-            ["pkill", "-9", "-f", _DAYZ_X64_CMDLINE_PATTERN],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        subprocess.run(
-            ["pkill", "-9", "-f", _DAYZ_BE_CMDLINE_PATTERN],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        for pattern in _DAYZ_CMDLINE_PATTERNS:
+            subprocess.run(
+                ["pkill", "-9", "-f", pattern],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=_PROCESS_KILL_TIMEOUT_SECONDS,
+            )
         if LauncherController._wait_until_stopped(
             LauncherController.check_process_linux
         ):
@@ -576,7 +523,7 @@ class LauncherController(ILauncherController):
             if system == "Linux":
                 return self.check_process_linux()
             return False
-        except (OSError, RuntimeError, subprocess.SubprocessError) as e:
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as e:
             logger.error("Failed to check if DayZ is running: %s", e)
             return False
 
@@ -588,15 +535,15 @@ class LauncherController(ILauncherController):
             True if DayZ processes are found, False otherwise.
 
         """
-        output = subprocess.check_output(
-            ["tasklist", "/FI", "IMAGENAME eq DayZ_x64.exe"], stderr=subprocess.DEVNULL
-        ).decode()
-        if "DayZ_x64.exe" in output:
-            return True
-        output = subprocess.check_output(
-            ["tasklist", "/FI", "IMAGENAME eq DayZ_BE.exe"], stderr=subprocess.DEVNULL
-        ).decode()
-        return "DayZ_BE.exe" in output
+        for name in _DAYZ_PROCESS_NAMES:
+            output = subprocess.check_output(
+                ["tasklist", "/FI", f"IMAGENAME eq {name}"],
+                stderr=subprocess.DEVNULL,
+                timeout=_PROCESS_CHECK_TIMEOUT_SECONDS,
+            ).decode(errors="replace")
+            if name in output:
+                return True
+        return False
 
     @staticmethod
     def check_process_linux() -> bool:
@@ -606,21 +553,15 @@ class LauncherController(ILauncherController):
             True if DayZ processes are found, False otherwise.
 
         """
-        try:
-            subprocess.check_call(
-                ["pgrep", "-f", _DAYZ_X64_CMDLINE_PATTERN],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            return True
-        except subprocess.CalledProcessError:
-            pass
-        try:
-            subprocess.check_call(
-                ["pgrep", "-f", _DAYZ_BE_CMDLINE_PATTERN],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            return True
-        except subprocess.CalledProcessError:
-            return False
+        for pattern in _DAYZ_CMDLINE_PATTERNS:
+            try:
+                subprocess.check_call(
+                    ["pgrep", "-f", pattern],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=_PROCESS_CHECK_TIMEOUT_SECONDS,
+                )
+                return True
+            except subprocess.CalledProcessError:
+                continue
+        return False

@@ -7,8 +7,6 @@ using BaseAsyncService for consistent async patterns.
 Classes:
     GameLaunchResult: Result of launch attempt with success status,
                        message, error, launch params, and downloaded mods list.
-    ModValidationStatus: Result of mod validation with presence check and
-                          missing mods list.
     GameLaunchService: Launch service with mod validation,
                        download logic, and launch command building.
 
@@ -29,10 +27,7 @@ from core.config.default_config import DefaultConfig
 from core.i18n import _
 from core.services.base_async_service import BaseAsyncService
 from core.services.infra.launch.game_launch_context import GameLaunchServicesContext
-from core.services.infra.launch.game_launch_models import (
-    GameLaunchResult,
-    ModValidationStatus,
-)
+from core.services.infra.launch.game_launch_models import GameLaunchResult
 from core.services.infra.launch.launch_builder import LaunchBuilder
 from core.services.infra.launch.launch_downloader import LaunchDownloader
 from core.services.infra.launch.launch_executor import LaunchExecutor
@@ -43,14 +38,30 @@ from core.utils.game_app_id import get_game_app_id
 from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 
-# Re-exported models (defined in core.services.infra.launch.game_launch_models)
+# Re-exported model (defined in core.services.infra.launch.game_launch_models)
 __all__ = [
     "GameLaunchResult",
     "GameLaunchService",
-    "ModValidationStatus",
 ]
 
 logger = get_safe_logger(__name__)
+
+
+def _is_token_cancelled(cancellation_token: Any) -> bool:
+    """Read the cancelled state from a token object, callable, or dict."""
+    if cancellation_token is None:
+        return False
+    flag = getattr(cancellation_token, "is_cancelled", None)
+    if callable(flag):
+        return bool(flag())
+    if isinstance(flag, bool):
+        return flag
+    if isinstance(cancellation_token, dict):
+        return bool(
+            cancellation_token.get("cancelled")
+            or cancellation_token.get("is_cancelled")
+        )
+    return False
 
 
 class GameLaunchService(BaseAsyncService):
@@ -94,6 +105,25 @@ class GameLaunchService(BaseAsyncService):
             self.workshop_mod_downloader = context.workshop_mod_downloader
             self._mod_metadata_provider = context.mod_metadata_provider
             self._steam_ownership_verifier = context.steam_ownership_verifier
+            # Explicit arguments override the context when provided.
+            if server_source is not None:
+                self.server_source = server_source
+            if mod_manager is not None:
+                self.mod_manager = mod_manager
+            if steam_service is not None:
+                self.steam_service = steam_service
+            if preferences is not None:
+                self.preferences = preferences
+            if kwargs.get("mod_file_system") is not None:
+                self.mod_file_system = kwargs["mod_file_system"]
+            if kwargs.get("dayzqt") is not None:
+                self.dayzqt = kwargs["dayzqt"]
+            if kwargs.get("workshop_mod_downloader") is not None:
+                self.workshop_mod_downloader = kwargs["workshop_mod_downloader"]
+            if kwargs.get("mod_metadata_provider") is not None:
+                self._mod_metadata_provider = kwargs["mod_metadata_provider"]
+            if kwargs.get("steam_ownership_verifier") is not None:
+                self._steam_ownership_verifier = kwargs["steam_ownership_verifier"]
         else:
             self.server_source = server_source
             self.mod_manager = mod_manager
@@ -107,12 +137,14 @@ class GameLaunchService(BaseAsyncService):
         self._launch_lock = asyncio.Lock()
 
         # Initialize component services
-        app_id = get_game_app_id(self.preferences)
+        app_id_value = kwargs.get("app_id")
+        app_id = (
+            str(app_id_value) if app_id_value else get_game_app_id(self.preferences)
+        )
         self._validator = LaunchValidator(
             server_source=self.server_source,
             steam_service=self.steam_service,
             mod_manager=self.mod_manager,
-            mod_downloader=None,
             mod_metadata_provider=self._mod_metadata_provider,
             workshop_mod_downloader=self.workshop_mod_downloader,
             app_id=app_id,
@@ -149,6 +181,14 @@ class GameLaunchService(BaseAsyncService):
             await asyncio.sleep(0)
         except asyncio.CancelledError:
             acquire_task.cancel()
+            if (
+                acquire_task.done()
+                and not acquire_task.cancelled()
+                and acquire_task.exception() is None
+            ):
+                # The fast path already took the lock during the yield;
+                # nobody else will release it, so do it here.
+                self._launch_lock.release()
             raise
         if not acquire_task.done() and status_callback is not None:
             try:
@@ -169,12 +209,13 @@ class GameLaunchService(BaseAsyncService):
         cancellation_token: Any | None = None,
     ) -> GameLaunchResult:
         """Prepare launch without executing it (see ``_prepare_launch_locked``)."""
+        cancel_generation = self._executor.cancel_generation()
         await self._acquire_launch_lock(status_callback)
         try:
             # Install callbacks only under the lock: installing before
             # acquiring it lets a queued/cancelled waiter clobber the
             # running operation's callbacks (and lose its own on clear).
-            self._executor.reset_cancel_state()
+            self._executor.reset_cancel_state(cancel_generation)
             self._set_callbacks(status_callback, progress_callback)
             try:
                 return await self._prepare_launch_locked(
@@ -262,13 +303,14 @@ class GameLaunchService(BaseAsyncService):
         cancellation_token: Any | None = None,
     ) -> GameLaunchResult:
         """Launch the game (see ``_launch_game_locked``)."""
+        cancel_generation = self._executor.cancel_generation()
         await self._acquire_launch_lock(status_callback)
         try:
-            # Full launches start a fresh attempt here. Prepared launches
-            # keep any cancellation requested during preparation (e.g. a
-            # Stop pressed while launch_game was queued on the lock).
+            # Full launches start a fresh attempt here unless a Stop
+            # arrived while queueing on the lock. Prepared launches keep
+            # any cancellation requested during preparation.
             if prepared_launch_params is None:
-                self._executor.reset_cancel_state()
+                self._executor.reset_cancel_state(cancel_generation)
             self._set_callbacks(status_callback, progress_callback)
             try:
                 return await self._launch_game_locked(
@@ -367,7 +409,10 @@ class GameLaunchService(BaseAsyncService):
                         launch_params=prepared_launch_params,
                     )
                 else:
-                    self._status(_("\u274c Launch failed"))
+                    # The executor already reported a user stop via status;
+                    # only generic failures get the failure status here.
+                    if launch_result.message != _("Launch stopped by user."):
+                        self._status(_("\u274c Launch failed"))
                     logger.info(
                         "launch_session finished success=False "
                         "mode=prepared elapsed=%.1fs",
@@ -414,7 +459,8 @@ class GameLaunchService(BaseAsyncService):
                     True, _("Game launched"), launch_params=launch_params
                 )
             else:
-                self._status(_("\u274c Launch failed"))
+                if launch_result.message != _("Launch stopped by user."):
+                    self._status(_("\u274c Launch failed"))
                 logger.info(
                     "launch_session finished success=False mode=full elapsed=%.1fs",
                     time.time() - launch_start,
@@ -446,16 +492,31 @@ class GameLaunchService(BaseAsyncService):
         3. Validate DayZ ownership and prepare mods
         4. Build launch command and attach mod_info
         """
+
+        def _cancelled_result() -> GameLaunchResult | None:
+            if _is_token_cancelled(cancellation_token):
+                return GameLaunchResult(False, _("Launch stopped by user."))
+            return None
+
         # Step 1: Ensure server address
         await asyncio.to_thread(self._validator.ensure_server_address, server_data)
         logger.info("\u2705 Server address resolved")
+
+        if (cancelled := _cancelled_result()) is not None:
+            return cancelled
 
         # Step 2: Validate prerequisites with detailed logging
         # (status messages owned by launch_validator via status_callback)
         await self._validator.validate_prerequisites(server_data, status_callback)
 
+        if (cancelled := _cancelled_result()) is not None:
+            return cancelled
+
         await self._verify_dayz_ownership(status_callback)
         self._progress(_("Ownership verified"), 20)
+
+        if (cancelled := _cancelled_result()) is not None:
+            return cancelled
 
         # Step 3: Validate and prepare mods with proper detection
         mod_result = await self._validate_and_prepare_mods(
@@ -469,6 +530,9 @@ class GameLaunchService(BaseAsyncService):
         if not mod_result.success:
             return mod_result
         self._progress(_("Mods verified"), 80)
+
+        if (cancelled := _cancelled_result()) is not None:
+            return cancelled
 
         # Step 4: Build launch command
         mod_ids = server_data.get("final_mod_ids", [])
@@ -506,10 +570,11 @@ class GameLaunchService(BaseAsyncService):
     ) -> bool:
         """Return True when prepared params target the same server as server_data.
 
-        Compares ip/port and, when both sides carry a mod list, the mod
-        sets: a server whose mods changed since preparation must not be
-        launched with the stale ``-mod=`` string. Missing keys cannot be
-        verified and do not block the launch.
+        Compares ip/port and mod sets: a server whose mods changed since
+        preparation must not be launched with the stale ``-mod=`` string.
+        Missing mod information cannot be verified and does not block,
+        but an explicitly empty server list against prepared mods (or
+        the reverse) is a mismatch.
         """
         params_ip = launch_params.get("ip") or launch_params.get("server_ip")
         params_port = launch_params.get("port") or launch_params.get("server_port")
@@ -520,10 +585,25 @@ class GameLaunchService(BaseAsyncService):
         if str(params_ip) != str(data_ip) or str(params_port) != str(data_port):
             return False
 
-        params_mods = launch_params.get("final_mod_ids") or launch_params.get("mod_ids")
-        data_mods = LaunchValidator.get_server_mod_list(server_data)
-        if params_mods and data_mods:
+        params_mods = launch_params.get("final_mod_ids")
+        if params_mods is None:
+            params_mods = launch_params.get("mod_ids")
+        try:
+            data_mods = LaunchValidator.get_server_mod_list(server_data)
+        except ValueError:
+            # Server declares only invalid mod IDs: refuse the launch.
+            return False
+        if params_mods is not None and data_mods:
             return {str(m) for m in params_mods} == {str(m) for m in data_mods}
+        if params_mods:
+            details = server_data.get("details")
+            server_declares_empty = (
+                isinstance(details, dict)
+                and isinstance(details.get("modIds"), list)
+                and not details.get("modIds")
+            )
+            if server_declares_empty:
+                return False
         return True
 
     async def _revalidate_for_final_launch(
@@ -558,6 +638,7 @@ class GameLaunchService(BaseAsyncService):
                     await self._validator.find_missing_and_outdated_mods(
                         mod_ids,
                         workshop_base_path,
+                        status_callback=status_callback,
                     )
                 )
                 missing = validation_result.get("missing_mods", [])
@@ -607,6 +688,8 @@ class GameLaunchService(BaseAsyncService):
         cancellation_token: Any | None = None,
     ) -> GameLaunchResult:
         """Validate server mods and download missing/outdated mods with proper detection."""
+        if _is_token_cancelled(cancellation_token):
+            return GameLaunchResult(False, _("Launch stopped by user."))
         server_ip = server_data.get("server_ip")
         server_port = server_data.get("server_port")
 
@@ -633,6 +716,8 @@ class GameLaunchService(BaseAsyncService):
 
         if not mod_ids:
             logger.info("No mods required for this server")
+            # Clear any stale list from a previous launch on this dict.
+            server_data["final_mod_ids"] = []
             if status_callback:
                 status_callback(_("No mods required for this server"))
             return GameLaunchResult(True, _("No mods required"))
@@ -664,6 +749,7 @@ class GameLaunchService(BaseAsyncService):
                     mod_ids,
                     workshop_base_path,
                     force_validation,
+                    status_callback,
                 )
             )
             missing_mods = validation_result.get("missing_mods", [])
@@ -771,6 +857,7 @@ class GameLaunchService(BaseAsyncService):
                             warnings.append(warning_msg)
             except (OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
                 logger.debug(f"Could not check tag-based mod conflicts: {e}")
+                warnings.append(_("Could not check mod conflicts; launching anyway"))
 
         return {"success": True, "message": "", "warnings": warnings}
 
@@ -802,6 +889,8 @@ class GameLaunchService(BaseAsyncService):
         steam_id = self.preferences.get("user_steam_id", "")
         if not steam_id:
             logger.warning("No Steam ID configured for ownership verification")
+            if status_callback:
+                status_callback(_("Ownership check skipped: no Steam ID configured"))
             return
 
         if status_callback:
@@ -822,15 +911,16 @@ class GameLaunchService(BaseAsyncService):
             )
 
     def _order_mods_for_install(self, mod_ids: list[str]) -> list[str]:
-        """Order mods for deterministic installation.
+        """Preserve the server-declared mod order, removing duplicates.
 
-        Removes duplicates while preserving order, then sorts alphabetically.
+        The server's mod list order is the load order for ``-mod=``;
+        sorting would silently change override priority between mods.
 
         Args:
             mod_ids: List of mod IDs to order.
 
         Returns:
-            Ordered list of unique mod IDs.
+            Unique mod IDs in server-declared order.
         """
         if not mod_ids:
             return []
@@ -842,4 +932,4 @@ class GameLaunchService(BaseAsyncService):
                 seen.add(mod_id)
                 unique_ordered.append(mod_id)
 
-        return sorted(unique_ordered)
+        return unique_ordered

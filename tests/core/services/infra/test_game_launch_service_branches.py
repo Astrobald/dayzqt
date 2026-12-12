@@ -83,7 +83,7 @@ async def test_check_mod_conflicts_provider_error_swallowed() -> None:
     svc = _service(mod_metadata_provider=provider)
     result = await svc._check_mod_conflicts(["1"])
     assert result["success"] is True
-    assert result["warnings"] == []
+    assert result["warnings"] == ["Could not check mod conflicts; launching anyway"]
 
 
 @pytest.mark.asyncio
@@ -119,7 +119,9 @@ async def test_ownership_no_steam_id_returns() -> None:
     svc = _service(
         preferences=FakePrefs({"verify_ownership_enabled": True, "user_steam_id": ""})
     )
-    await svc._verify_dayz_ownership()  # warning only
+    statuses: list[str] = []
+    await svc._verify_dayz_ownership(status_callback=statuses.append)  # warning only
+    assert statuses == ["Ownership check skipped: no Steam ID configured"]
 
 
 @pytest.mark.asyncio
@@ -173,10 +175,10 @@ def test_order_mods_empty() -> None:
     assert svc._order_mods_for_install([]) == []
 
 
-def test_order_mods_dedup_and_sort() -> None:
+def test_order_mods_dedup_preserves_server_order() -> None:
     svc = _service()
     result = svc._order_mods_for_install(["3", "1", "2", "1", "3"])
-    assert result == ["1", "2", "3"]
+    assert result == ["3", "1", "2"]
 
 
 # _revalidate_for_final_launch
@@ -396,6 +398,38 @@ class TestLaunchParamsMatchServer:
         }
         assert (
             GameLaunchService._launch_params_match_server(server_data, params) is True
+        )
+
+    def test_explicitly_empty_server_mods_rejected(self) -> None:
+        """Server reconfigured modded -> vanilla since preparation: refuse."""
+        server_data = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "details": {"modIds": []},
+        }
+        params = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "final_mod_ids": ["12345678"],
+        }
+        assert (
+            GameLaunchService._launch_params_match_server(server_data, params) is False
+        )
+
+    def test_prepared_empty_against_server_mods_rejected(self) -> None:
+        """Server reconfigured vanilla -> modded since preparation: refuse."""
+        server_data = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "details": {"modIds": ["12345678"]},
+        }
+        params = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "final_mod_ids": [],
+        }
+        assert (
+            GameLaunchService._launch_params_match_server(server_data, params) is False
         )
 
     def test_missing_params_mods_not_blocking(self) -> None:
