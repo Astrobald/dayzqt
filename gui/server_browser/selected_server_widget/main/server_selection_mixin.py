@@ -68,14 +68,20 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
 
     def update_selected_server(
         self, server: dict[str, Any], display_rank: int | None = None
-    ) -> None:
-        """Public entry point used by table click, IP search, direct connect."""
+    ) -> bool:
+        """Public entry point used by table click, IP search, direct connect.
+
+        Returns:
+            True when the server was accepted, False when rejected as
+            invalid (previous selection retained).
+
+        """
         if not self._validator.validate_server_data(server):
             logger.warning(
                 f"Invalid server data, skipping update for server: "
                 f"{server.get('name', 'Unknown')}"
             )
-            return
+            return False
 
         server_name = server.get("name", "Unknown")
         server_id = server.get("id", "Unknown")
@@ -95,18 +101,25 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
         self._update_favorite_button(server)
         # Validator guarantees ip/port are present: always refresh via A2S
         self._start_server_update_worker(server, display_rank)
+        return True
 
     def update_selected_server_cached_only(
         self, server: dict[str, Any], display_rank: int | None = None
-    ) -> None:
-        """Public entry point used for cached updates (row focus during scroll)."""
+    ) -> bool:
+        """Public entry point used for cached updates (row focus during scroll).
+
+        Returns:
+            True when the server was accepted, False when rejected as
+            invalid (previous selection retained).
+
+        """
         # Validate server data before processing
         if not self._validator.validate_server_data(server):
             logger.warning(
                 "Invalid server data, skipping cached update for server: %s",
                 server.get("name", "Unknown"),
             )
-            return
+            return False
 
         server_name = server.get("name", "Unknown")
         server_id = server.get("id", "Unknown")
@@ -120,6 +133,10 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
         # Same invalidation as update_selected_server(): in-flight mod/API
         # query results belong to the previously selected server.
         self._next_mod_query_seq()
+        # Invalidate any in-flight update worker too: when the TTL skips
+        # starting a new worker, its sequence must not pass the finished
+        # handler's check and overwrite this selection with stale data.
+        self._update_sequence += 1
         self._reset_mod_query_buttons()
         # Keep the controller's selected-server state in sync so that actions
         # relying on it (e.g. the favorite toggle via request_save) work even
@@ -138,6 +155,7 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
         # If cache is expired, start background worker to refresh server data
         if should_refresh and server.get("ip") and server.get("port"):
             self._start_server_update_worker(server, display_rank)
+        return True
 
     def _display_cached_server_data(
         self, server: dict[str, Any], display_rank: int | None
@@ -268,6 +286,9 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
             display_rank = server.pop("_display_rank", None)
             self._last_display_rank = display_rank
             self._current_selected_server_full_data = server
+            # Keep the controller's holder on the refreshed dict so actions
+            # routed through it (favorite save) use the fresh data.
+            self._controller.select_server(server)
             distance_text = server.pop("_distance_text", _("N/A"))
 
             if self.display_manager:
@@ -336,7 +357,9 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
                 )
                 self._apply_favorite_style(self._current_selected_server_full_data)
         except RuntimeError:
-            pass  # Widget already deleted
+            # Widget already deleted (expected), or a mid-handler failure
+            # skipped the remaining emission: keep the reason visible.
+            logger.warning("Server update finished handler aborted", exc_info=True)
 
     @Slot(object)
     def _on_server_update_error(
@@ -346,8 +369,12 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
         _exc_type, value, _tb = error_tuple
         logger.warning(f"Server update error callback: {value}")
         self._enable_buttons_after_update()
-        # Mark server as offline on timeout/connection errors
-        if isinstance(value, (TimeoutError, ConnectionError, OSError)):
+        # Mark server as offline on timeout/connection errors. The worker
+        # wraps failures in ServerUpdateError, so unwrap the cause chain.
+        cause: BaseException = value
+        while cause.__cause__ is not None:
+            cause = cause.__cause__
+        if isinstance(cause, (TimeoutError, ConnectionError, OSError)):
             server = self._current_selected_server_full_data
             if server is not None:
                 server["status"] = "offline"

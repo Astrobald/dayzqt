@@ -58,6 +58,8 @@ class ProcessManagementHandler:
         append_log: Callback to append log messages.
         gui_bridge_service: Service used to interact with the user.
         async_runtime: Async runtime service for submitting coroutines.
+        cancel_launch_preparation: Optional callback cancelling any
+            in-progress launch preparation before processes are stopped.
 
     """
 
@@ -67,12 +69,14 @@ class ProcessManagementHandler:
         append_log: Callable[[str], None],
         gui_bridge_service: Any,
         async_runtime: IAsyncRuntime,
+        cancel_launch_preparation: Callable[[], None] | None = None,
     ) -> None:
         """Initialize the ProcessManagementHandler."""
         self._launcher_controller = launcher_controller
         self._append_log = append_log
         self._gui_bridge_service = gui_bridge_service
         self._async_runtime = async_runtime
+        self._cancel_launch_preparation = cancel_launch_preparation
         self._log_signals = _LogSignals()
         self._log_signals.message.connect(self._append_log)
         self._dialog_signals = _DialogSignals()
@@ -123,6 +127,15 @@ class ProcessManagementHandler:
             )
 
             if reply:
+                # Cancel any in-progress preparation first so its token
+                # stops downloads instead of completing into a launch.
+                if self._cancel_launch_preparation is not None:
+                    try:
+                        self._cancel_launch_preparation()
+                    except (RuntimeError, OSError, ValueError) as exc:
+                        logger.warning(
+                            "Failed to cancel launch preparation on stop: %s", exc
+                        )
                 future = self._async_runtime.submit_coroutine(
                     self._launcher_controller.stop_dayz_process()
                 )

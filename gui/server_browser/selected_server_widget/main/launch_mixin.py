@@ -45,13 +45,21 @@ class LaunchMixin(SelectedServerWidgetBase):
         """Start launch preparation for the currently selected server."""
         server = self._current_selected_server_full_data
         if not server:
+            # Terminal signal for the already-armed panel launch flow;
+            # returning silently would leave it stuck in PREPARING.
+            self.launch_manager.fail_preparation(_("No Server"))
             return
 
         # Always work on a copy: the preparation may store a password on the
-        # dict, which must not leak into the live selection / catalogue.
+        # dict, which must not leak into the live selection / catalogue. The
+        # nested details and mod list are copied too, so refresh workers
+        # mutating the live selection cannot alter the prepared launch.
         server = dict(server)
+        details = server.get("details")
+        if isinstance(details, dict):
+            server["details"] = dict(details)
         if self._final_mod_ids is not None:
-            server["final_mod_ids"] = self._final_mod_ids
+            server["final_mod_ids"] = list(self._final_mod_ids)
 
         # Prepare launch and start the final launch automatically once ready
         force_check = bool(

@@ -61,15 +61,15 @@ class SelectedServerPanel(QWidget):
         if display_manager is not None:
             theme_manager.register_theme_change_callback(display_manager.update_theme)
 
-    def update_selected_server(self, server: dict[str, Any], display_rank: Any) -> None:
-        """Update the selected server."""
-        self.widget.update_selected_server(server, display_rank)
+    def update_selected_server(self, server: dict[str, Any], display_rank: Any) -> bool:
+        """Update the selected server. Returns False when rejected as invalid."""
+        return self.widget.update_selected_server(server, display_rank)
 
     def update_selected_server_cached_only(
         self, server: dict[str, Any], display_rank: int
-    ) -> None:
-        """Update selected server from cache only."""
-        self.widget.update_selected_server_cached_only(server, display_rank)
+    ) -> bool:
+        """Update selected server from cache only. Returns False when invalid."""
+        return self.widget.update_selected_server_cached_only(server, display_rank)
 
     def on_favorites_changed(self) -> None:
         """Handle favorites changed signal."""

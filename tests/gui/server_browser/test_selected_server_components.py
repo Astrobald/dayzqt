@@ -415,11 +415,31 @@ class TestUpdateSelectedServer:
         """Invalid server data must neither display nor start a worker."""
         selected_server_widget.display_manager = MagicMock()
 
-        selected_server_widget.update_selected_server({})
+        assert selected_server_widget.update_selected_server({}) is False
+        assert selected_server_widget.update_selected_server_cached_only({}) is False
 
         assert selected_server_widget._current_selected_server_full_data is None
         selected_server_widget.display_manager.update_server_display.assert_not_called()
         mock_worker.assert_not_called()
+
+    def test_cached_selection_invalidates_inflight_update(
+        self, selected_server_widget: SelectedServerWidget
+    ) -> None:
+        """TTL-valid cached selection must invalidate the previous update worker.
+
+        Without the sequence bump, the in-flight worker for the previous
+        server would pass the finished handler's sequence check and
+        overwrite this selection.
+        """
+        server_data = {"id": "12345", "ip": "127.0.0.1", "port": 2302}
+        selected_server_widget._cache.set_server_info("12345")
+        before = selected_server_widget._update_sequence
+
+        with patch.object(QThreadPool, "globalInstance") as mock_pool_instance:
+            mock_pool_instance.return_value = MagicMock()
+            selected_server_widget.update_selected_server_cached_only(server_data)
+
+        assert selected_server_widget._update_sequence == before + 1
 
 
 # Tests for ServerModQueryService - A2S result branches

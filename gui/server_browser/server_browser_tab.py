@@ -679,7 +679,8 @@ class ServerBrowserTab(
         self, server: dict[str, Any], display_rank: int | None
     ) -> None:
         """Display the selected server details and mod list."""
-        self.selected_server_widget.update_selected_server(server, display_rank)
+        if not self.selected_server_widget.update_selected_server(server, display_rank):
+            return
         self.mods_panel.update_mods(server)
         server_id = server.get("id", "")
         server_ip = server.get("ip", "")
@@ -693,9 +694,10 @@ class ServerBrowserTab(
         self, server: dict[str, Any], display_rank: int
     ) -> None:
         """Display cached details for the selected server."""
-        self.selected_server_widget.update_selected_server_cached_only(
+        if not self.selected_server_widget.update_selected_server_cached_only(
             server, display_rank
-        )
+        ):
+            return
         self.mods_panel.update_mods(server)
         server_id = server.get("id", "")
         server_ip = server.get("ip", "")
@@ -719,7 +721,10 @@ class ServerBrowserTab(
         would race with the still-running preparation and emit
         "Launch parameters not available." prematurely.
         """
-        self.selected_server_widget.update_selected_server(server, display_rank=None)
+        if not self.selected_server_widget.update_selected_server(
+            server, display_rank=None
+        ):
+            return
         self.mods_panel.update_mods(server)
         self.server_selected.emit(server)
         # Route through the panel state machine: it arms the in-progress
@@ -815,7 +820,10 @@ class ServerBrowserTab(
             server.get("port"),
         )
         # Update the selected server widget
-        self.selected_server_widget.update_selected_server(server, display_rank=None)
+        if not self.selected_server_widget.update_selected_server(
+            server, display_rank=None
+        ):
+            return
         self.mods_panel.update_mods(server)
 
         # Update the search fields

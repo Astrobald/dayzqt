@@ -71,6 +71,7 @@ class TestLaunchDayzPreparation:
             assert manager.launch_dayz_preparation(None, False) is False
         dialog.warning.assert_called_once()
         assert "No Server" in dialog.warning.call_args[0]
+        manager._progress_view.show_error.assert_called_once_with("No Server")  # type: ignore[union-attr]
 
     def test_missing_progress_view_returns_false(self) -> None:
         m = LaunchManager(
@@ -109,6 +110,9 @@ class TestLaunchDayzPreparation:
         ):
             assert manager.launch_dayz_preparation(_server(), False) is False
         dialog.critical.assert_called_once()
+        manager._progress_view.show_error.assert_called_once_with(  # type: ignore[union-attr]
+            "Preparation Failed"
+        )
 
     def test_success_returns_true_and_stores_coordinator(
         self, manager: LaunchManager

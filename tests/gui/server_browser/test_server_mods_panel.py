@@ -535,6 +535,45 @@ class TestActionClickDispatch:
         assert panel._state == LaunchFlowState.PREPARING  # type: ignore[comparison-overlap]
         assert panel._launch_in_progress
 
+    def test_start_launch_ignored_while_preparing(self, panel: ServerModsPanel) -> None:
+        """Double-click during preparation must not restart the launch flow."""
+        panel.update_mods(SERVER_A)
+        launched: list[Any] = []
+        panel.launch_requested.connect(lambda: launched.append(1))
+        panel.action_button.click()
+        assert launched == [1]
+
+        panel.start_launch()
+
+        assert launched == [1]
+        assert panel._state == LaunchFlowState.PREPARING
+
+    def test_start_launch_ignored_while_running(self, panel: ServerModsPanel) -> None:
+        """Double-click while DayZ runs must not start a second preparation."""
+        panel.update_mods(SERVER_A)
+        panel._set_state(LaunchFlowState.RUNNING)
+        launched: list[Any] = []
+        panel.launch_requested.connect(lambda: launched.append(1))
+
+        panel.start_launch()
+
+        assert launched == []
+        assert panel._state == LaunchFlowState.RUNNING
+
+    def test_start_launch_ignored_when_services_unavailable(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """The degraded-mode gate applies to external triggers too."""
+        panel.update_mods(SERVER_A)
+        panel.set_services_available(False)
+        launched: list[Any] = []
+        panel.launch_requested.connect(lambda: launched.append(1))
+
+        panel.start_launch()
+
+        assert launched == []
+        assert panel._state == LaunchFlowState.PLAY
+
     def test_preparing_click_is_noop(self, panel: ServerModsPanel) -> None:
         panel.update_mods(SERVER_A)
         panel.action_button.click()
@@ -697,6 +736,39 @@ class TestStopDayzProcess:
         submit = cast(Any, panel._async_runtime).submit_coroutine
         panel._stop_dayz_process()
         submit.assert_called_once()
+
+    def test_stop_suppresses_redetection_while_terminating(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """Probe must not flip PLAY back to RUNNING during stop confirmation.
+
+        Steam can keep the launcher chain visible briefly after the stop
+        command (queued spawn / delayed kill); without suppression the
+        Stop button would flash back ("Stop DayZ" appearing a second time).
+        """
+        panel.update_mods(SERVER_A)
+        panel._set_state(LaunchFlowState.RUNNING)
+        panel._stop_dayz_process()
+        assert panel._state == LaunchFlowState.PLAY
+
+        panel._launcher_controller.is_dayz_running.return_value = True  # type: ignore[union-attr]
+        panel._check_game_process()
+
+        assert panel._state == LaunchFlowState.PLAY
+
+    def test_detection_resumes_after_suppression_expires(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """After the suppression window, a still-running process is detected."""
+        panel.update_mods(SERVER_A)
+        panel._set_state(LaunchFlowState.RUNNING)
+        panel._stop_dayz_process()
+        panel._stop_detect_suppress_until = 0.0
+
+        panel._launcher_controller.is_dayz_running.return_value = True  # type: ignore[union-attr]
+        panel._check_game_process()
+
+        assert panel._state == LaunchFlowState.RUNNING
 
     def test_on_game_launched_stays_preparing(self, panel: ServerModsPanel) -> None:
         panel._set_state(LaunchFlowState.PREPARING)

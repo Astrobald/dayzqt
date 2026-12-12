@@ -57,6 +57,17 @@ class ILaunchManager(ABC):
     def execute_final_connect(self, server_data: dict[str, Any] | None = None) -> None:
         """Execute the final game launch on the current coordinator."""
 
+    def fail_preparation(self, message: str) -> None:
+        """Report a preparation failure to the progress view.
+
+        Emitting through the progress view produces the terminal
+        ``launch_error`` signal the mods panel waits for; without it the
+        panel would stay in PREPARING forever.
+        """
+        progress_view = getattr(self, "_progress_view", None)
+        if progress_view is not None:
+            progress_view.show_error(message)
+
     @abstractmethod
     def cancel_current_preparation(self) -> None:
         """Cancel the launch preparation in progress, if any."""
@@ -117,11 +128,13 @@ class LaunchManager(ILaunchManager):
                 _("No Server"),
                 _("Please select a server."),
             )
+            self.fail_preparation(_("No Server"))
             return False
 
         if is_server_passworded(server_data) and not server_data.get("server_password"):
             password = self._prompt_server_password(server_data)
             if password is None:
+                self.fail_preparation(_("Launch stopped by user."))
                 return False
             server_data["server_password"] = password
 
@@ -170,6 +183,7 @@ class LaunchManager(ILaunchManager):
                 _("Preparation Failed"),
                 _("Failed to start preparation: {}").format(e),
             )
+            self.fail_preparation(_("Preparation Failed"))
             return False
 
     @staticmethod

@@ -451,9 +451,19 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             append_log=self.append_log,
             gui_bridge_service=self.gui_bridge_service,
             async_runtime=self._ctx.get("async_runtime"),
+            cancel_launch_preparation=self._cancel_active_launch_preparation,
         )
 
         self._log_initial_status()
+
+    def _cancel_active_launch_preparation(self) -> None:
+        """Cancel any in-progress launch preparation in the server browser tab."""
+        tab_coordinator = self.tab_coordinator
+        if tab_coordinator is None:
+            return
+        tab = tab_coordinator.get_server_browser_tab()
+        if tab is not None:
+            tab.selected_server_widget.cancel_launch_preparation()
 
     def _setup_ui(self) -> None:
         """Set up the main window UI using composition."""

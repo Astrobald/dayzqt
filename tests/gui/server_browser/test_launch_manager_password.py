@@ -71,6 +71,10 @@ class TestLaunchManagerPasswordPrompt:
 
         assert "server_password" not in server_data
         coordinator_cls.assert_not_called()
+        # Terminal failure reaches the panel instead of leaving it in PREPARING.
+        launch_manager._progress_view.show_error.assert_called_once_with(  # type: ignore[union-attr]
+            "Launch stopped by user."
+        )
 
     def test_unprotected_server_skips_prompt(
         self, launch_manager: LaunchManager

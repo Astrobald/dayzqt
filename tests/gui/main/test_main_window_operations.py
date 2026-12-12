@@ -774,16 +774,42 @@ class TestProcessManagementHandler:
         append_log = MagicMock()
         gui_bridge = MagicMock()
         gui_bridge.show_confirmation.return_value = False
+        cancel_preparation = MagicMock()
         handler = ProcessManagementHandler(
             launcher_controller=MagicMock(),
             append_log=append_log,
             gui_bridge_service=gui_bridge,
             async_runtime=MagicMock(),
+            cancel_launch_preparation=cancel_preparation,
         )
 
         handler.on_stop_dayz_clicked(parent=MagicMock())
 
         append_log.assert_not_called()
+        cancel_preparation.assert_not_called()
+
+    def test_on_stop_dayz_confirmed_cancels_preparation(self) -> None:
+        gui_bridge = MagicMock()
+        gui_bridge.show_confirmation.return_value = True
+        cancel_preparation = MagicMock()
+        handler = ProcessManagementHandler(
+            launcher_controller=MagicMock(),
+            append_log=MagicMock(),
+            gui_bridge_service=gui_bridge,
+            async_runtime=MagicMock(),
+            cancel_launch_preparation=cancel_preparation,
+        )
+        mock_submit = handler._async_runtime.submit_coroutine
+        mock_future = MagicMock()
+        mock_future.cancelled.return_value = False
+        mock_future.exception.return_value = None
+        mock_future.result.return_value = True
+        mock_submit.return_value = mock_future  # type: ignore[attr-defined]
+
+        handler.on_stop_dayz_clicked(parent=MagicMock())
+
+        cancel_preparation.assert_called_once_with()
+        mock_submit.assert_called_once()  # type: ignore[attr-defined]
 
     def test_on_stop_dayz_confirmed_success(self) -> None:
         append_log = MagicMock()

@@ -105,6 +105,8 @@ class ServerModsPanel(QWidget):
         self._process_check_in_flight = False
         self._launch_grace_until: float = 0.0
         self._LAUNCH_GRACE_SECONDS: float = 15.0
+        self._stop_detect_suppress_until: float = 0.0
+        self._STOP_DETECT_SUPPRESS_SECONDS: float = 5.0
         self._current_server: dict[str, Any] | None = None
         self._launcher_controller: Any | None = launcher_controller
         self._mod_lock_service: IModLockService | None = mod_lock_service
@@ -314,9 +316,17 @@ class ServerModsPanel(QWidget):
 
     def _start_launch_flow(self) -> None:
         """Show the LaunchProgressPanel and start the launch flow."""
-        if self._current_server is None:
+        if (
+            self._current_server is None
+            or not self._services_available
+            or self._launch_in_progress
+            or self._connect_in_progress
+            or self._awaiting_process
+            or self._state == LaunchFlowState.RUNNING
+        ):
             return
         self._awaiting_process = False
+        self._stop_detect_suppress_until = 0.0
         self._launch_in_progress = True
         server_name = str(self._current_server.get("name", _("Unknown")))
         if self.show_launch_progress_checkbox.isChecked():
@@ -558,11 +568,22 @@ class ServerModsPanel(QWidget):
                 return
             self._apply_mod_status_state()
         elif self._state == LaunchFlowState.PLAY and is_running:
+            # A user stop was just requested: the process chain can stay
+            # visible briefly while Steam finalizes the termination (or
+            # the launcher spawn it had already queued). Ignore detection
+            # until the suppression window expires so the Stop button does
+            # not flash back; after expiry a still-running process is
+            # detected normally again.
+            if time.monotonic() < self._stop_detect_suppress_until:
+                return
             self._set_state(LaunchFlowState.RUNNING)
 
     def _stop_dayz_process(self) -> None:
         """Stop the DayZ process and return to appropriate state."""
         self._launch_grace_until = 0.0
+        self._stop_detect_suppress_until = (
+            time.monotonic() + self._STOP_DETECT_SUPPRESS_SECONDS
+        )
         if self._launcher_controller is not None:
             coro = self._launcher_controller.stop_dayz_process()
             try:

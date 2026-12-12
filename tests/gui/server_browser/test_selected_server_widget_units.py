@@ -196,8 +196,10 @@ def test_request_launch_preparation_works_on_copy(
     (prepared,), _kwargs = prep.call_args
     assert prepared is not server
     assert prepared["final_mod_ids"] == ["m1"]
+    assert prepared["final_mod_ids"] is not widget._final_mod_ids
     assert "final_mod_ids" not in server
-    assert prepared["details"] is server["details"]
+    assert prepared["details"] == server["details"]
+    assert prepared["details"] is not server["details"]
 
 
 def test_request_final_connect(widget: SelectedServerWidget) -> None:
@@ -1056,6 +1058,32 @@ def test_on_server_update_finished_offline_status_marks_stale(
     assert emitted["data_stale"] is True
 
 
+def test_on_server_update_finished_syncs_controller_holder(
+    widget: SelectedServerWidget,
+) -> None:
+    """Refreshed data replaces the controller holder, not only the view's."""
+    stale: dict[str, Any] = {
+        "id": "1",
+        "name": "srv",
+        "status": "online",
+        "ip": "1.2.3.4",
+        "port": 2302,
+    }
+    widget._controller.select_server(stale)
+    fresh: dict[str, Any] = {
+        "id": "1",
+        "name": "srv",
+        "status": "online",
+        "ip": "1.2.3.4",
+        "port": 2302,
+        "details": {"modIds": ["m1"]},
+    }
+    fresh["_distance_text"] = "N/A"
+    cast(Any, widget._cache).set_server_info = MagicMock()
+    widget._on_server_update_finished(fresh)
+    assert widget._controller._current_selected_server_full_data is fresh
+
+
 def test_on_server_update_error(widget: SelectedServerWidget) -> None:
     error_tuple = (ValueError, ValueError("boom"), None)
     with patch(
@@ -1502,6 +1530,27 @@ def test_on_server_update_error_timeout_marks_offline(
     assert current["players"] == 0
     assert current["ping"] == 9999
     assert current["data_stale"] is True
+    assert captured == [current]
+
+
+def test_on_server_update_error_wrapped_timeout_marks_offline(
+    widget: SelectedServerWidget,
+) -> None:
+    """The worker wraps failures in ServerUpdateError; unwrap its cause."""
+    current: dict[str, Any] = {"id": "1", "name": "srv"}
+    widget._current_selected_server_full_data = current
+    captured: list[Any] = []
+    widget.server_data_updated.connect(captured.append)
+    try:
+        raise ServerUpdateError("wrap") from TimeoutError("timed out")
+    except ServerUpdateError as exc:
+        error_tuple: tuple[type, BaseException, Any] = (ServerUpdateError, exc, None)
+    with patch(
+        "gui.server_browser.selected_server_widget.main.server_selection_mixin."
+        "DialogFactory.warning"
+    ):
+        widget._on_server_update_error(error_tuple)
+    assert current["status"] == "offline"
     assert captured == [current]
 
 

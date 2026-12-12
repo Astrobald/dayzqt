@@ -172,15 +172,15 @@ class SelectedServerWidgetBase:
 
     def update_selected_server(
         self, server: dict[str, Any], display_rank: int | None = None
-    ) -> None:
+    ) -> bool:
         """Update the displayed server and refresh its data."""
-        ...
+        return False
 
     def update_selected_server_cached_only(
         self, server: dict[str, Any], display_rank: int | None = None
-    ) -> None:
+    ) -> bool:
         """Update the displayed server from cached data only."""
-        ...
+        return False
 
     def _display_cached_server_data(
         self, server: dict[str, Any], display_rank: int | None

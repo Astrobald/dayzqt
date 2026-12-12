@@ -406,21 +406,6 @@ class LaunchProgressPanel(QWidget):
         """Return (creating if needed) the side-flag set for a mod."""
         return self._tracker.side_flags.setdefault(mod_id, set())
 
-    def _show_mod_download_progress(
-        self,
-        mod_id: str,
-        mod_name: str,
-        progress: int,
-        current_size: int,
-        total_size: int,
-    ) -> None:
-        """P4: reflect the active mod's live download progress in the bar."""
-        value, text = self._tracker.bar_update(
-            mod_id, mod_name, progress, current_size, total_size
-        )
-        self.progress_bar.setValue(value)
-        self._set_progress_text(text)
-
     async def update_mod_progress(self, progress: ModProgress) -> None:
         """Log significant mod progress events using a per-mod state machine.
 
@@ -432,8 +417,19 @@ class LaunchProgressPanel(QWidget):
         for line in update.log_lines:
             self._append_log(line)
         if update.bar_value is not None:
-            self.progress_bar.setValue(update.bar_value)
-            self._set_progress_text(update.bar_text or "")
+
+            def _apply_bar() -> None:
+                if update.bar_value is not None:
+                    self.progress_bar.setValue(update.bar_value)
+                    self._set_progress_text(update.bar_text or "")
+
+            # This coroutine runs on the async runtime thread; widget
+            # updates must be marshalled to the GUI thread (as _append_log does).
+            app: QCoreApplication | None = QApplication.instance()
+            if app is not None and QThread.currentThread() != app.thread():
+                marshal_to_gui_thread(_apply_bar)
+            else:
+                _apply_bar()
 
     def show_launch_summary(
         self,
@@ -686,7 +682,18 @@ class LaunchProgressPanel(QWidget):
         self.game_launched.emit()
 
     def show_error(self, error_message: str) -> None:
-        """Show error message with step context and notify the container."""
+        """Show error message with step context and notify the container.
+
+        A user-stopped launch is presented neutrally (no failure prefix);
+        the ``launch_error`` signal still fires so the container leaves
+        the launch flow exactly as for a failure.
+        """
+        if error_message == _("Launch stopped by user."):
+            self.progress_bar.setValue(0)
+            self._set_progress_text(error_message)
+            self._append_log(error_message)
+            self.launch_error.emit(error_message)
+            return
         self.progress_bar.setValue(0)
         self._set_progress_text(_("\u274c Launch Failed"))
 
