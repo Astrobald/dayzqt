@@ -13,6 +13,7 @@ Functions:
     setup_logging: Set up colored logging for the application.
 """
 
+import contextlib
 import html
 import logging
 import sys
@@ -124,8 +125,9 @@ class SafeFileHandler(logging.FileHandler):
             super().emit(record)
         except (OSError, ValueError):
             if self.baseFilename:
-                self.stream = self._open()
-                super().emit(record)
+                with contextlib.suppress(OSError, ValueError):
+                    self.stream = self._open()
+                    super().emit(record)
 
 
 class SafeStreamHandler(logging.StreamHandler[TextIO]):
@@ -149,15 +151,18 @@ class SafeStreamHandler(logging.StreamHandler[TextIO]):
         self._refresh_stream = refresh_stream
 
     def emit(self, record: logging.LogRecord) -> None:
-        """Emit a record, rebinding or dropping on a closed stream."""
+        """Emit a record, rebinding or dropping on a closed/replaced stream."""
         stream = self.stream
-        if getattr(stream, "closed", False):
-            candidate = None
-            if self._refresh_stream is not None:
-                try:
-                    candidate = self._refresh_stream()
-                except Exception:  # pylint: disable=broad-exception-caught
-                    candidate = None
+        candidate = None
+        if self._refresh_stream is not None:
+            try:
+                candidate = self._refresh_stream()
+            except Exception:  # pylint: disable=broad-exception-caught
+                candidate = None
+        # Stream is closed, or candidate is a new (replaced) stream
+        if getattr(stream, "closed", False) or (
+            candidate is not None and candidate is not stream
+        ):
             if candidate is None or getattr(candidate, "closed", False):
                 return
             self.stream = candidate
@@ -222,14 +227,12 @@ class ColoredFormatter(logging.Formatter):
             output_format: "ansi" for terminal, "html" for rich text
             show_emoji: Whether to show emoji indicators
             show_module: Whether to show module names
-            datefmt: Date format string (default: "%H:%M:%S.%f" for millisecond precision)
+            datefmt: Date format string (default: None → HH:MM:SS.mmm)
             palette: Theme used for the HTML level colors. Defaults to the
                 palette installed at construction; use :meth:`set_palette`
                 when the theme changes so later records follow the new one.
 
         """
-        if datefmt is None:
-            datefmt = "%H:%M:%S.%f"
         super().__init__(datefmt=datefmt)
         self.palette = palette if palette is not None else current_palette()
         self.output_format = output_format
@@ -238,10 +241,13 @@ class ColoredFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         """Format a log record with colors and optional metadata."""
-        import datetime
+        if self.datefmt is not None:
+            timestamp = self.formatTime(record, self.datefmt)
+        else:
+            import datetime
 
-        dt = datetime.datetime.fromtimestamp(record.created)
-        timestamp = dt.strftime("%H:%M:%S") + f".{dt.microsecond // 1000:03d}"
+            dt = datetime.datetime.fromtimestamp(record.created)
+            timestamp = dt.strftime("%H:%M:%S") + f".{dt.microsecond // 1000:03d}"
 
         formatted = record.getMessage()
         if self.output_format == "html":

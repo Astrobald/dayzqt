@@ -27,6 +27,21 @@ class CyclicDependencyError(Exception):
     """Raised when a circular dependency is detected during service resolution."""
 
 
+class _FailedService:
+    """Sentinel for a service that failed during initialization.
+
+    Wraps the original exception so subsequent ``get()`` calls can re-raise
+    it instead of silently returning a broken object.
+    """
+
+    def __init__(self, name: str, exc: BaseException) -> None:
+        self.name = name
+        self.exc = exc
+
+    def __repr__(self) -> str:
+        return f"<FailedService {self.name}: {self.exc!r}>"
+
+
 class ApplicationContext:
     """Explicit dependency injection container.
 
@@ -96,7 +111,10 @@ class ApplicationContext:
                 )
 
             if name in self._instances:
-                return self._instances[name]
+                instance = self._instances[name]
+                if isinstance(instance, _FailedService):
+                    raise instance.exc
+                return instance
 
             if name in self._initializing:
                 raise CyclicDependencyError(
@@ -109,6 +127,12 @@ class ApplicationContext:
                 instance = self._factories[name](self)
                 self._instances[name] = instance
                 return instance
+            except Exception as exc:  # pylint: disable=broad-exception-caught
+                # Cache the exception so subsequent get() calls don't re-run
+                # the factory and crash (e.g. critical services that failed
+                # during eager init). Re-raise the original exception.
+                self._instances[name] = _FailedService(name, exc)
+                raise
             finally:
                 self._initializing.discard(name)
 
@@ -119,7 +143,10 @@ class ApplicationContext:
         to call during shutdown without instantiating services.
         """
         with self._lock:
-            return self._instances.get(name)
+            instance = self._instances.get(name)
+            if isinstance(instance, _FailedService):
+                return None
+            return instance
 
     def has_service(self, name: str) -> bool:
         """Return True if a service with this name is registered."""

@@ -130,43 +130,6 @@ def detect_and_configure_display_server(
             # Continue to auto-detection logic below
         else:
             logger.info("QT_QPA_PLATFORM already set to: %s", existing)
-            # Only override for GNOME Wayland if not explicitly set by user
-            if existing == "xcb":
-                wayland_display = os.environ.get("WAYLAND_DISPLAY")
-                xdg_session_type = os.environ.get("XDG_SESSION_TYPE", "").lower()
-                logger.debug(
-                    "WAYLAND_DISPLAY=%s, XDG_SESSION_TYPE=%s",
-                    wayland_display,
-                    xdg_session_type,
-                )
-                if wayland_display or xdg_session_type == "wayland":
-                    try:
-                        result = subprocess.run(
-                            [
-                                "pgrep",
-                                "-f",
-                                r"(^|[^A-Za-z0-9_.-])gnome-shell([^A-Za-z0-9_.-]|$)",
-                            ],
-                            capture_output=True,
-                            text=True,
-                            timeout=2,
-                        )
-                        logger.debug(
-                            "pgrep gnome-shell result: %s, stdout=%s",
-                            result.returncode,
-                            result.stdout.strip(),
-                        )
-                        if not result.returncode:
-                            logger.info(
-                                "GNOME Mutter (Wayland) detected, but respecting user choice to use X11"
-                            )
-                            return
-                    except (
-                        subprocess.TimeoutExpired,
-                        FileNotFoundError,
-                        subprocess.SubprocessError,
-                    ) as e:
-                        logger.debug("Exception during process detection: %s", e)
             return
     elif existing:
         logger.warning("Ignoring invalid QT_QPA_PLATFORM value: %r", existing)
@@ -302,20 +265,24 @@ def main_qt(
 
     # Determine effective log level: CLI override takes precedence over preferences
     if log_level is None:
-        log_level_str = preferences_controller.get("log_level", DefaultConfig.LOG_LEVEL)
-        effective_log_level = getattr(logging, log_level_str.upper(), logging.INFO)
+        raw = preferences_controller.get("log_level", DefaultConfig.LOG_LEVEL)
+        if str(raw).upper() == "TRACE":
+            effective_log_level = TRACE_LEVEL_NUM
+        else:
+            effective_log_level = getattr(logging, str(raw).upper(), logging.INFO)
     else:
         effective_log_level = log_level
-        # Map numeric level to string name for display
-        level_names = {
-            TRACE_LEVEL_NUM: "TRACE",
-            logging.DEBUG: "DEBUG",
-            logging.INFO: "INFO",
-            logging.WARNING: "WARNING",
-            logging.ERROR: "ERROR",
-            logging.CRITICAL: "CRITICAL",
-        }
-        log_level_str = level_names.get(effective_log_level, str(effective_log_level))
+
+    # Map numeric level to string name for display (used below)
+    level_names = {
+        TRACE_LEVEL_NUM: "TRACE",
+        logging.DEBUG: "DEBUG",
+        logging.INFO: "INFO",
+        logging.WARNING: "WARNING",
+        logging.ERROR: "ERROR",
+        logging.CRITICAL: "CRITICAL",
+    }
+    log_level_str = level_names.get(effective_log_level, str(effective_log_level))
 
     # Preserve existing file handler if present (from main.py --log-file)
     root_logger = logging.getLogger()
@@ -443,14 +410,14 @@ def main_qt(
     # 1. Create the main window (UI is built synchronously in __init__)
     win = MainWindow(ctx=ctx)
 
-    # 2. Consume all buffered logs (from startup and window init) and display them
+    # 2. Connect the signal for live logging FIRST so no records are lost
+    gui_handler.new_record.connect(win.append_log)
+
+    # 3. Consume all buffered logs (from startup and window init) and display them
     # consume_buffer_formatted() will format records using the handler's formatter (HTML)
     buffered_logs = gui_handler.consume_buffer_formatted()
     for log_msg in buffered_logs:
         win.append_log(log_msg)
-
-    # 3. Now that initial logs are flushed, connect the signal for live logging
-    gui_handler.new_record.connect(win.append_log)
 
     # 4. Keep the log formatter on the installed palette: it renders the
     # HTML console colours, which change with the theme.
@@ -538,8 +505,6 @@ def main_qt(
 # Resolution is lazy so importing ``gui`` never pulls in GTK/JS toolkits.
 _FRONTENDS: dict[str, str] = {
     "qt": "gui:main_qt",
-    "gtk": "gui.gtk:main_gtk",
-    "js": "gui.js:main_js",
 }
 
 

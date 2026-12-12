@@ -137,6 +137,22 @@ def _bootstrap(argv: list[str] | None = None) -> _Bootstrap:
 
     args, unknown_args = _parse_args(argv)
 
+    # Determine log level from CLI flags (default: WARNING for production)
+    log_level_override = _get_cli_log_level(args)
+    # Early log level: use CLI override if provided, else default WARNING
+    early_log_level = (
+        log_level_override if log_level_override is not None else logging.WARNING
+    )
+    logging.getLogger().setLevel(early_log_level)
+
+    # Disable verbose qasync logs that pollute the output
+    logging.getLogger("qasync").setLevel(logging.WARNING)
+
+    # Install global exception hooks (sys.excepthook + threading.excepthook).
+    # The asyncio handler is wired up later in gui/__init__.py once qasync
+    # has created the event loop, so the QMessageBox path activates then.
+    install_global_excepthooks()
+
     # Setup file logging if --log-file is provided.
     # The handler accepts every level, but records below the effective log
     # level are never created by the loggers, so the file captures the same
@@ -172,26 +188,11 @@ def _bootstrap(argv: list[str] | None = None) -> _Bootstrap:
         file_handler.setFormatter(file_formatter)
         file_handler.addFilter(SanitizingLogFilter())
         logging.getLogger().addHandler(file_handler)
-        _safe_logger = get_safe_logger("DayZQt")
-        _safe_logger.info(
-            f"Logging to file: {log_file_path} (max {max_bytes // 1024 // 1024}MB, {backup_count} backups)"
+        print(
+            f"Logging to file: {log_file_path} "
+            f"(max {max_bytes // 1024 // 1024}MB, {backup_count} backups)",
+            file=sys.stderr,
         )
-
-    # Determine log level from CLI flags (default: WARNING for production)
-    log_level_override = _get_cli_log_level(args)
-    # Early log level: use CLI override if provided, else default WARNING
-    early_log_level = (
-        log_level_override if log_level_override is not None else logging.WARNING
-    )
-    logging.getLogger().setLevel(early_log_level)
-
-    # Disable verbose qasync logs that pollute the output
-    logging.getLogger("qasync").setLevel(logging.WARNING)
-
-    # Install global exception hooks (sys.excepthook + threading.excepthook).
-    # The asyncio handler is wired up later in gui/__init__.py once qasync
-    # has created the event loop, so the QMessageBox path activates then.
-    install_global_excepthooks()
 
     # Process Wayland-related CLI flags: the forced platform is passed
     # explicitly to the frontend entry point so it takes priority over the

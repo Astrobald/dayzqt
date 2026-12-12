@@ -445,18 +445,6 @@ def _create_mod_management_controller(ctx: ApplicationContext) -> Any:
     )
 
 
-def _create_mod_downloader_factory(ctx: ApplicationContext) -> Any:
-    from core.services.mods.mod_downloader_factory import ModDownloaderFactory
-
-    return ModDownloaderFactory(
-        external_link_service=ctx.get("external_link_service"),
-        steam_integration_service=ctx.get("steam_integration_service"),
-        acf_manager=ctx.get("acf_manager"),
-        mod_metadata_provider=ctx.get("mod_metadata_provider"),
-        workshop_api_client=ctx.get("workshop_api_client"),
-    )
-
-
 def _create_mod_lock_service(ctx: ApplicationContext) -> Any:
     from core.services.mods.mod_lock_service import ModLockService
 
@@ -588,7 +576,6 @@ def create_application_context(
     if not async_runtime.is_running():
         async_runtime.start()
         logger.info("AsyncRuntime started")
-
     ctx.register("user_data_dir", lambda c: AppConfig.get_user_data_dir())
     ctx.register("path_auto_detector", lambda c: _create_path_auto_detector())
     ctx.register("config_store", _create_config_manager)
@@ -601,7 +588,6 @@ def create_application_context(
 
     ctx.register("geolocation_service", _create_geolocation)
     ctx.register("ip_geolocation_service", _create_geolocation)
-    ctx.register("simple_geolocation_service", _create_geolocation)
 
     ctx.register("favorites_store", _create_favorites_store)
     ctx.register("battlemetrics_api_client", _create_bm_client)
@@ -632,7 +618,7 @@ def create_application_context(
     ctx.register("mod_business_logic_service", _create_mod_business_logic)
     ctx.register("mod_management_facade", _create_mod_management_facade)
     ctx.register("mod_management_controller", _create_mod_management_controller)
-    ctx.register("mod_downloader_factory", _create_mod_downloader_factory)
+
     ctx.register("mod_lock_service", _create_mod_lock_service)
     ctx.register("force_update_service", _create_force_update_service)
 
