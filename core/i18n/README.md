@@ -63,6 +63,16 @@ Rules:
 - Do **not** translate: log messages, exception text, config keys, object
   names, style sheets, file paths, URLs, technical values (platform codes,
   log levels, launch flags), icon glyphs, comments, docstrings.
+- **Keep these terms untranslated** (proper nouns and gaming vocabulary
+  whose English form is established usage, including in the Steam client):
+  - **Workshop** — fr/es/pt/de keep "Workshop"; ja keeps the katakana form;
+    zh/ru/ar use the official Steam terms (创意工坊 / Мастерская /
+    ورشة العمل). Never a literal translation (atelier, Oficina, …).
+  - **mod(s)**, **cache**, **overlay**, **DLC** — invariant in every locale.
+  - Proper nouns: Steam, DayZ, BattlEye, Proton, Wine, MangoHud.
+    "DayZ Launcher" stays as a name; generic "launcher" is translated
+    normally. By contrast, "server" and "download" are translated
+    normally (serveur, téléchargement, …).
 - **Never reuse `_` as a variable name** in a scope that also calls `_()` —
   it shadows the gettext function (`_, value, _ = error_tuple` is a bug).
 

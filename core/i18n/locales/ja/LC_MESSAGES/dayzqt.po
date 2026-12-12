@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 10:02+0100\n"
+"POT-Creation-Date: 2026-12-12 16:59+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -306,50 +306,51 @@ msgstr "ローカルファイルを削除します"
 msgid "Delete failed"
 msgstr "削除に失敗しました"
 
-#: core/services/infra/game_launch_service.py:195
+#: core/services/infra/game_launch_service.py:212
 msgid "Waiting for another launch to finish..."
 msgstr "別の起動が完了するのを待っています..."
 
-#: core/services/infra/game_launch_service.py:261
-#: core/services/infra/game_launch_service.py:428
+#: core/services/infra/game_launch_service.py:278
+#: core/services/infra/game_launch_service.py:445
 msgid "🚀 Initializing launch process..."
 msgstr "🚀 起動処理を初期化中..."
 
-#: core/services/infra/game_launch_service.py:284
+#: core/services/infra/game_launch_service.py:301
 msgid "✅ Launch prepared"
 msgstr "✅ 起動準備が完了しました"
 
-#: core/services/infra/game_launch_service.py:287
+#: core/services/infra/game_launch_service.py:304
 msgid "Launch prepared"
 msgstr "起動準備が完了しました"
 
-#: core/services/infra/game_launch_service.py:373
+#: core/services/infra/game_launch_service.py:390
 msgid "Prepared launch parameters do not match the selected server"
 msgstr "準備済みの起動パラメータが選択したサーバーと一致しません"
 
-#: core/services/infra/game_launch_service.py:377
+#: core/services/infra/game_launch_service.py:394
 msgid "🚀 Launching game..."
 msgstr "🚀 ゲームを起動中..."
 
-#: core/services/infra/game_launch_service.py:378
+#: core/services/infra/game_launch_service.py:395
 msgid "Launching..."
 msgstr "起動中..."
 
-#: core/services/infra/game_launch_service.py:400
-#: core/services/infra/game_launch_service.py:453
+#: core/services/infra/game_launch_service.py:417
+#: core/services/infra/game_launch_service.py:470
 msgid "✅ Game launched"
 msgstr "✅ ゲームを起動しました"
 
-#: core/services/infra/game_launch_service.py:408
-#: core/services/infra/game_launch_service.py:459
+#: core/services/infra/game_launch_service.py:425
+#: core/services/infra/game_launch_service.py:476
 #: core/services/infra/launch/launch_executor.py:231
 msgid "Game launched"
 msgstr "ゲームを起動しました"
 
-#: core/services/infra/game_launch_service.py:414
-#: core/services/infra/game_launch_service.py:462
-#: core/services/infra/game_launch_service.py:498
-#: core/services/infra/game_launch_service.py:692
+#: core/services/infra/game_launch_service.py:431
+#: core/services/infra/game_launch_service.py:479
+#: core/services/infra/game_launch_service.py:517
+#: core/services/infra/game_launch_service.py:711
+#: core/services/infra/game_launch_service.py:802
 #: core/services/infra/launch/launch_executor.py:179
 #: core/services/infra/launch/launch_executor.py:180
 #: core/services/infra/launch/launch_executor.py:211
@@ -358,152 +359,154 @@ msgstr "ゲームを起動しました"
 #: core/services/infra/launch/launch_executor.py:217
 #: core/services/infra/launch/launch_executor.py:234
 #: core/services/infra/launch/launch_executor.py:235
+#: gui/common/launch_coordinator.py:148 gui/common/launch_coordinator.py:169
+#: gui/common/launch_coordinator.py:220 gui/common/launch_coordinator.py:226
 #: gui/common/launch_progress_panel.py:691
-#: gui/server_browser/selected_server_components/launch.py:137
+#: gui/server_browser/selected_server_components/launch.py:142
 msgid "Launch stopped by user."
 msgstr "起動はユーザーによって停止されました。"
 
-#: core/services/infra/game_launch_service.py:415
-#: core/services/infra/game_launch_service.py:463
+#: core/services/infra/game_launch_service.py:432
+#: core/services/infra/game_launch_service.py:480
 #: gui/common/launch_progress_panel.py:717
 msgid "❌ Launch failed"
 msgstr "❌ 起動に失敗しました"
 
-#: core/services/infra/game_launch_service.py:423
-#: core/services/infra/game_launch_service.py:470
+#: core/services/infra/game_launch_service.py:440
+#: core/services/infra/game_launch_service.py:487
 #: core/services/infra/launch/launch_executor.py:221
 #: core/services/infra/launch/launch_executor.py:238
-#: gui/common/launch_coordinator.py:435
+#: gui/common/launch_coordinator.py:479
 msgid "Launch failed"
 msgstr "起動に失敗しました"
 
-#: core/services/infra/game_launch_service.py:516
+#: core/services/infra/game_launch_service.py:535
 msgid "Ownership verified"
 msgstr "所有権を確認しました"
 
-#: core/services/infra/game_launch_service.py:532
+#: core/services/infra/game_launch_service.py:551
 msgid "Mods verified"
 msgstr "MOD を確認しました"
 
-#: core/services/infra/game_launch_service.py:545
+#: core/services/infra/game_launch_service.py:564
 #, python-brace-format
 msgid "Warning: {} mod(s) have no local files and will be missing"
 msgstr "警告：{} モッドはローカルファイルがなく、欠落します"
 
-#: core/services/infra/game_launch_service.py:550
+#: core/services/infra/game_launch_service.py:569
 msgid "Launch command ready"
 msgstr "起動コマンドの準備が完了しました"
 
-#: core/services/infra/game_launch_service.py:564
+#: core/services/infra/game_launch_service.py:583
 msgid "Launch parameters ready"
 msgstr "起動パラメータの準備完了"
 
-#: core/services/infra/game_launch_service.py:624
+#: core/services/infra/game_launch_service.py:643
 msgid "Revalidating prerequisites..."
 msgstr "前提条件を再検証しています..."
 
-#: core/services/infra/game_launch_service.py:631
+#: core/services/infra/game_launch_service.py:650
 msgid "Workshop path no longer available"
 msgstr "Workshop パスは利用できなくなりました"
 
-#: core/services/infra/game_launch_service.py:648
+#: core/services/infra/game_launch_service.py:667
 #, python-brace-format
 msgid "Mods missing since preparation: {}"
 msgstr "準備時点以降に見つからない MOD: {}"
 
-#: core/services/infra/game_launch_service.py:663
+#: core/services/infra/game_launch_service.py:682
 #, python-brace-format
 msgid "{} mods became outdated since preparation (threshold: {})"
 msgstr "準備時点以降に {} 個の MOD が古くなりました（しきい値: {}）"
 
-#: core/services/infra/game_launch_service.py:673
+#: core/services/infra/game_launch_service.py:692
 msgid "Revalidation passed"
 msgstr "再検証に成功しました"
 
-#: core/services/infra/game_launch_service.py:677
+#: core/services/infra/game_launch_service.py:696
 #, python-brace-format
 msgid "Revalidation failed: {}"
 msgstr "再検証に失敗しました: {}"
 
-#: core/services/infra/game_launch_service.py:697
+#: core/services/infra/game_launch_service.py:716
 msgid "Server IP/port not available"
 msgstr "サーバーの IP/ポートが利用できません"
 
-#: core/services/infra/game_launch_service.py:704
+#: core/services/infra/game_launch_service.py:723
 msgid "Force verification: Fetching fresh mod data from Steam Workshop..."
 msgstr "強制検証: Steam Workshop から最新の MOD データを取得中..."
 
-#: core/services/infra/game_launch_service.py:709
+#: core/services/infra/game_launch_service.py:728
 msgid "Checking for mod updates..."
 msgstr "MOD の更新を確認中..."
 
-#: core/services/infra/game_launch_service.py:711
+#: core/services/infra/game_launch_service.py:730
 msgid "Checking mod versions..."
 msgstr "MOD のバージョンを確認中..."
 
-#: core/services/infra/game_launch_service.py:722
+#: core/services/infra/game_launch_service.py:741
 msgid "No mods required for this server"
 msgstr "このサーバーに必要な MOD はありません"
 
-#: core/services/infra/game_launch_service.py:723
+#: core/services/infra/game_launch_service.py:742
 #: core/services/infra/launch/launch_downloader.py:50
 #: gui/server_browser/server_mods_list_widget/main.py:332
 msgid "No mods required"
 msgstr "MOD は不要です"
 
-#: core/services/infra/game_launch_service.py:732
+#: core/services/infra/game_launch_service.py:751
 #, python-brace-format
 msgid "Warning: {}"
 msgstr "警告: {}"
 
-#: core/services/infra/game_launch_service.py:741
+#: core/services/infra/game_launch_service.py:760
 #: core/services/infra/launch/launch_downloader.py:67
 #: core/services/infra/launch/launch_downloader.py:70
 msgid "Workshop path not available"
 msgstr "Workshop パスが利用できません"
 
-#: core/services/infra/game_launch_service.py:762
+#: core/services/infra/game_launch_service.py:781
 #, python-brace-format
 msgid "Mod validation failed: {}"
 msgstr "MOD の検証に失敗しました: {}"
 
-#: core/services/infra/game_launch_service.py:771
+#: core/services/infra/game_launch_service.py:790
 #, python-brace-format
 msgid "Downloading {} mods..."
 msgstr "{} 個の MOD をダウンロード中..."
 
-#: core/services/infra/game_launch_service.py:791
+#: core/services/infra/game_launch_service.py:814
 msgid "All mods are up-to-date."
 msgstr "すべての MOD は最新です。"
 
-#: core/services/infra/game_launch_service.py:795
+#: core/services/infra/game_launch_service.py:818
 #, python-brace-format
 msgid "Mods ready - {} total"
 msgstr "MOD の準備完了 - 合計 {} 個"
 
-#: core/services/infra/game_launch_service.py:826
+#: core/services/infra/game_launch_service.py:849
 #, python-brace-format
 msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
 msgstr "重複する MOD が検出されました: {}。起動前に重複を削除してください。"
 
-#: core/services/infra/game_launch_service.py:854
+#: core/services/infra/game_launch_service.py:877
 #, python-brace-format
 msgid "Potential conflict: mod {} conflicts with {}"
 msgstr "潜在的な競合: MOD {} が {} と競合します"
 
-#: core/services/infra/game_launch_service.py:860
+#: core/services/infra/game_launch_service.py:883
 msgid "Could not check mod conflicts; launching anyway"
 msgstr "Mod の競合を確認できませんでした。そのまま起動します"
 
-#: core/services/infra/game_launch_service.py:893
+#: core/services/infra/game_launch_service.py:916
 msgid "Ownership check skipped: no Steam ID configured"
 msgstr "所有権チェックをスキップしました：Steam ID が設定されていません"
 
-#: core/services/infra/game_launch_service.py:897
+#: core/services/infra/game_launch_service.py:920
 msgid "Verifying DayZ ownership..."
 msgstr "DayZ の所有権を確認中..."
 
-#: core/services/infra/game_launch_service.py:905
+#: core/services/infra/game_launch_service.py:928
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "ゲームを起動するには Steam で DayZ を所有している必要があります。"
 
@@ -741,12 +744,12 @@ msgstr ""
 msgid "⚠︎ Steam could not be started — {} mod downloads cannot be triggered."
 msgstr "⚠︎ Steam を起動できませんでした - {} 個の MOD のダウンロードを開始できません。"
 
-#: core/services/mods/download/download_coordinator.py:286
+#: core/services/mods/download/download_coordinator.py:289
 #, python-brace-format
 msgid "⚠️ All {} mod(s) blocked from triggering — Steam not available"
 msgstr "⚠️ {} 個すべての MOD のトリガーがブロックされました - Steam が利用できません"
 
-#: core/services/mods/download/download_coordinator.py:344
+#: core/services/mods/download/download_coordinator.py:347
 #, python-brace-format
 msgid ""
 "⚠️ {} mod(s) completed on disk but Steam has not recorded the latest "
@@ -755,46 +758,46 @@ msgstr ""
 "⚠️ {} 個の MOD はディスク上で完了していますが、Steam がまだ最新の Workshop "
 "バージョンを記録していません。ローカルのタイムスタンプは更新されていません"
 
-#: core/services/mods/download/download_coordinator.py:448
+#: core/services/mods/download/download_coordinator.py:453
 #, python-brace-format
 msgid "🔗 Triggering download for mod {} (sequential mode)"
 msgstr "🔗 MOD {} のダウンロードを開始します（シーケンシャルモード）"
 
-#: core/services/mods/download/download_coordinator.py:477
+#: core/services/mods/download/download_coordinator.py:491
 #, python-brace-format
 msgid "✅ Mod {} downloaded and validated"
 msgstr "✅ MOD {} をダウンロードし、検証しました"
 
-#: core/services/mods/download/download_coordinator.py:482
+#: core/services/mods/download/download_coordinator.py:496
 #, python-brace-format
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ MOD {} が完了しませんでした - 再試行します"
 
-#: core/services/mods/download/download_monitor_service.py:364
+#: core/services/mods/download/download_monitor_service.py:367
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
 msgstr "⚠️ MOD {} のダウンロードが開始されていません — ダウンロードを再トリガーします"
 
-#: core/services/mods/download/download_monitor_service.py:380
+#: core/services/mods/download/download_monitor_service.py:383
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ MOD {}: {:.0f} 分後に Steam が応答しませんでした - 中止します"
 
-#: core/services/mods/download/download_monitor_service.py:1095
+#: core/services/mods/download/download_monitor_service.py:1103
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Steam ダウンロードエラー: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1133
+#: core/services/mods/download/download_monitor_service.py:1141
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "MOD {}: Steam がダウンロードリクエストを確認していません"
 
-#: core/services/mods/download/download_monitor_service.py:1144
+#: core/services/mods/download/download_monitor_service.py:1152
 msgid "Steam postponed the next workshop update"
 msgstr "Steam が次のワークショップ更新を延期しました"
 
-#: core/services/mods/download/download_monitor_service.py:1320
+#: core/services/mods/download/download_monitor_service.py:1328
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "MOD {}: 残り約 {}分{}秒"
@@ -1029,13 +1032,13 @@ msgstr "ディレクトリを選択"
 msgid "Select directory"
 msgstr "ディレクトリを選択"
 
-#: gui/common/launch_coordinator.py:85 gui/common/launch_coordinator.py:93
-#: gui/common/launch_coordinator.py:94 gui/common/mod_info_manager.py:632
+#: gui/common/launch_coordinator.py:86 gui/common/launch_coordinator.py:94
+#: gui/common/launch_coordinator.py:95 gui/common/mod_info_manager.py:632
 #: gui/main/cleanup_unused_mods_dialog.py:502
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:331
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:375
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
 #: gui/server_browser/server_display_formatter.py:212
@@ -1050,31 +1053,31 @@ msgstr "ディレクトリを選択"
 msgid "Unknown"
 msgstr "不明"
 
-#: gui/common/launch_coordinator.py:136 gui/common/launch_coordinator.py:459
-#: gui/common/launch_coordinator.py:468
+#: gui/common/launch_coordinator.py:137 gui/common/launch_coordinator.py:503
+#: gui/common/launch_coordinator.py:512
 msgid "Launch could not be started."
 msgstr "起動を開始できませんでした。"
 
-#: gui/common/launch_coordinator.py:159
+#: gui/common/launch_coordinator.py:161
 msgid ""
 "Force verification: Bypassing cache, fetching fresh data from Steam "
 "Workshop..."
 msgstr "強制検証: キャッシュをバイパスし、Steam Workshop から最新データを取得中..."
 
-#: gui/common/launch_coordinator.py:203
+#: gui/common/launch_coordinator.py:206
 msgid "Launch preparation failed"
 msgstr "起動準備に失敗しました"
 
-#: gui/common/launch_coordinator.py:211 gui/common/launch_coordinator.py:219
+#: gui/common/launch_coordinator.py:214 gui/common/launch_coordinator.py:229
 #, python-brace-format
 msgid "Launch preparation failed: {}"
 msgstr "起動準備に失敗しました: {}"
 
-#: gui/common/launch_coordinator.py:393
+#: gui/common/launch_coordinator.py:403
 msgid "Launch parameters not available."
 msgstr "起動パラメータを利用できません。"
 
-#: gui/common/launch_coordinator.py:443
+#: gui/common/launch_coordinator.py:487
 #, python-brace-format
 msgid "Launch failed: {}"
 msgstr "起動に失敗しました: {}"
@@ -4922,11 +4925,11 @@ msgstr "バニラ"
 msgid "N/A"
 msgstr "N/A"
 
-#: gui/server_browser/server_browser_tab.py:580
+#: gui/server_browser/server_browser_tab.py:583
 msgid "BattleMetrics API Unavailable"
 msgstr "BattleMetrics API が利用できません"
 
-#: gui/server_browser/server_browser_tab.py:582
+#: gui/server_browser/server_browser_tab.py:585
 msgid ""
 "Your BattleMetrics API key was rejected (HTTP 403).\n"
 "\n"
@@ -4944,32 +4947,32 @@ msgstr ""
 "サーバーの閲覧を続けるには、設定でサーバーリストソースを Steam または DayZSA に切り替えるか、BattleMetrics API "
 "プランに加入してください。"
 
-#: gui/server_browser/server_browser_tab.py:597
+#: gui/server_browser/server_browser_tab.py:600
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ A2S クエリ実行中..."
 
-#: gui/server_browser/server_browser_tab.py:659
+#: gui/server_browser/server_browser_tab.py:662
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
 "immediately."
 msgstr "{}, からサーバーリストを再取得します。キャッシュをバイパスして最新データを即座に取得します。"
 
-#: gui/server_browser/server_browser_tab.py:752
-#: gui/server_browser/server_browser_tab.py:763
-#: gui/server_browser/server_browser_tab.py:784
+#: gui/server_browser/server_browser_tab.py:755
+#: gui/server_browser/server_browser_tab.py:766
+#: gui/server_browser/server_browser_tab.py:787
 msgid "Direct Connect"
 msgstr "直接接続"
 
-#: gui/server_browser/server_browser_tab.py:753
+#: gui/server_browser/server_browser_tab.py:756
 msgid "Address cannot be empty."
 msgstr "アドレスを空にすることはできません。"
 
-#: gui/server_browser/server_browser_tab.py:765
+#: gui/server_browser/server_browser_tab.py:768
 msgid "Invalid address format. Please use IP:Port (e.g., 127.0.0.1:2302)."
 msgstr "アドレス形式が無効です。IP:Port 形式を使用してください (例: 127.0.0.1:2302)。"
 
-#: gui/server_browser/server_browser_tab.py:785
+#: gui/server_browser/server_browser_tab.py:788
 msgid "Invalid port number."
 msgstr "ポート番号が無効です。"
 
@@ -5631,8 +5634,8 @@ msgid "No server selected"
 msgstr "サーバーが選択されていません"
 
 #: gui/server_browser/selected_server_components/favorites.py:82
-#: gui/server_browser/selected_server_components/launch.py:128
-#: gui/server_browser/selected_server_components/launch.py:131
+#: gui/server_browser/selected_server_components/launch.py:133
+#: gui/server_browser/selected_server_components/launch.py:136
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:50
 msgid "No Server"
 msgstr "サーバーなし"
@@ -5711,38 +5714,38 @@ msgstr ""
 "<div><b>お気に入りから削除</b><br>サーバーはピン留めされなくなり、その MOD は起動とダウンロードの必要 MOD "
 "にカウントされなくなります。</div>"
 
-#: gui/server_browser/selected_server_components/launch.py:115
+#: gui/server_browser/selected_server_components/launch.py:120
 msgid "Launch Failed"
 msgstr "起動に失敗しました"
 
-#: gui/server_browser/selected_server_components/launch.py:116
+#: gui/server_browser/selected_server_components/launch.py:121
 #, python-brace-format
 msgid "Failed to launch Steam: {}"
 msgstr "Steam の起動に失敗: {}"
 
-#: gui/server_browser/selected_server_components/launch.py:129
+#: gui/server_browser/selected_server_components/launch.py:134
 msgid "Please select a server."
 msgstr "サーバーを選択してください。"
 
-#: gui/server_browser/selected_server_components/launch.py:183
-#: gui/server_browser/selected_server_components/launch.py:186
+#: gui/server_browser/selected_server_components/launch.py:196
+#: gui/server_browser/selected_server_components/launch.py:199
 msgid "Preparation Failed"
 msgstr "準備に失敗しました"
 
-#: gui/server_browser/selected_server_components/launch.py:184
+#: gui/server_browser/selected_server_components/launch.py:197
 #, python-brace-format
 msgid "Failed to start preparation: {}"
 msgstr "準備の開始に失敗: {}"
 
-#: gui/server_browser/selected_server_components/launch.py:192
+#: gui/server_browser/selected_server_components/launch.py:205
 msgid "this server"
 msgstr "このサーバー"
 
-#: gui/server_browser/selected_server_components/launch.py:195
+#: gui/server_browser/selected_server_components/launch.py:208
 msgid "Server Password"
 msgstr "サーバーパスワード"
 
-#: gui/server_browser/selected_server_components/launch.py:196
+#: gui/server_browser/selected_server_components/launch.py:209
 #, python-brace-format
 msgid "'{}' requires a password:"
 msgstr "'{}' にはパスワードが必要です:"
@@ -6044,11 +6047,11 @@ msgstr "{} / {} 台のサーバーを表示中"
 msgid "Currently showing {} servers"
 msgstr "{} 台のサーバーを表示中"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:146
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:149
 msgid "Show launch progress"
 msgstr "起動進行状況を表示"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:149
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:152
 msgid ""
 "<div><b>Show launch progress</b><br><br>Check this box to display the "
 "detailed progress panel<br>during game launch (mod downloads, "
@@ -6059,7 +6062,7 @@ msgstr ""
 "ダウンロード、前提条件チェックなど) "
 "に<br>詳細な進行状況パネルが表示されます。<br><br><i>より速い起動のためデフォルトではオフです。</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:282
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:285
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
@@ -6067,22 +6070,40 @@ msgstr ""
 "<b>⚠️ バージョン警告:</b><br>一部の MOD "
 "にバージョン警告があります。<br>サーバーはまだ古いバージョンで動作している可能性があります。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:342
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:330
+msgid "Cancel preparation"
+msgstr "準備をキャンセル"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:332
+msgid ""
+"Steam does not allow interrupting a workshop download\n"
+"once it has started.\n"
+"\n"
+"The launch preparation will be cancelled as soon as the\n"
+"current mod finishes downloading. The game will not be\n"
+"launched."
+msgstr "Steam では、開始したワークショップのダウンロードを中断できません。\n\n現在ダウンロード中の Mod が終了次第、起動準備はキャンセルされます。ゲームは起動されません。"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:338
+msgid "Do not show this message again"
+msgstr "このメッセージを再度表示しない"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:386
 msgid "🚀 Connecting..."
 msgstr "🚀 接続中..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:410
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:422
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:472
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:484
 msgid "🎮 Play DayZ"
 msgstr "🎮 DayZ をプレイ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:413
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:475
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 DayZ をプレイ</b><br><br><i>先にリストからサーバーを選択してください</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:424
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:486
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -6093,25 +6114,36 @@ msgstr ""
 "をプレイ</b><br><br><b>実行内容:</b><br>• Steam と DayZ の前提条件を確認します<br>• サーバーに必要な "
 "Mod をインストール/更新します (必要な場合)<br>• DayZ を起動し、サーバーに接続します"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:438
-msgid "⏳ Preparing launch..."
-msgstr "⏳ 起動準備中..."
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:501
+msgid "⏳ Cancelling after current download…"
+msgstr "⏳ 現在のダウンロード後にキャンセル…"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:441
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:504
 msgid ""
-"<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
-"downloading mods.<br>Please wait.</div>"
-msgstr "<div><b>⏳ 起動準備中...</b><br><br>前提条件を確認し、MOD をダウンロードしています。<br>お待ちください。</div>"
+"<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
+"stops as soon as the mod currently downloading from Steam has "
+"finished.</div>"
+msgstr "<div><b>⏳ 現在のダウンロード後にキャンセル…</b><br><br>Steam から現在ダウンロード中の Mod が終了次第、準備は停止します。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:451
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:514
+msgid "❌ Cancel preparation"
+msgstr "❌ 準備をキャンセル"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:517
+msgid ""
+"<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
+"and downloading mods.<br>The launch will not start.</div>"
+msgstr "<div><b>❌ 準備をキャンセル</b><br><br>前提条件の確認と Mod のダウンロードをキャンセルします。<br>ゲームは起動されません。</div>"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:527
 msgid "🛑 Stop DayZ"
 msgstr "🛑 DayZ を停止"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:454
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:530
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 DayZ を停止</b><br><br>実行中の DayZ プロセスを終了します。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:484
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:560
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
@@ -6886,4 +6918,7 @@ msgstr ""
 
 #~ msgid "DayZ did not start yet — retrying launch..."
 #~ msgstr "DayZ はまだ起動していません — 再試行中..."
+
+#~ msgid "⏳ Preparing launch..."
+#~ msgstr "⏳ 起動準備中..."
 

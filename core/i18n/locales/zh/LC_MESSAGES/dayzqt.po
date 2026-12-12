@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 10:02+0100\n"
+"POT-Creation-Date: 2026-12-12 16:59+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -304,50 +304,51 @@ msgstr "删除本地文件"
 msgid "Delete failed"
 msgstr "删除失败"
 
-#: core/services/infra/game_launch_service.py:195
+#: core/services/infra/game_launch_service.py:212
 msgid "Waiting for another launch to finish..."
 msgstr "等待另一个启动完成..."
 
-#: core/services/infra/game_launch_service.py:261
-#: core/services/infra/game_launch_service.py:428
+#: core/services/infra/game_launch_service.py:278
+#: core/services/infra/game_launch_service.py:445
 msgid "🚀 Initializing launch process..."
 msgstr "🚀 正在初始化启动流程……"
 
-#: core/services/infra/game_launch_service.py:284
+#: core/services/infra/game_launch_service.py:301
 msgid "✅ Launch prepared"
 msgstr "✅ 启动已准备就绪"
 
-#: core/services/infra/game_launch_service.py:287
+#: core/services/infra/game_launch_service.py:304
 msgid "Launch prepared"
 msgstr "启动已准备就绪"
 
-#: core/services/infra/game_launch_service.py:373
+#: core/services/infra/game_launch_service.py:390
 msgid "Prepared launch parameters do not match the selected server"
 msgstr "准备好的启动参数与所选服务器不匹配"
 
-#: core/services/infra/game_launch_service.py:377
+#: core/services/infra/game_launch_service.py:394
 msgid "🚀 Launching game..."
 msgstr "🚀 正在启动游戏……"
 
-#: core/services/infra/game_launch_service.py:378
+#: core/services/infra/game_launch_service.py:395
 msgid "Launching..."
 msgstr "正在启动……"
 
-#: core/services/infra/game_launch_service.py:400
-#: core/services/infra/game_launch_service.py:453
+#: core/services/infra/game_launch_service.py:417
+#: core/services/infra/game_launch_service.py:470
 msgid "✅ Game launched"
 msgstr "✅ 游戏已启动"
 
-#: core/services/infra/game_launch_service.py:408
-#: core/services/infra/game_launch_service.py:459
+#: core/services/infra/game_launch_service.py:425
+#: core/services/infra/game_launch_service.py:476
 #: core/services/infra/launch/launch_executor.py:231
 msgid "Game launched"
 msgstr "游戏已启动"
 
-#: core/services/infra/game_launch_service.py:414
-#: core/services/infra/game_launch_service.py:462
-#: core/services/infra/game_launch_service.py:498
-#: core/services/infra/game_launch_service.py:692
+#: core/services/infra/game_launch_service.py:431
+#: core/services/infra/game_launch_service.py:479
+#: core/services/infra/game_launch_service.py:517
+#: core/services/infra/game_launch_service.py:711
+#: core/services/infra/game_launch_service.py:802
 #: core/services/infra/launch/launch_executor.py:179
 #: core/services/infra/launch/launch_executor.py:180
 #: core/services/infra/launch/launch_executor.py:211
@@ -356,152 +357,154 @@ msgstr "游戏已启动"
 #: core/services/infra/launch/launch_executor.py:217
 #: core/services/infra/launch/launch_executor.py:234
 #: core/services/infra/launch/launch_executor.py:235
+#: gui/common/launch_coordinator.py:148 gui/common/launch_coordinator.py:169
+#: gui/common/launch_coordinator.py:220 gui/common/launch_coordinator.py:226
 #: gui/common/launch_progress_panel.py:691
-#: gui/server_browser/selected_server_components/launch.py:137
+#: gui/server_browser/selected_server_components/launch.py:142
 msgid "Launch stopped by user."
 msgstr "启动已由用户停止。"
 
-#: core/services/infra/game_launch_service.py:415
-#: core/services/infra/game_launch_service.py:463
+#: core/services/infra/game_launch_service.py:432
+#: core/services/infra/game_launch_service.py:480
 #: gui/common/launch_progress_panel.py:717
 msgid "❌ Launch failed"
 msgstr "启动失败"
 
-#: core/services/infra/game_launch_service.py:423
-#: core/services/infra/game_launch_service.py:470
+#: core/services/infra/game_launch_service.py:440
+#: core/services/infra/game_launch_service.py:487
 #: core/services/infra/launch/launch_executor.py:221
 #: core/services/infra/launch/launch_executor.py:238
-#: gui/common/launch_coordinator.py:435
+#: gui/common/launch_coordinator.py:479
 msgid "Launch failed"
 msgstr "启动失败"
 
-#: core/services/infra/game_launch_service.py:516
+#: core/services/infra/game_launch_service.py:535
 msgid "Ownership verified"
 msgstr "所有权已验证"
 
-#: core/services/infra/game_launch_service.py:532
+#: core/services/infra/game_launch_service.py:551
 msgid "Mods verified"
 msgstr "模组已验证"
 
-#: core/services/infra/game_launch_service.py:545
+#: core/services/infra/game_launch_service.py:564
 #, python-brace-format
 msgid "Warning: {} mod(s) have no local files and will be missing"
 msgstr "警告：{} 模组没有本地文件将会丢失"
 
-#: core/services/infra/game_launch_service.py:550
+#: core/services/infra/game_launch_service.py:569
 msgid "Launch command ready"
 msgstr "启动命令已就绪"
 
-#: core/services/infra/game_launch_service.py:564
+#: core/services/infra/game_launch_service.py:583
 msgid "Launch parameters ready"
 msgstr "启动参数已就绪"
 
-#: core/services/infra/game_launch_service.py:624
+#: core/services/infra/game_launch_service.py:643
 msgid "Revalidating prerequisites..."
 msgstr "正在重新验证前提条件..."
 
-#: core/services/infra/game_launch_service.py:631
+#: core/services/infra/game_launch_service.py:650
 msgid "Workshop path no longer available"
 msgstr "Workshop 路径已不可用"
 
-#: core/services/infra/game_launch_service.py:648
+#: core/services/infra/game_launch_service.py:667
 #, python-brace-format
 msgid "Mods missing since preparation: {}"
 msgstr "自准备以来缺失的模组：{}"
 
-#: core/services/infra/game_launch_service.py:663
+#: core/services/infra/game_launch_service.py:682
 #, python-brace-format
 msgid "{} mods became outdated since preparation (threshold: {})"
 msgstr "自准备以来 {} 个模组已过时（阈值：{}）"
 
-#: core/services/infra/game_launch_service.py:673
+#: core/services/infra/game_launch_service.py:692
 msgid "Revalidation passed"
 msgstr "重新验证通过"
 
-#: core/services/infra/game_launch_service.py:677
+#: core/services/infra/game_launch_service.py:696
 #, python-brace-format
 msgid "Revalidation failed: {}"
 msgstr "重新验证失败：{}"
 
-#: core/services/infra/game_launch_service.py:697
+#: core/services/infra/game_launch_service.py:716
 msgid "Server IP/port not available"
 msgstr "服务器 IP/端口不可用"
 
-#: core/services/infra/game_launch_service.py:704
+#: core/services/infra/game_launch_service.py:723
 msgid "Force verification: Fetching fresh mod data from Steam Workshop..."
 msgstr "强制验证：正在从 Steam Workshop 获取最新模组数据……"
 
-#: core/services/infra/game_launch_service.py:709
+#: core/services/infra/game_launch_service.py:728
 msgid "Checking for mod updates..."
 msgstr "正在检查模组更新……"
 
-#: core/services/infra/game_launch_service.py:711
+#: core/services/infra/game_launch_service.py:730
 msgid "Checking mod versions..."
 msgstr "正在检查模组版本……"
 
-#: core/services/infra/game_launch_service.py:722
+#: core/services/infra/game_launch_service.py:741
 msgid "No mods required for this server"
 msgstr "此服务器无需模组"
 
-#: core/services/infra/game_launch_service.py:723
+#: core/services/infra/game_launch_service.py:742
 #: core/services/infra/launch/launch_downloader.py:50
 #: gui/server_browser/server_mods_list_widget/main.py:332
 msgid "No mods required"
 msgstr "无需模组"
 
-#: core/services/infra/game_launch_service.py:732
+#: core/services/infra/game_launch_service.py:751
 #, python-brace-format
 msgid "Warning: {}"
 msgstr "警告：{}"
 
-#: core/services/infra/game_launch_service.py:741
+#: core/services/infra/game_launch_service.py:760
 #: core/services/infra/launch/launch_downloader.py:67
 #: core/services/infra/launch/launch_downloader.py:70
 msgid "Workshop path not available"
 msgstr "Workshop 路径不可用"
 
-#: core/services/infra/game_launch_service.py:762
+#: core/services/infra/game_launch_service.py:781
 #, python-brace-format
 msgid "Mod validation failed: {}"
 msgstr "模组验证失败：{}"
 
-#: core/services/infra/game_launch_service.py:771
+#: core/services/infra/game_launch_service.py:790
 #, python-brace-format
 msgid "Downloading {} mods..."
 msgstr "正在下载 {} 个模组……"
 
-#: core/services/infra/game_launch_service.py:791
+#: core/services/infra/game_launch_service.py:814
 msgid "All mods are up-to-date."
 msgstr "所有模组均已是最新。"
 
-#: core/services/infra/game_launch_service.py:795
+#: core/services/infra/game_launch_service.py:818
 #, python-brace-format
 msgid "Mods ready - {} total"
 msgstr "模组已就绪 - 共 {} 个"
 
-#: core/services/infra/game_launch_service.py:826
+#: core/services/infra/game_launch_service.py:849
 #, python-brace-format
 msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
 msgstr "检测到重复的模组：{}。请在启动前移除重复项。"
 
-#: core/services/infra/game_launch_service.py:854
+#: core/services/infra/game_launch_service.py:877
 #, python-brace-format
 msgid "Potential conflict: mod {} conflicts with {}"
 msgstr "潜在冲突：模组 {} 与 {} 冲突"
 
-#: core/services/infra/game_launch_service.py:860
+#: core/services/infra/game_launch_service.py:883
 msgid "Could not check mod conflicts; launching anyway"
 msgstr "无法检查模组冲突；将继续启动"
 
-#: core/services/infra/game_launch_service.py:893
+#: core/services/infra/game_launch_service.py:916
 msgid "Ownership check skipped: no Steam ID configured"
 msgstr "已跳过所有权检查：未配置 Steam ID"
 
-#: core/services/infra/game_launch_service.py:897
+#: core/services/infra/game_launch_service.py:920
 msgid "Verifying DayZ ownership..."
 msgstr "正在验证 DayZ 所有权……"
 
-#: core/services/infra/game_launch_service.py:905
+#: core/services/infra/game_launch_service.py:928
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "您必须在 Steam 上拥有 DayZ 才能启动游戏。"
 
@@ -730,58 +733,58 @@ msgstr "⚠︎ Steam 已启动但未连接 - 无法触发 {} 个模组的下载�
 msgid "⚠︎ Steam could not be started — {} mod downloads cannot be triggered."
 msgstr "⚠︎ 无法启动 Steam - 无法触发 {} 个模组的下载。"
 
-#: core/services/mods/download/download_coordinator.py:286
+#: core/services/mods/download/download_coordinator.py:289
 #, python-brace-format
 msgid "⚠️ All {} mod(s) blocked from triggering — Steam not available"
 msgstr "⚠️ 全部 {} 个模组的触发被阻止 - Steam 不可用"
 
-#: core/services/mods/download/download_coordinator.py:344
+#: core/services/mods/download/download_coordinator.py:347
 #, python-brace-format
 msgid ""
 "⚠️ {} mod(s) completed on disk but Steam has not recorded the latest "
 "workshop version yet; local timestamps were not updated"
 msgstr "⚠️ {} 个模组已在磁盘上完成，但 Steam 尚未记录最新的 Workshop 版本；本地时间戳未更新"
 
-#: core/services/mods/download/download_coordinator.py:448
+#: core/services/mods/download/download_coordinator.py:453
 #, python-brace-format
 msgid "🔗 Triggering download for mod {} (sequential mode)"
 msgstr "🔗 正在触发模组 {} 的下载（顺序模式）"
 
-#: core/services/mods/download/download_coordinator.py:477
+#: core/services/mods/download/download_coordinator.py:491
 #, python-brace-format
 msgid "✅ Mod {} downloaded and validated"
 msgstr "✅ 模组 {} 已下载并验证"
 
-#: core/services/mods/download/download_coordinator.py:482
+#: core/services/mods/download/download_coordinator.py:496
 #, python-brace-format
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ 模组 {} 未完成 - 将重试"
 
-#: core/services/mods/download/download_monitor_service.py:364
+#: core/services/mods/download/download_monitor_service.py:367
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
 msgstr "⚠️ 模组 {} 尚未开始下载 — 重新触发下载"
 
-#: core/services/mods/download/download_monitor_service.py:380
+#: core/services/mods/download/download_monitor_service.py:383
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ 模组 {}：{:.0f} 分钟后 Steam 无响应 - 正在中止"
 
-#: core/services/mods/download/download_monitor_service.py:1095
+#: core/services/mods/download/download_monitor_service.py:1103
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Steam 下载错误：{}"
 
-#: core/services/mods/download/download_monitor_service.py:1133
+#: core/services/mods/download/download_monitor_service.py:1141
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "Mod {}：Steam 尚未确认下载请求"
 
-#: core/services/mods/download/download_monitor_service.py:1144
+#: core/services/mods/download/download_monitor_service.py:1152
 msgid "Steam postponed the next workshop update"
 msgstr "Steam 推迟了下次创意工坊更新"
 
-#: core/services/mods/download/download_monitor_service.py:1320
+#: core/services/mods/download/download_monitor_service.py:1328
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "模组 {}：约剩 {}m {}s"
@@ -1016,13 +1019,13 @@ msgstr "选择目录"
 msgid "Select directory"
 msgstr "选择目录"
 
-#: gui/common/launch_coordinator.py:85 gui/common/launch_coordinator.py:93
-#: gui/common/launch_coordinator.py:94 gui/common/mod_info_manager.py:632
+#: gui/common/launch_coordinator.py:86 gui/common/launch_coordinator.py:94
+#: gui/common/launch_coordinator.py:95 gui/common/mod_info_manager.py:632
 #: gui/main/cleanup_unused_mods_dialog.py:502
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:331
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:375
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
 #: gui/server_browser/server_display_formatter.py:212
@@ -1037,31 +1040,31 @@ msgstr "选择目录"
 msgid "Unknown"
 msgstr "未知"
 
-#: gui/common/launch_coordinator.py:136 gui/common/launch_coordinator.py:459
-#: gui/common/launch_coordinator.py:468
+#: gui/common/launch_coordinator.py:137 gui/common/launch_coordinator.py:503
+#: gui/common/launch_coordinator.py:512
 msgid "Launch could not be started."
 msgstr "无法开始启动。"
 
-#: gui/common/launch_coordinator.py:159
+#: gui/common/launch_coordinator.py:161
 msgid ""
 "Force verification: Bypassing cache, fetching fresh data from Steam "
 "Workshop..."
 msgstr "强制验证：正在绕过缓存，从 Steam Workshop 获取最新数据……"
 
-#: gui/common/launch_coordinator.py:203
+#: gui/common/launch_coordinator.py:206
 msgid "Launch preparation failed"
 msgstr "启动准备失败"
 
-#: gui/common/launch_coordinator.py:211 gui/common/launch_coordinator.py:219
+#: gui/common/launch_coordinator.py:214 gui/common/launch_coordinator.py:229
 #, python-brace-format
 msgid "Launch preparation failed: {}"
 msgstr "启动准备失败：{}"
 
-#: gui/common/launch_coordinator.py:393
+#: gui/common/launch_coordinator.py:403
 msgid "Launch parameters not available."
 msgstr "启动参数不可用。"
 
-#: gui/common/launch_coordinator.py:443
+#: gui/common/launch_coordinator.py:487
 #, python-brace-format
 msgid "Launch failed: {}"
 msgstr "启动失败：{}"
@@ -4835,11 +4838,11 @@ msgstr "原版"
 msgid "N/A"
 msgstr "不适用"
 
-#: gui/server_browser/server_browser_tab.py:580
+#: gui/server_browser/server_browser_tab.py:583
 msgid "BattleMetrics API Unavailable"
 msgstr "BattleMetrics API 不可用"
 
-#: gui/server_browser/server_browser_tab.py:582
+#: gui/server_browser/server_browser_tab.py:585
 msgid ""
 "Your BattleMetrics API key was rejected (HTTP 403).\n"
 "\n"
@@ -4855,32 +4858,32 @@ msgstr ""
 "\n"
 "要继续浏览服务器，请在设置中将服务器列表源切换为 Steam 或 DayZSA，或订阅 BattleMetrics API 套餐。"
 
-#: gui/server_browser/server_browser_tab.py:597
+#: gui/server_browser/server_browser_tab.py:600
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ A2S 查询进行中……"
 
-#: gui/server_browser/server_browser_tab.py:659
+#: gui/server_browser/server_browser_tab.py:662
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
 "immediately."
 msgstr "绕过缓存重新从 {} 获取服务器列表，以立即获得最新数据。"
 
-#: gui/server_browser/server_browser_tab.py:752
-#: gui/server_browser/server_browser_tab.py:763
-#: gui/server_browser/server_browser_tab.py:784
+#: gui/server_browser/server_browser_tab.py:755
+#: gui/server_browser/server_browser_tab.py:766
+#: gui/server_browser/server_browser_tab.py:787
 msgid "Direct Connect"
 msgstr "直接连接"
 
-#: gui/server_browser/server_browser_tab.py:753
+#: gui/server_browser/server_browser_tab.py:756
 msgid "Address cannot be empty."
 msgstr "地址不能为空。"
 
-#: gui/server_browser/server_browser_tab.py:765
+#: gui/server_browser/server_browser_tab.py:768
 msgid "Invalid address format. Please use IP:Port (e.g., 127.0.0.1:2302)."
 msgstr "地址格式无效。请使用 IP:Port（例如 127.0.0.1:2302）。"
 
-#: gui/server_browser/server_browser_tab.py:785
+#: gui/server_browser/server_browser_tab.py:788
 msgid "Invalid port number."
 msgstr "端口号无效。"
 
@@ -5538,8 +5541,8 @@ msgid "No server selected"
 msgstr "未选择服务器"
 
 #: gui/server_browser/selected_server_components/favorites.py:82
-#: gui/server_browser/selected_server_components/launch.py:128
-#: gui/server_browser/selected_server_components/launch.py:131
+#: gui/server_browser/selected_server_components/launch.py:133
+#: gui/server_browser/selected_server_components/launch.py:136
 #: gui/server_browser/selected_server_widget/main/launch_mixin.py:50
 msgid "No Server"
 msgstr "无服务器"
@@ -5612,38 +5615,38 @@ msgid ""
 "downloads.</div>"
 msgstr "<div><b>从收藏中移除</b><br>服务器将不再被固定，其模组也不会计入启动和下载的必需模组。</div>"
 
-#: gui/server_browser/selected_server_components/launch.py:115
+#: gui/server_browser/selected_server_components/launch.py:120
 msgid "Launch Failed"
 msgstr "启动失败"
 
-#: gui/server_browser/selected_server_components/launch.py:116
+#: gui/server_browser/selected_server_components/launch.py:121
 #, python-brace-format
 msgid "Failed to launch Steam: {}"
 msgstr "启动 Steam 失败：{}"
 
-#: gui/server_browser/selected_server_components/launch.py:129
+#: gui/server_browser/selected_server_components/launch.py:134
 msgid "Please select a server."
 msgstr "请选择服务器。"
 
-#: gui/server_browser/selected_server_components/launch.py:183
-#: gui/server_browser/selected_server_components/launch.py:186
+#: gui/server_browser/selected_server_components/launch.py:196
+#: gui/server_browser/selected_server_components/launch.py:199
 msgid "Preparation Failed"
 msgstr "准备失败"
 
-#: gui/server_browser/selected_server_components/launch.py:184
+#: gui/server_browser/selected_server_components/launch.py:197
 #, python-brace-format
 msgid "Failed to start preparation: {}"
 msgstr "启动准备失败：{}"
 
-#: gui/server_browser/selected_server_components/launch.py:192
+#: gui/server_browser/selected_server_components/launch.py:205
 msgid "this server"
 msgstr "此服务器"
 
-#: gui/server_browser/selected_server_components/launch.py:195
+#: gui/server_browser/selected_server_components/launch.py:208
 msgid "Server Password"
 msgstr "服务器密码"
 
-#: gui/server_browser/selected_server_components/launch.py:196
+#: gui/server_browser/selected_server_components/launch.py:209
 #, python-brace-format
 msgid "'{}' requires a password:"
 msgstr "“{}”需要密码："
@@ -5943,11 +5946,11 @@ msgstr "当前显示 {}/{} 台服务器"
 msgid "Currently showing {} servers"
 msgstr "当前显示 {} 台服务器"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:146
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:149
 msgid "Show launch progress"
 msgstr "显示启动进度"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:149
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:152
 msgid ""
 "<div><b>Show launch progress</b><br><br>Check this box to display the "
 "detailed progress panel<br>during game launch (mod downloads, "
@@ -5955,28 +5958,46 @@ msgid ""
 "launch.</i></div>"
 msgstr "<div><b>显示启动进度</b><br><br>勾选此框以在游戏启动期间显示<br>详细的进度面板（模组下载、前置条件检查等）。<br><br><i>默认不勾选，以获得更快的启动。</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:282
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:285
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
 msgstr "<b>⚠️ 版本警告：</b><br>部分模组存在版本警告。<br>服务器可能仍在运行旧版本。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:342
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:330
+msgid "Cancel preparation"
+msgstr "取消准备"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:332
+msgid ""
+"Steam does not allow interrupting a workshop download\n"
+"once it has started.\n"
+"\n"
+"The launch preparation will be cancelled as soon as the\n"
+"current mod finishes downloading. The game will not be\n"
+"launched."
+msgstr "Steam 不允许中断已开始的创意工坊下载。\n\n当前模组下载完成后，启动准备将被取消。游戏不会启动。"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:338
+msgid "Do not show this message again"
+msgstr "不再显示此消息"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:386
 msgid "🚀 Connecting..."
 msgstr "🚀 正在连接……"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:410
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:422
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:472
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:484
 msgid "🎮 Play DayZ"
 msgstr "🎮 游玩 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:413
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:475
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 游玩 DayZ</b><br><br><i>请先从列表中选择服务器</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:424
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:486
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -5986,25 +6007,36 @@ msgstr ""
 "<div style=\"text-align: left;\"><b>🎮 玩 DayZ</b><br><br><b>功能说明：</b><br>•"
 " 检查 Steam 和 DayZ 的前提条件<br>• 安装/更新服务器所需模组（如有）<br>• 启动 DayZ 并连接到服务器"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:438
-msgid "⏳ Preparing launch..."
-msgstr "⏳ 正在准备启动……"
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:501
+msgid "⏳ Cancelling after current download…"
+msgstr "⏳ 当前下载完成后取消…"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:441
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:504
 msgid ""
-"<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
-"downloading mods.<br>Please wait.</div>"
-msgstr "<div><b>⏳ 正在准备启动……</b><br><br>正在验证前置条件并下载模组。<br>请稍候。</div>"
+"<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
+"stops as soon as the mod currently downloading from Steam has "
+"finished.</div>"
+msgstr "<div><b>⏳ 当前下载完成后取消…</b><br><br>Steam 当前下载的模组完成后，准备工作将停止。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:451
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:514
+msgid "❌ Cancel preparation"
+msgstr "❌ 取消准备"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:517
+msgid ""
+"<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
+"and downloading mods.<br>The launch will not start.</div>"
+msgstr "<div><b>❌ 取消准备</b><br><br>取消检查先决条件和下载模组。<br>游戏不会启动。</div>"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:527
 msgid "🛑 Stop DayZ"
 msgstr "🛑 停止 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:454
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:530
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 停止 DayZ</b><br><br>终止正在运行的 DayZ 进程。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:484
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:560
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
@@ -6767,4 +6799,7 @@ msgstr ""
 
 #~ msgid "DayZ did not start yet — retrying launch..."
 #~ msgstr "DayZ 尚未启动——正在重试……"
+
+#~ msgid "⏳ Preparing launch..."
+#~ msgstr "⏳ 正在准备启动……"
 
