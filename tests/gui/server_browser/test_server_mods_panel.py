@@ -10,7 +10,7 @@ is complete.
 import asyncio
 import concurrent.futures
 from typing import Any, cast
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from PyQt6.QtGui import QColor, QPalette
@@ -137,7 +137,10 @@ class TestStateTransitions:
         assert panel._state == LaunchFlowState.PREPARING
         # Progress panel is shown immediately when clicking Play DayZ
         assert panel.stack.currentWidget() is panel.progress_panel
+        # No download activity yet: plain preparing state, cancel appears
+        # only once downloads actually start (no flash on instant prep).
         assert not panel.action_button.isEnabled()
+        assert panel.action_button.text() == "\u23f3 Preparing launch..."
         assert panel._launch_in_progress
 
     @pytest.mark.parametrize("auto_connect", [False, True])
@@ -163,6 +166,17 @@ class TestStateTransitions:
         assert panel._state == LaunchFlowState.PREPARING
         assert panel.action_button.text() == "\U0001f680 Connecting..."
         assert not panel.action_button.isEnabled()
+
+    def test_launch_ready_rescans_mod_statuses(self, panel: ServerModsPanel) -> None:
+        """Preparation completion rescans so background-completed mods flip status."""
+        panel.update_mods(SERVER_A)
+        panel.action_button.click()
+        refresh = MagicMock(wraps=panel.widget.update_mods)
+        panel.widget.update_mods = refresh  # type: ignore[method-assign]
+
+        panel.progress_panel.launch_ready.emit()
+
+        refresh.assert_called_once_with(SERVER_A)
 
     def test_on_game_launched_stays_preparing(self, panel: ServerModsPanel) -> None:
         """After the final launch, stay PREPARING until the process probe.
@@ -190,11 +204,15 @@ class TestStateTransitions:
     def test_launch_error_allows_retry(self, panel: ServerModsPanel) -> None:
         panel.update_mods(SERVER_A)
         panel.action_button.click()
+        refresh = MagicMock(wraps=panel.widget.update_mods)
+        panel.widget.update_mods = refresh  # type: ignore[method-assign]
 
         panel.progress_panel.launch_error.emit("boom")
         assert panel._state == LaunchFlowState.PLAY
         assert panel.action_button.isEnabled()
         assert not panel._launch_in_progress
+        # Terminal paths rescan so the cleared model repopulates.
+        refresh.assert_called_once_with(SERVER_A)
 
 
 class TestServerChangesDuringLaunch:
@@ -502,6 +520,12 @@ class TestActionButtonStateBranches:
 
         assert panel._state == LaunchFlowState.PREPARING
         assert not panel.action_button.isEnabled()
+        assert panel.action_button.text() == "\u23f3 Preparing launch..."
+
+        # Once downloads actually start, the button becomes the cancel affordance.
+        panel.progress_panel.downloads_started.emit()
+        assert panel.action_button.isEnabled()
+        assert panel.action_button.text() == "\u274c Cancel preparation"
 
     def test_connect_not_downgraded_by_mod_refresh(
         self, panel: ServerModsPanel
@@ -574,17 +598,82 @@ class TestActionClickDispatch:
         assert launched == []
         assert panel._state == LaunchFlowState.PLAY
 
-    def test_preparing_click_is_noop(self, panel: ServerModsPanel) -> None:
+    def test_preparing_click_cancels_preparation(self, panel: ServerModsPanel) -> None:
+        """During preparation the action button requests a graceful cancel.
+
+        The current Steam download cannot be interrupted immediately:
+        a dialog explains the cancellation lands when it finishes, the
+        button shows the pending state, and no hard cancel is emitted.
+        """
         panel.update_mods(SERVER_A)
         panel.action_button.click()
         assert panel._state == LaunchFlowState.PREPARING
-        launched: list[Any] = []
-        panel.launch_requested.connect(lambda: launched.append(1))
+        panel.progress_panel.downloads_started.emit()
+        soft_requests: list[Any] = []
+        panel.cancel_after_current_download_requested.connect(
+            lambda: soft_requests.append(1)
+        )
+        hard_cancels: list[Any] = []
+        panel.preparation_cancelled.connect(lambda: hard_cancels.append(1))
+        cast(Any, panel._preferences_controller).get.return_value = True
 
-        panel._on_action_clicked()
+        with patch(
+            "gui.server_browser.server_browser_panels."
+            "server_mods_panel.DialogFactory"
+        ) as dialog:
+            dialog.information_with_checkbox.return_value = (0, False)
+            panel.action_button.click()
 
-        assert launched == []
+        dialog.information_with_checkbox.assert_called_once()
+        assert soft_requests == [1]
+        assert hard_cancels == []
+        assert panel._cancel_after_download
+        assert panel._launch_in_progress
         assert panel._state == LaunchFlowState.PREPARING
+        assert not panel.action_button.isEnabled()
+        assert "Cancelling" in panel.action_button.text()
+
+    def test_preparing_click_checkbox_suppresses_future_dialogs(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """Ticking 'Do not show again' persists the dialog preference off."""
+        panel.update_mods(SERVER_A)
+        panel.action_button.click()
+        panel.progress_panel.downloads_started.emit()
+        prefs = cast(Any, panel._preferences_controller)
+        prefs.reset_mock()
+        prefs.get.return_value = True
+        with patch(
+            "gui.server_browser.server_browser_panels."
+            "server_mods_panel.DialogFactory"
+        ) as dialog:
+            dialog.information_with_checkbox.return_value = (0, True)
+            panel.action_button.click()
+
+        prefs.set.assert_any_call("UI_SHOW_CANCEL_AFTER_DOWNLOAD_DIALOG", False)
+        prefs.save_config.assert_called_once_with()
+
+    def test_preparing_click_skips_dialog_when_preference_off(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """With the preference off, cancel proceeds without any dialog."""
+        panel.update_mods(SERVER_A)
+        panel.action_button.click()
+        panel.progress_panel.downloads_started.emit()
+        soft_requests: list[Any] = []
+        panel.cancel_after_current_download_requested.connect(
+            lambda: soft_requests.append(1)
+        )
+        cast(Any, panel._preferences_controller).get.return_value = False
+        with patch(
+            "gui.server_browser.server_browser_panels."
+            "server_mods_panel.DialogFactory"
+        ) as dialog:
+            panel.action_button.click()
+
+        dialog.information_with_checkbox.assert_not_called()
+        assert soft_requests == [1]
+        assert panel._cancel_after_download
 
 
 class TestSetStateBranches:

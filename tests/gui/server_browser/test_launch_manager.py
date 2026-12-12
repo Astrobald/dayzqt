@@ -88,6 +88,12 @@ class TestLaunchDayzPreparation:
             assert manager.launch_dayz_preparation(_server(), False) is True
         old_coordinator.cancel.assert_called_once()
         coordinator_cls.assert_called_once()
+        # Disconnect precedes cancel so late emissions cannot flicker the UI.
+        old_coordinator.disconnect_internal_signals.assert_called_once_with()
+        call_names = [call[0] for call in old_coordinator.mock_calls]
+        assert call_names.index("disconnect_internal_signals") < call_names.index(
+            "cancel"
+        )
 
     def test_coordinator_receives_launcher_controller(
         self, manager: LaunchManager, mocks: SimpleNamespace
@@ -153,6 +159,15 @@ class TestCancelCurrentPreparation:
         manager._current_coordinator = coordinator
         manager.cancel_current_preparation()
         coordinator.cancel.assert_called_once()
+
+    def test_request_cancel_after_current_download_delegates(
+        self, manager: LaunchManager
+    ) -> None:
+        coordinator = MagicMock()
+        manager._current_coordinator = coordinator
+        manager.request_cancel_after_current_download()
+        coordinator.request_soft_cancel.assert_called_once_with()
+        coordinator.cancel.assert_not_called()
 
 
 class TestDependencyInjection:

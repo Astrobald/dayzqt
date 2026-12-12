@@ -33,6 +33,7 @@ from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.utils.async_helpers import FutureCancelledError, unwrap_future_result
 from core.utils.safe_logging import get_safe_logger
 from core.utils.thread_safe_flag import ThreadSafeFlag
+from gui.common.dialog_factory import DialogFactory
 from gui.common.launch_progress_panel import LaunchProgressPanel
 from gui.server_browser.server_mods_list_widget import ServerModsListWidget
 from gui.theme.colors import action_button_color, current_palette
@@ -67,6 +68,7 @@ class ServerModsPanel(QWidget):
     launch_requested = Signal()
     connect_requested = Signal()
     preparation_cancelled = Signal()
+    cancel_after_current_download_requested = Signal()
     _dayz_running_checked = Signal(bool)
 
     # States whose action requires reachable Steam services (launch prep,
@@ -102,6 +104,8 @@ class ServerModsPanel(QWidget):
         self._launch_in_progress_flag = ThreadSafeFlag()
         self._connect_in_progress = False
         self._awaiting_process = False
+        self._cancel_after_download = False
+        self._downloads_started = False
         self._process_check_in_flight = False
         self._launch_grace_until: float = 0.0
         self._LAUNCH_GRACE_SECONDS: float = 15.0
@@ -188,6 +192,7 @@ class ServerModsPanel(QWidget):
         self.progress_panel.launch_ready.connect(self._on_launch_ready)
         self.progress_panel.launch_error.connect(self._on_launch_error)
         self.progress_panel.game_launched.connect(self._on_game_launched)
+        self.progress_panel.downloads_started.connect(self._on_downloads_started)
 
         self._dayz_running_checked.connect(self._on_dayz_running_checked)
 
@@ -302,8 +307,49 @@ class ServerModsPanel(QWidget):
         if self._state == LaunchFlowState.PLAY:
             # One-step launch: install required mods (if any), then launch DayZ.
             self._start_launch_flow()
+        elif self._state == LaunchFlowState.PREPARING:
+            if self._downloads_started:
+                self._cancel_preparation()
         elif self._state == LaunchFlowState.RUNNING:
             self._stop_dayz_process()
+
+    def _cancel_preparation(self) -> None:
+        """Ask for preparation to stop after the current download finishes.
+
+        A download already started in the Steam client cannot be
+        interrupted immediately, so the cancellation lands when the
+        current mod completes; the terminal stopped signal then
+        returns the panel to PLAY with accurate mod statuses.
+        """
+        if self._cancel_after_download:
+            return
+        if self._preferences_controller.get(
+            "UI_SHOW_CANCEL_AFTER_DOWNLOAD_DIALOG", True
+        ):
+            _result, dont_show_again = DialogFactory.information_with_checkbox(
+                self,
+                self._theme_manager,
+                self._preferences_controller,
+                _("Cancel preparation"),
+                _(
+                    "Steam does not allow interrupting a workshop download\n"
+                    "once it has started.\n\n"
+                    "The launch preparation will be cancelled as soon as the\n"
+                    "current mod finishes downloading. The game will not be\n"
+                    "launched."
+                ),
+                _("Do not show this message again"),
+                checkbox_checked=False,
+            )
+            if dont_show_again:
+                with contextlib.suppress(AttributeError, TypeError, ValueError):
+                    self._preferences_controller.set(
+                        "UI_SHOW_CANCEL_AFTER_DOWNLOAD_DIALOG", False
+                    )
+                    self._preferences_controller.save_config()
+        self._cancel_after_download = True
+        self.cancel_after_current_download_requested.emit()
+        self._set_state(LaunchFlowState.PREPARING)
 
     def start_launch(self) -> None:
         """Begin the launch flow for the current server.
@@ -326,6 +372,8 @@ class ServerModsPanel(QWidget):
         ):
             return
         self._awaiting_process = False
+        self._cancel_after_download = False
+        self._downloads_started = False
         self._stop_detect_suppress_until = 0.0
         self._launch_in_progress = True
         server_name = str(self._current_server.get("name", _("Unknown")))
@@ -345,17 +393,44 @@ class ServerModsPanel(QWidget):
         self.connect_requested.emit()
 
     @Slot()
+    def _on_downloads_started(self) -> None:
+        """Switch the action button to its cancel affordance once downloads begin."""
+        self._downloads_started = True
+        if self._state == LaunchFlowState.PREPARING:
+            self._set_state(LaunchFlowState.PREPARING)
+
     def _on_launch_ready(self) -> None:
         """Handle launch preparation completion.
 
         One-step launch: once preparation (mod validation/download) is
         done, proceed directly to the final game launch.
         """
-        # Restore all mod status cells
+        # Restore all mod status cells, then rescan: the restore clears the
+        # model, and mods completed in the background during a previous
+        # cancelled preparation must show their real installed status.
+        # Widget-level update on purpose: panel.update_mods would hit the
+        # same-server guard (_launch_in_progress is cleared only by
+        # _start_connect_flow below) and skip the rescan.
         self.widget._progress_handlers.restore_all_mod_statuses()
+        if self._current_server is not None:
+            self.widget.update_mods(self._current_server)
 
         # Proceed directly to final launch (Play = install mods + launch)
         self._start_connect_flow()
+
+    def _refresh_mods_after_terminal(self) -> None:
+        """Restore status cells and rescan the current server's mods.
+
+        Terminal paths clear the progress model; without a rescan the
+        list stays empty/stale (e.g. mods Steam finished downloading in
+        the background after a cancellation).
+        """
+        self.widget._progress_handlers.restore_all_mod_statuses()
+        if self._current_server is not None:
+            self.update_mods(self._current_server)
+        else:
+            self.stack.setCurrentWidget(self.widget)
+            self._update_action_button_state()
 
     @Slot(str)
     def _on_launch_error(self, error_message: str) -> None:
@@ -365,11 +440,7 @@ class ServerModsPanel(QWidget):
         self._connect_in_progress = False
         self._awaiting_process = False
 
-        # Restore all mod status cells and go back to mods widget
-        self.widget._progress_handlers.restore_all_mod_statuses()
-        self.stack.setCurrentWidget(self.widget)
-
-        self._update_action_button_state()
+        self._refresh_mods_after_terminal()
 
     @Slot()
     def _on_game_launched(self) -> None:
@@ -394,6 +465,8 @@ class ServerModsPanel(QWidget):
         self._state = state
         if state != LaunchFlowState.PREPARING:
             self._awaiting_process = False
+            self._cancel_after_download = False
+            self._downloads_started = False
         button = self.action_button
         # Reset palette to the action-button color (Native follows the accent)
         color = action_button_color()
@@ -435,18 +508,48 @@ class ServerModsPanel(QWidget):
             button.setToolTip(tooltip)
             button.setEnabled(True)
         elif state == LaunchFlowState.PREPARING:
-            button.setText(_("\u23f3 Preparing launch..."))
-            button.setToolTip(
-                _(
-                    "<div>"
-                    "<b>\u23f3 Preparing launch...</b><br>"
-                    "<br>"
-                    "Verifying prerequisites and downloading mods.<br>"
-                    "Please wait."
-                    "</div>"
+            if self._cancel_after_download:
+                button.setText(_("\u23f3 Cancelling after current download\u2026"))
+                button.setToolTip(
+                    _(
+                        "<div>"
+                        "<b>\u23f3 Cancelling after current download\u2026</b><br>"
+                        "<br>"
+                        "The preparation stops as soon as the mod currently "
+                        "downloading from Steam has finished."
+                        "</div>"
+                    )
                 )
-            )
-            button.setEnabled(False)
+                button.setEnabled(False)
+            elif not self._downloads_started:
+                # No download activity yet (validation-only preparation):
+                # show the plain preparing state so the Cancel affordance
+                # does not flash when preparation completes instantly.
+                button.setText(_("\u23f3 Preparing launch..."))
+                button.setToolTip(
+                    _(
+                        "<div>"
+                        "<b>\u23f3 Preparing launch...</b><br>"
+                        "<br>"
+                        "Verifying prerequisites and downloading mods.<br>"
+                        "Please wait."
+                        "</div>"
+                    )
+                )
+                button.setEnabled(False)
+            else:
+                button.setText(_("\u274c Cancel preparation"))
+                button.setToolTip(
+                    _(
+                        "<div>"
+                        "<b>\u274c Cancel preparation</b><br>"
+                        "<br>"
+                        "Cancel verifying prerequisites and downloading mods.<br>"
+                        "The launch will not start."
+                        "</div>"
+                    )
+                )
+                button.setEnabled(True)
         elif state == LaunchFlowState.RUNNING:
             button.setText(_("\U0001f6d1 Stop DayZ"))
             button.setToolTip(

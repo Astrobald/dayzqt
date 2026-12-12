@@ -185,6 +185,11 @@ typed values, anything else stays a string. Use `--type` to force
 `str|int|float|bool|json`. Setting an unknown key prints a warning on
 stderr but still saves it.
 
+Dialogs offering a "Don't ask again" checkbox persist their opt-out as a
+regular preference (e.g. `UI_PROMPT_ADD_FAVORITE`,
+`UI_SHOW_CANCEL_AFTER_DOWNLOAD_DIALOG`). To make them appear again, run
+`dayzqt config unset <KEY>` or remove the key from `config.json`.
+
 ## Cache
 
 ```bash

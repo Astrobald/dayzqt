@@ -79,7 +79,12 @@ class LaunchMixin(SelectedServerWidgetBase):
             return
         if self.favorites_manager.is_server_favorited(server):
             return
-        if not self.preferences_controller.get("prompt_add_favorite", True):
+        # The UI_-prefixed key wins; the legacy lowercase key is the
+        # fallback for configs written before the rename.
+        if not self.preferences_controller.get(
+            "UI_PROMPT_ADD_FAVORITE",
+            self.preferences_controller.get("prompt_add_favorite", True),
+        ):
             return
         server_name = server.get("name") or server.get("ip", "")
         answer, dont_ask_again = DialogFactory.question_with_checkbox(
@@ -95,7 +100,10 @@ class LaunchMixin(SelectedServerWidgetBase):
             ),
         )
         if dont_ask_again:
-            self.preferences_controller.set("prompt_add_favorite", False)
+            self.preferences_controller.set("UI_PROMPT_ADD_FAVORITE", False)
+            # Drop the legacy key so unsetting the new one cannot
+            # resurrect an old opt-out through the fallback above.
+            self.preferences_controller.unset("prompt_add_favorite")
             self.preferences_controller.save_config()
         if answer != int(QMessageBox.StandardButton.Yes):
             return
@@ -115,6 +123,10 @@ class LaunchMixin(SelectedServerWidgetBase):
     def cancel_launch_preparation(self) -> None:
         """Cancel the launch preparation in progress, if any."""
         self.launch_manager.cancel_current_preparation()
+
+    def request_cancel_after_current_download(self) -> None:
+        """Stop the preparation once the current mod download finishes."""
+        self.launch_manager.request_cancel_after_current_download()
 
     @Slot(object)
     def _on_battlemetrics_url_resolved(self, resolved_url: str) -> None:

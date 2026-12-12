@@ -6,6 +6,7 @@ complete launch workflow from preparation to final game execution.
 """
 
 import asyncio
+import contextlib
 from typing import Any
 
 from PyQt6.QtCore import QObject, pyqtSignal
@@ -144,6 +145,7 @@ class LaunchCoordinator:
         """Async launch preparation worker."""
         try:
             if cancellation_token.is_cancelled:
+                self.signals.launch_failed.emit(_("Launch stopped by user."))
                 return
 
             # Clear previous mod statuses
@@ -164,6 +166,7 @@ class LaunchCoordinator:
                 logger.info("Using cached mod data when available for faster launch")
 
             if cancellation_token.is_cancelled:
+                self.signals.launch_failed.emit(_("Launch stopped by user."))
                 return
 
             # GameLaunchService handles mod validation internally
@@ -211,10 +214,17 @@ class LaunchCoordinator:
                     _("Launch preparation failed: {}").format(e)
                 )
 
+        except asyncio.CancelledError:
+            # Task cancellation (loop path): still emit the terminal
+            # signal so the panel leaves PREPARING, then propagate.
+            self.signals.launch_failed.emit(_("Launch stopped by user."))
+            raise
         except (
             Exception
         ) as e:  # pylint: disable=broad-exception-caught  # Launch boundary: any failure must reach launch_failed
-            if not cancellation_token.is_cancelled:
+            if cancellation_token.is_cancelled:
+                self.signals.launch_failed.emit(_("Launch stopped by user."))
+            else:
                 self.signals.launch_failed.emit(
                     _("Launch preparation failed: {}").format(e)
                 )
@@ -391,6 +401,40 @@ class LaunchCoordinator:
             self._execute_final_launch(self.launch_params, server_data)
         else:
             self.progress_view.show_error(_("Launch parameters not available."))
+
+    def disconnect_internal_signals(self) -> None:
+        """Disconnect every internal signal wiring of this coordinator.
+
+        Called when a newer coordinator replaces this one: late emissions
+        from a still-queued worker must not reach the shared progress
+        view. The plain ``cancel()`` path keeps the wiring intact so its
+        terminal signal still resolves the panel.
+        """
+        connections = (
+            (self.signals.progress_updated, self._on_progress_updated),
+            (self.signals.status_updated, self._on_status_updated),
+            (self.signals.summary_updated, self._on_summary_updated),
+            (self.signals.server_mods_updated, self._on_server_mods_updated),
+            (self.signals.mod_progress_updated, self._on_mod_progress_updated),
+            (self.signals.launch_ready, self._on_launch_ready),
+            (self.signals.launch_failed, self._on_launch_failed),
+            (self.signals.launch_completed, self._on_launch_completed),
+            (self.signals.game_launched, self._on_game_launched),
+        )
+        for signal, slot in connections:
+            with contextlib.suppress(TypeError, RuntimeError):
+                signal.disconnect(slot)
+
+    def request_soft_cancel(self) -> None:
+        """Ask preparation to stop after the current download finishes.
+
+        Unlike ``cancel()``, the token stays usable: the in-progress
+        mod download is monitored to completion (a download already
+        started in the Steam client cannot be interrupted), then
+        preparation aborts before any further mod or the final launch.
+        """
+        if self.cancellation_token:
+            self.cancellation_token.request_soft_cancel()
 
     def cancel(self) -> None:
         """Cancel the current launch preparation."""

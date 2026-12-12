@@ -1673,7 +1673,8 @@ def test_launch_preparation_dont_ask_again_saves_preference(
     ):
         widget.request_launch_preparation()
     mgr.add_favorite_server.assert_not_called()
-    prefs.set.assert_called_once_with("prompt_add_favorite", False)
+    prefs.set.assert_called_once_with("UI_PROMPT_ADD_FAVORITE", False)
+    prefs.unset.assert_called_once_with("prompt_add_favorite")
     prefs.save_config.assert_called_once()
 
 

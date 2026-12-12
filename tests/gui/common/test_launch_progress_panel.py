@@ -487,6 +487,24 @@ class TestUpdateModProgress:
         assert "Completed:" in log_content
 
     @pytest.mark.asyncio
+    async def test_downloads_started_emitted_once_per_reset(self, panel: Any) -> None:
+        """First download activity emits downloads_started exactly once."""
+        started: list[Any] = []
+        panel.downloads_started.connect(lambda: started.append(1))
+        await panel.update_mod_progress(
+            ModProgress("111", ModDownloadPhase.DOWNLOADING, 30, 512, 1024)
+        )
+        await panel.update_mod_progress(
+            ModProgress("111", ModDownloadPhase.DOWNLOADING, 60, 768, 1024)
+        )
+        assert started == [1]
+        panel.reset("Srv", "1.2.3.4:2302")
+        await panel.update_mod_progress(
+            ModProgress("222", ModDownloadPhase.DOWNLOADING, 10, 128, 1024)
+        )
+        assert started == [1, 1]
+
+    @pytest.mark.asyncio
     async def test_active_category_logs_start(self, panel: Any) -> None:
         await panel.update_mod_progress(
             ModProgress("111", ModDownloadPhase.DOWNLOADING, 30, 512, 1024)

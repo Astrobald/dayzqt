@@ -536,6 +536,9 @@ class ServerBrowserTab(
         self.mods_panel.preparation_cancelled.connect(
             self.selected_server_widget.cancel_launch_preparation
         )
+        self.mods_panel.cancel_after_current_download_requested.connect(
+            self.selected_server_widget.request_cancel_after_current_download
+        )
 
     def _update_server_list(self, servers: list[dict[str, Any]]) -> None:
         """Update the server list table with new servers."""

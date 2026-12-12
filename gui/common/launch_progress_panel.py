@@ -70,6 +70,7 @@ class LaunchProgressPanel(QWidget):
     launch_ready = pyqtSignal()  # Preparation complete; final launch follows
     launch_error = pyqtSignal(str)  # Preparation or launch failed
     game_launched = pyqtSignal()  # Final game launch succeeded
+    downloads_started = pyqtSignal()  # First mod download activity this run
 
     def __init__(
         self,
@@ -83,6 +84,7 @@ class LaunchProgressPanel(QWidget):
         self.server_name: str = ""
         self.server_address: str = ""
         self._tracker = ModDownloadTracker()
+        self._downloads_started = False
         self._phase_start: float = time.perf_counter()
         self._last_log_message: str | None = None
         self._steam_integration_service = steam_integration_service
@@ -192,6 +194,7 @@ class LaunchProgressPanel(QWidget):
         self.server_name = server_name
         self.server_address = server_address
         self._tracker.reset()
+        self._downloads_started = False
         self._phase_start = time.perf_counter()
 
         self._update_header()
@@ -413,6 +416,9 @@ class LaunchProgressPanel(QWidget):
         logged exactly once on start and once on completion regardless of
         the intermediate phases it goes through.
         """
+        if not self._downloads_started:
+            self._downloads_started = True
+            self.downloads_started.emit()
         update = self._tracker.process(progress)
         for line in update.log_lines:
             self._append_log(line)

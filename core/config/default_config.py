@@ -96,6 +96,8 @@ class DefaultConfigDict(TypedDict, total=False):
     UI_OPTION_NOLAUNCHER: bool
     UI_OPTION_NOSPLASH: bool
     UI_OPTION_SKIPINTRO: bool
+    UI_SHOW_CANCEL_AFTER_DOWNLOAD_DIALOG: bool
+    UI_PROMPT_ADD_FAVORITE: bool
 
     # Performance Options
     PERF_OPTION_CPU_COUNT: int
@@ -544,6 +546,10 @@ class DefaultConfig:
     UI_OPTION_NOLAUNCHER: Final[bool] = True
     UI_OPTION_NOSPLASH: Final[bool] = True
     UI_OPTION_SKIPINTRO: Final[bool] = True
+    # Show the explanatory dialog when cancelling after the current download
+    UI_SHOW_CANCEL_AFTER_DOWNLOAD_DIALOG: Final[bool] = True
+    # Ask to add a launched server to favorites ("Don't ask again" opt-out)
+    UI_PROMPT_ADD_FAVORITE: Final[bool] = True
 
     # Performance Options
     PERF_OPTION_CPU_COUNT: Final[int] = 0  # Auto-detect

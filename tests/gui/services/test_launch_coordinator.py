@@ -468,18 +468,30 @@ class TestCancel:
         coordinator.cancel()
         assert coordinator.launch_params is None
 
+    def test_disconnect_internal_signals_blocks_late_emissions(
+        self, coordinator: LaunchCoordinator, mock_progress_view: MagicMock
+    ) -> None:
+        """Replaced coordinators must not reach the shared progress view."""
+        coordinator.disconnect_internal_signals()
+        coordinator.disconnect_internal_signals()  # idempotent
+        coordinator.signals.launch_failed.emit("Launch stopped by user.")
+        coordinator.signals.status_updated.emit("stale")
+        mock_progress_view.show_error.assert_not_called()
+        mock_progress_view.update_status.assert_not_called()
+
 
 class TestLaunchPreparationWorker:
     """Tests for _launch_preparation_worker."""
 
     @pytest.mark.asyncio
     async def test_cancelled_token_returns_early(
-        self, coordinator: LaunchCoordinator
+        self, coordinator: LaunchCoordinator, mock_progress_view: MagicMock
     ) -> None:
-        """Cancelled token causes early return."""
+        """Cancelled token aborts with the terminal stopped signal."""
         token = MagicMock(spec=CancellationToken)
         token.is_cancelled = True
         await coordinator._launch_preparation_worker({}, False, token)
+        mock_progress_view.show_error.assert_called_once_with("Launch stopped by user.")
 
     @pytest.mark.asyncio
     async def test_force_validation_emits_status(
@@ -620,6 +632,7 @@ class TestLaunchPreparationWorker:
         token = cast(CancellationToken, ToggleToken())
         await coordinator._launch_preparation_worker({}, False, token)
         mock_progress_view.show_launch_summary.assert_not_called()
+        mock_progress_view.show_error.assert_called_once_with("Launch stopped by user.")
 
     @pytest.mark.asyncio
     async def test_callbacks_are_invoked_during_prepare_launch(
@@ -673,12 +686,12 @@ class TestLaunchPreparationWorker:
         mock_progress_view.show_error.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_outer_exception_suppressed_when_cancelled(
+    async def test_outer_exception_emits_stopped_when_cancelled(
         self,
         coordinator: LaunchCoordinator,
         mock_progress_view: MagicMock,
     ) -> None:
-        """Outer exception is suppressed when token is cancelled."""
+        """Outer exception with a cancelled token emits the stopped signal."""
         coordinator.current_mod_statuses = MagicMock()
         coordinator.current_mod_statuses.clear.side_effect = RuntimeError("outer error")
 
@@ -692,7 +705,30 @@ class TestLaunchPreparationWorker:
 
         token = cast(CancellationToken, LateCancelToken())
         await coordinator._launch_preparation_worker({}, False, token)
-        mock_progress_view.show_error.assert_not_called()
+        mock_progress_view.show_error.assert_called_once_with("Launch stopped by user.")
+
+    @pytest.mark.asyncio
+    async def test_task_cancellation_emits_stopped(
+        self,
+        coordinator: LaunchCoordinator,
+        mock_progress_view: MagicMock,
+    ) -> None:
+        """Task cancellation emits the stopped signal, then propagates."""
+
+        async def _hang(**_kwargs: Any) -> Any:
+            await asyncio.sleep(60)
+
+        coordinator.launcher_controller.prepare_launch = _hang  # type: ignore[method-assign, assignment]
+
+        token = CancellationToken()
+        task = asyncio.create_task(
+            coordinator._launch_preparation_worker({}, False, token)
+        )
+        await asyncio.sleep(0.05)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        mock_progress_view.show_error.assert_called_once_with("Launch stopped by user.")
 
 
 class TestCreateTask:

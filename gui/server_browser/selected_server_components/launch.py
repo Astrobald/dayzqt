@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import traceback
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any
@@ -71,6 +72,10 @@ class ILaunchManager(ABC):
     @abstractmethod
     def cancel_current_preparation(self) -> None:
         """Cancel the launch preparation in progress, if any."""
+
+    @abstractmethod
+    def request_cancel_after_current_download(self) -> None:
+        """Stop the preparation once the current mod download finishes."""
 
     @abstractmethod
     def _on_coordinator_mod_progress(self, progress: ModProgress) -> None:
@@ -143,8 +148,16 @@ class LaunchManager(ILaunchManager):
             return False
 
         try:
-            # Cancel any preparation still in progress
+            # Cancel any preparation still in progress. Disconnect the old
+            # coordinator first so a late terminal emission from its queued
+            # worker cannot reach the shared progress view during the new
+            # preparation (stale stopped/failure flicker).
             if self._current_coordinator:
+                self._current_coordinator.disconnect_internal_signals()
+                with contextlib.suppress(TypeError, RuntimeError):
+                    self._current_coordinator.signals.mod_progress_updated.disconnect(
+                        self._on_coordinator_mod_progress
+                    )
                 self._current_coordinator.cancel()
 
             # Create the launch coordinator with the embedded progress view;
@@ -208,9 +221,14 @@ class LaunchManager(ILaunchManager):
         self._current_coordinator.execute_final_launch(server_data)
 
     def cancel_current_preparation(self) -> None:
-        """Cancel the launch preparation in progress, if any."""
+        """Cancel the current launch preparation, if any."""
         if self._current_coordinator:
             self._current_coordinator.cancel()
+
+    def request_cancel_after_current_download(self) -> None:
+        """Stop the preparation once the current mod download finishes."""
+        if self._current_coordinator:
+            self._current_coordinator.request_soft_cancel()
 
     def _on_coordinator_mod_progress(self, progress: ModProgress) -> None:
         """Handle mod progress updates from the launch coordinator."""
