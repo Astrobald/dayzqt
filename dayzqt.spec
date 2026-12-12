@@ -1,5 +1,5 @@
 Name:           dayzqt
-Version:        0.1.0b8
+Version:        0.1.0b9
 Release:        1%{?dist}
 Summary:        Modern launcher for DayZ with server browser and mod management
 
