@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 22:40+0100\n"
+"POT-Creation-Date: 2026-12-12 10:02+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -141,14 +141,18 @@ msgstr "Сервер требует {count} мод(ов)"
 msgid ""
 "no server at rank {rank} or with id {rank} (see 'servers list' for the "
 "current ranking)"
-msgstr "нет сервера с рангом {rank} или с id {rank} (текущий рейтинг см. в 'servers list')"
+msgstr ""
+"нет сервера с рангом {rank} или с id {rank} (текущий рейтинг см. в "
+"'servers list')"
 
 #: core/cli/commands/launch.py:143
 #, python-brace-format
 msgid ""
 "server not found: {server} (use a server id, ip:port or rank — see "
 "'servers list')"
-msgstr "сервер не найден: {server} (используйте id сервера, ip:port или ранг — см. 'servers list')"
+msgstr ""
+"сервер не найден: {server} (используйте id сервера, ip:port или ранг — "
+"см. 'servers list')"
 
 #: core/cli/commands/mods.py:79
 #, python-brace-format
@@ -247,7 +251,7 @@ msgid "launching without mod list"
 msgstr "запуск без списка модов"
 
 #: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:283
-#: gui/common/launch_progress_panel.py:737
+#: gui/common/launch_progress_panel.py:744
 msgid "running"
 msgstr "запущен"
 
@@ -267,7 +271,7 @@ msgstr "не удалось прочитать параметры запуска
 msgid "written"
 msgstr "записано"
 
-#: core/controllers/launcher_controller.py:283
+#: core/controllers/launcher_controller.py:268
 msgid "DayZ ownership verification failed: ownership_verifier not available."
 msgstr "Ошибка проверки владения DayZ: ownership_verifier недоступен."
 
@@ -307,233 +311,260 @@ msgstr "Удаление локальных файлов"
 msgid "Delete failed"
 msgstr "Удаление не удалось"
 
-#: core/services/infra/game_launch_service.py:155
+#: core/services/infra/game_launch_service.py:195
 msgid "Waiting for another launch to finish..."
 msgstr "Ожидание завершения другого запуска..."
 
-#: core/services/infra/game_launch_service.py:219
-#: core/services/infra/game_launch_service.py:377
+#: core/services/infra/game_launch_service.py:261
+#: core/services/infra/game_launch_service.py:428
 msgid "🚀 Initializing launch process..."
 msgstr "🚀 Инициализация процесса запуска..."
 
-#: core/services/infra/game_launch_service.py:242
+#: core/services/infra/game_launch_service.py:284
 msgid "✅ Launch prepared"
 msgstr "✅ Подготовка к запуску завершена"
 
-#: core/services/infra/game_launch_service.py:245
+#: core/services/infra/game_launch_service.py:287
 msgid "Launch prepared"
 msgstr "Подготовка к запуску завершена"
 
-#: core/services/infra/game_launch_service.py:325
+#: core/services/infra/game_launch_service.py:373
 msgid "Prepared launch parameters do not match the selected server"
 msgstr "Подготовленные параметры запуска не соответствуют выбранному серверу"
 
-#: core/services/infra/game_launch_service.py:329
+#: core/services/infra/game_launch_service.py:377
 msgid "🚀 Launching game..."
 msgstr "🚀 Запуск игры..."
 
-#: core/services/infra/game_launch_service.py:330
+#: core/services/infra/game_launch_service.py:378
 msgid "Launching..."
 msgstr "Запуск..."
 
-#: core/services/infra/game_launch_service.py:352
-#: core/services/infra/game_launch_service.py:402
+#: core/services/infra/game_launch_service.py:400
+#: core/services/infra/game_launch_service.py:453
 msgid "✅ Game launched"
 msgstr "✅ Игра запущена"
 
-#: core/services/infra/game_launch_service.py:360
 #: core/services/infra/game_launch_service.py:408
-#: core/services/infra/launch/launch_executor.py:200
+#: core/services/infra/game_launch_service.py:459
+#: core/services/infra/launch/launch_executor.py:231
 msgid "Game launched"
 msgstr "Игра запущена"
 
-#: core/services/infra/game_launch_service.py:364
-#: core/services/infra/game_launch_service.py:411
-#: gui/common/launch_progress_panel.py:710
+#: core/services/infra/game_launch_service.py:414
+#: core/services/infra/game_launch_service.py:462
+#: core/services/infra/game_launch_service.py:498
+#: core/services/infra/game_launch_service.py:692
+#: core/services/infra/launch/launch_executor.py:179
+#: core/services/infra/launch/launch_executor.py:180
+#: core/services/infra/launch/launch_executor.py:211
+#: core/services/infra/launch/launch_executor.py:212
+#: core/services/infra/launch/launch_executor.py:216
+#: core/services/infra/launch/launch_executor.py:217
+#: core/services/infra/launch/launch_executor.py:234
+#: core/services/infra/launch/launch_executor.py:235
+#: gui/common/launch_progress_panel.py:691
+#: gui/server_browser/selected_server_components/launch.py:137
+msgid "Launch stopped by user."
+msgstr "Запуск остановлен пользователем."
+
+#: core/services/infra/game_launch_service.py:415
+#: core/services/infra/game_launch_service.py:463
+#: gui/common/launch_progress_panel.py:717
 msgid "❌ Launch failed"
 msgstr "❌ Запуск не удался"
 
-#: core/services/infra/game_launch_service.py:372
-#: core/services/infra/game_launch_service.py:418
-#: core/services/infra/launch/launch_executor.py:190
-#: core/services/infra/launch/launch_executor.py:207
+#: core/services/infra/game_launch_service.py:423
+#: core/services/infra/game_launch_service.py:470
+#: core/services/infra/launch/launch_executor.py:221
+#: core/services/infra/launch/launch_executor.py:238
 #: gui/common/launch_coordinator.py:435
 msgid "Launch failed"
 msgstr "Запуск не удался"
 
-#: core/services/infra/game_launch_service.py:452
+#: core/services/infra/game_launch_service.py:516
 msgid "Ownership verified"
 msgstr "Владение проверено"
 
-#: core/services/infra/game_launch_service.py:465
+#: core/services/infra/game_launch_service.py:532
 msgid "Mods verified"
 msgstr "Моды проверены"
 
-#: core/services/infra/game_launch_service.py:475
+#: core/services/infra/game_launch_service.py:545
 #, python-brace-format
 msgid "Warning: {} mod(s) have no local files and will be missing"
 msgstr "Предупреждение: {} мод(ы) не имеют локальных файлов и будут отсутствовать"
 
-#: core/services/infra/game_launch_service.py:480
+#: core/services/infra/game_launch_service.py:550
 msgid "Launch command ready"
 msgstr "Команда запуска готова"
 
-#: core/services/infra/game_launch_service.py:494
+#: core/services/infra/game_launch_service.py:564
 msgid "Launch parameters ready"
 msgstr "Параметры запуска готовы"
 
-#: core/services/infra/game_launch_service.py:538
+#: core/services/infra/game_launch_service.py:624
 msgid "Revalidating prerequisites..."
 msgstr "Повторная проверка предварительных условий..."
 
-#: core/services/infra/game_launch_service.py:545
+#: core/services/infra/game_launch_service.py:631
 msgid "Workshop path no longer available"
 msgstr "Путь к Workshop больше недоступен"
 
-#: core/services/infra/game_launch_service.py:561
+#: core/services/infra/game_launch_service.py:648
 #, python-brace-format
 msgid "Mods missing since preparation: {}"
 msgstr "Отсутствующие моды с момента подготовки: {}"
 
-#: core/services/infra/game_launch_service.py:576
+#: core/services/infra/game_launch_service.py:663
 #, python-brace-format
 msgid "{} mods became outdated since preparation (threshold: {})"
 msgstr "{} модов устарели с момента подготовки (порог: {})"
 
-#: core/services/infra/game_launch_service.py:586
+#: core/services/infra/game_launch_service.py:673
 msgid "Revalidation passed"
 msgstr "Повторная проверка пройдена"
 
-#: core/services/infra/game_launch_service.py:590
+#: core/services/infra/game_launch_service.py:677
 #, python-brace-format
 msgid "Revalidation failed: {}"
 msgstr "Повторная проверка не удалась: {}"
 
-#: core/services/infra/game_launch_service.py:608
+#: core/services/infra/game_launch_service.py:697
 msgid "Server IP/port not available"
 msgstr "IP/порт сервера недоступны"
 
-#: core/services/infra/game_launch_service.py:615
+#: core/services/infra/game_launch_service.py:704
 msgid "Force verification: Fetching fresh mod data from Steam Workshop..."
 msgstr ""
 "Принудительная проверка: кэш игнорируется, загружаются свежие данные из "
 "Steam Workshop..."
 
-#: core/services/infra/game_launch_service.py:620
+#: core/services/infra/game_launch_service.py:709
 msgid "Checking for mod updates..."
 msgstr "Проверка обновлений модов..."
 
-#: core/services/infra/game_launch_service.py:622
+#: core/services/infra/game_launch_service.py:711
 msgid "Checking mod versions..."
 msgstr "Проверка версий модов..."
 
-#: core/services/infra/game_launch_service.py:631
+#: core/services/infra/game_launch_service.py:722
 msgid "No mods required for this server"
 msgstr "Для этого сервера моды не требуются"
 
-#: core/services/infra/game_launch_service.py:632
+#: core/services/infra/game_launch_service.py:723
+#: core/services/infra/launch/launch_downloader.py:50
 #: gui/server_browser/server_mods_list_widget/main.py:332
 msgid "No mods required"
 msgstr "Моды не требуются"
 
-#: core/services/infra/game_launch_service.py:641
+#: core/services/infra/game_launch_service.py:732
 #, python-brace-format
 msgid "Warning: {}"
 msgstr "Предупреждение: {}"
 
-#: core/services/infra/game_launch_service.py:650
-#: core/services/infra/launch/launch_downloader.py:62
+#: core/services/infra/game_launch_service.py:741
+#: core/services/infra/launch/launch_downloader.py:67
+#: core/services/infra/launch/launch_downloader.py:70
 msgid "Workshop path not available"
 msgstr "Путь к Workshop недоступен"
 
-#: core/services/infra/game_launch_service.py:670
+#: core/services/infra/game_launch_service.py:762
 #, python-brace-format
 msgid "Mod validation failed: {}"
 msgstr "Проверка мода не удалась: {}"
 
-#: core/services/infra/game_launch_service.py:679
+#: core/services/infra/game_launch_service.py:771
 #, python-brace-format
 msgid "Downloading {} mods..."
 msgstr "Загрузка {} модов..."
 
-#: core/services/infra/game_launch_service.py:699
+#: core/services/infra/game_launch_service.py:791
 msgid "All mods are up-to-date."
 msgstr "Все моды обновлены."
 
-#: core/services/infra/game_launch_service.py:703
+#: core/services/infra/game_launch_service.py:795
 #, python-brace-format
 msgid "Mods ready - {} total"
 msgstr "Моды готовы - всего: {}"
 
-#: core/services/infra/game_launch_service.py:734
+#: core/services/infra/game_launch_service.py:826
 #, python-brace-format
 msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
 msgstr "Обнаружены дублирующиеся моды: {}. Удалите дубликаты перед запуском."
 
-#: core/services/infra/game_launch_service.py:762
+#: core/services/infra/game_launch_service.py:854
 #, python-brace-format
 msgid "Potential conflict: mod {} conflicts with {}"
 msgstr "Возможный конфликт: мод {} конфликтует с {}"
 
-#: core/services/infra/game_launch_service.py:802
+#: core/services/infra/game_launch_service.py:860
+msgid "Could not check mod conflicts; launching anyway"
+msgstr "Не удалось проверить конфликты модов; запуск будет продолжен"
+
+#: core/services/infra/game_launch_service.py:893
+msgid "Ownership check skipped: no Steam ID configured"
+msgstr "Проверка владения пропущена: Steam ID не настроен"
+
+#: core/services/infra/game_launch_service.py:897
 msgid "Verifying DayZ ownership..."
 msgstr "Проверка владения DayZ..."
 
-#: core/services/infra/game_launch_service.py:810
+#: core/services/infra/game_launch_service.py:905
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "Чтобы запустить игру, необходимо владеть DayZ в Steam."
 
-#: core/services/infra/launch/launch_downloader.py:50
+#: core/services/infra/launch/launch_downloader.py:54
 msgid "Mod downloader not available"
 msgstr "Загрузчик модов недоступен"
 
-#: core/services/infra/launch/launch_downloader.py:54
+#: core/services/infra/launch/launch_downloader.py:58
 msgid "Steam service not available"
 msgstr "Сервис Steam недоступен"
 
-#: core/services/infra/launch/launch_downloader.py:112
-#: core/services/infra/launch/launch_downloader.py:145
+#: core/services/infra/launch/launch_downloader.py:125
+#: core/services/infra/launch/launch_downloader.py:158
 #, python-brace-format
 msgid "Download timeout after {:.1f} minutes - Try launching again"
 msgstr "Таймаут загрузки через {:.1f} мин - повторите запуск"
 
-#: core/services/infra/launch/launch_downloader.py:120
+#: core/services/infra/launch/launch_downloader.py:133
 #, python-brace-format
 msgid "Downloaded {} mods"
 msgstr "Загружено {} модов"
 
-#: core/services/infra/launch/launch_downloader.py:132
+#: core/services/infra/launch/launch_downloader.py:145
 #, python-brace-format
 msgid "Only {}/{} mods downloaded. Missing: {}"
 msgstr "Загружено только {}/{} модов. Отсутствуют: {}"
 
-#: core/services/infra/launch/launch_downloader.py:148
+#: core/services/infra/launch/launch_downloader.py:161
 #, python-brace-format
 msgid "Download failed: {}"
 msgstr "Загрузка не удалась: {}"
 
-#: core/services/infra/launch/launch_executor.py:126
+#: core/services/infra/launch/launch_executor.py:149
 #, python-brace-format
 msgid "Launching DayZ on {}:{}..."
 msgstr "Запуск DayZ на {}:{}..."
 
-#: core/services/infra/launch/launch_executor.py:130
+#: core/services/infra/launch/launch_executor.py:153
 msgid "Cleaning DayZ logs..."
 msgstr "Очистка журналов DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:147
+#: core/services/infra/launch/launch_executor.py:170
 msgid "Steam launch options synced"
 msgstr "Параметры запуска Steam синхронизированы"
 
-#: core/services/infra/launch/launch_executor.py:149
+#: core/services/infra/launch/launch_executor.py:172
 msgid "Starting Steam..."
 msgstr "Запуск клиента Steam..."
 
-#: core/services/infra/launch/launch_executor.py:156
+#: core/services/infra/launch/launch_executor.py:183
 msgid "Steam did not start within timeout"
 msgstr "Steam не запустился в течение таймаута"
 
-#: core/services/infra/launch/launch_executor.py:163
+#: core/services/infra/launch/launch_executor.py:190
 #: core/services/mods/download/coordinator_steam_trigger.py:154
 msgid ""
 " On Linux, ensure Steam is installed (e.g., apt install steam or Flatpak)"
@@ -542,47 +573,40 @@ msgstr ""
 " В Linux убедитесь, что Steam установлен (например, apt install steam или"
 " Flatpak), или задайте 'steam_path' в настройках."
 
-#: core/services/infra/launch/launch_executor.py:169
+#: core/services/infra/launch/launch_executor.py:196
 msgid "Steam could not be started — launch blocked."
 msgstr "Не удалось запустить Steam — запуск заблокирован."
 
-#: core/services/infra/launch/launch_executor.py:171
+#: core/services/infra/launch/launch_executor.py:198
 msgid " Set 'allow_launch_without_steam' to override."
 msgstr " Задайте 'allow_launch_without_steam', чтобы обойти это."
 
-#: core/services/infra/launch/launch_executor.py:178
+#: core/services/infra/launch/launch_executor.py:205
 msgid "Waiting for Steam to initialize..."
 msgstr "Ожидание запуска Steam..."
 
-#: core/services/infra/launch/launch_executor.py:180
+#: core/services/infra/launch/launch_executor.py:207
 msgid "Steam is running, launching DayZ..."
 msgstr "Клиент Steam запущен, запуск DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:184
-#: core/services/infra/launch/launch_executor.py:185
-#: core/services/infra/launch/launch_executor.py:203
-#: core/services/infra/launch/launch_executor.py:204
-msgid "Launch stopped by user."
-msgstr "Запуск остановлен пользователем."
-
-#: core/services/infra/launch/launch_executor.py:189
-#: core/services/infra/launch/launch_executor.py:191
+#: core/services/infra/launch/launch_executor.py:220
+#: core/services/infra/launch/launch_executor.py:222
 msgid "DayZ launch execution failed"
 msgstr "Запуск DayZ не удался"
 
-#: core/services/infra/launch/launch_executor.py:198
+#: core/services/infra/launch/launch_executor.py:229
 msgid "Game launched successfully"
 msgstr "Игра успешно запущена"
 
-#: core/services/infra/launch/launch_executor.py:199
+#: core/services/infra/launch/launch_executor.py:230
 msgid "DayZ launched"
 msgstr "DayZ запущена"
 
-#: core/services/infra/launch/launch_executor.py:206
+#: core/services/infra/launch/launch_executor.py:237
 msgid "DayZ did not start in time"
 msgstr "DayZ не запустился вовремя."
 
-#: core/services/infra/launch/launch_executor.py:211
+#: core/services/infra/launch/launch_executor.py:242
 msgid ""
 "DayZ did not start — Steam may still be busy (account selection, file "
 "verification). Check the Steam client and try again."
@@ -590,74 +614,79 @@ msgstr ""
 "DayZ не запустился — возможно, Steam ещё занят (выбор учётной записи, "
 "проверка файлов). Проверьте клиент Steam и повторите попытку."
 
-#: core/services/infra/launch/launch_executor.py:219
+#: core/services/infra/launch/launch_executor.py:250
 #, python-brace-format
 msgid "Launch error: {}"
 msgstr "Ошибка запуска: {}"
 
-#: core/services/infra/launch/launch_executor.py:304
+#: core/services/infra/launch/launch_executor.py:335
 #, python-brace-format
 msgid "PipeWire low-latency applied (48kHz, {} samples)"
 msgstr "Низкая задержка PipeWire применена (48 кГц, {} сэмплов)"
 
-#: core/services/infra/launch/launch_executor.py:320
+#: core/services/infra/launch/launch_executor.py:351
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr "Низкая задержка PipeWire недоступна: {}"
 
-#: core/services/infra/launch/launch_executor.py:343
+#: core/services/infra/launch/launch_executor.py:374
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr "Путь к Steam не найден; невозможно синхронизировать параметры запуска"
 
-#: core/services/infra/launch/launch_executor.py:350
+#: core/services/infra/launch/launch_executor.py:381
 msgid "Could not read current Launch Options"
 msgstr "Не удалось прочитать текущие параметры запуска"
 
-#: core/services/infra/launch/launch_executor.py:361
+#: core/services/infra/launch/launch_executor.py:392
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr "Параметры запуска управляются пользователем; оставлены без изменений"
 
-#: core/services/infra/launch/launch_executor.py:369
+#: core/services/infra/launch/launch_executor.py:400
 msgid "Syncing Steam Launch Options..."
 msgstr "Синхронизация параметров запуска Steam..."
 
-#: core/services/infra/launch/launch_executor.py:371
+#: core/services/infra/launch/launch_executor.py:402
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr "Не удалось остановить Steam; параметры запуска не обновлены"
 
-#: core/services/infra/launch/launch_executor.py:386
+#: core/services/infra/launch/launch_executor.py:417
 msgid "Steam Launch Options synced and verified"
 msgstr "Параметры запуска Steam синхронизированы и проверены"
 
-#: core/services/infra/launch/launch_executor.py:389
+#: core/services/infra/launch/launch_executor.py:420
 msgid "Steam Launch Options written but verification failed"
 msgstr "Параметры запуска Steam записаны, но проверка не удалась"
 
-#: core/services/infra/launch/launch_executor.py:397
+#: core/services/infra/launch/launch_executor.py:428
 msgid "Failed to write Steam Launch Options"
 msgstr "Не удалось записать параметры запуска Steam"
 
-#: core/services/infra/launch/launch_executor.py:466
+#: core/services/infra/launch/launch_executor.py:498
 msgid "Waiting for DayZ to start..."
 msgstr "Ожидание запуска DayZ..."
 
-#: core/services/infra/launch/launch_validator.py:98
+#: core/services/infra/launch/launch_validator.py:94
 msgid "Checking prerequisites..."
 msgstr "Проверка предварительных условий..."
 
-#: core/services/infra/launch/launch_validator.py:110
+#: core/services/infra/launch/launch_validator.py:106
 #, python-brace-format
 msgid "Steam libraries found: {}"
 msgstr "Библиотеки Steam найдены: {}"
 
-#: core/services/infra/launch/launch_validator.py:138
+#: core/services/infra/launch/launch_validator.py:134
 #, python-brace-format
 msgid "DayZ game path: {}"
 msgstr "Путь к игре DayZ: {}"
 
-#: core/services/infra/launch/launch_validator.py:139
+#: core/services/infra/launch/launch_validator.py:135
 msgid "Prerequisites verified"
 msgstr "Предварительные условия проверены"
+
+#: core/services/infra/launch/launch_validator.py:311
+#: core/services/infra/launch/launch_validator.py:323
+msgid "Could not verify mod versions; launching with installed mods"
+msgstr "Не удалось проверить версии модов; запуск с установленными модами"
 
 #: core/services/mods/download/coordinator_monitoring.py:126
 #, python-brace-format
@@ -1021,7 +1050,7 @@ msgstr "Выбрать каталог"
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:309
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:331
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
 #: gui/server_browser/server_display_formatter.py:212
@@ -1121,28 +1150,28 @@ msgstr ""
 "неудачей, если Steam не запущен."
 
 #: gui/common/launch_progress_panel.py:284
-#: gui/common/launch_progress_panel.py:738
+#: gui/common/launch_progress_panel.py:745
 msgid "connected"
 msgstr "подключён"
 
 #: gui/common/launch_progress_panel.py:284
-#: gui/common/launch_progress_panel.py:738
+#: gui/common/launch_progress_panel.py:745
 msgid "not connected"
 msgstr "не подключён"
 
 #: gui/common/launch_progress_panel.py:286
-#: gui/common/launch_progress_panel.py:740
+#: gui/common/launch_progress_panel.py:747
 #, python-brace-format
 msgid "🔌 Steam client status: {}, {}"
 msgstr "🔌 Статус клиента Steam: {}, {}"
 
 #: gui/common/launch_progress_panel.py:290
-#: gui/common/launch_progress_panel.py:744
+#: gui/common/launch_progress_panel.py:751
 msgid "✅ Steam client is active, ready to launch."
 msgstr "✅ Клиент Steam активен, готов к запуску."
 
 #: gui/common/launch_progress_panel.py:292
-#: gui/common/launch_progress_panel.py:728
+#: gui/common/launch_progress_panel.py:735
 msgid "⏳ Steam client not running, launching..."
 msgstr "⏳ Клиент Steam не запущен, запуск..."
 
@@ -1155,7 +1184,7 @@ msgid "⚠️ Steam client could not be started."
 msgstr "⚠️ Не удалось запустить клиент Steam."
 
 #: gui/common/launch_progress_panel.py:304
-#: gui/common/launch_progress_panel.py:751
+#: gui/common/launch_progress_panel.py:758
 #, python-brace-format
 msgid "⚠️ Could not check Steam status: {}"
 msgstr "⚠️ Не удалось проверить статус Steam: {}"
@@ -1176,7 +1205,7 @@ msgid "🔄 {} to update: {}"
 msgstr "🔄 {} к обновлению: {}"
 
 #: gui/common/launch_progress_panel.py:386
-#: gui/common/launch_progress_panel.py:654
+#: gui/common/launch_progress_panel.py:650
 #: gui/common/mod_download_tracker.py:106 gui/common/mod_info_manager.py:277
 #: gui/server_browser/server_mods_list_widget/main.py:580
 #: gui/server_browser/server_mods_list_widget/mod_table.py:376
@@ -1187,11 +1216,11 @@ msgstr "🔄 {} к обновлению: {}"
 msgid "Mod {}"
 msgstr "Мод {}"
 
-#: gui/common/launch_progress_panel.py:450
+#: gui/common/launch_progress_panel.py:446
 msgid "📦 Vanilla (no mods required)"
 msgstr "📦 Чистая версия (моды не требуются)"
 
-#: gui/common/launch_progress_panel.py:454
+#: gui/common/launch_progress_panel.py:450
 #, python-format
 msgid "📦 %d mod"
 msgid_plural "📦 %d mods"
@@ -1199,67 +1228,67 @@ msgstr[0] "📦 %d мод"
 msgstr[1] "📦 %d мода"
 msgstr[2] "📦 %d модов"
 
-#: gui/common/launch_progress_panel.py:457
+#: gui/common/launch_progress_panel.py:453
 #, python-brace-format
 msgid "on {}"
 msgstr "на {}"
 
-#: gui/common/launch_progress_panel.py:459
+#: gui/common/launch_progress_panel.py:455
 #, python-brace-format
 msgid "✅ {} up to date"
 msgstr "✅ {} актуальны"
 
-#: gui/common/launch_progress_panel.py:461
+#: gui/common/launch_progress_panel.py:457
 #, python-brace-format
 msgid "✅ {} installed"
 msgstr "✅ {} установлено"
 
-#: gui/common/launch_progress_panel.py:464
+#: gui/common/launch_progress_panel.py:460
 #, python-brace-format
 msgid "🔄 {} downloaded ({})"
 msgstr "🔄 {} загружено ({})"
 
-#: gui/common/launch_progress_panel.py:470
+#: gui/common/launch_progress_panel.py:466
 #, python-brace-format
 msgid "⬇️ {} new"
 msgstr "⬇️ {} новых"
 
-#: gui/common/launch_progress_panel.py:494
+#: gui/common/launch_progress_panel.py:490
 #, python-brace-format
 msgid "⚙️ Options: {}"
 msgstr "⚙️ Параметры: {}"
 
-#: gui/common/launch_progress_panel.py:500
+#: gui/common/launch_progress_panel.py:496
 #, python-brace-format
 msgid "👤 Player: {}"
 msgstr "👤 Игрок: {}"
 
-#: gui/common/launch_progress_panel.py:517
+#: gui/common/launch_progress_panel.py:513
 #, python-brace-format
 msgid "⚡ Performance: {}"
 msgstr "⚡ Производительность: {}"
 
-#: gui/common/launch_progress_panel.py:523
+#: gui/common/launch_progress_panel.py:519
 #, python-brace-format
 msgid "🔧 Extra params: {}"
 msgstr "🔧 Доп. параметры: {}"
 
-#: gui/common/launch_progress_panel.py:530
+#: gui/common/launch_progress_panel.py:526
 #, python-brace-format
 msgid "🎵 PipeWire low latency: {} samples"
 msgstr "🎵 Низкая задержка PipeWire: {} сэмплов"
 
-#: gui/common/launch_progress_panel.py:541
+#: gui/common/launch_progress_panel.py:537
 #, python-brace-format
 msgid "🌐 Steam Launch Options: {}"
 msgstr "🌐 Параметры запуска Steam: {}"
 
-#: gui/common/launch_progress_panel.py:569
+#: gui/common/launch_progress_panel.py:565
 #, python-brace-format
 msgid "🔧 steam -applaunch {}{}{}{}"
 msgstr "🔧 steam -applaunch {}{}{}{}"
 
-#: gui/common/launch_progress_panel.py:588
+#: gui/common/launch_progress_panel.py:584
 #, python-format
 msgid "📊 Downloaded: %d mod"
 msgid_plural "📊 Downloaded: %d mods"
@@ -1267,7 +1296,7 @@ msgstr[0] "📊 Загружено: %d мод"
 msgstr[1] "📊 Загружено: %d мода"
 msgstr[2] "📊 Загружено: %d модов"
 
-#: gui/common/launch_progress_panel.py:606
+#: gui/common/launch_progress_panel.py:602
 #, python-format
 msgid "❌ %d mod with errors"
 msgid_plural "❌ %d mods with errors"
@@ -1275,7 +1304,7 @@ msgstr[0] "❌ %d мод с ошибками"
 msgstr[1] "❌ %d мода с ошибками"
 msgstr[2] "❌ %d модов с ошибками"
 
-#: gui/common/launch_progress_panel.py:615
+#: gui/common/launch_progress_panel.py:611
 #, python-format
 msgid "⚠️ %d mod with warnings"
 msgid_plural "⚠️ %d mods with warnings"
@@ -1283,83 +1312,83 @@ msgstr[0] "⚠️ %d мод с предупреждениями"
 msgstr[1] "⚠️ %d мода с предупреждениями"
 msgstr[2] "⚠️ %d модов с предупреждениями"
 
-#: gui/common/launch_progress_panel.py:633
+#: gui/common/launch_progress_panel.py:629
 #, python-brace-format
 msgid "📋 Mod summary: {} completed, {} in progress, {} pending"
 msgstr "📋 Сводка по модам: {} завершено, {} в процессе, {} ожидает"
 
-#: gui/common/launch_progress_panel.py:641
+#: gui/common/launch_progress_panel.py:637
 msgid "✅ Ready to connect"
 msgstr "✅ Готово к подключению"
 
-#: gui/common/launch_progress_panel.py:643
+#: gui/common/launch_progress_panel.py:639
 #, python-brace-format
 msgid "✅ Preparation completed in {}. Ready to connect!"
 msgstr "✅ Подготовка завершена за {}. Готово к подключению!"
 
-#: gui/common/launch_progress_panel.py:666
-#: gui/common/launch_progress_panel.py:672
-#: gui/common/launch_progress_panel.py:678
+#: gui/common/launch_progress_panel.py:662
+#: gui/common/launch_progress_panel.py:668
+#: gui/common/launch_progress_panel.py:674
 #, python-brace-format
 msgid " ... (+{} more)"
 msgstr " ... (+{} ещё)"
 
-#: gui/common/launch_progress_panel.py:667
+#: gui/common/launch_progress_panel.py:663
 #, python-brace-format
 msgid "✅ Installed: {}"
 msgstr "✅ Установлено: {}"
 
-#: gui/common/launch_progress_panel.py:673
+#: gui/common/launch_progress_panel.py:669
 #, python-brace-format
 msgid "⬇️ In progress: {}"
 msgstr "⬇️ В процессе: {}"
 
-#: gui/common/launch_progress_panel.py:679
+#: gui/common/launch_progress_panel.py:675
 #, python-brace-format
 msgid "⏳ Pending: {}"
 msgstr "⏳ Ожидает: {}"
 
-#: gui/common/launch_progress_panel.py:684
+#: gui/common/launch_progress_panel.py:680
 msgid "🎮 Game launched"
 msgstr "🎮 Игра запущена"
 
-#: gui/common/launch_progress_panel.py:685
+#: gui/common/launch_progress_panel.py:681
 msgid "✅ Game launched successfully."
 msgstr "✅ Игра успешно запущена."
 
-#: gui/common/launch_progress_panel.py:691
+#: gui/common/launch_progress_panel.py:698
 msgid "❌ Launch Failed"
 msgstr "❌ Запуск не удался"
 
-#: gui/common/launch_progress_panel.py:699
+#: gui/common/launch_progress_panel.py:706
 msgid "❌ Prerequisites failed"
 msgstr "❌ Проверка предварительных условий не удалась"
 
-#: gui/common/launch_progress_panel.py:703
+#: gui/common/launch_progress_panel.py:710
 msgid "❌ Mod preparation failed"
 msgstr "❌ Подготовка модов не удалась"
 
-#: gui/common/launch_progress_panel.py:708
+#: gui/common/launch_progress_panel.py:715
 msgid "❌ Game launch failed"
 msgstr "❌ Запуск игры не удался"
 
-#: gui/common/launch_progress_panel.py:737
+#: gui/common/launch_progress_panel.py:744
 msgid "not running"
 msgstr "не запущен"
 
-#: gui/common/launch_progress_panel.py:746
+#: gui/common/launch_progress_panel.py:753
 msgid "⚠️ Steam client could not be started"
 msgstr "⚠️ Не удалось запустить клиент Steam"
 
-#: gui/common/launch_progress_panel.py:757
+#: gui/common/launch_progress_panel.py:764
 msgid "🚀 Launching game and connecting to server..."
 msgstr "🚀 Запуск игры и подключение к серверу..."
 
-#: gui/common/launch_progress_panel.py:763
+#: gui/common/launch_progress_panel.py:770
 msgid "⚠️ Steam status check could not be scheduled."
 msgstr "⚠️ Не удалось запланировать проверку статуса Steam."
 
-#: gui/common/launch_progress_panel.py:770
+#: gui/common/launch_progress_panel.py:777
 msgid ""
 "⚠️ Steam status check could not be submitted. Launch may proceed without "
 "Steam verification."
@@ -1367,7 +1396,7 @@ msgstr ""
 "⚠️ Не удалось передать проверку статуса Steam. Запуск может продолжиться "
 "без проверки Steam."
 
-#: gui/common/launch_progress_panel.py:782
+#: gui/common/launch_progress_panel.py:789
 msgid "⚠️ Steam status check could not be started."
 msgstr "⚠️ Не удалось запустить проверку статуса Steam."
 
@@ -1834,7 +1863,7 @@ msgstr ""
 "Путь DayZ:\n"
 "  {}"
 
-#: gui/main/main_window.py:532
+#: gui/main/main_window.py:542
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
@@ -1842,20 +1871,20 @@ msgstr ""
 "⚠ Сервисы Steam недоступны — запуск игры и загрузка модов отключены. "
 "Проверьте подключение к интернету."
 
-#: gui/main/main_window.py:552
+#: gui/main/main_window.py:562
 msgid "Loading server browser..."
 msgstr "Загрузка браузера серверов..."
 
-#: gui/main/main_window.py:554
+#: gui/main/main_window.py:564
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "Браузер серверов"
 
-#: gui/main/main_window.py:632
+#: gui/main/main_window.py:642
 msgid "Refreshing servers..."
 msgstr "Обновление серверов..."
 
-#: gui/main/main_window.py:878
+#: gui/main/main_window.py:888
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1876,23 +1905,23 @@ msgstr ""
 "модов</td></tr><tr><td><b>Двойной клик</b></td><td>Запустить "
 "сервер</td></tr></table>"
 
-#: gui/main/main_window.py:893
+#: gui/main/main_window.py:903
 msgid "Keyboard shortcuts"
 msgstr "Горячие клавиши"
 
-#: gui/main/main_window.py:909 gui/main/main_window_components/menu_bar.py:397
+#: gui/main/main_window.py:919 gui/main/main_window_components/menu_bar.py:397
 msgid "Save Diagnostic Report"
 msgstr "Сохранить диагностический отчёт"
 
-#: gui/main/main_window.py:914
+#: gui/main/main_window.py:924
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON-файлы (*.json);;Все файлы (*)"
 
-#: gui/main/main_window.py:927
+#: gui/main/main_window.py:937
 msgid "Diagnostic Report Saved"
 msgstr "Диагностический отчёт сохранён"
 
-#: gui/main/main_window.py:928
+#: gui/main/main_window.py:938
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1901,11 +1930,11 @@ msgstr ""
 "Диагностический отчёт сохранён в:\n"
 "{}"
 
-#: gui/main/main_window.py:935
+#: gui/main/main_window.py:945
 msgid "Diagnostic Report Failed"
 msgstr "Не удалось сохранить диагностический отчёт"
 
-#: gui/main/main_window.py:936
+#: gui/main/main_window.py:946
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "Не удалось создать диагностический отчёт. Подробности в журналах."
 
@@ -2169,7 +2198,7 @@ msgstr ""
 "Примечание: клиент Steam должен быть запущен, а DayZ установлен."
 
 #: gui/main/main_window_components/menu_bar.py:252
-#: gui/main/main_window_operations/process_management_handler.py:117
+#: gui/main/main_window_operations/process_management_handler.py:121
 msgid "Stop DayZ Process"
 msgstr "Остановить процесс DayZ"
 
@@ -3096,7 +3125,7 @@ msgid ""
 "later."
 msgstr "Достигнуто максимальное число попыток повторения. Попробуйте позже."
 
-#: gui/main/main_window_operations/process_management_handler.py:119
+#: gui/main/main_window_operations/process_management_handler.py:123
 msgid ""
 "Are you sure you want to stop all DayZ processes?\n"
 "\n"
@@ -3106,34 +3135,34 @@ msgstr ""
 "\n"
 "⚠️ Внимание: любой несохранённый прогресс в игре будет потерян."
 
-#: gui/main/main_window_operations/process_management_handler.py:141
-#: gui/main/main_window_operations/process_management_handler.py:164
+#: gui/main/main_window_operations/process_management_handler.py:154
+#: gui/main/main_window_operations/process_management_handler.py:177
 msgid "❌ Failed to stop DayZ processes"
 msgstr "❌ Не удалось остановить процессы DayZ"
 
-#: gui/main/main_window_operations/process_management_handler.py:145
-#: gui/main/main_window_operations/process_management_handler.py:168
+#: gui/main/main_window_operations/process_management_handler.py:158
+#: gui/main/main_window_operations/process_management_handler.py:181
 msgid "Failed"
 msgstr "Не удалось"
 
-#: gui/main/main_window_operations/process_management_handler.py:147
-#: gui/main/main_window_operations/process_management_handler.py:170
+#: gui/main/main_window_operations/process_management_handler.py:160
+#: gui/main/main_window_operations/process_management_handler.py:183
 msgid "Failed to stop DayZ processes. Check logs for details."
 msgstr "Не удалось остановить процессы DayZ. Подробности в журналах."
 
-#: gui/main/main_window_operations/process_management_handler.py:155
+#: gui/main/main_window_operations/process_management_handler.py:168
 msgid "🛑 DayZ processes stopped successfully"
 msgstr "🛑 Процессы DayZ успешно остановлены"
 
-#: gui/main/main_window_operations/process_management_handler.py:159
+#: gui/main/main_window_operations/process_management_handler.py:172
 msgid "Success"
 msgstr "Успешно"
 
-#: gui/main/main_window_operations/process_management_handler.py:160
+#: gui/main/main_window_operations/process_management_handler.py:173
 msgid "DayZ processes have been stopped."
 msgstr "Процессы DayZ остановлены."
 
-#: gui/main/main_window_operations/process_management_handler.py:183
+#: gui/main/main_window_operations/process_management_handler.py:196
 #, python-brace-format
 msgid "❌ Failed to stop DayZ process: {}"
 msgstr "❌ Не удалось остановить процесс DayZ: {}"
@@ -5139,7 +5168,7 @@ msgstr "Чистая версия"
 
 #: gui/server_browser/mod_count_utils.py:67
 #: gui/server_browser/selected_server_components/distance.py:200
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:271
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:292
 #: gui/server_browser/server_data_manager.py:299
 #: gui/server_browser/server_display_formatter.py:85
 #: gui/server_browser/server_table_model.py:248
@@ -5189,21 +5218,21 @@ msgstr ""
 "Повторно загрузить список серверов из {}, в обход кэша, чтобы сразу "
 "получить свежие данные."
 
-#: gui/server_browser/server_browser_tab.py:747
-#: gui/server_browser/server_browser_tab.py:758
-#: gui/server_browser/server_browser_tab.py:779
+#: gui/server_browser/server_browser_tab.py:752
+#: gui/server_browser/server_browser_tab.py:763
+#: gui/server_browser/server_browser_tab.py:784
 msgid "Direct Connect"
 msgstr "Прямое подключение"
 
-#: gui/server_browser/server_browser_tab.py:748
+#: gui/server_browser/server_browser_tab.py:753
 msgid "Address cannot be empty."
 msgstr "Адрес не может быть пустым."
 
-#: gui/server_browser/server_browser_tab.py:760
+#: gui/server_browser/server_browser_tab.py:765
 msgid "Invalid address format. Please use IP:Port (e.g., 127.0.0.1:2302)."
 msgstr "Недопустимый формат адреса. Используйте IP:Port (напр., 127.0.0.1:2302)."
 
-#: gui/server_browser/server_browser_tab.py:780
+#: gui/server_browser/server_browser_tab.py:785
 msgid "Invalid port number."
 msgstr "Недопустимый номер порта."
 
@@ -5883,7 +5912,9 @@ msgid "No server selected"
 msgstr "Сервер не выбран"
 
 #: gui/server_browser/selected_server_components/favorites.py:82
-#: gui/server_browser/selected_server_components/launch.py:117
+#: gui/server_browser/selected_server_components/launch.py:128
+#: gui/server_browser/selected_server_components/launch.py:131
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:50
 msgid "No Server"
 msgstr "Нет сервера"
 
@@ -5963,37 +5994,38 @@ msgstr ""
 "<div><b>Удалить из избранного</b><br>Сервер больше не будет закреплён, и "
 "его моды не будут считаться требуемыми для запусков и загрузок.</div>"
 
-#: gui/server_browser/selected_server_components/launch.py:104
+#: gui/server_browser/selected_server_components/launch.py:115
 msgid "Launch Failed"
 msgstr "Запуск не удался"
 
-#: gui/server_browser/selected_server_components/launch.py:105
+#: gui/server_browser/selected_server_components/launch.py:116
 #, python-brace-format
 msgid "Failed to launch Steam: {}"
 msgstr "Не удалось запустить Steam: {}"
 
-#: gui/server_browser/selected_server_components/launch.py:118
+#: gui/server_browser/selected_server_components/launch.py:129
 msgid "Please select a server."
 msgstr "Выберите сервер."
 
-#: gui/server_browser/selected_server_components/launch.py:170
+#: gui/server_browser/selected_server_components/launch.py:183
+#: gui/server_browser/selected_server_components/launch.py:186
 msgid "Preparation Failed"
 msgstr "Подготовка не удалась"
 
-#: gui/server_browser/selected_server_components/launch.py:171
+#: gui/server_browser/selected_server_components/launch.py:184
 #, python-brace-format
 msgid "Failed to start preparation: {}"
 msgstr "Не удалось начать подготовку: {}"
 
-#: gui/server_browser/selected_server_components/launch.py:178
+#: gui/server_browser/selected_server_components/launch.py:192
 msgid "this server"
 msgstr "этот сервер"
 
-#: gui/server_browser/selected_server_components/launch.py:181
+#: gui/server_browser/selected_server_components/launch.py:195
 msgid "Server Password"
 msgstr "Пароль сервера"
 
-#: gui/server_browser/selected_server_components/launch.py:182
+#: gui/server_browser/selected_server_components/launch.py:196
 #, python-brace-format
 msgid "'{}' requires a password:"
 msgstr "'{}' требует пароль:"
@@ -6059,7 +6091,7 @@ msgstr ""
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:167
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:194
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:302
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:187
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:205
 #: gui/server_browser/selected_server_widget/mod_section.py:178
 msgid "Find Mods"
 msgstr "Найти моды"
@@ -6168,20 +6200,20 @@ msgstr "Время:"
 msgid "VAC:"
 msgstr "VAC:"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:81
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:89
 msgid "Add to favorites?"
 msgstr "Добавить в избранное?"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:82
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:90
 #, python-brace-format
 msgid "Add '{name}' to your favorites?"
 msgstr "Добавить «{name}» в избранное?"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:83
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:91
 msgid "Don't ask again"
 msgstr "Больше не спрашивать"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:85
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:93
 msgid "When checked, this question is no longer asked before launching a server."
 msgstr ""
 "Если отмечено, этот вопрос больше не будет задаваться перед запуском "
@@ -6220,12 +6252,12 @@ msgid "Failed to query server mods."
 msgstr "Не удалось запросить моды сервера."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:183
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:367
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:394
 msgid "Please try again."
 msgstr "Попробуйте ещё раз."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:185
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:368
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:395
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:529
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
 #, python-brace-format
@@ -6277,11 +6309,11 @@ msgstr "{} сообщает, что сервер чистый (без модов
 msgid "An error occurred while querying mods:"
 msgstr "Произошла ошибка при запросе модов:"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:364
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:391
 msgid "Server Update Failed"
 msgstr "Обновление сервера не удалось"
 
-#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:365
+#: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:392
 msgid "Failed to update server information."
 msgstr "Не удалось обновить информацию о сервере."
 
@@ -6307,11 +6339,11 @@ msgstr "Сейчас показано {} из {} серверов"
 msgid "Currently showing {} servers"
 msgstr "Сейчас показано {} серверов"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:143
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:146
 msgid "Show launch progress"
 msgstr "Показывать прогресс запуска"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:146
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:149
 msgid ""
 "<div><b>Show launch progress</b><br><br>Check this box to display the "
 "detailed progress panel<br>during game launch (mod downloads, "
@@ -6323,7 +6355,7 @@ msgstr ""
 " модов, проверка предварительных условий и т.д.).<br><br><i>По умолчанию "
 "отключено для более быстрого запуска.</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:269
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:282
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
@@ -6332,16 +6364,16 @@ msgstr ""
 "предупреждения о версии.<br>Сервер, возможно, всё ещё работает на старой "
 "версии."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:320
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:342
 msgid "🚀 Connecting..."
 msgstr "🚀 Подключение..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:384
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:396
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:410
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:422
 msgid "🎮 Play DayZ"
 msgstr "🎮 Играть в DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:387
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:413
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
@@ -6349,19 +6381,23 @@ msgstr ""
 "<div><b>🎮 Играть в DayZ</b><br><br><i>Сначала выберите сервер из "
 "списка</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:398
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:424
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
 "Installs/updates required server mods (if any)<br>• Launches DayZ and "
 "connects to the server"
-msgstr "<div style=\"text-align: left;\"><b>🎮 Играть в DayZ</b><br><br><b>Что делает:</b><br>• Проверяет требования Steam и DayZ<br>• Устанавливает/обновляет необходимые моды сервера (если есть)<br>• Запускает DayZ и подключается к серверу"
+msgstr ""
+"<div style=\"text-align: left;\"><b>🎮 Играть в DayZ</b><br><br><b>Что "
+"делает:</b><br>• Проверяет требования Steam и DayZ<br>• "
+"Устанавливает/обновляет необходимые моды сервера (если есть)<br>• "
+"Запускает DayZ и подключается к серверу"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:412
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:438
 msgid "⏳ Preparing launch..."
 msgstr "⏳ Подготовка запуска..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:415
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:441
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
@@ -6369,17 +6405,17 @@ msgstr ""
 "<div><b>⏳ Подготовка запуска...</b><br><br>Проверка предварительных "
 "условий и загрузка модов.<br>Пожалуйста, подождите.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:425
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:451
 msgid "🛑 Stop DayZ"
 msgstr "🛑 Остановить DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:428
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:454
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr ""
 "<div><b>🛑 Остановить DayZ</b><br><br>Завершить запущенный процесс "
 "DayZ.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:458
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:484
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
