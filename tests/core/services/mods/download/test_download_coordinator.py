@@ -1461,6 +1461,142 @@ class TestAuditRegression:
         assert triggered == ["333", "111", "222"]
 
     @pytest.mark.asyncio
+    async def test_skips_retrigger_when_steam_job_already_active(
+        self,
+        mock_existence_checker: IModExistenceChecker,
+        mock_download_trigger: IDownloadTrigger,
+        mock_download_monitor: IDownloadMonitor,
+        mock_path_resolver: IPathResolver,
+        mock_metadata_provider: IModMetadataProvider,
+    ) -> None:
+        """A mod Steam already acknowledged must not be re-triggered.
+
+        Re-issuing workshop_download_item while Steam is still verifying
+        a previous job resets that verification pass; the monitor still
+        watches the mod to completion.
+        """
+        from core.services.mods.download.steam_logs import SteamLogSnapshot
+
+        mock_path_resolver.get_library_paths = AsyncMock(  # type: ignore[method-assign]
+            return_value=[Path("/tmp/steam")]
+        )
+        mock_existence_checker.check_mod_exists = AsyncMock(return_value=False)  # type: ignore[method-assign]
+        mock_metadata_provider.get_workshop_mod_details = AsyncMock(  # type: ignore[method-assign]
+            return_value={mod_id: {"file_size": 100} for mod_id in ("111", "222")}
+        )
+        mock_download_monitor.monitor_downloads = AsyncMock(return_value=[])  # type: ignore[method-assign]
+        mock_download_monitor.current_steam_snapshot = AsyncMock(  # type: ignore[method-assign]
+            return_value=SteamLogSnapshot(
+                job_started=True, acked_mods=frozenset({"222"})
+            )
+        )
+
+        coordinator = DownloadCoordinator(
+            existence_checker=mock_existence_checker,
+            download_trigger=mock_download_trigger,
+            download_monitor=mock_download_monitor,
+            path_resolver=mock_path_resolver,
+            mod_metadata_provider=mock_metadata_provider,
+        )
+
+        await coordinator.download_mods(mod_ids=["222", "111"], max_retries=1)
+
+        trigger_mock = cast(MagicMock, mock_download_trigger.trigger_download)
+        triggered = [call.args[0] for call in trigger_mock.call_args_list]
+        assert triggered == ["111"]
+
+    @pytest.mark.asyncio
+    async def test_retriggers_when_steam_job_failed(
+        self,
+        mock_existence_checker: IModExistenceChecker,
+        mock_download_trigger: IDownloadTrigger,
+        mock_download_monitor: IDownloadMonitor,
+        mock_path_resolver: IPathResolver,
+        mock_metadata_provider: IModMetadataProvider,
+    ) -> None:
+        """A mod whose Steam job failed gets a fresh trigger, not a skip."""
+        from core.services.mods.download.steam_logs import SteamLogSnapshot
+
+        mock_path_resolver.get_library_paths = AsyncMock(  # type: ignore[method-assign]
+            return_value=[Path("/tmp/steam")]
+        )
+        mock_existence_checker.check_mod_exists = AsyncMock(return_value=False)  # type: ignore[method-assign]
+        mock_metadata_provider.get_workshop_mod_details = AsyncMock(  # type: ignore[method-assign]
+            return_value={"222": {"file_size": 100}}
+        )
+        mock_download_monitor.monitor_downloads = AsyncMock(return_value=[])  # type: ignore[method-assign]
+        mock_download_monitor.current_steam_snapshot = AsyncMock(  # type: ignore[method-assign]
+            return_value=SteamLogSnapshot(
+                job_started=True,
+                acked_mods=frozenset({"222"}),
+                failed_mods={"222": "Failure"},
+            )
+        )
+
+        coordinator = DownloadCoordinator(
+            existence_checker=mock_existence_checker,
+            download_trigger=mock_download_trigger,
+            download_monitor=mock_download_monitor,
+            path_resolver=mock_path_resolver,
+            mod_metadata_provider=mock_metadata_provider,
+        )
+
+        await coordinator.download_mods(mod_ids=["222"], max_retries=1)
+
+        trigger_mock = cast(MagicMock, mock_download_trigger.trigger_download)
+        triggered = [call.args[0] for call in trigger_mock.call_args_list]
+        assert triggered == ["222"]
+
+    @pytest.mark.asyncio
+    async def test_soft_cancel_stops_after_current_mod(
+        self,
+        mock_existence_checker: IModExistenceChecker,
+        mock_download_trigger: IDownloadTrigger,
+        mock_download_monitor: IDownloadMonitor,
+        mock_path_resolver: IPathResolver,
+        mock_metadata_provider: IModMetadataProvider,
+    ) -> None:
+        """Soft cancel finishes the current mod, then stops the session."""
+        from core.utils.cancellation import CancellationToken
+
+        mock_path_resolver.get_library_paths = AsyncMock(  # type: ignore[method-assign]
+            return_value=[Path("/tmp/steam")]
+        )
+        mock_existence_checker.check_mod_exists = AsyncMock(return_value=False)  # type: ignore[method-assign]
+        mock_metadata_provider.get_workshop_mod_details = AsyncMock(  # type: ignore[method-assign]
+            return_value={mod_id: {"file_size": 100} for mod_id in ("111", "222")}
+        )
+        token = CancellationToken()
+
+        async def _monitor_then_soft_cancel(*_args: Any, **_kwargs: Any) -> list[str]:
+            token.request_soft_cancel()
+            return ["111"]
+
+        mock_download_monitor.monitor_downloads = AsyncMock(  # type: ignore[method-assign]
+            side_effect=_monitor_then_soft_cancel
+        )
+        mock_download_monitor.current_steam_snapshot = AsyncMock(  # type: ignore[method-assign]
+            return_value=None
+        )
+
+        coordinator = DownloadCoordinator(
+            existence_checker=mock_existence_checker,
+            download_trigger=mock_download_trigger,
+            download_monitor=mock_download_monitor,
+            path_resolver=mock_path_resolver,
+            mod_metadata_provider=mock_metadata_provider,
+        )
+
+        result = await coordinator.download_mods(
+            mod_ids=["111", "222"], cancellation_token=token, max_retries=3
+        )
+
+        trigger_mock = cast(MagicMock, mock_download_trigger.trigger_download)
+        triggered = [call.args[0] for call in trigger_mock.call_args_list]
+        assert triggered == ["111"]
+        assert result == ["111"]
+
+    @pytest.mark.asyncio
     async def test_q2_spaces_the_triggers_with_the_configured_interval(
         self,
         mock_existence_checker: IModExistenceChecker,

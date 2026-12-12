@@ -31,6 +31,7 @@ class CancellationToken:
     def __init__(self) -> None:
         """Initialize the CancellationToken."""
         self._is_cancelled = False
+        self._is_soft_cancelled = False
         self._lock = threading.Lock()
         self._callbacks: list[Callable[[], Any]] = []
         # Event for async waiting
@@ -75,6 +76,23 @@ class CancellationToken:
                     task.get_loop().call_soon_threadsafe(task.cancel)
             # Clear the list (tasks are done or cancelled)
             self._child_tasks.clear()
+
+    def request_soft_cancel(self) -> None:
+        """Request graceful cancellation at the next cooperative checkpoint.
+
+        Unlike ``cancel()``, child tasks and callbacks are untouched and
+        the current operation finishes cleanly (e.g. the mod currently
+        downloading completes and is validated) before callers stop.
+        Can be called from any thread.
+        """
+        with self._lock:
+            self._is_soft_cancelled = True
+
+    @property
+    def is_soft_cancelled(self) -> bool:
+        """Checks if graceful cancellation has been requested."""
+        with self._lock:
+            return self._is_soft_cancelled
 
     @property
     def is_cancelled(self) -> bool:

@@ -64,6 +64,23 @@ def _is_token_cancelled(cancellation_token: Any) -> bool:
     return False
 
 
+def _is_token_soft_cancelled(cancellation_token: Any) -> bool:
+    """Read the graceful-cancellation state from a token object or dict."""
+    if cancellation_token is None:
+        return False
+    flag = getattr(cancellation_token, "is_soft_cancelled", None)
+    if callable(flag):
+        return bool(flag())
+    if isinstance(flag, bool):
+        return flag
+    if isinstance(cancellation_token, dict):
+        return bool(
+            cancellation_token.get("soft_cancelled")
+            or cancellation_token.get("is_soft_cancelled")
+        )
+    return False
+
+
 class GameLaunchService(BaseAsyncService):
     """Game launch service with essential functions.
 
@@ -494,7 +511,9 @@ class GameLaunchService(BaseAsyncService):
         """
 
         def _cancelled_result() -> GameLaunchResult | None:
-            if _is_token_cancelled(cancellation_token):
+            if _is_token_cancelled(cancellation_token) or _is_token_soft_cancelled(
+                cancellation_token
+            ):
                 return GameLaunchResult(False, _("Launch stopped by user."))
             return None
 
@@ -777,6 +796,10 @@ class GameLaunchService(BaseAsyncService):
                 outdated_mods,
                 cancellation_token,
             )
+            if _is_token_soft_cancelled(cancellation_token):
+                # Graceful stop: the mod in flight completed cleanly;
+                # report the stop instead of the partial-download failure.
+                return GameLaunchResult(False, _("Launch stopped by user."))
             if not download_result.success:
                 return download_result
 

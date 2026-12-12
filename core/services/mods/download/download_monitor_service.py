@@ -274,16 +274,19 @@ class DownloadMonitorService:
             f"Starting download monitoring for {len(mod_ids)} mods with adaptive timeouts"
         )
 
+        def _log_cancellation() -> None:
+            elapsed = time.time() - start_time
+            completed = len(successfully_downloaded)
+            pending = len(mods_to_monitor)
+            logger.warning(
+                f"\u26d4 Monitoring cancelled after {elapsed:.1f}s - "
+                f"{completed}/{completed + pending} mods completed, {pending} pending"
+            )
+
         while time.time() < session_deadline:
             # Check cancellation
             if cancellation_token and cancellation_token.is_cancelled:
-                elapsed = time.time() - start_time
-                completed = len(successfully_downloaded)
-                pending = len(mods_to_monitor)
-                logger.warning(
-                    f"\u26d4 Monitoring cancelled after {elapsed:.1f}s - "
-                    f"{completed}/{completed + pending} mods completed, {pending} pending"
-                )
+                _log_cancellation()
                 return successfully_downloaded
 
             completed_this_cycle: set[str] = set()
@@ -529,6 +532,7 @@ class DownloadMonitorService:
             else:
                 backoff = 0.5 if elapsed < 60 else 1 if elapsed < 300 else 2
             if not await sleep_with_cancellation(backoff, cancellation_token):
+                _log_cancellation()
                 return successfully_downloaded
 
         # Clean up state for all monitored mods
@@ -998,6 +1002,10 @@ class DownloadMonitorService:
             )
         except Exception as e:  # optional probe: never break monitoring
             logger.debug(f"Steam log monitor unavailable: {e}")
+
+    async def current_steam_snapshot(self) -> SteamLogSnapshot | None:
+        """Return the latest Steam workshop activity snapshot, if available."""
+        return await self._steam_snapshot()
 
     async def _steam_snapshot(self) -> SteamLogSnapshot | None:
         """Return the latest Steam client activity snapshot, if available.

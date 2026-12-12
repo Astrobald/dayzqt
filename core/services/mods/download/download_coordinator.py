@@ -16,6 +16,7 @@ Note:
 """
 
 import asyncio
+import inspect
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -228,7 +229,9 @@ class DownloadCoordinator(
                 )
                 break
 
-            if cancellation_token and cancellation_token.is_cancelled:
+            if cancellation_token and (
+                cancellation_token.is_cancelled or cancellation_token.is_soft_cancelled
+            ):
                 break
 
             mods_to_download, already_present, mod_sizes = await self._prepare_attempt(
@@ -427,7 +430,9 @@ class DownloadCoordinator(
         """
         downloaded: list[str] = []
         for index, mod_id in enumerate(mod_ids):
-            if cancellation_token and cancellation_token.is_cancelled:
+            if cancellation_token and (
+                cancellation_token.is_cancelled or cancellation_token.is_soft_cancelled
+            ):
                 break
 
             now = time.time()
@@ -453,7 +458,16 @@ class DownloadCoordinator(
                 await self._remove_outdated_mod(mod_id, library_paths)
 
             triggered_at = time.time()
-            await self._trigger_downloads([mod_id], status_callback, cancellation_token)
+            if await self._steam_job_already_active(mod_id, library_paths, mod_sizes):
+                logger.info(
+                    "Mod %s: Steam download already in progress — "
+                    "skipping re-trigger",
+                    mod_id,
+                )
+            else:
+                await self._trigger_downloads(
+                    [mod_id], status_callback, cancellation_token
+                )
 
             if cancellation_token and cancellation_token.is_cancelled:
                 break
@@ -488,6 +502,46 @@ class DownloadCoordinator(
                 f"({'completed' if mod_id in mod_success else 'incomplete'})"
             )
         return downloaded
+
+    async def _steam_job_already_active(
+        self,
+        mod_id: str,
+        library_paths: list[Path],
+        mod_sizes: dict[str, int],
+    ) -> bool:
+        """Return True when Steam already has an active job for this mod.
+
+        Re-issuing ``workshop_download_item`` while Steam is still
+        verifying/downloading from a previous trigger resets its
+        verification pass, so a mod Steam already acknowledged (or a
+        started job with staged temp data) must not be re-triggered.
+        The monitor still watches it to completion either way.
+        """
+        snapshot_fn = getattr(self._download_monitor, "current_steam_snapshot", None)
+        if not callable(snapshot_fn):
+            return False
+        snapshot_result = snapshot_fn()
+        snapshot = (
+            await snapshot_result if inspect.isawaitable(snapshot_result) else None
+        )
+        if snapshot is None:
+            return False
+        if mod_id in snapshot.failed_mods:
+            # Steam already reported this job failed; a fresh trigger gets
+            # a new job instead of monitoring the dead one.
+            return False
+        if mod_id in snapshot.acked_mods:
+            return True
+        if not snapshot.job_started:
+            return False
+        temp_progress = await asyncio.to_thread(
+            self._validator.get_download_progress_from_temp_folders,
+            mod_id,
+            library_paths,
+            mod_sizes.get(mod_id, 0),
+            self._validator.app_id,
+        )
+        return temp_progress is not None
 
     @staticmethod
     def _reserve_budget_for_remaining_mods(

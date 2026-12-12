@@ -2,6 +2,8 @@
 Tests unitaires pour DownloadMonitorService.
 """
 
+import asyncio
+import logging
 import time
 from pathlib import Path
 from typing import Any
@@ -111,6 +113,50 @@ class TestDownloadMonitorService:
             mod_ids, library_paths, mod_sizes, None, None, cancel_token
         )
         assert result == []
+
+    @pytest.mark.asyncio
+    async def test_monitor_downloads_mid_download_cancellation_is_prompt(
+        self,
+        existence_checker: Mock,
+        path_resolver: Mock,
+        mod_ids: list[str],
+        library_paths: list[Path],
+        mod_sizes: dict[str, int],
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """Cancelling during monitoring aborts promptly, not at the deadline."""
+        monitor = DownloadMonitorService(
+            existence_checker=existence_checker,
+            path_resolver=path_resolver,
+            timeout=300.0,
+            acf_manager=None,
+        )
+        token = CancellationToken()
+        task = asyncio.create_task(
+            monitor.monitor_downloads(
+                mod_ids, library_paths, mod_sizes, None, None, token
+            )
+        )
+        await asyncio.sleep(0.3)
+        token.cancel()
+        with caplog.at_level(
+            logging.WARNING,
+            logger="core.services.mods.download.download_monitor_service",
+        ):
+            result = await asyncio.wait_for(task, timeout=5)
+        assert result == []
+        assert "Monitoring cancelled" in caplog.text
+
+    @pytest.mark.asyncio
+    async def test_current_steam_snapshot_without_log_monitor(self) -> None:
+        """Snapshot delegates to the log probe (None when not wired)."""
+        monitor = DownloadMonitorService(
+            existence_checker=Mock(),
+            path_resolver=Mock(),
+            timeout=300.0,
+            acf_manager=None,
+        )
+        assert await monitor.current_steam_snapshot() is None
 
     @pytest.mark.asyncio
     async def test_monitor_downloads_no_library_paths(

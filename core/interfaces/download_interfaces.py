@@ -17,10 +17,13 @@ Note:
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from core.types.mod_progress import ModProgress
 from core.utils.cancellation import CancellationToken
+
+if TYPE_CHECKING:
+    from core.services.mods.download.steam_logs import SteamLogSnapshot
 
 
 class IModExistenceChecker(Protocol):
@@ -59,6 +62,19 @@ class IDownloadTrigger(Protocol):
 
 class IDownloadMonitor(Protocol):
     """Protocol for monitoring download progress until completion."""
+
+    async def current_steam_snapshot(self) -> SteamLogSnapshot | None:
+        """Return the latest Steam workshop activity snapshot, if available.
+
+        Implementations monitoring Steam client logs override this so
+        callers can tell whether Steam already has an active job for a
+        mod instead of re-triggering its download.
+
+        Returns:
+            The latest snapshot, or None when unavailable.
+
+        """
+        return None
 
     async def monitor_downloads(
         self,

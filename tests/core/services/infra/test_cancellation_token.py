@@ -156,6 +156,82 @@ class TestCancellationTokenPropagation:
         token.cancel()
         assert token.is_cancelled
 
+    def test_soft_cancel_does_not_set_hard_flag(self) -> None:
+        """Graceful cancellation leaves is_cancelled untouched."""
+        token = CancellationToken()
+        token.request_soft_cancel()
+        assert token.is_soft_cancelled
+        assert not token.is_cancelled
+
+    @pytest.mark.asyncio
+    async def test_validate_soft_cancel_reports_stopped(
+        self, launch_service: GameLaunchService
+    ) -> None:
+        """Soft-cancel after a partial download reports the stopped result."""
+        cancellation_token = CancellationToken()
+        cancellation_token.request_soft_cancel()
+
+        server_data = {
+            "server_ip": "127.0.0.1",
+            "server_port": "2302",
+            "final_mod_ids": ["1234567890"],
+            "workshop_base_path": "/fake/path",
+        }
+
+        with (
+            patch.object(
+                launch_service._validator,
+                "find_missing_and_outdated_mods",
+                return_value={"missing_mods": ["1234567890"], "outdated_mods": []},
+            ),
+            patch.object(launch_service._downloader, "download_mods") as mock_download,
+        ):
+            mock_download.return_value = Mock(
+                success=False,
+                message="Only 0/1 mods downloaded. Missing: ['1234567890']",
+            )
+            result = await launch_service._validate_and_prepare_mods(
+                server_data=server_data,
+                force_validation=False,
+                cancellation_token=cancellation_token,
+            )
+
+        assert result.success is False
+        assert result.message == "Launch stopped by user."
+
+    @pytest.mark.asyncio
+    async def test_validate_soft_cancel_dict_token_reports_stopped(
+        self, launch_service: GameLaunchService
+    ) -> None:
+        """Dict-shaped soft tokens use either spelling, like hard tokens."""
+        server_data = {
+            "server_ip": "127.0.0.1",
+            "server_port": "2302",
+            "final_mod_ids": ["1234567890"],
+            "workshop_base_path": "/fake/path",
+        }
+
+        with (
+            patch.object(
+                launch_service._validator,
+                "find_missing_and_outdated_mods",
+                return_value={"missing_mods": ["1234567890"], "outdated_mods": []},
+            ),
+            patch.object(launch_service._downloader, "download_mods") as mock_download,
+        ):
+            mock_download.return_value = Mock(
+                success=False,
+                message="Only 0/1 mods downloaded. Missing: ['1234567890']",
+            )
+            result = await launch_service._validate_and_prepare_mods(
+                server_data=server_data,
+                force_validation=False,
+                cancellation_token={"is_soft_cancelled": True},
+            )
+
+        assert result.success is False
+        assert result.message == "Launch stopped by user."
+
     def test_cancellation_token_callbacks_triggered(self) -> None:
         """Test that cancellation callbacks are triggered when token is cancelled."""
         token = CancellationToken()
