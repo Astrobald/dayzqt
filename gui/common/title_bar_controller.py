@@ -196,14 +196,14 @@ class TitleBarController(ITitleBarController):
             return
         if getattr(self.main_window, "_geometry_restored", False):
             return
-        # Only flag the restore when a geometry blob was actually applied:
-        # without it the centering fallback in _center_window_if_no_geometry
-        # must stay active (corrupt blob, unsupported format).
-        geometry_restored = main_wnd.restoreGeometry(saved_geometry)
+        # Preserve the geometry saved just before setWindowFlags. This must
+        # not set _geometry_restored: that flag means "prefs geometry was
+        # applied" (see WindowGeometryManager.restore) and gates the
+        # first-run centering fallback below. A window never positioned by
+        # the user sits at (0, 0); flagging it here would skip centering.
+        main_wnd.restoreGeometry(saved_geometry)
         if not saved_state.isEmpty():
             main_wnd.restoreState(saved_state)
-        if geometry_restored:
-            self.main_window._geometry_restored = True  # type: ignore[attr-defined]
 
     def _ensure_mouse_tracking(self) -> None:
         """Enable mouse tracking on the main window."""

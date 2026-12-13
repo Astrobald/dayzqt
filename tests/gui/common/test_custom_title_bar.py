@@ -655,9 +655,11 @@ class TestTitleBarControllerCoverage:
         # in _center_window_if_no_geometry remains active
         ctl._restore_geometry_if_needed(win, QByteArray(b"geo"), QByteArray(b"state"))
         assert not getattr(win, "_geometry_restored", False)
-        # valid blob -> restore applied and flagged
+        # valid blob -> geometry preserved across flag change, but the
+        # _geometry_restored flag (prefs geometry applied) stays unset so
+        # the first-run centering fallback remains active
         ctl._restore_geometry_if_needed(win, win.saveGeometry(), QByteArray())
-        assert win._geometry_restored is True  # type: ignore[attr-defined]
+        assert not getattr(win, "_geometry_restored", False)
 
     def test_center_window_branches(self, qtbot: Any) -> None:
         ctl = self._controller(qtbot)
