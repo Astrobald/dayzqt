@@ -4,7 +4,7 @@ This module provides the mod settings page for DayZQt,
 containing mod management and update configuration options.
 """
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -59,6 +59,9 @@ class ModSettingsPage(BaseSettingsPage):
     app_id_edit: "QLineEdit"
     app_id_checkbox: "QCheckBox"
     cache_ttl_label: "QLabel"
+
+    # Static TTL options offered by the combo, in seconds (index-ordered).
+    _TTL_OPTIONS: ClassVar[tuple[int, ...]] = (3600, 7200, 21600)
 
     def __init__(
         self,
@@ -126,6 +129,8 @@ class ModSettingsPage(BaseSettingsPage):
                 _("6 hours - Maximum performance, less updates"),
             ]
         )
+        for ttl_index, ttl_seconds in enumerate(self._TTL_OPTIONS):
+            self.cache_ttl_combo.setItemData(ttl_index, ttl_seconds)
         self.cache_ttl_combo.setToolTip(
             _(
                 "<b>Cache Time-to-Live (TTL)</b><br><br>"
@@ -213,12 +218,20 @@ class ModSettingsPage(BaseSettingsPage):
         mod_cache_ttl = pref_int(
             preferences_controller, "mod_cache_ttl", DefaultConfig.MOD_CACHE_TTL
         )  # Default 2 hours
-        if mod_cache_ttl == 3600:  # 1 hour
-            self.cache_ttl_combo.setCurrentIndex(0)
-        elif mod_cache_ttl == 21600:  # 6 hours
-            self.cache_ttl_combo.setCurrentIndex(2)
-        else:  # Default 2 hours
-            self.cache_ttl_combo.setCurrentIndex(1)
+        # Drop any dynamic entry left by a previous load, then match the
+        # stored TTL against the static options; an unknown value (set
+        # outside this combo, e.g. via CLI) gets a fresh dynamic entry so
+        # it survives the save round-trip instead of being rewritten to
+        # the 2-hour default.
+        while self.cache_ttl_combo.count() > len(self._TTL_OPTIONS):
+            self.cache_ttl_combo.removeItem(self.cache_ttl_combo.count() - 1)
+        ttl_index = self.cache_ttl_combo.findData(mod_cache_ttl)
+        if ttl_index < 0:
+            self.cache_ttl_combo.addItem(
+                f'{_("Custom")} ({mod_cache_ttl})', mod_cache_ttl
+            )
+            ttl_index = self.cache_ttl_combo.count() - 1
+        self.cache_ttl_combo.setCurrentIndex(ttl_index)
 
         # Load game AppID setting (experimental opt-in)
         app_id_editable = preferences_controller.get(
@@ -300,14 +313,19 @@ class ModSettingsPage(BaseSettingsPage):
                                 e,
                             )
 
-        # Save cache TTL setting
-        ttl_index = self.cache_ttl_combo.currentIndex()
-        if not ttl_index:  # 1 hour
-            preferences_controller.set("mod_cache_ttl", 3600)
-        elif ttl_index == 2:  # 6 hours
-            preferences_controller.set("mod_cache_ttl", 21600)
-        else:  # Default 2 hours
-            preferences_controller.set("mod_cache_ttl", 7200)
+        # Save cache TTL setting (item data carries the seconds value,
+        # including a preserved custom TTL)
+        ttl_value = self.cache_ttl_combo.currentData()
+        if isinstance(ttl_value, int) and ttl_value > 0:
+            preferences_controller.set("mod_cache_ttl", ttl_value)
+        else:
+            ttl_index = self.cache_ttl_combo.currentIndex()
+            fallback_ttl = (
+                self._TTL_OPTIONS[ttl_index]
+                if 0 <= ttl_index < len(self._TTL_OPTIONS)
+                else DefaultConfig.MOD_CACHE_TTL
+            )
+            preferences_controller.set("mod_cache_ttl", fallback_ttl)
 
         # Save game AppID setting (experimental opt-in)
         app_id_editable = self.app_id_checkbox.isChecked()

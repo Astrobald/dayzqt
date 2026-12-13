@@ -81,13 +81,26 @@ class TestLoadConfig:
         assert page.mod_cache_checkbox.isChecked() is False
         assert page.cache_ttl_combo.currentIndex() == 1
 
-    def test_load_config_default_ttl_fallback(self, qtbot: Any) -> None:
-        """Unknown TTL falls back to index 1 (2h default)."""
+    def test_load_config_custom_ttl_is_preserved(self, qtbot: Any) -> None:
+        """Unknown TTL gets a dynamic entry instead of falling back to 2h.
+
+        A custom TTL set outside the combo (e.g. via CLI) must survive
+        the settings round-trip rather than being rewritten to 7200.
+        """
         page, prefs = _make_page(
             qtbot, {"mod_cache_enabled": True, "mod_cache_ttl": 99999}
         )
         page.load_config(prefs)
-        assert page.cache_ttl_combo.currentIndex() == 1
+        assert page.cache_ttl_combo.currentIndex() == 3
+        assert page.cache_ttl_combo.currentData() == 99999
+        page.save_config(prefs)
+        assert prefs.get("mod_cache_ttl") == 99999
+
+        # A later load with a known TTL purges the stale dynamic entry.
+        prefs.set("mod_cache_ttl", 3600)
+        page.load_config(prefs)
+        assert page.cache_ttl_combo.count() == 3
+        assert page.cache_ttl_combo.currentIndex() == 0
 
     def test_load_config_app_id(self, qtbot: Any) -> None:
         """Game AppID is loaded into the edit."""
