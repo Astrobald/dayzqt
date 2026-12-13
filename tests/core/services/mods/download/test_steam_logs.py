@@ -300,3 +300,44 @@ class TestSteamLogMonitorWorkshopLog:
         snapshot = monitor.probe(APP_ID, now.timestamp() - 60)
         assert snapshot.verifying is False
         assert snapshot.job_started is False
+
+    def test_delay_notice_without_trailing_d_is_captured(self, tmp_path: Path) -> None:
+        """The 'Delaying next workshop update ...' phrasing also matches."""
+        now = datetime.now()
+        log = _write_workshop_log(
+            tmp_path / "logs" / "workshop_log.txt",
+            [
+                (
+                    now - timedelta(seconds=10),
+                    "Delaying next workshop update 5 minutes "
+                    "(last update installed nothing)",
+                ),
+            ],
+        )
+        monitor = _monitor(log, None)
+        snapshot = monitor.probe(APP_ID, now.timestamp() - 60)
+        assert snapshot.delayed is True
+
+    def test_cache_is_scoped_to_app_and_since(self, tmp_path: Path) -> None:
+        """A probe for another AppID within the throttle window rescans.
+
+        The cached snapshot for APP_ID (verifying) must not be served for
+        a different AppID whose log lines show no validation.
+        """
+        now = datetime.now()
+        log = _write_workshop_log(
+            tmp_path / "logs" / "workshop_log.txt",
+            [
+                (
+                    now - timedelta(seconds=10),
+                    "Running full workshop file validation",
+                ),
+            ],
+        )
+        monitor = _monitor(log, None)
+        since = now.timestamp() - 60
+        assert monitor.probe(APP_ID, since).verifying is True
+        # Same monitor, different AppID: no validation lines for 730.
+        assert monitor.probe(730, since).verifying is False
+        # Original pair still served (from its own rescan/cache entry).
+        assert monitor.probe(APP_ID, since).verifying is True

@@ -102,13 +102,14 @@ class SteamLogMonitor:
         """
         self._content_log_paths = content_log_paths
         self._workshop_log_paths = workshop_log_paths
-        self._cache: tuple[float, SteamLogSnapshot] | None = None
+        self._cache: tuple[float, int, float, SteamLogSnapshot] | None = None
 
     def probe(self, app_id: int, since: float) -> SteamLogSnapshot:
         """Return the latest workshop activity snapshot for ``app_id``.
 
-        The result is throttled: repeated calls within
-        ``_PROBE_INTERVAL_SECONDS`` return the cached snapshot.
+        The result is throttled per ``(app_id, since)`` pair: repeated calls
+        with the same pair within ``_PROBE_INTERVAL_SECONDS`` return the
+        cached snapshot; a different pair always rescans.
 
         Args:
             app_id: Steam AppID being monitored.
@@ -119,8 +120,13 @@ class SteamLogMonitor:
             The merged snapshot; empty when no log holds relevant events.
         """
         now = time.time()
-        if self._cache is not None and now - self._cache[0] < _PROBE_INTERVAL_SECONDS:
-            return self._cache[1]
+        if (
+            self._cache is not None
+            and self._cache[1] == app_id
+            and self._cache[2] == since
+            and now - self._cache[0] < _PROBE_INTERVAL_SECONDS
+        ):
+            return self._cache[3]
 
         snapshot = SteamLogSnapshot()
         for path in self._workshop_log_paths:
@@ -131,7 +137,7 @@ class SteamLogMonitor:
             snapshot = self._merge(
                 snapshot, self._scan_content_log(path, app_id, since)
             )
-        self._cache = (now, snapshot)
+        self._cache = (now, app_id, since, snapshot)
         return snapshot
 
     @staticmethod
@@ -252,7 +258,7 @@ class SteamLogMonitor:
                 acked.add(req.group(1))
             elif text.startswith("Update canceled:"):
                 cancel_reason = text.split(":", 1)[1].strip()
-            elif text.startswith("Delaying next workshop updated"):
+            elif text.startswith("Delaying next workshop update"):
                 delayed = True
 
         return SteamLogSnapshot(
