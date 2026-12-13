@@ -818,7 +818,14 @@ class AppConfig:
 
         # Validate log level is a valid value
         if "LOG_LEVEL" in config and config["LOG_LEVEL"] is not None:
-            valid_log_levels = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+            valid_log_levels = [
+                "DEBUG",
+                "INFO",
+                "WARNING",
+                "ERROR",
+                "CRITICAL",
+                "TRACE",
+            ]
             if config["LOG_LEVEL"] not in valid_log_levels:
                 errors.append(
                     f"Field 'LOG_LEVEL' must be one of {valid_log_levels}, got {config['LOG_LEVEL']}"
