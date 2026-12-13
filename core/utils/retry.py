@@ -49,10 +49,13 @@ async def retry_with_backoff[T](
         The result of the first successful attempt.
 
     Raises:
+        ValueError: If ``max_attempts`` is less than 1.
         The last retryable exception when all attempts fail, or the
         first non-retryable exception immediately.
 
     """
+    if max_attempts < 1:
+        raise ValueError(f"max_attempts must be >= 1, got {max_attempts}")
     last_error: BaseException | None = None
     for attempt in range(max_attempts):
         try:

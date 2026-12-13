@@ -101,6 +101,30 @@ class TestACFSyncService:
 
         assert not inspect.iscoroutinefunction(sync_service._sync_acf_with_disk_impl)
 
+    @pytest.mark.asyncio
+    async def test_sync_closes_coroutine_when_loop_already_running(
+        self,
+        sync_service: ACFSyncService,
+        mock_steam_integration: MagicMock,
+        mock_file_service: MagicMock,
+    ) -> None:
+        """asyncio.run() refusal closes the never-awaited paths coroutine.
+
+        Running inside an event loop makes asyncio.run() raise immediately;
+        the coroutine must be closed instead of lingering until GC, and the
+        sync must abort without touching ACF files.
+        """
+        import inspect
+
+        async def _paths() -> list[Path]:
+            return []
+
+        probe = _paths()
+        mock_steam_integration.get_steam_library_paths = MagicMock(return_value=probe)
+        sync_service._sync_acf_with_disk_impl()
+        assert inspect.getcoroutinestate(probe) == inspect.CORO_CLOSED
+        mock_file_service.load_acf.assert_not_called()
+
     def test_sync_single_library_success(
         self,
         sync_service: ACFSyncService,

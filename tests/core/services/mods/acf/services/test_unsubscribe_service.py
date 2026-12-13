@@ -1,5 +1,6 @@
 """Tests for ACF unsubscribe service."""
 
+import inspect
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -692,6 +693,27 @@ class TestUnsubscribeRemainingBranches:
         si.is_steam_running = MagicMock(return_value=_boom())
         with patch.object(svc, "_unsubscribe_from_mods_impl") as impl:
             svc._unsubscribe_from_mods_guard_and_impl(["1"])
+        impl.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_guard_closes_coroutine_when_loop_already_running(self) -> None:
+        """asyncio.run() refusal inside a running loop closes the probe coroutine.
+
+        The guard runs on an already-running loop here, so asyncio.run()
+        raises immediately; the never-awaited coroutine must be closed
+        instead of lingering until garbage collection.
+        """
+        si = MagicMock()
+        svc = self._service(si)
+
+        async def _running() -> bool:
+            return True
+
+        probe = _running()
+        si.is_steam_running = MagicMock(return_value=probe)
+        with patch.object(svc, "_unsubscribe_from_mods_impl") as impl:
+            svc._unsubscribe_from_mods_guard_and_impl(["1"])
+        assert inspect.getcoroutinestate(probe) == inspect.CORO_CLOSED
         impl.assert_called_once()
 
     def test_impl_async_library_paths(self, tmp_path: Path) -> None:

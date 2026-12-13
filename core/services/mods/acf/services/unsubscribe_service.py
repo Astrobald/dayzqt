@@ -164,6 +164,9 @@ class ACFUnsubscribeService:
                 try:
                     steam_running = asyncio.run(result)
                 except RuntimeError:
+                    close = getattr(result, "close", None)
+                    if callable(close):
+                        close()
                     logger.warning(
                         "Cannot check whether Steam is running: event loop busy"
                     )
@@ -220,6 +223,9 @@ class ACFUnsubscribeService:
                 try:
                     steam_library_paths = asyncio.run(result)
                 except RuntimeError:
+                    close = getattr(result, "close", None)
+                    if callable(close):
+                        close()
                     # Event loop already running, fallback to empty list
                     logger.warning("Cannot get Steam library paths")
                     steam_library_paths = []

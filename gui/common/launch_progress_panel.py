@@ -240,33 +240,35 @@ class LaunchProgressPanel(QWidget):
         This should be called at the start of launch preparation, before
         any mod download or verification operations.
         """
+        coro = self._ensure_steam_running_async()
         try:
-            schedule_and_track(
-                self._ensure_steam_running_async(), name="ensure_steam_running"
-            )
-        except (RuntimeError, AttributeError, OSError) as exc:
+            schedule_and_track(coro, name="ensure_steam_running")
+        except (RuntimeError, AttributeError, OSError, TypeError) as exc:
+            coro.close()
             logger.debug("schedule_and_track failed: %s", exc)
             self._append_log(
                 _("\u26a0\ufe0f Steam check could not be scheduled (backend busy).")
             )
             try:
-                AsyncRuntime().submit_coroutine(self._ensure_steam_running_async())
-            except (RuntimeError, AttributeError, OSError) as exc2:
+                # Factory form: the coroutine is created inside the runtime
+                # only after the started check passes, so a refusal here
+                # cannot leak a never-awaited coroutine.
+                AsyncRuntime().submit_coroutine(self._ensure_steam_running_async)
+            except (RuntimeError, AttributeError, OSError, TypeError) as exc2:
                 logger.debug("submit_coroutine failed: %s", exc2)
                 self._append_log(
                     _("\u26a0\ufe0f Steam check could not be submitted to runtime.")
                 )
+                worker_coro = self._ensure_steam_running_async()
+                submitted = False
                 try:
                     # Never asyncio.run() on the GUI thread: the Steam check
                     # can block up to its timeout and freeze the UI.
                     pool: QThreadPool | None = QThreadPool.globalInstance()
                     if pool is not None:
-                        pool.start(
-                            GenericWorker(
-                                asyncio.run, self._ensure_steam_running_async()
-                            )
-                        )
-                except (RuntimeError, OSError) as exc3:
+                        pool.start(GenericWorker(asyncio.run, worker_coro))
+                        submitted = True
+                except (RuntimeError, AttributeError, OSError, TypeError) as exc3:
                     logger.debug("worker submission failed: %s", exc3)
                     self._append_log(
                         _(
@@ -274,6 +276,9 @@ class LaunchProgressPanel(QWidget):
                             "Launch may fail if Steam is not running."
                         )
                     )
+                finally:
+                    if not submitted:
+                        worker_coro.close()
 
     async def _ensure_steam_running_async(self) -> None:
         """Async helper to ensure Steam is running and log status."""
@@ -769,31 +774,40 @@ class LaunchProgressPanel(QWidget):
         """Log the final launch request started after preparation, with Steam check."""
         self._append_log(_("\U0001f680 Launching game and connecting to server..."))
 
+        coro = self.log_steam_status()
         try:
-            schedule_and_track(self.log_steam_status(), name="log_steam_status")
-        except RuntimeError:
+            schedule_and_track(coro, name="log_steam_status")
+        except (RuntimeError, AttributeError, OSError, TypeError):
+            coro.close()
             self._append_log(
                 _("\u26a0\ufe0f Steam status check could not be scheduled.")
             )
             try:
-                AsyncRuntime().submit_coroutine(self.log_steam_status())
-            except RuntimeError:
+                # Factory form: see ensure_steam_status_before_mods.
+                AsyncRuntime().submit_coroutine(self.log_steam_status)
+            except (RuntimeError, AttributeError, OSError, TypeError):
                 self._append_log(
                     _(
                         "\u26a0\ufe0f Steam status check could not be submitted. "
                         "Launch may proceed without Steam verification."
                     )
                 )
+                worker_coro = self.log_steam_status()
+                submitted = False
                 try:
                     # Never asyncio.run() on the GUI thread: the Steam check
                     # can block up to its timeout and freeze the UI.
                     pool: QThreadPool | None = QThreadPool.globalInstance()
                     if pool is not None:
-                        pool.start(GenericWorker(asyncio.run, self.log_steam_status()))
-                except RuntimeError:
+                        pool.start(GenericWorker(asyncio.run, worker_coro))
+                        submitted = True
+                except (RuntimeError, AttributeError, OSError, TypeError):
                     self._append_log(
                         _("\u26a0\ufe0f Steam status check could not be started.")
                     )
+                finally:
+                    if not submitted:
+                        worker_coro.close()
 
     def _append_log(self, message: str) -> None:
         """Append a sanitized message to the log.

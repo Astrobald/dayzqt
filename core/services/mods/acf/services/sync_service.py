@@ -128,6 +128,11 @@ class ACFSyncService:
             try:
                 steam_library_paths = asyncio.run(result)
             except RuntimeError:
+                # Close the never-awaited coroutine so it does not linger
+                # until garbage collection ("coroutine was never awaited").
+                close = getattr(result, "close", None)
+                if callable(close):
+                    close()
                 logger.warning("Cannot get Steam library paths: event loop busy")
                 return
         else:

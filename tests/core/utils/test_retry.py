@@ -139,3 +139,13 @@ class TestRetryWithBackoff:
             )
 
         assert delays == [0.5]
+
+    @pytest.mark.asyncio
+    async def test_max_attempts_below_one_raises_value_error(self) -> None:
+        """max_attempts < 1 is rejected with ValueError, not the internal assert."""
+
+        async def operation(attempt: int) -> None:
+            return None
+
+        with pytest.raises(ValueError, match="max_attempts"):
+            await retry_with_backoff(operation, max_attempts=0)

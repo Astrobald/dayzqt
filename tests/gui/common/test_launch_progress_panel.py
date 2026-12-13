@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -1009,6 +1010,31 @@ class TestLogConnectRequested:
         log = panel.log_text.toPlainText()
         assert "Launching game and connecting" in log
 
+    def test_log_connect_closes_coroutine_when_scheduling_fails(
+        self, panel: Any
+    ) -> None:
+        """A refused schedule closes the coroutine instead of leaking it."""
+        captured: list[Any] = []
+
+        def _raise(coro: Any, name: str = "") -> None:
+            captured.append(coro)
+            raise RuntimeError("no loop")
+
+        mock_runtime = MagicMock()
+        with (
+            patch(
+                "gui.common.launch_progress_panel.schedule_and_track",
+                side_effect=_raise,
+            ),
+            patch(
+                "gui.common.launch_progress_panel.AsyncRuntime",
+                return_value=mock_runtime,
+            ),
+        ):
+            panel.log_connect_requested()
+        assert captured
+        assert inspect.getcoroutinestate(captured[0]) == inspect.CORO_CLOSED
+
     def test_log_connect_fallback_thread_pool(self, panel: Any) -> None:
         mock_runtime = MagicMock()
         mock_runtime.submit_coroutine = MagicMock(side_effect=RuntimeError("no loop"))
@@ -1034,6 +1060,40 @@ class TestLogConnectRequested:
             mock_run.assert_not_called()
             mock_worker.assert_called_once()
             mock_pool.start.assert_called_once_with(mock_worker.return_value)
+
+    def test_log_connect_pool_type_error_closes_worker_coroutine(
+        self, panel: Any
+    ) -> None:
+        """A TypeError from pool submission closes the worker coroutine.
+
+        The fallback chain must degrade with a log line instead of
+        propagating the error or leaking the never-started coroutine.
+        """
+        mock_runtime = MagicMock()
+        mock_runtime.submit_coroutine = MagicMock(side_effect=RuntimeError("no loop"))
+        mock_pool = MagicMock()
+        mock_pool.start = MagicMock(side_effect=TypeError("bad worker"))
+
+        with (
+            patch(
+                "gui.common.launch_progress_panel.schedule_and_track",
+                side_effect=RuntimeError("no loop"),
+            ),
+            patch(
+                "gui.common.launch_progress_panel.AsyncRuntime",
+                return_value=mock_runtime,
+            ),
+            patch(
+                "gui.common.launch_progress_panel.QThreadPool.globalInstance",
+                return_value=mock_pool,
+            ),
+            patch("gui.common.launch_progress_panel.GenericWorker") as mock_worker,
+        ):
+            panel.log_connect_requested()
+            worker_coro = mock_worker.call_args.args[1]
+            assert inspect.getcoroutinestate(worker_coro) == inspect.CORO_CLOSED
+        log = panel.log_text.toPlainText()
+        assert "Steam status check could not be started" in log
 
 
 class TestEnsureSteamStatus:
