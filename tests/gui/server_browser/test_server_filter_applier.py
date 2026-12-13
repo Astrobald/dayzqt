@@ -3,6 +3,8 @@
 from typing import Any
 from unittest.mock import MagicMock, Mock, patch
 
+import pytest
+
 from gui.server_browser.components.server_filter_applier import ServerFilterApplier
 
 
@@ -139,3 +141,48 @@ class TestFilterErrorAndRanking:
         applier._post_process()
         assert controller._filtered_servers[0]["display_rank"] == 1
         assert controller._filtered_servers[1]["display_rank"] == 2
+
+
+class TestDeletedWidgetLogging:
+    """Deleted-widget RuntimeErrors from deferred refreshes log at DEBUG."""
+
+    def _controller_with_deleted_widget(self) -> MagicMock:
+        controller = MagicMock()
+        controller._all_servers = []
+        controller.server_manager.update_country_list.return_value = ["France"]
+        deleted = RuntimeError(
+            "wrapped C/C++ object of type QComboBox has been deleted"
+        )
+        controller.server_manager.server_filters_widget.update_country_list.side_effect = (
+            deleted
+        )
+        controller.server_manager.server_filters_widget.update_map_list.side_effect = (
+            deleted
+        )
+        return controller
+
+    def test_update_country_list_deleted_widget_logs_debug(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A deleted combo downgrades the country-list error to DEBUG."""
+        import logging
+
+        controller = self._controller_with_deleted_widget()
+        applier = ServerFilterApplier(controller)
+        with caplog.at_level(logging.DEBUG):
+            applier.update_country_list()
+        assert "widget deleted" in caplog.text
+        assert "Error updating country list" not in caplog.text
+
+    def test_update_map_list_deleted_widget_logs_debug(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A deleted combo downgrades the map-list error to DEBUG."""
+        import logging
+
+        controller = self._controller_with_deleted_widget()
+        applier = ServerFilterApplier(controller)
+        with caplog.at_level(logging.DEBUG):
+            applier.update_map_list()
+        assert "widget deleted" in caplog.text
+        assert "Error updating map list" not in caplog.text

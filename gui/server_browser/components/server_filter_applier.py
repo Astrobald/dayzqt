@@ -167,6 +167,21 @@ class ServerFilterApplier:
             else:
                 server["api_rank"] = rank
 
+    @staticmethod
+    def _is_deleted_widget_error(exc: Exception) -> bool:
+        """Return True when ``exc`` is a Qt call on an already-deleted widget.
+
+        Deferred refreshes can fire while the browser is being torn down;
+        touching a deleted combo then raises this RuntimeError. That is a
+        benign terminal state, not a failure worth an ERROR log.
+        """
+        msg = str(exc)
+        return (
+            isinstance(exc, RuntimeError)
+            and "wrapped C/C++ object" in msg
+            and "has been deleted" in msg
+        )
+
     def _push_countries_to_widget(self, countries: list[str]) -> None:
         """Forward a country list to the filters widget when available."""
         widget = self._controller.server_manager.server_filters_widget
@@ -188,7 +203,10 @@ class ServerFilterApplier:
             )
             self._push_countries_to_widget(countries)
         except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
-            logger.error(f"Error updating country list: {e}")
+            if self._is_deleted_widget_error(e):
+                logger.debug("Country list update skipped (widget deleted): %s", e)
+            else:
+                logger.error(f"Error updating country list: {e}")
 
     def update_map_list(self) -> None:
         """Refresh the map filter options from the loaded servers."""
@@ -202,7 +220,10 @@ class ServerFilterApplier:
             if widget is not None and hasattr(widget, "update_map_list"):
                 widget.update_map_list(controller._all_servers)
         except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
-            logger.error(f"Error updating map list: {e}")
+            if self._is_deleted_widget_error(e):
+                logger.debug("Map list update skipped (widget deleted): %s", e)
+            else:
+                logger.error(f"Error updating map list: {e}")
 
     def ensure_country_list_populated(self) -> None:
         """Ensure country list is populated even if no servers are loaded."""
@@ -235,7 +256,10 @@ class ServerFilterApplier:
 
                 self._push_countries_to_widget(countries)
         except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
-            logger.error(f"Error ensuring country list populated: {e}")
+            if self._is_deleted_widget_error(e):
+                logger.debug("Country list population skipped (widget deleted): %s", e)
+            else:
+                logger.error(f"Error ensuring country list populated: {e}")
 
     @staticmethod
     def get_default_country_list(geo_service: IGeolocationService) -> list[str]:
