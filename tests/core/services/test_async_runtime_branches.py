@@ -49,6 +49,64 @@ class TestSubmitCoroutine:
         with pytest.raises(RuntimeError, match="not started"):
             rt.submit_coroutine(asyncio.sleep(0))
 
+    def test_not_started_closes_never_adopted_coroutine(self) -> None:
+        """Refusal before scheduling closes a passed coroutine object."""
+        import inspect
+
+        rt = _fresh_runtime()
+
+        async def _probe() -> None:
+            return None
+
+        probe = _probe()
+        with pytest.raises(RuntimeError, match="not started"):
+            rt.submit_coroutine(probe)
+        assert inspect.getcoroutinestate(probe) == inspect.CORO_CLOSED
+
+    def test_not_started_does_not_invoke_factory(self) -> None:
+        """Refusal before scheduling must not invoke a callable factory."""
+        rt = _fresh_runtime()
+        invoked: list[bool] = []
+
+        def _factory() -> Any:
+            invoked.append(True)
+            return asyncio.sleep(0)
+
+        with pytest.raises(RuntimeError, match="not started"):
+            rt.submit_coroutine(_factory)
+        assert invoked == []
+
+    def test_call_soon_refusal_closes_never_adopted_coroutine(self) -> None:
+        """A refused call_soon_threadsafe closes the passed coroutine.
+
+        If stop() closes the loop between the is_running check and the
+        enqueue, the callback never runs: the future resolves with the
+        RuntimeError and the coroutine must be closed, not leaked.
+        """
+        import inspect
+
+        rt = _fresh_runtime()
+        rt.start()
+        try:
+            loop = rt._loop
+            assert loop is not None
+
+            async def _probe() -> None:
+                return None
+
+            probe = _probe()
+            with patch.object(
+                loop,
+                "call_soon_threadsafe",
+                side_effect=RuntimeError("loop closed"),
+            ):
+                future = rt.submit_coroutine(probe)
+            assert inspect.getcoroutinestate(probe) == inspect.CORO_CLOSED
+            with pytest.raises(RuntimeError, match="loop closed"):
+                future.result(timeout=5)
+        finally:
+            rt.stop()
+
     def test_success_tracks_metrics(self) -> None:
         rt = _fresh_runtime()
         rt.start()

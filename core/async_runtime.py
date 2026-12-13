@@ -370,7 +370,18 @@ class AsyncRuntime(IAsyncRuntime):
             A Future to track the execution.
 
         """
+
+        def _close_never_adopted() -> None:
+            # A coroutine passed as an object is never adopted when the
+            # submission is refused below; close it here instead of
+            # leaking it until garbage collection. Callable factories
+            # have no close() and are unaffected (not yet invoked).
+            close = getattr(coro_or_factory, "close", None)
+            if callable(close):
+                close()
+
         if not self.is_running():
+            _close_never_adopted()
             raise RuntimeError("AsyncRuntime not started")
 
         future: Future[T] = Future()
@@ -380,6 +391,7 @@ class AsyncRuntime(IAsyncRuntime):
         # must resolve (with an exception) instead of hanging forever.
         loop = self._loop
         if loop is None:
+            _close_never_adopted()
             future.set_exception(RuntimeError("Event loop not available"))
             return future
 
@@ -441,11 +453,15 @@ class AsyncRuntime(IAsyncRuntime):
                     # no-op when the future already completed.
                     future.cancel()
 
+            wrapper_coro = _safe_wrapper()
             try:
-                task = loop.create_task(_safe_wrapper())
+                task = loop.create_task(wrapper_coro)
             except Exception as e:  # pylint: disable=broad-exception-caught
                 # Scheduling failed (e.g. loop stopped): resolve the caller
-                # future instead of leaving it pending forever.
+                # future instead of leaving it pending forever. Neither the
+                # wrapper nor a passed coroutine object was adopted.
+                wrapper_coro.close()
+                _close_never_adopted()
                 if not future.done():
                     future.set_exception(e)
                 return
@@ -464,6 +480,10 @@ class AsyncRuntime(IAsyncRuntime):
         try:
             loop.call_soon_threadsafe(_run_coroutine)
         except RuntimeError as e:
+            # The callback was never enqueued (loop closing concurrently):
+            # the coroutine was never adopted, close it like the other
+            # refusal paths above instead of leaking it until GC.
+            _close_never_adopted()
             if not future.done():
                 future.set_exception(e)
         return future

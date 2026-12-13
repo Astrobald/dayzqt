@@ -345,6 +345,29 @@ class TestCleanupUnusedModsDialogConfirm:
         )
         assert dialog._progress_bar.value() == 0
 
+    def test_run_cleanup_refusal_never_invokes_task_factory(self, qapp: Any) -> None:
+        """A refused runtime submission must not instantiate the coroutine.
+
+        The task is submitted in factory form, so AsyncRuntime refusing
+        before scheduling leaves nothing never-awaited behind.
+        """
+        theme_manager = MagicMock()
+        dialog = CleanupUnusedModsDialog(theme_manager, preferences_controller=None)
+
+        async def _coro() -> dict[str, Any]:
+            return {"total_cleaned": 0}
+
+        factory = MagicMock(side_effect=lambda progress: _coro())
+        dialog._cleanup_task = factory
+
+        with patch(
+            "core.async_runtime.async_runtime.submit_coroutine",
+            side_effect=RuntimeError("AsyncRuntime not available"),
+        ):
+            dialog._run_cleanup()
+
+        factory.assert_not_called()
+
     def test_run_cleanup_no_task_does_nothing(self, qapp: Any) -> None:
         theme_manager = MagicMock()
         dialog = CleanupUnusedModsDialog(theme_manager, preferences_controller=None)

@@ -600,12 +600,16 @@ class CleanupUnusedModsDialog(BaseDialog):
 
     def _run_cleanup(self) -> None:
         """Run the cleanup task."""
-        if self._cleanup_task is None:
+        cleanup_task = self._cleanup_task
+        if cleanup_task is None:
             return
 
         try:
+            # Factory form: submit_coroutine creates the coroutine inside
+            # the runtime only after its started check passes, so a refusal
+            # cannot leak a never-awaited coroutine.
             future: Future[Any] = AsyncRuntime().submit_coroutine(
-                self._cleanup_task(self._make_progress_callback())
+                lambda: cleanup_task(self._make_progress_callback())
             )
 
             def on_future_done(fut: Future[Any]) -> None:
