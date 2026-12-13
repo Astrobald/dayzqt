@@ -38,7 +38,15 @@ class ShutdownHandler:
             loop = asyncio.get_running_loop()
         except RuntimeError:
             return False
-        task = loop.create_task(self._window._shutdown_then_close())
+        coro = self._window._shutdown_then_close()
+        try:
+            task = loop.create_task(coro)
+        except RuntimeError:
+            # Loop closed between the check and scheduling: close the
+            # never-started coroutine and let the caller fall back to
+            # the synchronous shutdown instead of aborting closeEvent.
+            coro.close()
+            return False
         task.add_done_callback(self.on_task_done)
         return True
 

@@ -484,6 +484,39 @@ class TestAsyncShutdown:
             assert window._start_async_shutdown() is False
 
     @pytest.mark.asyncio
+    async def test_start_async_shutdown_create_task_failure_falls_back(
+        self, window: MainWindow
+    ) -> None:
+        """create_task refusal closes the coroutine and reports False.
+
+        A loop closing between the running-loop check and scheduling must
+        degrade to the synchronous shutdown path, not propagate out of
+        closeEvent or leak the never-started coroutine.
+        """
+        import asyncio
+        import inspect
+
+        async def _probe() -> None:
+            return None
+
+        probe = _probe()
+        with (
+            # new= forces a plain MagicMock: patch.object would otherwise
+            # install an AsyncMock for this async method, and the handler
+            # would receive the mock's own coroutine instead of the probe.
+            patch.object(
+                window, "_shutdown_then_close", new=MagicMock(return_value=probe)
+            ),
+            patch.object(
+                asyncio.BaseEventLoop,
+                "create_task",
+                side_effect=RuntimeError("loop closed"),
+            ),
+        ):
+            assert window._start_async_shutdown() is False
+        assert inspect.getcoroutinestate(probe) == inspect.CORO_CLOSED
+
+    @pytest.mark.asyncio
     async def test_shutdown_then_close_success(self, window: MainWindow) -> None:
         service = MagicMock()
         service.shutdown_application_async = AsyncMock()
