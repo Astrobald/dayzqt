@@ -60,8 +60,6 @@ def apply_server_source_change(
     if old_source_name == new_source_name:
         return False
 
-    preferences_controller.set("_previous_server_source", new_source_name)
-
     logger.info("Applying server source change to: %s", new_source_name)
 
     new_server_source = server_source_factory.create_server_source()
@@ -76,6 +74,11 @@ def apply_server_source_change(
             if hasattr(server_browser_tab, "controller"):
                 controller = server_browser_tab.controller
                 controller.update_server_source(new_server_source)
+
+    # Record the applied source only after creation and propagation
+    # succeeded: on failure the next settings save must retry instead of
+    # believing the change already took effect.
+    preferences_controller.set("_previous_server_source", new_source_name)
 
     append_log(_("\U0001f504 Server source changed to: {}").format(new_source_name))
     return True

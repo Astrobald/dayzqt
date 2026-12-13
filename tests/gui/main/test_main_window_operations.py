@@ -696,6 +696,33 @@ class TestServerSourceHandler:
         assert tab_coordinator.server_source is not None
         assert any("Server source changed" in m for m in messages)
 
+    def test_update_server_source_creation_failure_keeps_old_bookkeeping(
+        self, server_source_handler: Any
+    ) -> None:
+        """A factory failure must not record the new source as applied.
+
+        Otherwise the next settings save sees old == new and never retries
+        the creation, leaving the tab on the previous source forever.
+        """
+        handler, _, mocks = server_source_handler
+
+        def get_side_effect(key: str, default: Any = None) -> Any:
+            if key == "_previous_server_source":
+                return "old_source"
+            if key == "server_source":
+                return "default"
+            return default
+
+        handler._preferences.get.side_effect = get_side_effect
+        mocks["server_source_factory"].create_server_source.side_effect = RuntimeError(
+            "factory boom"
+        )
+
+        with pytest.raises(RuntimeError, match="factory boom"):
+            handler.update_server_source("new_source")
+
+        handler._preferences.set.assert_not_called()
+
     def test_update_server_source_null_uses_prefs(
         self, server_source_handler: Any
     ) -> None:
