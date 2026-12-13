@@ -387,7 +387,7 @@ class GeneralSettingsPage(BaseSettingsPage):
 
     def _on_log_level_changed(self, level: str) -> None:
         """Handle log level change to update path redaction checkbox state."""
-        is_debug_mode = level == "DEBUG"
+        is_debug_mode = level in ("DEBUG", "TRACE")
         self.log_redact_paths_checkbox.setEnabled(is_debug_mode)
 
         # Update the sanitization setting based on log level and checkbox state
@@ -402,7 +402,7 @@ class GeneralSettingsPage(BaseSettingsPage):
         Only reachable in DEBUG mode (the checkbox is disabled otherwise),
         where the user controls whether sensitive paths are redacted.
         """
-        is_debug_mode = self.log_level_combo.currentText() == "DEBUG"
+        is_debug_mode = self.log_level_combo.currentText() in ("DEBUG", "TRACE")
         set_redact_paths_setting((not is_debug_mode) or checked)
 
     def _select_qt_platform(self, qt_platform: str) -> None:
@@ -446,9 +446,16 @@ class GeneralSettingsPage(BaseSettingsPage):
         # the redaction state). The explicit call below is the single
         # source of truth for the redaction setting on load.
         self.log_level_combo.blockSignals(True)
-        self.log_level_combo.setCurrentText(
+        # Preserve levels the combo does not offer statically (TRACE is
+        # settable via config.json/CLI but has no permanent entry):
+        # setCurrentText on a missing entry is a silent no-op, which
+        # would display DEBUG and overwrite TRACE on the next save.
+        log_level_value = str(
             preferences_controller.get("LOG_LEVEL", DefaultConfig.LOG_LEVEL)
-        )
+        ).upper()
+        if log_level_value and self.log_level_combo.findText(log_level_value) < 0:
+            self.log_level_combo.addItem(log_level_value)
+        self.log_level_combo.setCurrentText(log_level_value)
         self.log_level_combo.blockSignals(False)
         current_log_level = self.log_level_combo.currentText()
 
@@ -461,9 +468,9 @@ class GeneralSettingsPage(BaseSettingsPage):
         self.log_redact_paths_checkbox.setChecked(log_redact_paths)
         self.log_redact_paths_checkbox.blockSignals(False)
 
-        # Enable the checkbox only in DEBUG mode for user control
+        # Enable the checkbox only in DEBUG/TRACE mode for user control
         # In non-DEBUG mode, sanitization is always enabled for security
-        is_debug_mode = current_log_level == "DEBUG"
+        is_debug_mode = current_log_level in ("DEBUG", "TRACE")
         self.log_redact_paths_checkbox.setEnabled(is_debug_mode)
 
         # Update the sanitization setting based on log level and checkbox state

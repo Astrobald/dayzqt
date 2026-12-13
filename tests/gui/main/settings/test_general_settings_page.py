@@ -108,6 +108,22 @@ def test_on_log_level_changed_debug_checked_enables(qtbot: Any) -> None:
         mock_set.assert_called_once_with(True)
 
 
+def test_load_config_trace_level_preserved_on_save(qtbot: Any) -> None:
+    """Manual LOG_LEVEL=TRACE survives the settings load/save round-trip.
+
+    TRACE has no permanent combo entry (config/CLI only); load_config must
+    preserve it instead of silently displaying DEBUG and overwriting it.
+    """
+    page, prefs = _make_page(qtbot, {"LOG_LEVEL": "TRACE", "LOG_REDACT_PATHS": False})
+    page.load_config(prefs)
+    assert page.log_level_combo.currentText() == "TRACE"
+    # TRACE is a debug-tier level: the redaction checkbox stays enabled
+    # and the stored checkbox state governs redaction.
+    assert page.log_redact_paths_checkbox.isEnabled() is True
+    page.save_config(prefs)
+    assert prefs.get("LOG_LEVEL") == "TRACE"
+
+
 def test_load_config_sets_all_ui_options(qtbot: Any) -> None:
     """Test that load_config sets all UI options correctly."""
     overrides = {
