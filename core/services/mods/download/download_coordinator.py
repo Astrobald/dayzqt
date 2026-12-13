@@ -20,7 +20,7 @@ import inspect
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 from core.config.app_config import TimeoutConfig
 from core.i18n import _
@@ -54,6 +54,9 @@ from core.types.mod_download_status import ModDownloadStatus
 from core.types.mod_progress import ModDownloadPhase, ModProgress
 from core.utils.cancellation import CancellationToken, sleep_with_cancellation
 from core.utils.safe_logging import get_safe_logger
+
+if TYPE_CHECKING:
+    from core.services.mods.download.steam_logs import SteamLogSnapshot
 
 logger = get_safe_logger(__name__)
 
@@ -521,8 +524,13 @@ class DownloadCoordinator(
         if not callable(snapshot_fn):
             return False
         snapshot_result = snapshot_fn()
-        snapshot = (
-            await snapshot_result if inspect.isawaitable(snapshot_result) else None
+        snapshot = cast(
+            "SteamLogSnapshot | None",
+            (
+                await snapshot_result
+                if inspect.isawaitable(snapshot_result)
+                else snapshot_result
+            ),
         )
         if snapshot is None:
             return False

@@ -1506,6 +1506,51 @@ class TestAuditRegression:
         assert triggered == ["111"]
 
     @pytest.mark.asyncio
+    async def test_skips_retrigger_with_sync_snapshot_source(
+        self,
+        mock_existence_checker: IModExistenceChecker,
+        mock_download_trigger: IDownloadTrigger,
+        mock_download_monitor: IDownloadMonitor,
+        mock_path_resolver: IPathResolver,
+        mock_metadata_provider: IModMetadataProvider,
+    ) -> None:
+        """A sync (non-awaitable) snapshot result is used, not dropped.
+
+        Dual sync/async snapshot sources exist in this codebase; the sync
+        form must reach the acked-mods check instead of being read as an
+        unavailable snapshot.
+        """
+        from core.services.mods.download.steam_logs import SteamLogSnapshot
+
+        mock_path_resolver.get_library_paths = AsyncMock(  # type: ignore[method-assign]
+            return_value=[Path("/tmp/steam")]
+        )
+        mock_existence_checker.check_mod_exists = AsyncMock(return_value=False)  # type: ignore[method-assign]
+        mock_metadata_provider.get_workshop_mod_details = AsyncMock(  # type: ignore[method-assign]
+            return_value={mod_id: {"file_size": 100} for mod_id in ("111", "222")}
+        )
+        mock_download_monitor.monitor_downloads = AsyncMock(return_value=[])  # type: ignore[method-assign]
+        mock_download_monitor.current_steam_snapshot = MagicMock(  # type: ignore[method-assign]
+            return_value=SteamLogSnapshot(
+                job_started=True, acked_mods=frozenset({"222"})
+            )
+        )
+
+        coordinator = DownloadCoordinator(
+            existence_checker=mock_existence_checker,
+            download_trigger=mock_download_trigger,
+            download_monitor=mock_download_monitor,
+            path_resolver=mock_path_resolver,
+            mod_metadata_provider=mock_metadata_provider,
+        )
+
+        await coordinator.download_mods(mod_ids=["222", "111"], max_retries=1)
+
+        trigger_mock = cast(MagicMock, mock_download_trigger.trigger_download)
+        triggered = [call.args[0] for call in trigger_mock.call_args_list]
+        assert triggered == ["111"]
+
+    @pytest.mark.asyncio
     async def test_retriggers_when_steam_job_failed(
         self,
         mock_existence_checker: IModExistenceChecker,
