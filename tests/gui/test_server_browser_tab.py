@@ -7,7 +7,7 @@ logic functions as expected.
 
 from collections.abc import Iterator
 from typing import Any, ClassVar, cast
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from PyQt6.QtCore import QObject
@@ -147,6 +147,7 @@ class TestServerBrowserTabLogic:
         # Mock dependencies for source creation
         mock_api_client = MagicMock()
         mock_api_client.test_api_key.return_value = True
+        mock_api_client.test_api_key_async = AsyncMock(return_value=True)
 
         mock_response_parser = MagicMock()
 
@@ -990,6 +991,19 @@ class _FakePrefs(QObject):
         return {}
 
 
+def _make_a2s_mock() -> MagicMock:
+    """A2S service mock honoring the get_full_server_data 3-tuple contract.
+
+    A bare MagicMock return cannot be unpacked into
+    ``(mod_ids, server_info, mod_source)`` and sends the selection refresh
+    down the exception path (offline marking + warning logs).
+    """
+    mock = MagicMock()
+    mock.get_full_server_data.return_value = ([], None, "a2s")
+    mock.get_server_info.return_value = None
+    return mock
+
+
 @pytest.fixture
 def left_panel_tab(qapp: QApplication) -> ServerBrowserTab:
     """A full ServerBrowserTab built with stubbed services."""
@@ -998,7 +1012,7 @@ def left_panel_tab(qapp: QApplication) -> ServerBrowserTab:
         preferences_controller=_FakePrefs(),  # type: ignore[arg-type]
         launcher_controller=MagicMock(),
         server_manager_service=MagicMock(),
-        a2s_query_service=MagicMock(),
+        a2s_query_service=_make_a2s_mock(),
         mod_metadata_provider=MagicMock(),
         steam_integration_service=MagicMock(),
         theme_manager=MagicMock(),
@@ -1092,7 +1106,7 @@ def _build_tab(prefs: _FakePrefs, qapp: QApplication) -> ServerBrowserTab:
         preferences_controller=prefs,  # type: ignore[arg-type]
         launcher_controller=MagicMock(),
         server_manager_service=MagicMock(),
-        a2s_query_service=MagicMock(),
+        a2s_query_service=_make_a2s_mock(),
         mod_metadata_provider=MagicMock(),
         steam_integration_service=MagicMock(),
         theme_manager=MagicMock(),
