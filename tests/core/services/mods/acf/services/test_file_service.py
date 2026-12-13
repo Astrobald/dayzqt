@@ -610,6 +610,65 @@ class TestCleanAcfFile:
 
         mock_backup_service.create_backup.assert_called_once()
 
+    def test_clean_acf_closes_coroutine_when_submission_refused(
+        self,
+        mock_backup_service: MagicMock,
+        mocker: MockerFixture,
+    ) -> None:
+        """A refused submit_coroutine closes the paths coroutine.
+
+        When the runtime refuses the submission before scheduling, the
+        coroutine was never started; it must be closed instead of leaking
+        until garbage collection.
+        """
+        import inspect
+
+        async def _paths() -> list[Path]:
+            return []
+
+        probe = _paths()
+        steam_integration = MagicMock()
+        steam_integration.get_steam_library_paths = MagicMock(return_value=probe)
+        mocker.patch(
+            "core.async_runtime.async_runtime.submit_coroutine",
+            side_effect=RuntimeError("not started"),
+        )
+
+        service = ACFFileService(
+            backup_service=mock_backup_service,
+            steam_integration=steam_integration,
+        )
+        service.clean_acf_file()
+
+        assert inspect.getcoroutinestate(probe) == inspect.CORO_CLOSED
+        mock_backup_service.create_backup.assert_not_called()
+
+    def test_get_installed_ids_closes_coroutine_when_submission_refused(
+        self,
+        mock_backup_service: MagicMock,
+        mocker: MockerFixture,
+    ) -> None:
+        """get_installed_mod_ids closes the coroutine on a refused submit."""
+        import inspect
+
+        async def _paths() -> list[Path]:
+            return []
+
+        probe = _paths()
+        steam_integration = MagicMock()
+        steam_integration.get_steam_library_paths = MagicMock(return_value=probe)
+        mocker.patch(
+            "core.async_runtime.async_runtime.submit_coroutine",
+            side_effect=RuntimeError("not started"),
+        )
+
+        service = ACFFileService(
+            backup_service=mock_backup_service,
+            steam_integration=steam_integration,
+        )
+        assert service.get_installed_mod_ids() == set()
+        assert inspect.getcoroutinestate(probe) == inspect.CORO_CLOSED
+
     def test_clean_acf_uses_instance_app_id(
         self,
         mock_backup_service: MagicMock,

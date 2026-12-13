@@ -353,7 +353,17 @@ class ACFFileService:
                 if inspect.isawaitable(paths):
                     from core.async_runtime import async_runtime
 
-                    paths = async_runtime.submit_coroutine(paths).result(timeout=10.0)
+                    try:
+                        future = async_runtime.submit_coroutine(paths)
+                    except (OSError, RuntimeError, ValueError, TypeError):
+                        # Submission refused before scheduling: the
+                        # coroutine was never started, close it instead
+                        # of leaking it until garbage collection.
+                        close = getattr(paths, "close", None)
+                        if callable(close):
+                            close()
+                        raise
+                    paths = future.result(timeout=10.0)
                 if paths:
                     library_paths = [Path(p) for p in paths]
             except (OSError, RuntimeError, ValueError, TypeError, TimeoutError) as e:
@@ -442,7 +452,17 @@ class ACFFileService:
                 if inspect.isawaitable(paths):
                     from core.async_runtime import async_runtime
 
-                    paths = async_runtime.submit_coroutine(paths).result(timeout=10.0)
+                    try:
+                        future = async_runtime.submit_coroutine(paths)
+                    except (OSError, RuntimeError, ValueError, TypeError):
+                        # Submission refused before scheduling: the
+                        # coroutine was never started, close it instead
+                        # of leaking it until garbage collection.
+                        close = getattr(paths, "close", None)
+                        if callable(close):
+                            close()
+                        raise
+                    paths = future.result(timeout=10.0)
                 if paths:
                     library_paths = [Path(p) for p in paths]
             except (OSError, RuntimeError, ValueError, TypeError, TimeoutError) as e:

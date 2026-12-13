@@ -1829,6 +1829,32 @@ class TestAcfRemovalShowsSize:
         handler._async_runtime.submit_coroutine.return_value = future  # type: ignore[attr-defined]
         assert handler._remove_folder_size("999") is None
 
+    def test_folder_size_closes_coroutine_when_submission_refused(self) -> None:
+        """A refused submit_coroutine closes the never-started coroutine."""
+        import inspect
+
+        from gui.main.main_window_operations import AcfManagementHandler
+
+        async def _paths() -> list[Any]:
+            return []
+
+        probe = _paths()
+        steam = MagicMock()
+        steam.get_steam_library_paths = MagicMock(return_value=probe)
+        handler = AcfManagementHandler(
+            mod_lock_service=MagicMock(),
+            append_log=MagicMock(),
+            gui_bridge_service=MagicMock(),
+            async_runtime=MagicMock(),
+            acf_manager=MagicMock(app_id="221100"),
+            steam_integration_service=steam,
+        )
+        handler._async_runtime.submit_coroutine.side_effect = RuntimeError(  # type: ignore[attr-defined]
+            "not started"
+        )
+        assert handler._remove_folder_size("123") is None
+        assert inspect.getcoroutinestate(probe) == inspect.CORO_CLOSED
+
     def test_confirmation_mentions_size(self) -> None:
         """The dialog text states the amount about to be deleted."""
         from gui.main.main_window_operations import AcfManagementHandler

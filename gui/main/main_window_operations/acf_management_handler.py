@@ -263,10 +263,27 @@ class AcfManagementHandler:
         if acf_manager is None or steam_integration is None:
             return None
 
+        paths_result: Any = None
         try:
-            future = self._async_runtime.submit_coroutine(
-                steam_integration.get_steam_library_paths()
-            )
+            paths_result = steam_integration.get_steam_library_paths()
+            future = self._async_runtime.submit_coroutine(paths_result)
+        except (
+            RuntimeError,
+            AttributeError,
+            OSError,
+            ValueError,
+            TypeError,
+            KeyError,
+        ) as e:
+            # Submission refused before scheduling: when the result is a
+            # coroutine it was never started, so close it instead of
+            # leaking it until garbage collection.
+            close = getattr(paths_result, "close", None)
+            if callable(close):
+                close()
+            logger.debug("Could not resolve library paths for size: %s", e)
+            return None
+        try:
             library_paths = future.result(timeout=5)
         except (
             RuntimeError,
