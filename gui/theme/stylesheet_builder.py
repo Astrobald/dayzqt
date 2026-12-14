@@ -35,8 +35,14 @@ class ThemeStylesheetBuilder:
         readable without the strong accent block: over the window base in
         light themes, over the raised surface in dark themes where the window
         base would make the tooltip indistinguishable from the background.
-        The frame uses the same tint one step stronger so the border
-        harmonizes with the fill instead of clashing with it.
+        The frame is the background shifted toward the primary colour: on
+        dark themes the shift targets roughly +0.10 luminance over the fill
+        so the border reads lighter than the background (as in Brume). When
+        the primary sits too close to the fill in luminance for that shift
+        to reach the target, mixing further toward it would only oversaturate
+        the frame, so the fill is lightened toward white instead, keeping
+        its hue family. On light themes the frame reads darker, one step
+        toward the primary.
         """
         colors = current_palette()
         fg_color = colors.TOOLTIP_FOREGROUND
@@ -45,7 +51,28 @@ class ThemeStylesheetBuilder:
         background = colors.TOOLTIP_BACKGROUND or PaletteEngine.mix_hex(
             surface, primary, 0.20
         )
-        border_color = PaletteEngine.mix_hex(surface, primary, 0.45)
+        border_color = PaletteEngine.mix_hex(background, primary, 0.35)
+        if colors.is_dark:
+            bg_luminance = PaletteEngine.relative_luminance(
+                *PaletteEngine.hex_to_rgb_tuple(background)
+            )
+            primary_luminance = PaletteEngine.relative_luminance(
+                *PaletteEngine.hex_to_rgb_tuple(primary)
+            )
+            candidate = border_color
+            candidate_luminance = bg_luminance
+            span = primary_luminance - bg_luminance
+            if span > 0:
+                ratio = min(0.85, max(0.35, 0.10 / span))
+                candidate = PaletteEngine.mix_hex(background, primary, ratio)
+                candidate_luminance = PaletteEngine.relative_luminance(
+                    *PaletteEngine.hex_to_rgb_tuple(candidate)
+                )
+            if candidate_luminance - bg_luminance >= 0.095:
+                border_color = candidate
+            else:
+                white_ratio = min(0.50, max(0.05, 0.10 / (1.0 - bg_luminance)))
+                border_color = PaletteEngine.mix_hex(background, "#ffffff", white_ratio)
 
         return f"""
             QToolTip {{

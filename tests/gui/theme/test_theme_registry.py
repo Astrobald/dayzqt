@@ -385,12 +385,23 @@ class TestTooltipBackground:
         assert build_palette(False).TOOLTIP_BACKGROUND is None
         assert build_palette(True).TOOLTIP_BACKGROUND is None
 
-    def test_explicit_tooltip_background_reaches_stylesheet(self) -> None:
+    def test_explicit_tooltip_background_reaches_stylesheet(
+        self, theme_dir: Path
+    ) -> None:
         """A JSON tooltip background is used verbatim by the stylesheet."""
         from gui.theme.colors import current_palette, install_palette
         from gui.theme.stylesheet_builder import ThemeStylesheetBuilder
 
-        palette = build_theme_palette("Brume")
+        _write_theme(
+            theme_dir,
+            "tipbg.json",
+            {
+                "name": "TipBg",
+                "is_dark": True,
+                "overrides": {"TOOLTIP_BACKGROUND": "#171a21"},
+            },
+        )
+        palette = build_theme_palette("TipBg", [theme_dir])
         assert palette.TOOLTIP_BACKGROUND == "#171a21"
         previous = current_palette()
         try:
@@ -412,3 +423,44 @@ class TestTooltipBackground:
         )
         palette = build_theme_palette("NullTip", [theme_dir])
         assert palette.TOOLTIP_BACKGROUND is None
+
+    @pytest.mark.parametrize(
+        ("theme", "border_lighter"),
+        [("Brume", True), ("Dark", True), ("Light", False)],
+    )
+    def test_tooltip_border_contrasts_with_fill(
+        self, theme: str, border_lighter: bool
+    ) -> None:
+        """Dark-theme borders read lighter than the fill; light ones darker."""
+        import re
+
+        from gui.theme.colors import current_palette, install_palette
+        from gui.theme.palette_engine import PaletteEngine
+        from gui.theme.stylesheet_builder import ThemeStylesheetBuilder
+
+        previous = current_palette()
+        try:
+            install_palette(build_theme_palette(theme))
+            css = ThemeStylesheetBuilder.tooltip_stylesheet()
+            bg = re.search(r"background-color:\s*(#[0-9a-fA-F]{6})", css)
+            border = re.search(r"border:\s*1px solid\s*(#[0-9a-fA-F]{6})", css)
+            assert bg is not None and border is not None
+            bg_luminance = PaletteEngine.relative_luminance(
+                *PaletteEngine.hex_to_rgb_tuple(bg.group(1))
+            )
+            border_luminance = PaletteEngine.relative_luminance(
+                *PaletteEngine.hex_to_rgb_tuple(border.group(1))
+            )
+            if border_lighter:
+                assert border_luminance > bg_luminance + 0.05
+            else:
+                assert border_luminance < bg_luminance
+            if theme == "Dark":
+                # The Dark border lightens the muted blue-grey fill toward
+                # white instead of saturating toward the primary blue.
+                from PyQt6.QtGui import QColor
+
+                saturation = QColor(border.group(1)).getHsv()[1]
+                assert saturation < 128
+        finally:
+            install_palette(previous)
