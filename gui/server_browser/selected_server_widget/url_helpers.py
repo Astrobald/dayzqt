@@ -185,10 +185,28 @@ class URLHelpers:
     def open_url_external(self, url: str) -> None:
         """Open URL in the system browser (_runs on main thread).
 
+        Only BattleMetrics HTTPS URLs are opened: the URL originates from
+        server-provider data, so any other scheme/host (``file://``, custom
+        protocol handlers) is refused instead of being handed to xdg-open.
+
         Args:
             url: The URL to open
 
         """
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme != "https" or not (
+            parsed.hostname == "battlemetrics.com"
+            or (parsed.hostname or "").endswith(".battlemetrics.com")
+        ):
+            # Log only scheme/host/path: a crafted URL may embed userinfo
+            # credentials that must not reach the log file verbatim.
+            logger.warning(
+                "Refusing to open non-BattleMetrics URL: %s://%s%s",
+                parsed.scheme or "<no scheme>",
+                parsed.hostname or "<no host>",
+                parsed.path or "/",
+            )
+            return
         if platform.system() == "Linux":
             subprocess.Popen(  # pylint: disable=consider-using-with  # Detached process - must not be killed by context manager exit
                 ["xdg-open", url],

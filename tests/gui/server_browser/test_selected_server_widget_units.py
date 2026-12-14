@@ -400,10 +400,10 @@ def test_on_battlemetrics_url_resolve_error(
 
 def test_open_url_external_linux(widget: SelectedServerWidget) -> None:
     with patch("subprocess.Popen") as popen:
-        widget._open_url_external("https://example.com")
+        widget._open_url_external("https://www.battlemetrics.com/servers/dayz/1")
     popen.assert_called_once()
     cmd = popen.call_args.args[0]
-    assert cmd[:2] == ["xdg-open", "https://example.com"]
+    assert cmd[:2] == ["xdg-open", "https://www.battlemetrics.com/servers/dayz/1"]
 
 
 def test_open_url_external_non_linux(widget: SelectedServerWidget) -> None:
@@ -411,8 +411,23 @@ def test_open_url_external_non_linux(widget: SelectedServerWidget) -> None:
         patch("platform.system", return_value="Darwin"),
         patch("webbrowser.open") as web,
     ):
-        widget._open_url_external("https://example.com")
-    web.assert_called_once_with("https://example.com")
+        widget._open_url_external("https://www.battlemetrics.com/servers/dayz/1")
+    web.assert_called_once_with("https://www.battlemetrics.com/servers/dayz/1")
+
+
+def test_open_url_external_refuses_non_battlemetrics_urls(
+    widget: SelectedServerWidget,
+) -> None:
+    """Non-BattleMetrics schemes/hosts never reach xdg-open/webbrowser."""
+    with (
+        patch("subprocess.Popen") as popen,
+        patch("webbrowser.open") as web,
+    ):
+        widget._open_url_external("file:///etc/passwd")
+        widget._open_url_external("https://example.com/phish")
+        widget._open_url_external("steam://connect/1.2.3.4:2302")
+    popen.assert_not_called()
+    web.assert_not_called()
 
 
 def test_safe_set_enabled_runtime_error(widget: SelectedServerWidget) -> None:
