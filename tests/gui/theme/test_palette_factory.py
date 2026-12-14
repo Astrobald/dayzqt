@@ -86,3 +86,24 @@ class TestThemePaletteFromQPalette:
             assert palette.CONSOLE_BG != "#ffffff"
         else:
             assert expected_console_bg == palette.CONSOLE_BG
+
+
+class TestDarkBevelRoles:
+    """Dark bevel roles derive from the palette surfaces, not fixed grays."""
+
+    def test_midlight_and_mid_follow_surfaces(self, qapp: QApplication) -> None:
+        """Midlight tracks SURFACE1 and Mid tracks SURFACE0 of the theme."""
+        from gui.theme.colors import current_palette, install_palette
+        from gui.theme.palette_factory import build_dark_palette
+
+        previous = current_palette()
+        try:
+            installed = build_palette(True)
+            install_palette(installed)
+            palette = build_dark_palette()
+            assert (
+                palette.color(QPalette.ColorRole.Midlight).name() == installed.SURFACE1
+            )
+            assert palette.color(QPalette.ColorRole.Mid).name() == installed.SURFACE0
+        finally:
+            install_palette(previous)

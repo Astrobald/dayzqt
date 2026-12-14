@@ -117,11 +117,13 @@ def build_dark_palette() -> QPalette:
 
     # The Light role paints bevel highlights (e.g. the bottom edge of
     # document-mode tabs); pure white would draw a glaring line on dark
-    # themes, so a subtle raised surface is used instead.
+    # themes, so a subtle raised surface is used instead. Midlight/Mid
+    # follow the same surface ramp as the light builder so bevels track
+    # the installed theme instead of fixed grays.
     palette.setColor(QPalette.ColorRole.Light, QColor(colors.SURFACE0))
-    palette.setColor(QPalette.ColorRole.Midlight, QColor("#353535"))
+    palette.setColor(QPalette.ColorRole.Midlight, QColor(colors.SURFACE1))
     palette.setColor(QPalette.ColorRole.Dark, dark)
-    palette.setColor(QPalette.ColorRole.Mid, QColor("#333333"))
+    palette.setColor(QPalette.ColorRole.Mid, QColor(colors.SURFACE0))
     palette.setColor(QPalette.ColorRole.BrightText, Qt.GlobalColor.red)
 
     return palette
