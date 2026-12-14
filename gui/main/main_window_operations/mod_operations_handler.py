@@ -27,8 +27,11 @@ from core.interfaces.mod_management_interface import IModManagementController
 from core.utils.safe_logging import get_safe_logger
 from gui.common.dialog_factory import DialogFactory
 from gui.common.gui_bridge_service import GUIBridgeService
+from gui.common.gui_thread_safe import gui_thread_safe, marshal_to_gui_thread
 
 if TYPE_CHECKING:
+    from PyQt6.QtWidgets import QProgressDialog
+
     from core.interfaces.mod_interfaces import (
         IForceUpdateService,
         IModLockService,
@@ -100,6 +103,34 @@ class ModOperationsHandler:
         self._steam_integration_service = steam_integration_service
         self._launcher_controller = launcher_controller
 
+    @gui_thread_safe
+    def _make_force_update_dialog(self, parent: QWidget | None) -> QProgressDialog:
+        """Create the force-update progress dialog on the GUI thread.
+
+        The coroutine body may run on a non-GUI loop thread (the dialog
+        construction would abort the process there); ``gui_thread_safe``
+        marshals the construction synchronously, inline when already on
+        the GUI thread as in production (qasync loop).
+        """
+        from PyQt6.QtCore import Qt
+        from PyQt6.QtWidgets import QProgressDialog
+
+        dialog = QProgressDialog(
+            _("Checking all installed mods..."),
+            "",
+            0,
+            0,
+            parent,
+        )
+        # The force update cannot be cancelled mid-run; hide the
+        # cancel affordance instead of leaving a dead button.
+        dialog.setCancelButton(None)
+        dialog.setWindowTitle(_("Force Update Local Mods"))
+        dialog.setWindowModality(Qt.WindowModality.WindowModal)
+        dialog.setMinimumDuration(0)
+        dialog.setValue(0)
+        return dialog
+
     @Slot()
     def on_force_update_mods_clicked(self, parent: Any) -> None:
         """Handle the force update mods menu action."""
@@ -160,40 +191,39 @@ class ModOperationsHandler:
                 return
 
             async def run_force_update() -> None:
-                """Run force update and handle results."""
-                from PyQt6.QtCore import Qt
-                from PyQt6.QtWidgets import QProgressDialog
+                """Run force update and handle results.
 
-                progress_dialog = QProgressDialog(
-                    _("Checking all installed mods..."),
-                    "",
-                    0,
-                    0,
-                    parent if isinstance(parent, QWidget) else None,
-                )
-                # The force update cannot be cancelled mid-run; hide the
-                # cancel affordance instead of leaving a dead button.
-                progress_dialog.setCancelButton(None)
-                progress_dialog.setWindowTitle(_("Force Update Local Mods"))
-                progress_dialog.setWindowModality(Qt.WindowModality.WindowModal)
-                progress_dialog.setMinimumDuration(0)
-                progress_dialog.setValue(0)
-                progress_dialog.show()
+                Every widget touch (progress dialog, status bar, console
+                appends) is marshalled to the GUI thread: the coroutine
+                may run on a non-GUI loop thread, where touching widgets
+                aborts the process. In production the loop is the qasync
+                GUI loop, so marshalling executes inline.
+                """
+
+                def _log(message: str) -> None:
+                    marshal_to_gui_thread(lambda: self._append_log(message))
+
+                status_bar = self._status_bar_manager
+                progress_dialog = None
                 try:
-                    if self._status_bar_manager is not None:
-                        self._status_bar_manager.begin_busy(
-                            _("Force-updating all mods...")
-                        )
-                    self._append_log(
-                        _("\U0001f504 Starting force update of all mods...")
+                    progress_dialog = self._make_force_update_dialog(
+                        parent if isinstance(parent, QWidget) else None
                     )
+                    marshal_to_gui_thread(progress_dialog.show)
+                    if status_bar is not None:
+                        marshal_to_gui_thread(
+                            lambda: status_bar.begin_busy(
+                                _("Force-updating all mods...")
+                            )
+                        )
+                    _log(_("\U0001f504 Starting force update of all mods..."))
                     (
                         success_count,
                         fail_count,
                     ) = await force_update_service.execute_force_update()
 
                     if not fail_count:
-                        self._append_log(
+                        _log(
                             ngettext(
                                 "\u2705 Force update completed: {} mod checked",
                                 "\u2705 Force update completed: {} mods checked",
@@ -201,16 +231,21 @@ class ModOperationsHandler:
                             ).format(success_count)
                         )
                     else:
-                        self._append_log(
+                        _log(
                             _(
                                 "\u26a0\ufe0f Force update completed: "
                                 "{} successful, {} failed"
                             ).format(success_count, fail_count)
                         )
                 finally:
-                    progress_dialog.close()
-                    if self._status_bar_manager is not None:
-                        self._status_bar_manager.end_busy()
+                    if progress_dialog is not None:
+
+                        def _close_dialog() -> None:
+                            progress_dialog.close()
+
+                        marshal_to_gui_thread(_close_dialog)
+                    if status_bar is not None:
+                        marshal_to_gui_thread(status_bar.end_busy)
                     self._mod_lock_service.release_operation_lock("force_update")
 
             task = safe_create_task(run_force_update())

@@ -1076,7 +1076,9 @@ class TestModOperationsForceUpdateCoverage:
         )
         assert any("7 mods checked" in m for m in messages)
 
-    def test_on_force_update_partial_failure(self, mod_operations_handler: Any) -> None:
+    def test_on_force_update_partial_failure(
+        self, mod_operations_handler: Any, qapp: Any
+    ) -> None:
         handler, messages, _ = mod_operations_handler
         handler._status_bar_manager = MagicMock()
         handler._mod_lock_service.is_operation_in_progress.return_value = False
