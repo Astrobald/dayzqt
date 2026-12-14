@@ -299,14 +299,45 @@ class AcfRemovalState(QObject):  # pyright: ignore[reportUnusedClass]
         self.advance.emit("steam_shutdown", stopped)
 
     def _on_unsub_done(self, future: Future[Any]) -> None:
-        """Proceed to the deletion step after the Steam unsubscription."""
+        """Proceed to the deletion step after the Steam unsubscription.
+
+        The factory swallows Steam API errors into its report dict, so a
+        refused unsubscribe arrives as a *successful* future whose report
+        lacks this mod under ``unsubscribed`` — the dominant failure mode.
+        Inspect the report (failed/skipped detail when present) so the GUI
+        thread can warn the user instead of staying silent; deletion still
+        proceeds either way.
+        """
         try:
-            self._unwrap(future)
+            report = self._unwrap(future)
         except Exception as e:  # pylint: disable=broad-exception-caught
             logger.warning(
                 "Could not unsubscribe mod %s from Steam: %s", self.mod_id, e
             )
-        self.advance.emit("unsubscribed", None)
+            error: str | None = str(e) or type(e).__name__
+        else:
+            error = None
+            if not (
+                isinstance(report, dict)
+                and self.mod_id in (report.get("unsubscribed") or [])
+            ):
+                detail = "not confirmed by Steam API"
+                if isinstance(report, dict):
+                    failed = report.get("failed")
+                    skipped = report.get("skipped")
+                    if isinstance(failed, dict) and self.mod_id in failed:
+                        detail = str(failed[self.mod_id])
+                    elif isinstance(skipped, (list, tuple, set)) and (
+                        self.mod_id in skipped
+                    ):
+                        detail = "skipped by Steam API"
+                logger.warning(
+                    "Steam unsubscribe not confirmed for mod %s: %s",
+                    self.mod_id,
+                    detail,
+                )
+                error = detail
+        self.advance.emit("unsubscribed", error)
 
     def _on_facade_done(self, future: Future[Any]) -> None:
         """Finish on complete facade deletion, else fall back to direct path."""
@@ -359,6 +390,13 @@ class AcfRemovalState(QObject):  # pyright: ignore[reportUnusedClass]
         elif step == "steam_shutdown":
             self._on_shutdown_result(payload)
         elif step == "unsubscribed":
+            if payload:
+                self._handler._append_log(
+                    _(
+                        "\u26a0\ufe0f Could not unsubscribe mod {} from Steam: {} "
+                        "(Steam may restore its ACF entry on next launch.)"
+                    ).format(self.mod_id, payload)
+                )
             self._begin_delete()
         elif step == "done":
             self._finish(payload)

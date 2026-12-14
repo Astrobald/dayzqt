@@ -2122,6 +2122,49 @@ class TestRemoveAcfEntrySafety:
 
         assert result is None
 
+    def test_unsubscribe_failure_warns_user_and_proceeds(
+        self, acf_handler: Any
+    ) -> None:
+        """Unsubscribe failure surfaces as a log warning; deletion proceeds.
+
+        The dominant failure mode is a *report* without the mod under
+        ``unsubscribed`` (the factory swallows API errors into the report),
+        so the detail travels with the 'unsubscribed' step for the GUI
+        thread to warn about. A confirmed unsubscribe stays silent.
+        """
+        handler, _, _ = acf_handler
+        handler._mod_management_facade = None
+        state = AcfRemovalState(handler, MagicMock(), "1559212036")
+        messages: list[str] = []
+        handler._append_log = messages.append
+
+        emissions: list[tuple[str, Any]] = []
+        state.advance.connect(lambda step, payload: emissions.append((step, payload)))
+        refused = {"unsubscribed": [], "failed": {"1559212036": "HTTP 403"}}
+        state._on_unsub_done(_immediate_future(refused))
+        assert emissions == [("unsubscribed", "HTTP 403")]
+
+        # Plain mock future: do not fire the done callback, or the direct
+        # deletion would finish synchronously and open the result dialog.
+        handler._async_runtime.submit_coroutine.return_value = MagicMock()
+        state._on_advance("unsubscribed", "HTTP 403")
+
+        assert any(
+            "Could not unsubscribe" in message and "HTTP 403" in message
+            for message in messages
+        )
+        # The deletion step was submitted (once via the connected advance
+        # signal, once via the direct _on_advance call above).
+        assert handler._async_runtime.submit_coroutine.called
+
+        # Confirmed unsubscribe: silent, error payload is None.
+        messages.clear()
+        emissions.clear()
+        confirmed = {"unsubscribed": ["1559212036"], "failed": {}, "skipped": []}
+        state._on_unsub_done(_immediate_future(confirmed))
+        assert emissions == [("unsubscribed", None)]
+        assert not any("unsubscribe" in message.lower() for message in messages)
+
     def test_steam_check_factory_returns_state(self, acf_handler: Any) -> None:
         """The Steam check coroutine reports the running state."""
         handler, _, _ = acf_handler
