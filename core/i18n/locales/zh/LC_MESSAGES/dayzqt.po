@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 16:59+0100\n"
+"POT-Creation-Date: 2026-12-14 15:10+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: core/cli/favorite_prompt.py:59
 #, python-brace-format
@@ -243,8 +243,8 @@ msgstr "启动控制器不可用"
 msgid "launching without mod list"
 msgstr "不带模组列表启动"
 
-#: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:283
-#: gui/common/launch_progress_panel.py:744
+#: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:291
+#: gui/common/launch_progress_panel.py:755
 msgid "running"
 msgstr "运行中"
 
@@ -271,7 +271,7 @@ msgstr "DayZ 所有权验证失败：ownership_verifier 不可用。"
 #: core/controllers/mod_management_controller.py:228
 #: core/controllers/mod_management_controller.py:368
 #: gui/main/main_window_operations/acf_management_handler.py:123
-#: gui/main/main_window_operations/acf_removal_state.py:485
+#: gui/main/main_window_operations/acf_removal_state.py:497
 #: gui/main/main_window_operations/acf_repair_handler.py:112
 #: gui/main/main_window_operations/acf_repair_state.py:582
 #: gui/main/settings/cache_settings_page.py:382
@@ -359,14 +359,14 @@ msgstr "游戏已启动"
 #: core/services/infra/launch/launch_executor.py:235
 #: gui/common/launch_coordinator.py:148 gui/common/launch_coordinator.py:169
 #: gui/common/launch_coordinator.py:220 gui/common/launch_coordinator.py:226
-#: gui/common/launch_progress_panel.py:691
+#: gui/common/launch_progress_panel.py:702
 #: gui/server_browser/selected_server_components/launch.py:142
 msgid "Launch stopped by user."
 msgstr "启动已由用户停止。"
 
 #: core/services/infra/game_launch_service.py:432
 #: core/services/infra/game_launch_service.py:480
-#: gui/common/launch_progress_panel.py:717
+#: gui/common/launch_progress_panel.py:728
 msgid "❌ Launch failed"
 msgstr "启动失败"
 
@@ -733,29 +733,29 @@ msgstr "⚠︎ Steam 已启动但未连接 - 无法触发 {} 个模组的下载�
 msgid "⚠︎ Steam could not be started — {} mod downloads cannot be triggered."
 msgstr "⚠︎ 无法启动 Steam - 无法触发 {} 个模组的下载。"
 
-#: core/services/mods/download/download_coordinator.py:289
+#: core/services/mods/download/download_coordinator.py:292
 #, python-brace-format
 msgid "⚠️ All {} mod(s) blocked from triggering — Steam not available"
 msgstr "⚠️ 全部 {} 个模组的触发被阻止 - Steam 不可用"
 
-#: core/services/mods/download/download_coordinator.py:347
+#: core/services/mods/download/download_coordinator.py:350
 #, python-brace-format
 msgid ""
 "⚠️ {} mod(s) completed on disk but Steam has not recorded the latest "
 "workshop version yet; local timestamps were not updated"
 msgstr "⚠️ {} 个模组已在磁盘上完成，但 Steam 尚未记录最新的 Workshop 版本；本地时间戳未更新"
 
-#: core/services/mods/download/download_coordinator.py:453
+#: core/services/mods/download/download_coordinator.py:456
 #, python-brace-format
 msgid "🔗 Triggering download for mod {} (sequential mode)"
 msgstr "🔗 正在触发模组 {} 的下载（顺序模式）"
 
-#: core/services/mods/download/download_coordinator.py:491
+#: core/services/mods/download/download_coordinator.py:494
 #, python-brace-format
 msgid "✅ Mod {} downloaded and validated"
 msgstr "✅ 模组 {} 已下载并验证"
 
-#: core/services/mods/download/download_coordinator.py:496
+#: core/services/mods/download/download_coordinator.py:499
 #, python-brace-format
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ 模组 {} 未完成 - 将重试"
@@ -1025,7 +1025,7 @@ msgstr "选择目录"
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:375
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:379
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
 #: gui/server_browser/server_display_formatter.py:212
@@ -1069,114 +1069,114 @@ msgstr "启动参数不可用。"
 msgid "Launch failed: {}"
 msgstr "启动失败：{}"
 
-#: gui/common/launch_progress_panel.py:108
+#: gui/common/launch_progress_panel.py:110
 msgid "🚀 Launching..."
 msgstr "正在启动……"
 
-#: gui/common/launch_progress_panel.py:124
-#: gui/common/launch_progress_panel.py:200
+#: gui/common/launch_progress_panel.py:126
+#: gui/common/launch_progress_panel.py:203
 msgid "🔄 Initializing launch process..."
 msgstr "正在初始化启动流程……"
 
-#: gui/common/launch_progress_panel.py:203
+#: gui/common/launch_progress_panel.py:206
 msgid "🚀 Launch process started..."
 msgstr "启动流程已开始……"
 
-#: gui/common/launch_progress_panel.py:205
+#: gui/common/launch_progress_panel.py:208
 #, python-brace-format
 msgid "🏷️ Server: {}"
 msgstr "服务器：{}"
 
-#: gui/common/launch_progress_panel.py:207
+#: gui/common/launch_progress_panel.py:210
 #, python-brace-format
 msgid "🌐 Target: {}"
 msgstr "目标：{}"
 
-#: gui/common/launch_progress_panel.py:209
+#: gui/common/launch_progress_panel.py:212
 #, python-brace-format
 msgid "🖥️ {} · Python {}"
 msgstr "{} · Python {}"
 
-#: gui/common/launch_progress_panel.py:216
+#: gui/common/launch_progress_panel.py:219
 msgid "server"
 msgstr "服务器"
 
-#: gui/common/launch_progress_panel.py:217
+#: gui/common/launch_progress_panel.py:220
 #, python-brace-format
 msgid "🚀 {}"
 msgstr "🚀 {}"
 
-#: gui/common/launch_progress_panel.py:247
+#: gui/common/launch_progress_panel.py:250
 msgid "⚠️ Steam check could not be scheduled (backend busy)."
 msgstr "⚠️ 无法调度 Steam 检查（后端忙）。"
 
-#: gui/common/launch_progress_panel.py:254
+#: gui/common/launch_progress_panel.py:260
 msgid "⚠️ Steam check could not be submitted to runtime."
 msgstr "⚠️ 无法将 Steam 检查提交到运行时。"
 
-#: gui/common/launch_progress_panel.py:270
+#: gui/common/launch_progress_panel.py:275
 msgid ""
 "⚠️ Steam check could not be started. Launch may fail if Steam is not "
 "running."
 msgstr "⚠️ Steam 检查无法启动。如果 Steam 未运行，启动可能会失败。"
 
-#: gui/common/launch_progress_panel.py:284
-#: gui/common/launch_progress_panel.py:745
+#: gui/common/launch_progress_panel.py:292
+#: gui/common/launch_progress_panel.py:756
 msgid "connected"
 msgstr "已连接"
 
-#: gui/common/launch_progress_panel.py:284
-#: gui/common/launch_progress_panel.py:745
+#: gui/common/launch_progress_panel.py:292
+#: gui/common/launch_progress_panel.py:756
 msgid "not connected"
 msgstr "未连接"
 
-#: gui/common/launch_progress_panel.py:286
-#: gui/common/launch_progress_panel.py:747
+#: gui/common/launch_progress_panel.py:294
+#: gui/common/launch_progress_panel.py:758
 #, python-brace-format
 msgid "🔌 Steam client status: {}, {}"
 msgstr "Steam 客户端状态：{}，{}"
 
-#: gui/common/launch_progress_panel.py:290
-#: gui/common/launch_progress_panel.py:751
+#: gui/common/launch_progress_panel.py:298
+#: gui/common/launch_progress_panel.py:762
 msgid "✅ Steam client is active, ready to launch."
 msgstr "Steam 客户端已就绪，可以启动。"
 
-#: gui/common/launch_progress_panel.py:292
-#: gui/common/launch_progress_panel.py:735
+#: gui/common/launch_progress_panel.py:300
+#: gui/common/launch_progress_panel.py:746
 msgid "⏳ Steam client not running, launching..."
 msgstr "Steam 客户端未运行，正在启动……"
 
-#: gui/common/launch_progress_panel.py:297
+#: gui/common/launch_progress_panel.py:305
 msgid "✅ Steam client started successfully."
 msgstr "Steam 客户端启动成功。"
 
-#: gui/common/launch_progress_panel.py:300
+#: gui/common/launch_progress_panel.py:308
 msgid "⚠️ Steam client could not be started."
 msgstr "无法启动 Steam 客户端。"
 
-#: gui/common/launch_progress_panel.py:304
-#: gui/common/launch_progress_panel.py:758
+#: gui/common/launch_progress_panel.py:312
+#: gui/common/launch_progress_panel.py:769
 #, python-brace-format
 msgid "⚠️ Could not check Steam status: {}"
 msgstr "无法检查 Steam 状态：{}"
 
-#: gui/common/launch_progress_panel.py:330
+#: gui/common/launch_progress_panel.py:338
 #, python-brace-format
 msgid "{} {} · {}%"
 msgstr "{} {} · {}%"
 
-#: gui/common/launch_progress_panel.py:367
+#: gui/common/launch_progress_panel.py:375
 #, python-brace-format
 msgid "📥 {} to install: {}"
 msgstr "{} 待安装：{}"
 
-#: gui/common/launch_progress_panel.py:376
+#: gui/common/launch_progress_panel.py:384
 #, python-brace-format
 msgid "🔄 {} to update: {}"
 msgstr "{} 待更新：{}"
 
-#: gui/common/launch_progress_panel.py:386
-#: gui/common/launch_progress_panel.py:650
+#: gui/common/launch_progress_panel.py:394
+#: gui/common/launch_progress_panel.py:661
 #: gui/common/mod_download_tracker.py:106 gui/common/mod_info_manager.py:277
 #: gui/server_browser/server_mods_list_widget/main.py:580
 #: gui/server_browser/server_mods_list_widget/mod_table.py:376
@@ -1187,177 +1187,177 @@ msgstr "{} 待更新：{}"
 msgid "Mod {}"
 msgstr "模组 {}"
 
-#: gui/common/launch_progress_panel.py:446
+#: gui/common/launch_progress_panel.py:457
 msgid "📦 Vanilla (no mods required)"
 msgstr "原版（无需模组）"
 
-#: gui/common/launch_progress_panel.py:450
+#: gui/common/launch_progress_panel.py:461
 #, python-format
 msgid "📦 %d mod"
 msgid_plural "📦 %d mods"
 msgstr[0] "%d 个模组"
 
-#: gui/common/launch_progress_panel.py:453
+#: gui/common/launch_progress_panel.py:464
 #, python-brace-format
 msgid "on {}"
 msgstr "于 {}"
 
-#: gui/common/launch_progress_panel.py:455
+#: gui/common/launch_progress_panel.py:466
 #, python-brace-format
 msgid "✅ {} up to date"
 msgstr "✅ {} 已是最新"
 
-#: gui/common/launch_progress_panel.py:457
+#: gui/common/launch_progress_panel.py:468
 #, python-brace-format
 msgid "✅ {} installed"
 msgstr "✅ {} 已安装"
 
-#: gui/common/launch_progress_panel.py:460
+#: gui/common/launch_progress_panel.py:471
 #, python-brace-format
 msgid "🔄 {} downloaded ({})"
 msgstr "🔄 {} 已下载（{}）"
 
-#: gui/common/launch_progress_panel.py:466
+#: gui/common/launch_progress_panel.py:477
 #, python-brace-format
 msgid "⬇️ {} new"
 msgstr "⬇️ 新增 {}"
 
-#: gui/common/launch_progress_panel.py:490
+#: gui/common/launch_progress_panel.py:501
 #, python-brace-format
 msgid "⚙️ Options: {}"
 msgstr "选项：{}"
 
-#: gui/common/launch_progress_panel.py:496
+#: gui/common/launch_progress_panel.py:507
 #, python-brace-format
 msgid "👤 Player: {}"
 msgstr "玩家：{}"
 
-#: gui/common/launch_progress_panel.py:513
+#: gui/common/launch_progress_panel.py:524
 #, python-brace-format
 msgid "⚡ Performance: {}"
 msgstr "性能：{}"
 
-#: gui/common/launch_progress_panel.py:519
+#: gui/common/launch_progress_panel.py:530
 #, python-brace-format
 msgid "🔧 Extra params: {}"
 msgstr "额外参数：{}"
 
-#: gui/common/launch_progress_panel.py:526
+#: gui/common/launch_progress_panel.py:537
 #, python-brace-format
 msgid "🎵 PipeWire low latency: {} samples"
 msgstr "PipeWire 低延迟：{} 个采样"
 
-#: gui/common/launch_progress_panel.py:537
+#: gui/common/launch_progress_panel.py:548
 #, python-brace-format
 msgid "🌐 Steam Launch Options: {}"
 msgstr "Steam 启动选项：{}"
 
-#: gui/common/launch_progress_panel.py:565
+#: gui/common/launch_progress_panel.py:576
 #, python-brace-format
 msgid "🔧 steam -applaunch {}{}{}{}"
 msgstr "steam -applaunch {}{}{}{}"
 
-#: gui/common/launch_progress_panel.py:584
+#: gui/common/launch_progress_panel.py:595
 #, python-format
 msgid "📊 Downloaded: %d mod"
 msgid_plural "📊 Downloaded: %d mods"
 msgstr[0] "已下载：%d 个模组"
 
-#: gui/common/launch_progress_panel.py:602
+#: gui/common/launch_progress_panel.py:613
 #, python-format
 msgid "❌ %d mod with errors"
 msgid_plural "❌ %d mods with errors"
 msgstr[0] "%d 个模组出错"
 
-#: gui/common/launch_progress_panel.py:611
+#: gui/common/launch_progress_panel.py:622
 #, python-format
 msgid "⚠️ %d mod with warnings"
 msgid_plural "⚠️ %d mods with warnings"
 msgstr[0] "%d 个模组有警告"
 
-#: gui/common/launch_progress_panel.py:629
+#: gui/common/launch_progress_panel.py:640
 #, python-brace-format
 msgid "📋 Mod summary: {} completed, {} in progress, {} pending"
 msgstr "模组摘要：{} 已完成，{} 进行中，{} 待处理"
 
-#: gui/common/launch_progress_panel.py:637
+#: gui/common/launch_progress_panel.py:648
 msgid "✅ Ready to connect"
 msgstr "已准备好连接"
 
-#: gui/common/launch_progress_panel.py:639
+#: gui/common/launch_progress_panel.py:650
 #, python-brace-format
 msgid "✅ Preparation completed in {}. Ready to connect!"
 msgstr "准备耗时 {} 完成。可以连接了！"
 
-#: gui/common/launch_progress_panel.py:662
-#: gui/common/launch_progress_panel.py:668
-#: gui/common/launch_progress_panel.py:674
+#: gui/common/launch_progress_panel.py:673
+#: gui/common/launch_progress_panel.py:679
+#: gui/common/launch_progress_panel.py:685
 #, python-brace-format
 msgid " ... (+{} more)"
 msgstr "……（另有 {} 个）"
 
-#: gui/common/launch_progress_panel.py:663
+#: gui/common/launch_progress_panel.py:674
 #, python-brace-format
 msgid "✅ Installed: {}"
 msgstr "已安装：{}"
 
-#: gui/common/launch_progress_panel.py:669
+#: gui/common/launch_progress_panel.py:680
 #, python-brace-format
 msgid "⬇️ In progress: {}"
 msgstr "进行中：{}"
 
-#: gui/common/launch_progress_panel.py:675
+#: gui/common/launch_progress_panel.py:686
 #, python-brace-format
 msgid "⏳ Pending: {}"
 msgstr "待处理：{}"
 
-#: gui/common/launch_progress_panel.py:680
+#: gui/common/launch_progress_panel.py:691
 msgid "🎮 Game launched"
 msgstr "游戏已启动"
 
-#: gui/common/launch_progress_panel.py:681
+#: gui/common/launch_progress_panel.py:692
 msgid "✅ Game launched successfully."
 msgstr "游戏启动成功。"
 
-#: gui/common/launch_progress_panel.py:698
+#: gui/common/launch_progress_panel.py:709
 msgid "❌ Launch Failed"
 msgstr "启动失败"
 
-#: gui/common/launch_progress_panel.py:706
+#: gui/common/launch_progress_panel.py:717
 msgid "❌ Prerequisites failed"
 msgstr "前置条件检查失败"
 
-#: gui/common/launch_progress_panel.py:710
+#: gui/common/launch_progress_panel.py:721
 msgid "❌ Mod preparation failed"
 msgstr "模组准备失败"
 
-#: gui/common/launch_progress_panel.py:715
+#: gui/common/launch_progress_panel.py:726
 msgid "❌ Game launch failed"
 msgstr "游戏启动失败"
 
-#: gui/common/launch_progress_panel.py:744
+#: gui/common/launch_progress_panel.py:755
 msgid "not running"
 msgstr "未运行"
 
-#: gui/common/launch_progress_panel.py:753
+#: gui/common/launch_progress_panel.py:764
 msgid "⚠️ Steam client could not be started"
 msgstr "无法启动 Steam 客户端"
 
-#: gui/common/launch_progress_panel.py:764
+#: gui/common/launch_progress_panel.py:775
 msgid "🚀 Launching game and connecting to server..."
 msgstr "正在启动游戏并连接服务器……"
 
-#: gui/common/launch_progress_panel.py:770
+#: gui/common/launch_progress_panel.py:783
 msgid "⚠️ Steam status check could not be scheduled."
 msgstr "⚠️ 无法调度 Steam 状态检查。"
 
-#: gui/common/launch_progress_panel.py:777
+#: gui/common/launch_progress_panel.py:791
 msgid ""
 "⚠️ Steam status check could not be submitted. Launch may proceed without "
 "Steam verification."
 msgstr "⚠️ 无法提交 Steam 状态检查。启动可能在未经 Steam 验证的情况下继续。"
 
-#: gui/common/launch_progress_panel.py:789
+#: gui/common/launch_progress_panel.py:806
 msgid "⚠️ Steam status check could not be started."
 msgstr "⚠️ Steam 状态检查无法启动。"
 
@@ -1692,26 +1692,26 @@ msgstr "获取模组数据失败：{}"
 msgid "Cleaning up mods..."
 msgstr "正在清理模组……"
 
-#: gui/main/cleanup_unused_mods_dialog.py:615
+#: gui/main/cleanup_unused_mods_dialog.py:619
 msgid "Operation cancelled"
 msgstr "操作已取消"
 
-#: gui/main/cleanup_unused_mods_dialog.py:649
+#: gui/main/cleanup_unused_mods_dialog.py:653
 msgid "Cleanup failed: AsyncRuntime not available"
 msgstr "清理失败：AsyncRuntime 不可用"
 
-#: gui/main/cleanup_unused_mods_dialog.py:675
+#: gui/main/cleanup_unused_mods_dialog.py:679
 #, python-brace-format
 msgid "Cleanup failed: {}"
 msgstr "清理失败：{}"
 
-#: gui/main/cleanup_unused_mods_dialog.py:683
+#: gui/main/cleanup_unused_mods_dialog.py:687
 #, python-brace-format
 msgid "Cleanup incomplete. {} mod cleaned, {} failed."
 msgid_plural "Cleanup incomplete. {} mods cleaned, {} failed."
 msgstr[0] "清理未完成。已清理 {} 个模组，{} 个失败。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:695
+#: gui/main/cleanup_unused_mods_dialog.py:699
 #, python-brace-format
 msgid ""
 "Steam is running, so only the Steam-side unsubscription was applied ({} "
@@ -1719,29 +1719,29 @@ msgid ""
 "cleanup."
 msgstr "Steam 正在运行，因此仅应用了 Steam 端的退订（{} 个模组）。请关闭 Steam 并再次运行“清理未使用的模组”以完成本地清理。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:704
+#: gui/main/cleanup_unused_mods_dialog.py:708
 #, python-brace-format
 msgid "Cleanup complete. {} mod removed."
 msgid_plural "Cleanup complete. {} mods removed."
 msgstr[0] "清理完成。已移除 {} 个模组。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:710
+#: gui/main/cleanup_unused_mods_dialog.py:714
 #, python-brace-format
 msgid "{} mod unsubscribed from Steam (no download on next verification)."
 msgid_plural "{} mods unsubscribed from Steam (no download on next verification)."
 msgstr[0] "{} 个模组已从 Steam 退订（下次验证时不会下载）。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:718
+#: gui/main/cleanup_unused_mods_dialog.py:722
 #, python-brace-format
 msgid "{} mod could not be unsubscribed: configure a Steam Web API key."
 msgid_plural "{} mods could not be unsubscribed: configure a Steam Web API key."
 msgstr[0] "{} 个模组无法退订：请配置 Steam Web API 密钥。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:725
+#: gui/main/cleanup_unused_mods_dialog.py:729
 msgid "Steam was closed for the cleanup and restarted."
 msgstr "已为清理关闭 Steam 并重新启动。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:750
+#: gui/main/cleanup_unused_mods_dialog.py:754
 msgid "Done"
 msgstr "完成"
 
@@ -2573,13 +2573,13 @@ msgid "Console"
 msgstr "控制台"
 
 #: gui/main/main_window_operations/acf_management_handler.py:118
-#: gui/main/main_window_operations/acf_removal_state.py:479
+#: gui/main/main_window_operations/acf_removal_state.py:491
 #, python-brace-format
 msgid "❌ Failed to remove ACF entry: {}"
 msgstr "❌ 移除 ACF 条目失败：{}"
 
 #: gui/main/main_window_operations/acf_management_handler.py:124
-#: gui/main/main_window_operations/acf_removal_state.py:486
+#: gui/main/main_window_operations/acf_removal_state.py:498
 #, python-brace-format
 msgid "Failed to remove mod from ACF file: {}"
 msgstr "从 ACF 文件移除模组失败：{}"
@@ -2625,11 +2625,11 @@ msgid ""
 "complete."
 msgstr "另一个模组操作正在运行。请等待其完成。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:324
+#: gui/main/main_window_operations/acf_management_handler.py:341
 msgid "Warning: Mod Required"
 msgstr "警告：模组为必需"
 
-#: gui/main/main_window_operations/acf_management_handler.py:326
+#: gui/main/main_window_operations/acf_management_handler.py:343
 #, python-brace-format
 msgid ""
 "⚠️ Mod '{}' (ID: {}) is REQUIRED by your favorite servers!\n"
@@ -2644,21 +2644,21 @@ msgstr ""
 "\n"
 "{}"
 
-#: gui/main/main_window_operations/acf_management_handler.py:336
+#: gui/main/main_window_operations/acf_management_handler.py:353
 #, python-brace-format
 msgid "This will permanently delete {} of files from disk."
 msgstr "这将从磁盘永久删除 {} 个文件。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:346
+#: gui/main/main_window_operations/acf_management_handler.py:363
 msgid "Confirm Removal"
 msgstr "确认移除"
 
-#: gui/main/main_window_operations/acf_management_handler.py:347
+#: gui/main/main_window_operations/acf_management_handler.py:364
 #, python-brace-format
 msgid "Remove mod '{}' (ID: {}) from the ACF file?"
 msgstr "从 ACF 文件中移除模组“{}”（ID：{}）？"
 
-#: gui/main/main_window_operations/acf_management_handler.py:366
+#: gui/main/main_window_operations/acf_management_handler.py:383
 msgid ""
 "The mod folder and all its files are deleted from disk. No backup of the "
 "mod is kept: it is always re-downloadable from Steam Workshop.\n"
@@ -2668,22 +2668,22 @@ msgstr ""
 "模组文件夹及其所有文件将从磁盘删除。不保留模组备份：它始终可以从 Steam Workshop 重新下载。\n"
 "仅移除 ACF 条目（编辑前 ACF 文件本身会被备份）。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:408
+#: gui/main/main_window_operations/acf_management_handler.py:425
 #: gui/main/main_window_operations/acf_repair_state.py:273
 #: gui/main/main_window_operations/acf_repair_state.py:426
 msgid "DayZ Is Running"
 msgstr "DayZ 正在运行"
 
-#: gui/main/main_window_operations/acf_management_handler.py:409
+#: gui/main/main_window_operations/acf_management_handler.py:426
 msgid "DayZ is running. Quit DayZ before removing a mod entry."
 msgstr "DayZ 正在运行。移除模组条目前请先退出 DayZ。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:417
+#: gui/main/main_window_operations/acf_management_handler.py:434
 #: gui/main/main_window_operations/acf_repair_state.py:282
 msgid "Steam Is Running"
 msgstr "Steam 正在运行"
 
-#: gui/main/main_window_operations/acf_management_handler.py:419
+#: gui/main/main_window_operations/acf_management_handler.py:436
 msgid ""
 "Steam is running. It will overwrite the ACF change on exit.\n"
 "\n"
@@ -2693,37 +2693,37 @@ msgstr ""
 "\n"
 "现在关闭 Steam 以完成移除？"
 
-#: gui/main/main_window_operations/acf_management_handler.py:475
+#: gui/main/main_window_operations/acf_management_handler.py:492
 #, python-brace-format
 msgid "✅ Removed mod {} from ACF file"
 msgstr "✅ 已从 ACF 文件移除模组 {}"
 
-#: gui/main/main_window_operations/acf_management_handler.py:478
+#: gui/main/main_window_operations/acf_management_handler.py:495
 #, python-brace-format
 msgid "⚠️ ACF update may have failed for mod {} (ID: {})"
 msgstr "⚠️ 模组 {} (ID: {}) 的 ACF 更新可能失败"
 
-#: gui/main/main_window_operations/acf_management_handler.py:483
+#: gui/main/main_window_operations/acf_management_handler.py:500
 #, python-brace-format
 msgid "🗑️ Deleted mod folder {}"
 msgstr "🗑️ 已删除模组文件夹 {}"
 
-#: gui/main/main_window_operations/acf_management_handler.py:486
+#: gui/main/main_window_operations/acf_management_handler.py:503
 #, python-brace-format
 msgid "[i] Mod folder not found for {} (or already deleted)"
 msgstr "[i] 未找到模组 {} 的文件夹（或已删除）"
 
-#: gui/main/main_window_operations/acf_management_handler.py:495
-#: gui/main/main_window_operations/acf_management_handler.py:506
+#: gui/main/main_window_operations/acf_management_handler.py:512
+#: gui/main/main_window_operations/acf_management_handler.py:523
 msgid "Mod Removed"
 msgstr "模组已移除"
 
-#: gui/main/main_window_operations/acf_management_handler.py:497
+#: gui/main/main_window_operations/acf_management_handler.py:514
 #, python-brace-format
 msgid "Mod '{}' (ID: {}) has been removed from ACF and deleted from disk."
 msgstr "模组“{}”（ID：{}）已从 ACF 移除并从磁盘删除。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:508
+#: gui/main/main_window_operations/acf_management_handler.py:525
 #, python-brace-format
 msgid ""
 "Mod '{}' (ID: {}) has been removed from ACF file.\n"
@@ -2732,11 +2732,11 @@ msgstr ""
 "模组“{}”（ID：{}）已从 ACF 文件移除。\n"
 "磁盘上未找到该模组文件夹。"
 
-#: gui/main/main_window_operations/acf_management_handler.py:517
+#: gui/main/main_window_operations/acf_management_handler.py:534
 msgid "Warning"
 msgstr "警告"
 
-#: gui/main/main_window_operations/acf_management_handler.py:519
+#: gui/main/main_window_operations/acf_management_handler.py:536
 #, python-brace-format
 msgid "Mod '{}' (ID: {}) was removed from display but ACF update may have failed."
 msgstr "模组“{}”（ID：{}）已从显示中移除，但 ACF 更新可能失败。"
@@ -2754,17 +2754,24 @@ msgstr "AsyncRuntime 不可用：{}"
 msgid "ACF removal timed out"
 msgstr "ACF 移除超时"
 
-#: gui/main/main_window_operations/acf_removal_state.py:416
+#: gui/main/main_window_operations/acf_removal_state.py:370
+#, fuzzy, python-brace-format
+msgid ""
+"⚠️ Could not unsubscribe mod {} from Steam: {} (Steam may restore its ACF"
+" entry on next launch.)"
+msgstr "模组 {} 无法从 Steam 取消订阅（缺少 API 密钥或发生 API 错误）。Steam 可能会在下次启动时恢复其 ACF 条目。"
+
+#: gui/main/main_window_operations/acf_removal_state.py:428
 #: gui/main/main_window_operations/acf_repair_state.py:472
 msgid "Steam Still Running"
 msgstr "Steam 仍在运行"
 
-#: gui/main/main_window_operations/acf_removal_state.py:417
+#: gui/main/main_window_operations/acf_removal_state.py:429
 #: gui/main/main_window_operations/acf_repair_state.py:473
 msgid "Steam could not be closed. Close it manually, then retry."
 msgstr "无法关闭 Steam。请手动关闭后重试。"
 
-#: gui/main/main_window_operations/acf_removal_state.py:446
+#: gui/main/main_window_operations/acf_removal_state.py:458
 #, python-brace-format
 msgid "⚠️ Could not delete mod folder for {}: {}"
 msgstr "⚠️ 无法删除模组 {} 的文件夹：{}"
@@ -3059,7 +3066,7 @@ msgstr "DayZ 进程已停止。"
 msgid "❌ Failed to stop DayZ process: {}"
 msgstr "❌ 停止 DayZ 进程失败：{}"
 
-#: gui/main/main_window_operations/server_source_handler.py:80
+#: gui/main/main_window_operations/server_source_handler.py:83
 #, python-brace-format
 msgid "🔄 Server source changed to: {}"
 msgstr "🔄 服务器源已切换为：{}"
@@ -3666,15 +3673,15 @@ msgstr ""
 "4GB）<br>• <b>-hugepages</b>（在 Linux "
 "上可能提升性能）<br><br><i>参数之间用空格分隔。请勿添加上方复选框已管理的参数。</i>"
 
-#: gui/main/settings/general_settings_page.py:654
+#: gui/main/settings/general_settings_page.py:661
 msgid "Player name must be 32 characters or less"
 msgstr "玩家名称不能超过 32 个字符"
 
-#: gui/main/settings/general_settings_page.py:659
+#: gui/main/settings/general_settings_page.py:666
 msgid "Additional launch parameters must be 256 characters or less"
 msgstr "其他启动参数不能超过 256 个字符"
 
-#: gui/main/settings/general_settings_page.py:683
+#: gui/main/settings/general_settings_page.py:690
 #, python-brace-format
 msgid "Launch parameters contain potentially dangerous characters: {}"
 msgstr "启动参数包含潜在危险字符：{}"
@@ -3911,7 +3918,7 @@ msgstr ""
 "<b>使用在线地理定位（ip-"
 "api.com）</b><br><br><b>已禁用：</b>本地地理定位已启用。<br><br><i>禁用“使用本地地理定位”以使用在线地理定位。</i>"
 
-#: gui/main/settings/mod_settings_page.py:90
+#: gui/main/settings/mod_settings_page.py:93
 msgid ""
 "Configure mod management preferences and cache options.\n"
 "Control update behavior and storage settings for workshop mods."
@@ -3919,15 +3926,15 @@ msgstr ""
 "配置模组管理首选项和缓存选项。\n"
 "控制 workshop 模组的更新行为和存储设置。"
 
-#: gui/main/settings/mod_settings_page.py:97
+#: gui/main/settings/mod_settings_page.py:100
 msgid "Mod Data Caching"
 msgstr "模组数据缓存"
 
-#: gui/main/settings/mod_settings_page.py:101
+#: gui/main/settings/mod_settings_page.py:104
 msgid "Enable Mod Details Cache"
 msgstr "启用模组详情缓存"
 
-#: gui/main/settings/mod_settings_page.py:105
+#: gui/main/settings/mod_settings_page.py:108
 msgid ""
 "<b>Enable Mod Details Cache</b><br><br>Stores mod information (name, "
 "author, etc.) from the Steam Workshop locally.<br>This significantly "
@@ -3941,23 +3948,23 @@ msgstr ""
 "的请求数。<br><br><b>优点：</b><br>• 模组列表加载更快。<br>• 降低触发 Steam API "
 "速率限制的概率。<br><br><i>强烈建议保持启用以获得最佳体验。</i>"
 
-#: gui/main/settings/mod_settings_page.py:117
+#: gui/main/settings/mod_settings_page.py:120
 msgid "Cache Time-to-Live (TTL):"
 msgstr "缓存生存时间（TTL）："
 
-#: gui/main/settings/mod_settings_page.py:124
+#: gui/main/settings/mod_settings_page.py:127
 msgid "1 hour - Faster updates, more API calls"
 msgstr "1 小时——更新更快，API 调用更多"
 
-#: gui/main/settings/mod_settings_page.py:125
+#: gui/main/settings/mod_settings_page.py:128
 msgid "2 hours - Balanced performance (default)"
 msgstr "2 小时——性能均衡（默认）"
 
-#: gui/main/settings/mod_settings_page.py:126
+#: gui/main/settings/mod_settings_page.py:129
 msgid "6 hours - Maximum performance, less updates"
 msgstr "6 小时——性能最佳，更新更少"
 
-#: gui/main/settings/mod_settings_page.py:131
+#: gui/main/settings/mod_settings_page.py:136
 msgid ""
 "<b>Cache Time-to-Live (TTL)</b><br><br>How long mod details are stored "
 "before being automatically refreshed.<br><br><b>Options:</b><br>• <b>1 "
@@ -3972,11 +3979,11 @@ msgstr ""
 "小时：</b>适合正在制作模组、需要频繁更新的情况。<br>• <b>2 小时：</b>性能与数据新鲜度的良好平衡（推荐）。<br>• <b>6 "
 "小时：</b>使用稳定模组组合时性能最佳。<br><br>⚠️ 在模组管理器中使用“更新所需模组”始终会获取最新数据，忽略缓存。"
 
-#: gui/main/settings/mod_settings_page.py:145
+#: gui/main/settings/mod_settings_page.py:150
 msgid "Advanced Settings"
 msgstr "高级设置"
 
-#: gui/main/settings/mod_settings_page.py:151
+#: gui/main/settings/mod_settings_page.py:156
 msgid ""
 "⚠️ These settings are for advanced users only.\n"
 "Changing them may affect mod compatibility."
@@ -3984,11 +3991,11 @@ msgstr ""
 "⚠️ 这些设置仅供高级用户使用。\n"
 "更改它们可能影响模组兼容性。"
 
-#: gui/main/settings/mod_settings_page.py:168
+#: gui/main/settings/mod_settings_page.py:173
 msgid "Enable custom Game AppID (experimental)"
 msgstr "启用自定义游戏 AppID（实验性）"
 
-#: gui/main/settings/mod_settings_page.py:178
+#: gui/main/settings/mod_settings_page.py:183
 msgid ""
 "<b>Enable custom Game AppID (experimental)</b><br><br>When enabled, the "
 "Game AppID field above can be edited to target another Steam game that "
@@ -4006,9 +4013,14 @@ msgstr ""
 "Workshop 模组下载/订阅层使用 AppID；地图、A2S <i>dayzquery</i> 服务器查询、DayZ 专用启动标志和 DayZ"
 " 日志路径仍为 DayZ 专用，无法用于其他游戏。<br>启用或更改 AppID 后建议重启。"
 
-#: gui/main/settings/mod_settings_page.py:194
+#: gui/main/settings/mod_settings_page.py:199
 msgid "Game AppID:"
 msgstr "游戏 AppID："
+
+#: gui/main/settings/environment_settings_page/main.py:148
+#: gui/main/settings/mod_settings_page.py:231
+msgid "Custom"
+msgstr "自定义"
 
 #: gui/main/settings/network_settings_page.py:69
 msgid ""
@@ -4551,10 +4563,6 @@ msgstr "ALSA（低延迟）"
 #: gui/main/settings/environment_settings_page/main.py:147
 msgid "PipeWire (Modern)"
 msgstr "PipeWire（现代）"
-
-#: gui/main/settings/environment_settings_page/main.py:148
-msgid "Custom"
-msgstr "自定义"
 
 #: gui/main/settings/environment_settings_page/main.py:151
 msgid ""
@@ -5811,20 +5819,20 @@ msgstr "时间:"
 msgid "VAC:"
 msgstr "VAC:"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:89
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:94
 msgid "Add to favorites?"
 msgstr "添加到收藏？"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:90
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:95
 #, python-brace-format
 msgid "Add '{name}' to your favorites?"
 msgstr "将“{name}”添加到收藏？"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:91
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:96
 msgid "Don't ask again"
 msgstr "不再询问"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:93
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:98
 msgid "When checked, this question is no longer asked before launching a server."
 msgstr "勾选后，启动服务器前将不再显示此问题。"
 
@@ -5946,11 +5954,11 @@ msgstr "当前显示 {}/{} 台服务器"
 msgid "Currently showing {} servers"
 msgstr "当前显示 {} 台服务器"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:149
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:150
 msgid "Show launch progress"
 msgstr "显示启动进度"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:152
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:153
 msgid ""
 "<div><b>Show launch progress</b><br><br>Check this box to display the "
 "detailed progress panel<br>during game launch (mod downloads, "
@@ -5958,17 +5966,17 @@ msgid ""
 "launch.</i></div>"
 msgstr "<div><b>显示启动进度</b><br><br>勾选此框以在游戏启动期间显示<br>详细的进度面板（模组下载、前置条件检查等）。<br><br><i>默认不勾选，以获得更快的启动。</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:285
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:287
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
 msgstr "<b>⚠️ 版本警告：</b><br>部分模组存在版本警告。<br>服务器可能仍在运行旧版本。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:330
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:333
 msgid "Cancel preparation"
 msgstr "取消准备"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:332
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:335
 msgid ""
 "Steam does not allow interrupting a workshop download\n"
 "once it has started.\n"
@@ -5976,28 +5984,31 @@ msgid ""
 "The launch preparation will be cancelled as soon as the\n"
 "current mod finishes downloading. The game will not be\n"
 "launched."
-msgstr "Steam 不允许中断已开始的创意工坊下载。\n\n当前模组下载完成后，启动准备将被取消。游戏不会启动。"
+msgstr ""
+"Steam 不允许中断已开始的创意工坊下载。\n"
+"\n"
+"当前模组下载完成后，启动准备将被取消。游戏不会启动。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:338
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:341
 msgid "Do not show this message again"
 msgstr "不再显示此消息"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:386
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:390
 msgid "🚀 Connecting..."
 msgstr "🚀 正在连接……"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:472
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:484
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:483
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:495
 msgid "🎮 Play DayZ"
 msgstr "🎮 游玩 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:475
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:486
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 游玩 DayZ</b><br><br><i>请先从列表中选择服务器</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:486
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:497
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -6007,36 +6018,47 @@ msgstr ""
 "<div style=\"text-align: left;\"><b>🎮 玩 DayZ</b><br><br><b>功能说明：</b><br>•"
 " 检查 Steam 和 DayZ 的前提条件<br>• 安装/更新服务器所需模组（如有）<br>• 启动 DayZ 并连接到服务器"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:501
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:512
 msgid "⏳ Cancelling after current download…"
 msgstr "⏳ 当前下载完成后取消…"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:504
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:515
 msgid ""
 "<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
 "stops as soon as the mod currently downloading from Steam has "
 "finished.</div>"
 msgstr "<div><b>⏳ 当前下载完成后取消…</b><br><br>Steam 当前下载的模组完成后，准备工作将停止。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:514
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:528
+msgid "⏳ Preparing launch..."
+msgstr ""
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:531
+#, fuzzy
+msgid ""
+"<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
+"downloading mods.<br>Please wait.</div>"
+msgstr "<div><b>❌ 取消准备</b><br><br>取消检查先决条件和下载模组。<br>游戏不会启动。</div>"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:541
 msgid "❌ Cancel preparation"
 msgstr "❌ 取消准备"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:517
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:544
 msgid ""
 "<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
 "and downloading mods.<br>The launch will not start.</div>"
 msgstr "<div><b>❌ 取消准备</b><br><br>取消检查先决条件和下载模组。<br>游戏不会启动。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:527
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:554
 msgid "🛑 Stop DayZ"
 msgstr "🛑 停止 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:530
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:557
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 停止 DayZ</b><br><br>终止正在运行的 DayZ 进程。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:560
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:587
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
@@ -6799,7 +6821,4 @@ msgstr ""
 
 #~ msgid "DayZ did not start yet — retrying launch..."
 #~ msgstr "DayZ 尚未启动——正在重试……"
-
-#~ msgid "⏳ Preparing launch..."
-#~ msgstr "⏳ 正在准备启动……"
 
