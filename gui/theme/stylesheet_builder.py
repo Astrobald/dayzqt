@@ -30,7 +30,8 @@ class ThemeStylesheetBuilder:
     def tooltip_stylesheet() -> str:
         """Get CSS stylesheet for tooltips.
 
-        The background keeps only a subtle accent tint so the tooltip stays
+        An explicit ``TOOLTIP_BACKGROUND`` palette value wins; otherwise
+        the background keeps only a subtle accent tint so the tooltip stays
         readable without the strong accent block: over the window base in
         light themes, over the raised surface in dark themes where the window
         base would make the tooltip indistinguishable from the background.
@@ -41,7 +42,9 @@ class ThemeStylesheetBuilder:
         fg_color = colors.TOOLTIP_FOREGROUND
         primary = colors.HIGHLIGHT
         surface = colors.SURFACE0 if colors.is_dark else colors.BASE
-        background = PaletteEngine.mix_hex(surface, primary, 0.20)
+        background = colors.TOOLTIP_BACKGROUND or PaletteEngine.mix_hex(
+            surface, primary, 0.20
+        )
         border_color = PaletteEngine.mix_hex(surface, primary, 0.45)
 
         return f"""

@@ -284,7 +284,6 @@ def theme_palette_from_qpalette(
         "LIST_BACKGROUND": window,
         "LIST_ALTERNATE_BACKGROUND": lifted(0.04),
         "LIST_GRID_COLOR": lifted(0.07),
-        "TOOLTIP_BACKGROUND": lifted(0.08),
         "TOOLTIP_FOREGROUND": text,
         "CONSOLE_BG": darkened(0.30) if is_dark else "#ffffff",
         "CONSOLE_FG": text,

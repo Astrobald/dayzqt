@@ -373,3 +373,42 @@ class TestLoadThemeDefinitionEdgeCases:
         palette = build_theme_palette("Fav", [theme_dir])
         assert palette.SERVER_LIST_FAVORITE_BG == (255, 0, 0, 64)
         assert palette.SERVER_LIST_FAVORITE_FG == (1, 2, 3)
+
+
+class TestTooltipBackground:
+    """TOOLTIP_BACKGROUND is optional: explicit value wins, else derived."""
+
+    def test_builtin_palettes_leave_tooltip_background_unset(self) -> None:
+        """Light/Dark leave it None so the stylesheet derives the blend."""
+        from gui.theme.colors import build_palette
+
+        assert build_palette(False).TOOLTIP_BACKGROUND is None
+        assert build_palette(True).TOOLTIP_BACKGROUND is None
+
+    def test_explicit_tooltip_background_reaches_stylesheet(self) -> None:
+        """A JSON tooltip background is used verbatim by the stylesheet."""
+        from gui.theme.colors import current_palette, install_palette
+        from gui.theme.stylesheet_builder import ThemeStylesheetBuilder
+
+        palette = build_theme_palette("Brume")
+        assert palette.TOOLTIP_BACKGROUND == "#171a21"
+        previous = current_palette()
+        try:
+            install_palette(palette)
+            assert "#171a21" in ThemeStylesheetBuilder.tooltip_stylesheet()
+        finally:
+            install_palette(previous)
+
+    def test_null_tooltip_background_accepted(self, theme_dir: Path) -> None:
+        """null is a legal override for the nullable tooltip field."""
+        _write_theme(
+            theme_dir,
+            "nulltip.json",
+            {
+                "name": "NullTip",
+                "is_dark": True,
+                "overrides": {"TOOLTIP_BACKGROUND": None},
+            },
+        )
+        palette = build_theme_palette("NullTip", [theme_dir])
+        assert palette.TOOLTIP_BACKGROUND is None

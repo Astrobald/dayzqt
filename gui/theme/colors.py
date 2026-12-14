@@ -35,6 +35,14 @@ class ThemePalette:
     Some fields (``MOD_STATUS_*``, ``MOD_UNUSED_*``, ``PLAYER_*``) have no
     internal consumer today; they are kept as extension slots so JSON themes
     can still define them without being rejected by the registry.
+
+    The same applies to the ``LOGGING_BRIGHT_*`` fields (the bright ANSI
+    colours currently mirror their base ``LOGGING_*`` colours), to
+    ``GRAY_DARK``, and to ``TEXT_COLOR_BLUE``/``TEXT_COLOR_CYAN``/
+    ``TEXT_COLOR_PURPLE``/``TEXT_COLOR_YELLOW`` (the other ``TEXT_COLOR_*``
+    fields are consumed). ``TOOLTIP_BACKGROUND`` is optional: ``None`` means
+    the tooltip stylesheet derives its background from the surface and
+    highlight colours.
     """
 
     is_dark: bool = True
@@ -114,7 +122,7 @@ class ThemePalette:
     TEXT_COLOR_PURPLE: str = "#9c27b0"
     TEXT_COLOR_RED: str = "#f44336"
     TEXT_COLOR_YELLOW: str = "#ffeb3b"
-    TOOLTIP_BACKGROUND: str = "#2d2d30"
+    TOOLTIP_BACKGROUND: str | None = None
     TOOLTIP_FOREGROUND: str = "#ffffff"
     YELLOW: str = "#ffeb3b"
 
@@ -146,7 +154,6 @@ def build_palette(is_dark: bool, accent_color: str | None = None) -> ThemePalett
         overrides["MOD_UNUSED_FG"] = None
         overrides["SERVER_LIST_FAVORITE_BG"] = None
         overrides["SERVER_LIST_FAVORITE_FG"] = None
-        overrides["TOOLTIP_BACKGROUND"] = "#222226"
         overrides["TOOLTIP_FOREGROUND"] = "#f0f0f0"
         overrides["SURFACE0"] = "#3d3d3d"
         overrides["DISABLED_FILL"] = "#3d3d3d"
@@ -190,7 +197,6 @@ def build_palette(is_dark: bool, accent_color: str | None = None) -> ThemePalett
         overrides["MOD_UNUSED_FG"] = None
         overrides["SERVER_LIST_FAVORITE_BG"] = None
         overrides["SERVER_LIST_FAVORITE_FG"] = None
-        overrides["TOOLTIP_BACKGROUND"] = "#ffffff"
         overrides["TOOLTIP_FOREGROUND"] = "#000000"
         overrides["SURFACE0"] = "#dbdbdb"
         overrides["DISABLED_FILL"] = "#f5f5f5"
