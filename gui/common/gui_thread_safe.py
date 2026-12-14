@@ -10,6 +10,7 @@ Decorators:
 from __future__ import annotations
 
 import concurrent.futures
+import contextlib
 import threading
 from collections.abc import Callable
 from functools import wraps
@@ -160,6 +161,16 @@ def get_invoker() -> _GuiCallInvoker:
             invoker = _GuiCallInvoker()
             if app is not None:
                 invoker.moveToThread(app.thread())
+                # Connections established before the move do not deliver
+                # queued calls when the invoker was first created on a
+                # worker thread (verified on PyQt6: deliveries silently
+                # never fire). Reconnecting after the move restores it.
+                with contextlib.suppress(TypeError, RuntimeError):
+                    invoker.call_ready.disconnect(invoker._run_call)
+                invoker.call_ready.connect(
+                    invoker._run_call,
+                    Qt.ConnectionType.QueuedConnection,  # type: ignore[call-arg]
+                )
             _invoker = invoker
         return _invoker
 

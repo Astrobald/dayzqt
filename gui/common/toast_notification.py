@@ -19,11 +19,12 @@ from __future__ import annotations
 
 from enum import Enum
 
-from PyQt6.QtCore import QCoreApplication, QPoint, Qt, QTimer
+from PyQt6.QtCore import QCoreApplication, QPoint, Qt, QThread, QTimer
 from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QWidget
 
 from core.utils.safe_logging import get_safe_logger
 from gui.common.constants import UIConstants
+from gui.common.gui_thread_safe import marshal_to_gui_thread
 
 logger = get_safe_logger(__name__)
 
@@ -166,7 +167,7 @@ class ToastManager:
         level: ToastLevel = ToastLevel.INFO,
         duration_ms: int = _DEFAULT_DURATION_MS,
         parent: QWidget | None = None,
-    ) -> _ToastWidget:
+    ) -> _ToastWidget | None:
         """Show a toast notification.
 
         Args:
@@ -179,9 +180,20 @@ class ToastManager:
                 top-center of the primary screen.
 
         Returns:
-            The :class:`_ToastWidget` instance (kept alive by Qt parent chain).
+            The :class:`_ToastWidget` instance (kept alive by Qt parent chain),
+            or ``None`` when the call arrived off the GUI thread and was
+            marshalled there instead (the widget is created asynchronously).
 
         """
+        application = QApplication.instance()
+        if application is not None and QThread.currentThread() != application.thread():
+            # Widgets must be created on the GUI thread; marshal the whole
+            # show instead of aborting the process from a worker thread.
+            def _show_on_gui_thread() -> None:
+                self.show(message, level, duration_ms, parent)
+
+            marshal_to_gui_thread(_show_on_gui_thread)
+            return None
         toast = _ToastWidget(message, level, duration_ms)
         # Determine the target widget. A toast is a top-level Tool window, so it
         # must be anchored to the target's *window*, never to an inner widget:
@@ -265,7 +277,7 @@ def show_toast(
     level: ToastLevel = ToastLevel.INFO,
     duration_ms: int = _DEFAULT_DURATION_MS,
     parent: QWidget | None = None,
-) -> _ToastWidget:
+) -> _ToastWidget | None:
     """Show a toast notification via :meth:`ToastManager.show`."""
     return ToastManager.instance().show(message, level, duration_ms, parent)
 

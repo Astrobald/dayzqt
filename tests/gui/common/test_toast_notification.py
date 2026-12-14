@@ -42,6 +42,7 @@ def test_each_level_has_icon_and_color(
 ) -> None:
     for level in ToastLevel:
         toast = fresh_manager.show(f"msg-{level.name}", level)
+        assert toast is not None
         # The stylesheet must contain the level's background color
         assert LEVEL_STYLES[level]["bg"] in toast.styleSheet()
 
@@ -76,6 +77,37 @@ def test_show_toast_convenience(fresh_manager: ToastManager, qapp: object) -> No
 
 
 @pytest.mark.qt_test
+def test_show_off_gui_thread_marshals(
+    fresh_manager: ToastManager, qapp: QApplication
+) -> None:
+    """A worker-thread show() marshals to the GUI thread instead of crashing.
+
+    Creating the widget off the GUI thread would abort the process; the
+    call returns None immediately and the toast appears once the GUI
+    thread processes the marshalled invocation.
+    """
+    import threading
+
+    parent = QWidget()
+    parent.resize(400, 300)
+    parent.show()
+    qapp.processEvents()
+    results: list[object] = []
+
+    def _call() -> None:
+        results.append(
+            fresh_manager.show("from worker", ToastLevel.INFO, parent=parent)
+        )
+
+    thread = threading.Thread(target=_call)
+    thread.start()
+    thread.join(timeout=10)
+    assert results == [None]
+    qapp.processEvents()
+    assert len(fresh_manager._stack) == 1
+
+
+@pytest.mark.qt_test
 def test_position_uses_parent_geometry(
     fresh_manager: ToastManager, qapp: QApplication
 ) -> None:
@@ -85,6 +117,7 @@ def test_position_uses_parent_geometry(
     parent.show()
     qapp.processEvents()
     toast = fresh_manager.show("positioned", parent=parent)
+    assert toast is not None
     qapp.processEvents()
     # The toast is a top-level window anchored to the parent's *window*: it must
     # land inside the parent window's frame, not over an inner child widget.
@@ -117,6 +150,7 @@ def test_toast_anchors_to_parent_window_not_child(
     window.show()
     qapp.processEvents()
     toast = fresh_manager.show("anchored", parent=child)
+    assert toast is not None
     qapp.processEvents()
     assert toast.window() is not child
     # The toast sits below the child, inside the window's bottom area.

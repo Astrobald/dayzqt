@@ -343,3 +343,34 @@ class TestSingleShot:
         mock_single_shot.call_args.args[1]()
         assert called == [True]
         receiver.deleteLater()
+
+
+class TestInvokerWorkerFirstCreation:
+    """Regression: an invoker first created on a worker thread must deliver."""
+
+    def test_marshal_from_worker_delivers(self, qapp: Any, qtbot: Any) -> None:
+        """Marshal from a worker thread reaches the GUI thread.
+
+        Creating the shared invoker on the worker thread and moving it to
+        the GUI thread used to break queued delivery entirely (the
+        pre-move connection never fired); get_invoker reconnects after
+        the move.
+        """
+        import threading
+
+        import gui.common.gui_thread_safe as gts
+
+        previous = gts._invoker
+        gts._invoker = None
+        delivered: list[bool] = []
+        try:
+
+            def _call() -> None:
+                gts.marshal_to_gui_thread(lambda: delivered.append(True))
+
+            thread = threading.Thread(target=_call)
+            thread.start()
+            thread.join(timeout=10)
+            qtbot.waitUntil(lambda: delivered == [True], timeout=5000)
+        finally:
+            gts._invoker = previous
