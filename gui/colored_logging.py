@@ -75,23 +75,30 @@ class HTMLColors:
 
     @classmethod
     def get_colors(cls, palette: ThemePalette) -> dict[str, str]:
-        """Get the ANSI-mirroring colour mapping for ``palette``."""
+        """Get the ANSI-mirroring colour mapping for ``palette``.
+
+        The eight base colours come from the dedicated ``LOGGING_*``
+        fields so a theme can restyle the console ANSI colours without
+        touching the UI accents. The bright variants mirror their base
+        ``LOGGING_*``/``GRAY``/``TEXT`` colours; the ``LOGGING_BRIGHT_*``
+        palette fields are reserved slots with no consumer yet.
+        """
         return {
             "black": palette.LOGGING_BLACK,
-            "red": palette.RED,
-            "green": palette.GREEN,
-            "yellow": palette.YELLOW,
-            "blue": palette.BLUE,
-            "magenta": palette.MAGENTA,
-            "cyan": palette.CYAN,
+            "red": palette.LOGGING_RED,
+            "green": palette.LOGGING_GREEN,
+            "yellow": palette.LOGGING_YELLOW,
+            "blue": palette.LOGGING_BLUE,
+            "magenta": palette.LOGGING_MAGENTA,
+            "cyan": palette.LOGGING_CYAN,
             "white": palette.LOGGING_WHITE,
             "bright_black": palette.GRAY,
-            "bright_red": palette.RED,
-            "bright_green": palette.GREEN,
-            "bright_yellow": palette.YELLOW,
-            "bright_blue": palette.BLUE,
-            "bright_magenta": palette.MAGENTA,
-            "bright_cyan": palette.CYAN,
+            "bright_red": palette.LOGGING_RED,
+            "bright_green": palette.LOGGING_GREEN,
+            "bright_yellow": palette.LOGGING_YELLOW,
+            "bright_blue": palette.LOGGING_BLUE,
+            "bright_magenta": palette.LOGGING_MAGENTA,
+            "bright_cyan": palette.LOGGING_CYAN,
             "bright_white": palette.TEXT,
         }
 

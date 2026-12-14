@@ -6,6 +6,7 @@ import logging
 import re
 import sys
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -256,6 +257,25 @@ class TestHTMLColors:
         colors = HTMLColors.get_colors(current_palette())
         for key, value in colors.items():
             assert isinstance(value, str), f"{key} value is not a string"
+
+    def test_get_colors_uses_logging_fields(self) -> None:
+        """Base ANSI colors come from LOGGING_*, not the UI accents.
+
+        A theme overriding LOGGING_RED restyles the console red (and its
+        bright variant) without touching the UI RED accent.
+        """
+        palette = replace(
+            current_palette(),
+            LOGGING_RED="#123456",
+            RED="#654321",
+            LOGGING_BLUE="#111111",
+            BLUE="#222222",
+        )
+        colors = HTMLColors.get_colors(palette)
+        assert colors["red"] == "#123456"
+        assert colors["bright_red"] == "#123456"
+        assert colors["blue"] == "#111111"
+        assert colors["bright_blue"] == "#111111"
 
 
 class TestColoredFormatter:
