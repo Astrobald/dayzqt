@@ -328,6 +328,40 @@ class TestConsoleWidgetInteraction:
         assert widget._resume_timer is not None
         assert not widget._resume_timer.isActive()
 
+    def test_logs_arriving_during_drain_keep_chronology(
+        self, widget: ConsoleWidget, qtbot: Any
+    ) -> None:
+        """Lines arriving mid-drain queue behind the buffered backlog."""
+        widget._paused_logs = ["old-1", "old-2"]
+        widget._inject_paused_logs()
+        widget.append_log("new-1")  # arrives while the drain is in flight
+        widget._drain_paused_logs_batch()  # drains old-1, old-2
+        widget._drain_paused_logs_batch()  # refills from buffer, drains new-1
+        text = widget.terminal.toPlainText()
+        assert text.index("old-1") < text.index("old-2") < text.index("new-1")
+
+    def test_repause_mid_drain_freezes_rendering(
+        self, widget: ConsoleWidget, qtbot: Any
+    ) -> None:
+        """Re-pausing during a drain stops rendering until resume."""
+        widget._paused_logs = [f"log-{i}" for i in range(25)]
+        widget._inject_paused_logs()
+        widget._drain_paused_logs_batch()  # renders 20, 5 pending
+        assert len(widget._pending_resume_logs) == 5
+
+        widget.pause_button.setChecked(True)
+        widget.append_log("held-1")
+        widget._drain_paused_logs_batch()
+        text = widget.terminal.toPlainText()
+        assert "log-24" not in text
+        assert "held-1" not in text
+
+        widget.pause_button.setChecked(False)  # re-injects pending + held
+        widget._drain_paused_logs_batch()
+        widget._drain_paused_logs_batch()
+        text = widget.terminal.toPlainText()
+        assert text.index("held-1") > text.index("log-24")
+
     def test_drain_paused_logs_respects_filter(
         self, widget: ConsoleWidget, qtbot: Any
     ) -> None:

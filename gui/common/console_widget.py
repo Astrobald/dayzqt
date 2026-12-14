@@ -272,10 +272,14 @@ class ConsoleWidget(QWidget):
             getattr(self, "pause_button", None) is not None
             and self.pause_button.isChecked()
         )
-        if is_paused:
+        # While a resume drain is in flight, new lines must queue behind
+        # the buffered backlog instead of rendering ahead of it, or the
+        # console chronology breaks (newer lines above older ones).
+        is_draining = bool(getattr(self, "_pending_resume_logs", []))
+        if is_paused or is_draining:
             self._paused_logs.append(msg)
         self._trim_stored_logs()
-        if is_paused:
+        if is_paused or is_draining:
             return
         if getattr(self, "filter_input", None) is not None:
             filter_text = self.filter_input.text().strip().lower()
@@ -301,7 +305,9 @@ class ConsoleWidget(QWidget):
     def _on_pause_toggled(self, checked: bool) -> None:
         """Handle pause toggle."""
         self.pause_button.setText(_("Resume") if checked else _("Pause"))
-        if not checked and self._paused_logs:
+        if not checked and (
+            self._paused_logs or getattr(self, "_pending_resume_logs", [])
+        ):
             self._inject_paused_logs()
 
     def _inject_paused_logs(self) -> None:
@@ -310,15 +316,27 @@ class ConsoleWidget(QWidget):
             self._resume_timer = QTimer(self)
             self._resume_timer.setInterval(5)
             self._resume_timer.timeout.connect(self._drain_paused_logs_batch)
-        logs = list(self._paused_logs)
+        logs = list(getattr(self, "_pending_resume_logs", [])) + list(self._paused_logs)
         self._paused_logs.clear()
         self._pending_resume_logs = logs
         self._resume_timer.start()
 
     def _drain_paused_logs_batch(self) -> None:
         """Append a small batch of buffered logs to keep the UI responsive."""
+        # Re-pausing mid-drain freezes rendering where it is: the pending
+        # backlog stays buffered until resume re-injects it.
+        if self.pause_button.isChecked():
+            if self._resume_timer is not None:
+                self._resume_timer.stop()
+            return
         batch_size = 20
         logs = getattr(self, "_pending_resume_logs", [])
+        if not logs and self._paused_logs:
+            # Lines that arrived while draining were buffered as paused;
+            # continue with them so chronology is preserved.
+            logs = list(self._paused_logs)
+            self._paused_logs.clear()
+            self._pending_resume_logs = logs
         if not logs:
             if self._resume_timer is not None:
                 self._resume_timer.stop()
@@ -332,6 +350,10 @@ class ConsoleWidget(QWidget):
             self.terminal.append(msg)
         del logs[:batch_size]
         if not logs:
+            if self._paused_logs:
+                # Arrivals queued during the drain: keep the timer alive;
+                # the next tick refills from the paused buffer.
+                return
             if self._resume_timer is not None:
                 self._resume_timer.stop()
             return
@@ -385,6 +407,10 @@ class ConsoleWidget(QWidget):
             ]
             self._paused_logs = [
                 self._recolor_line(line, mapping) for line in self._paused_logs
+            ]
+            self._pending_resume_logs = [
+                self._recolor_line(line, mapping)
+                for line in getattr(self, "_pending_resume_logs", [])
             ]
         self._rendered_level_colors = current
 
