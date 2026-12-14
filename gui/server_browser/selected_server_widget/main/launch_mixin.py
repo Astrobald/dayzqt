@@ -41,6 +41,18 @@ class LaunchMixin(SelectedServerWidgetBase):
         else:
             self._controller.request_external_link(url)
 
+    @Slot(str)
+    def _on_motd_link_clicked(self, url: str) -> None:
+        """Open a link embedded in the server MOTD.
+
+        ``_linkify_motd`` only produces http(s) URLs, so the scheme is
+        already constrained; route through the generic external-link
+        service instead of the BattleMetrics-gated opener used for
+        provider-supplied server links.
+        """
+        if self._external_link_service is not None:
+            self._external_link_service.open_url(url)
+
     def request_launch_preparation(self) -> None:
         """Start launch preparation for the currently selected server."""
         server = self._current_selected_server_full_data

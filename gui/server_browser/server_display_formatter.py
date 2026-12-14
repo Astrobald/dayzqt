@@ -28,6 +28,8 @@ if TYPE_CHECKING:
 class ServerDisplayFormatter:
     """Static formatting helpers for server display labels."""
 
+    _MOTD_URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
+
     @staticmethod
     def update_server_name(label: QLabel, server: dict[str, Any]) -> None:
         """Update server name label with BattleMetrics link if available."""
@@ -180,6 +182,46 @@ class ServerDisplayFormatter:
         """Update server version display."""
         version = server.get("version", "Unknown")
         label.setText(version)
+
+    @staticmethod
+    def update_motd(
+        caption_label: QLabel, motd_label: QLabel, server: dict[str, Any]
+    ) -> None:
+        """Show the server MOTD row only when the server exposes one.
+
+        The text comes from the A2S rules description (remote data): it is
+        HTML-escaped before display, with http(s) URLs turned into links so
+        announcements can point at wikis or community pages. Anything else
+        in the text can never become markup.
+        """
+        motd = str(server.get("motd") or "").strip()
+        motd_label.setText(ServerDisplayFormatter._linkify_motd(motd))
+        motd_label.setVisible(bool(motd))
+        caption_label.setVisible(bool(motd))
+
+    @staticmethod
+    def _linkify_motd(text: str) -> str:
+        """Escape MOTD text as HTML, wrapping http(s) URLs in anchors.
+
+        Trailing sentence punctuation and unbalanced closing brackets stay
+        outside the link. Newlines become line breaks.
+        """
+        if not text:
+            return ""
+        parts: list[str] = []
+        pos = 0
+        for match in ServerDisplayFormatter._MOTD_URL_RE.finditer(text):
+            url = match.group(0)
+            while url and url[-1] in ".,;:!?":
+                url = url[:-1]
+            while url.endswith(")") and url.count(")") > url.count("("):
+                url = url[:-1]
+            parts.append(html.escape(text[pos : match.start()]).replace("\n", "<br/>"))
+            safe_url = html.escape(url, quote=True)
+            parts.append(f'<a href="{safe_url}">{safe_url}</a>')
+            pos = match.start() + len(url)
+        parts.append(html.escape(text[pos:]).replace("\n", "<br/>"))
+        return "".join(parts)
 
     @staticmethod
     def update_status(

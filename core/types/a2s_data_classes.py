@@ -78,6 +78,8 @@ class ServerInfo:
         keywords: Server keywords.
         game_id: Game ID.
         mods: Optional list of DayZ mods.
+        description: Server MOTD from the A2S rules description, or None
+            when no rules query supplied one in this fetch.
 
     """
 
@@ -107,6 +109,7 @@ class ServerInfo:
     keywords: str = ""
     game_id: int = 0
     mods: list[DayzMod] | None = None
+    description: str | None = None
 
     def __post_init__(self) -> None:
         """Initialize optional lists and sync the map field with map_name."""

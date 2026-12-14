@@ -58,6 +58,8 @@ class ServerDisplayManager(IServerDisplayManager):
         password_label: QLabel,
         distance_label: QLabel,
         time_label: QLabel,
+        motd_caption_label: QLabel,
+        motd_label: QLabel,
         preferences_controller: IPreferencesController,
         a2s_query_service: A2SQueryService | None = None,
     ):
@@ -75,6 +77,8 @@ class ServerDisplayManager(IServerDisplayManager):
         self.password_label = password_label
         self.distance_label = distance_label
         self.time_label = time_label
+        self.motd_caption_label = motd_caption_label
+        self.motd_label = motd_label
         self.preferences_controller = preferences_controller
         self.a2s_query_service = a2s_query_service
         self._current_server: dict[str, Any] | None = None
@@ -93,6 +97,9 @@ class ServerDisplayManager(IServerDisplayManager):
             self.game_address_label, self.query_address_label, server
         )
         ServerDisplayFormatter.update_mods_count(self.mods_label, server)
+        ServerDisplayFormatter.update_motd(
+            self.motd_caption_label, self.motd_label, server
+        )
         game_time = ServerDisplayFormatter.update_map(self.map_label, server)
         ServerDisplayFormatter.update_version(self.version_label, server)
 
@@ -137,6 +144,9 @@ class ServerDisplayManager(IServerDisplayManager):
         self.distance_label.setText("-")
         self.time_label.setText("-")
         self.time_label.setStyleSheet("")  # Reset time color
+        self.motd_label.setText("")
+        self.motd_label.setVisible(False)
+        self.motd_caption_label.setVisible(False)
 
     def update_theme(self) -> None:
         """Update colors when theme changes."""

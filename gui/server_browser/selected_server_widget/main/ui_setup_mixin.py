@@ -44,6 +44,8 @@ class UISetupMixin(SelectedServerWidgetBase):
             self.password_label,
             self.distance_label,
             self.time_label,
+            self.motd_caption_label,
+            self.motd_label,
             self.preferences_controller,
             self.a2s_query_service,
         )
@@ -69,6 +71,9 @@ class UISetupMixin(SelectedServerWidgetBase):
         """Create the server name layout."""
         server_name_layout = self._server_info_section.create_server_name_layout()
         self.server_name_label.linkActivated.connect(self._on_server_name_link_clicked)
+        # MOTD links get their own slot: they are announcement URLs, not
+        # provider-supplied server links gated to BattleMetrics hosts.
+        self.motd_label.linkActivated.connect(self._on_motd_link_clicked)
         return server_name_layout
 
     def _create_details_frame(self) -> QFrame:

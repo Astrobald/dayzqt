@@ -51,6 +51,8 @@ def mock_labels() -> dict[str, MagicMock]:
         "password": MagicMock(spec=QLabel),
         "distance": MagicMock(spec=QLabel),
         "time": MagicMock(spec=QLabel),
+        "motd_caption": MagicMock(spec=QLabel),
+        "motd": MagicMock(spec=QLabel),
     }
 
 
@@ -73,6 +75,8 @@ def display_manager(
         password_label=mock_labels["password"],
         distance_label=mock_labels["distance"],
         time_label=mock_labels["time"],
+        motd_caption_label=mock_labels["motd_caption"],
+        motd_label=mock_labels["motd"],
         preferences_controller=mock_prefs_controller,
     )
 
@@ -284,8 +288,9 @@ class TestServerDisplayManager:
         display_manager.clear_server_display()
 
         # All labels except server_name should be reset to "-"
+        # (the MOTD row is hidden instead of showing a placeholder).
         for name, label in mock_labels.items():
-            if name != "server_name":
+            if name not in ("server_name", "motd", "motd_caption"):
                 label.setText.assert_called_with("-")
 
         # server_name has a specific default text
@@ -495,6 +500,26 @@ def _mock_server_info() -> MagicMock:
 
 class TestServerModQueryServiceA2SBranches:
     """Tests for all A2S outcome branches in query_and_store_server_mods."""
+
+    def test_apply_server_info_copies_motd(
+        self, mod_query_service: ServerModQueryService
+    ) -> None:
+        """A rules description lands in server['motd'], stripped."""
+        server = _make_server()
+        info = _mock_server_info()
+        info.description = "  Welcome traders!  "
+        mod_query_service._apply_server_info(server, info)
+        assert server["motd"] == "Welcome traders!"
+
+    def test_apply_server_info_without_description_keeps_motd(
+        self, mod_query_service: ServerModQueryService
+    ) -> None:
+        """No rules description this fetch (None) leaves any known MOTD."""
+        server = _make_server(motd="previous announcement")
+        info = _mock_server_info()
+        info.description = None
+        mod_query_service._apply_server_info(server, info)
+        assert server["motd"] == "previous announcement"
 
     def test_mods_none_server_info_none_both_failed(
         self, mod_query_service: ServerModQueryService, mock_a2s_service: MagicMock

@@ -295,6 +295,57 @@ class TestUpdateVersion:
         label.setText.assert_called_once_with("Unknown")
 
 
+class TestUpdateMotd:
+    """Tests for update_motd (row visibility follows MOTD presence)."""
+
+    def test_motd_present_shows_row(self) -> None:
+        caption = MagicMock(spec=QLabel)
+        label = MagicMock(spec=QLabel)
+        ServerDisplayFormatter.update_motd(
+            caption, label, {"motd": "  Welcome traders!  "}
+        )
+        label.setText.assert_called_once_with("Welcome traders!")
+        label.setVisible.assert_called_once_with(True)
+        caption.setVisible.assert_called_once_with(True)
+
+    def test_motd_absent_hides_row(self) -> None:
+        caption = MagicMock(spec=QLabel)
+        label = MagicMock(spec=QLabel)
+        ServerDisplayFormatter.update_motd(caption, label, {})
+        label.setText.assert_called_once_with("")
+        label.setVisible.assert_called_once_with(False)
+        caption.setVisible.assert_called_once_with(False)
+
+    def test_linkify_wraps_urls_and_escapes_rest(self) -> None:
+        """URLs become anchors; surrounding text is HTML-escaped."""
+        html_text = ServerDisplayFormatter._linkify_motd(
+            "Join https://discord.gg/dayz now! <b>now</b>"
+        )
+        assert '<a href="https://discord.gg/dayz">' in html_text
+        assert "&lt;b&gt;now&lt;/b&gt;" in html_text
+        assert "<b>now</b>" not in html_text
+
+    def test_linkify_keeps_trailing_punctuation_outside_link(self) -> None:
+        """Sentence punctuation after a URL is not part of the link."""
+        html_text = ServerDisplayFormatter._linkify_motd(
+            "Rules at https://example.com/rules."
+        )
+        assert '<a href="https://example.com/rules">' in html_text
+        assert html_text.endswith("</a>.")
+
+    def test_linkify_escapes_ampersand_in_url(self) -> None:
+        """Query ampersands are attribute-escaped inside the href."""
+        html_text = ServerDisplayFormatter._linkify_motd(
+            "See https://example.com/?a=1&b=2 today"
+        )
+        assert '<a href="https://example.com/?a=1&amp;b=2">' in html_text
+
+    def test_linkify_newlines_become_breaks(self) -> None:
+        """MOTD line breaks render as breaks in the rich-text label."""
+        html_text = ServerDisplayFormatter._linkify_motd("line1\nline2")
+        assert html_text == "line1<br/>line2"
+
+
 class TestUpdateVac:
     """Tests for update_vac (lines 171-191)."""
 

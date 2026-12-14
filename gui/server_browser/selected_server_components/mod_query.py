@@ -360,6 +360,10 @@ class ServerModQueryService(QObject):
         server["ping"] = server_info.ping
         server["keywords"] = server_info.keywords
         server["modded"] = bool(server.get("mods", []))
+        if isinstance(server_info.description, str):
+            # Rules-sourced MOTD: present (possibly empty) only when this
+            # fetch actually queried the server rules.
+            server["motd"] = server_info.description.strip()
 
         current_status = server.get("status", "").lower()
         if current_status in ["offline", "unknown"]:

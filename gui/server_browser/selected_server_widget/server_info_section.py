@@ -35,6 +35,21 @@ class ServerInfoSection:
         self.password_label: QLabel = QLabel("-")
         self.distance_label: QLabel = QLabel("-")
         self.time_label: QLabel = QLabel("-")
+        self.motd_caption_label: QLabel = QLabel(_("MOTD:"))
+        self.motd_label: QLabel = QLabel("")
+        # The formatter HTML-escapes the remote text and only wraps http(s)
+        # URLs in anchors; external opening is routed through linkActivated.
+        self.motd_label.setTextFormat(Qt.TextFormat.RichText)
+        self.motd_label.setOpenExternalLinks(False)
+        self.motd_label.setWordWrap(True)
+        # TextBrowserInteraction = selectable + mouse/keyboard link access;
+        # TextSelectableByMouse alone would mask LinksAccessibleByMouse and
+        # leave the anchors unclickable (selection instead of activation).
+        self.motd_label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextBrowserInteraction
+        )
+        self.motd_caption_label.setVisible(False)
+        self.motd_label.setVisible(False)
 
     def create_server_name_layout(self) -> QHBoxLayout:
         """Create the server name layout."""
@@ -110,6 +125,11 @@ class ServerInfoSection:
             _("VAC:"),
             self.vac_label,
         )
+        # Row 6: MOTD (full width, only when the server exposes one)
+        self.motd_caption_label.setStyleSheet("background: transparent;")
+        self.motd_label.setStyleSheet("background: transparent;")
+        details_layout.addWidget(self.motd_caption_label, 6, 0)
+        details_layout.addWidget(self.motd_label, 6, 1, 1, 3)
 
         return details_frame
 

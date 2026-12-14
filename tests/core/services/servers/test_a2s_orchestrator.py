@@ -1613,6 +1613,71 @@ class TestQueryModsRetryAndFallback:
         assert _source2 == "A2S"
 
     @pytest.mark.asyncio
+    async def test_full_server_data_attaches_rules_description(
+        self, orchestrator: A2SQueryOrchestrator
+    ) -> None:
+        """The MOTD decoded by the rules query lands on the ServerInfo."""
+        import time
+
+        info = make_server_info()
+        orchestrator._server_descriptions["1.2.3.4:27015"] = (
+            "Welcome traders!",
+            time.monotonic(),
+        )
+        with (
+            patch.object(
+                orchestrator,
+                "get_server_mods_async",
+                new=AsyncMock(return_value=([], "A2S")),
+            ),
+            patch.object(
+                orchestrator,
+                "get_server_info_async",
+                new=AsyncMock(return_value=info),
+            ),
+        ):
+            _mods, si, _src = await orchestrator.get_full_server_data_async(
+                "1.2.3.4", 2302, 27015, timeout=1.0
+            )
+        assert si is info
+        assert si is not None
+        assert si.description == "Welcome traders!"
+        # Consumed: the next fetch without a rules decode leaves it unknown.
+        assert "1.2.3.4:27015" not in orchestrator._server_descriptions
+
+    @pytest.mark.asyncio
+    async def test_full_server_data_discards_stale_rules_description(
+        self, orchestrator: A2SQueryOrchestrator
+    ) -> None:
+        """A description decoded by an earlier failed fetch is not reused."""
+        import time
+
+        info = make_server_info()
+        orchestrator._server_descriptions["1.2.3.4:27015"] = (
+            "Stale announcement",
+            time.monotonic() - 3600,
+        )
+        with (
+            patch.object(
+                orchestrator,
+                "get_server_mods_async",
+                new=AsyncMock(return_value=([], "A2S")),
+            ),
+            patch.object(
+                orchestrator,
+                "get_server_info_async",
+                new=AsyncMock(return_value=info),
+            ),
+        ):
+            _mods, si, _src = await orchestrator.get_full_server_data_async(
+                "1.2.3.4", 2302, 27015, timeout=1.0
+            )
+        assert si is info
+        assert si is not None
+        assert si.description is None
+        assert "1.2.3.4:27015" not in orchestrator._server_descriptions
+
+    @pytest.mark.asyncio
     async def test_get_server_info_attempt_branches(
         self, orchestrator: A2SQueryOrchestrator
     ) -> None:

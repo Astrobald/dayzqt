@@ -42,6 +42,10 @@ logger = get_safe_logger(__name__)
 
 T = TypeVar("T")
 
+# A rules description older than this at pop time is treated as unknown:
+# it belongs to an earlier fetch whose info query failed, not this one.
+_DESCRIPTION_MAX_AGE_SECONDS = 60.0
+
 __all__ = [
     "A2SQueryOrchestrator",
 ]
@@ -85,6 +89,14 @@ class A2SQueryOrchestrator(BaseAsyncService):
         self.async_runtime = async_runtime
         self.mod_list_api_service = mod_list_api_service
         self._a2s_rules_blacklist: dict[str, int] = {}  # server_key: fail_count
+        # MOTD text decoded from the A2S rules description, keyed by
+        # "ip:query_port" with its decode timestamp; consumed (popped) by
+        # get_full_server_data_async onto the ServerInfo of the same fetch.
+        # Absent key = no rules description this fetch (cache hit, offline,
+        # API fallback). Entries older than _DESCRIPTION_MAX_AGE_SECONDS are
+        # discarded on pop so a stale MOTD from an earlier fetch (rules OK,
+        # info failed) cannot resurface minutes later.
+        self._server_descriptions: dict[str, tuple[str, float]] = {}
         # Last failure timestamp per blacklisted server: entries expire so a
         # temporarily unreachable server is retried instead of staying
         # blacklisted until restart.
@@ -198,6 +210,18 @@ class A2SQueryOrchestrator(BaseAsyncService):
             mods = cast(list[DayzMod] | None, raw_mods_result)
 
         info = results[1] if not isinstance(results[1], Exception) else None
+
+        if isinstance(info, ServerInfo):
+            # Attach the MOTD decoded by this fetch's rules query, if any.
+            # Absent key (cache hit, API fallback, no rules) leaves the
+            # description unknown (None) instead of clearing a known MOTD;
+            # an expired entry (rules OK on an earlier fetch whose info
+            # query failed) is discarded the same way.
+            entry = self._server_descriptions.pop(f"{ip}:{query_port}", None)
+            if entry is not None:
+                description, decoded_at = entry
+                if time.monotonic() - decoded_at <= _DESCRIPTION_MAX_AGE_SECONDS:
+                    info.description = description
 
         self._progress("Query completed", 100)
         self._status(f"Query completed for {ip}:{query_port}")
@@ -403,6 +427,14 @@ class A2SQueryOrchestrator(BaseAsyncService):
             decoded_result = A2SParserService.decode_dayz_rules(
                 rules_dict, ip, query_port
             )
+
+            if decoded_result is not None:
+                # Keep the rules description (server MOTD) for the matching
+                # get_full_server_data_async fetch, vanilla or modded alike.
+                self._server_descriptions[cache_key] = (
+                    decoded_result.description,
+                    time.monotonic(),
+                )
 
             if decoded_result is None or not decoded_result.mods:
                 logger.debug(
@@ -961,6 +993,7 @@ class A2SQueryOrchestrator(BaseAsyncService):
 
     async def close(self) -> None:
         """Close the orchestrator and release resources."""
+        self._server_descriptions.clear()
         await self.protocol_handler.close()
         await super().close()
         logger.debug("A2SQueryOrchestrator closed")

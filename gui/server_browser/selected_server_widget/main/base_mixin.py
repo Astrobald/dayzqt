@@ -111,6 +111,8 @@ class SelectedServerWidgetBase:
     password_label: Any
     distance_label: Any
     time_label: Any
+    motd_caption_label: Any
+    motd_label: Any
     save_server_button: QPushButton | None
     refresh_infos_button: QPushButton | None
     find_mods_button: QPushButton | None
@@ -275,6 +277,8 @@ class SelectedServerWidgetBase:
     def _on_save_server_clicked(self) -> None: ...
 
     def _on_server_name_link_clicked(self, url: str) -> None: ...
+
+    def _on_motd_link_clicked(self, url: str) -> None: ...
 
     def _on_launch_steam_clicked(self) -> None: ...
 

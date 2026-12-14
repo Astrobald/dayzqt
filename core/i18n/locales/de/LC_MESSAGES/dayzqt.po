@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 15:10+0100\n"
+"POT-Creation-Date: 2026-12-14 23:10+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -277,7 +277,7 @@ msgstr ""
 #: core/controllers/mod_management_controller.py:228
 #: core/controllers/mod_management_controller.py:368
 #: gui/main/main_window_operations/acf_management_handler.py:123
-#: gui/main/main_window_operations/acf_removal_state.py:497
+#: gui/main/main_window_operations/acf_removal_state.py:523
 #: gui/main/main_window_operations/acf_repair_handler.py:112
 #: gui/main/main_window_operations/acf_repair_state.py:582
 #: gui/main/settings/cache_settings_page.py:382
@@ -935,7 +935,7 @@ msgstr "Steam wurde nicht rechtzeitig gestartet."
 msgid "Filters"
 msgstr "Filter"
 
-#: gui/common/console_widget.py:87 gui/common/console_widget.py:303
+#: gui/common/console_widget.py:87 gui/common/console_widget.py:307
 msgid "Pause"
 msgstr "Pause"
 
@@ -989,7 +989,7 @@ msgstr ""
 "<div><b>Automatisch scrollen</b><br>Beim Eintreffen neuer Logs "
 "automatisch nach unten scrollen.</div>"
 
-#: gui/common/console_widget.py:303
+#: gui/common/console_widget.py:307
 msgid "Resume"
 msgstr "Fortsetzen"
 
@@ -1072,8 +1072,8 @@ msgstr "Verzeichnis auswählen"
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:379
 #: gui/server_browser/server_display_formatter.py:34
 #: gui/server_browser/server_display_formatter.py:159
-#: gui/server_browser/server_display_formatter.py:212
-#: gui/server_browser/server_display_formatter.py:250
+#: gui/server_browser/server_display_formatter.py:226
+#: gui/server_browser/server_display_formatter.py:264
 #: gui/server_browser/server_mods_list_widget/helpers.py:47
 #: gui/server_browser/server_mods_list_widget/helpers.py:50
 #: gui/server_browser/server_mods_list_widget/helpers.py:55
@@ -1565,7 +1565,7 @@ msgstr ""
 "Verwaltung."
 
 #: gui/main/about_dialog.py:169
-#: gui/server_browser/selected_server_widget/server_info_section.py:108
+#: gui/server_browser/selected_server_widget/server_info_section.py:118
 msgid "Version:"
 msgstr "Version:"
 
@@ -2245,8 +2245,8 @@ msgstr ""
 "• Mit Vorsicht verwenden: Ungespeicherter Spielfortschritt geht verloren"
 
 #: gui/main/main_window_components/menu_bar.py:269
-#: gui/main/main_window_operations/mod_operations_handler.py:124
-#: gui/main/main_window_operations/mod_operations_handler.py:177
+#: gui/main/main_window_operations/mod_operations_handler.py:128
+#: gui/main/main_window_operations/mod_operations_handler.py:155
 msgid "Force Update Local Mods"
 msgstr "Lokale Mods zwangsweise aktualisieren"
 
@@ -2636,7 +2636,7 @@ msgstr ""
 "• Einige Funktionen sind möglicherweise nicht verfügbar"
 
 #: gui/main/main_window_components/status_bar.py:679
-#: gui/server_browser/server_display_formatter.py:208
+#: gui/server_browser/server_display_formatter.py:222
 #: gui/server_browser/server_tooltip.py:180
 msgid "Online"
 msgstr "Online"
@@ -2654,8 +2654,8 @@ msgstr ""
 "• Server-Browsing funktioniert"
 
 #: gui/main/main_window_components/status_bar.py:696
-#: gui/server_browser/server_display_formatter.py:210
-#: gui/server_browser/server_display_formatter.py:323
+#: gui/server_browser/server_display_formatter.py:224
+#: gui/server_browser/server_display_formatter.py:337
 #: gui/server_browser/server_table_model.py:293
 #: gui/server_browser/server_tooltip.py:182
 #: gui/server_browser/server_tooltip.py:226
@@ -2684,13 +2684,13 @@ msgid "Console"
 msgstr "Konsole"
 
 #: gui/main/main_window_operations/acf_management_handler.py:118
-#: gui/main/main_window_operations/acf_removal_state.py:491
+#: gui/main/main_window_operations/acf_removal_state.py:517
 #, python-brace-format
 msgid "❌ Failed to remove ACF entry: {}"
 msgstr "❌ ACF-Eintrag konnte nicht entfernt werden: {}"
 
 #: gui/main/main_window_operations/acf_management_handler.py:124
-#: gui/main/main_window_operations/acf_removal_state.py:498
+#: gui/main/main_window_operations/acf_removal_state.py:524
 #, python-brace-format
 msgid "Failed to remove mod from ACF file: {}"
 msgstr "Mod konnte nicht aus der ACF-Datei entfernt werden: {}"
@@ -2715,10 +2715,10 @@ msgstr "'{}' ist keine gültige Mod-ID. Geben Sie {}-{} Ziffern ein."
 #: gui/main/main_window_operations/acf_management_handler.py:179
 #: gui/main/main_window_operations/acf_management_handler.py:191
 #: gui/main/main_window_operations/acf_repair_handler.py:141
-#: gui/main/main_window_operations/mod_operations_handler.py:111
-#: gui/main/main_window_operations/mod_operations_handler.py:133
-#: gui/main/main_window_operations/mod_operations_handler.py:244
-#: gui/main/main_window_operations/mod_operations_handler.py:281
+#: gui/main/main_window_operations/mod_operations_handler.py:142
+#: gui/main/main_window_operations/mod_operations_handler.py:164
+#: gui/main/main_window_operations/mod_operations_handler.py:279
+#: gui/main/main_window_operations/mod_operations_handler.py:316
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:92
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:370
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:468
@@ -2729,8 +2729,8 @@ msgstr "Vorgang läuft"
 #: gui/main/main_window_operations/acf_management_handler.py:181
 #: gui/main/main_window_operations/acf_management_handler.py:193
 #: gui/main/main_window_operations/acf_repair_handler.py:143
-#: gui/main/main_window_operations/mod_operations_handler.py:113
-#: gui/main/main_window_operations/mod_operations_handler.py:246
+#: gui/main/main_window_operations/mod_operations_handler.py:144
+#: gui/main/main_window_operations/mod_operations_handler.py:281
 msgid ""
 "Another mod operation is currently running. Please wait for it to "
 "complete."
@@ -2874,7 +2874,7 @@ msgstr "AsyncRuntime nicht verfügbar: {}"
 msgid "ACF removal timed out"
 msgstr "Zeitüberschreitung beim Entfernen des ACF-Eintrags"
 
-#: gui/main/main_window_operations/acf_removal_state.py:370
+#: gui/main/main_window_operations/acf_removal_state.py:396
 #, fuzzy, python-brace-format
 msgid ""
 "⚠️ Could not unsubscribe mod {} from Steam: {} (Steam may restore its ACF"
@@ -2884,19 +2884,19 @@ msgstr ""
 "Schlüssel oder API-Fehler). Steam stellt den ACF-Eintrag möglicherweise "
 "beim nächsten Start wieder her."
 
-#: gui/main/main_window_operations/acf_removal_state.py:428
+#: gui/main/main_window_operations/acf_removal_state.py:454
 #: gui/main/main_window_operations/acf_repair_state.py:472
 msgid "Steam Still Running"
 msgstr "Steam läuft noch"
 
-#: gui/main/main_window_operations/acf_removal_state.py:429
+#: gui/main/main_window_operations/acf_removal_state.py:455
 #: gui/main/main_window_operations/acf_repair_state.py:473
 msgid "Steam could not be closed. Close it manually, then retry."
 msgstr ""
 "Steam konnte nicht geschlossen werden. Schließen Sie es manuell und "
 "versuchen Sie es erneut."
 
-#: gui/main/main_window_operations/acf_removal_state.py:458
+#: gui/main/main_window_operations/acf_removal_state.py:484
 #, python-brace-format
 msgid "⚠️ Could not delete mod folder for {}: {}"
 msgstr "⚠️ Mod-Ordner für {} konnte nicht gelöscht werden: {}"
@@ -3048,74 +3048,74 @@ msgstr "🔍 Steam-Dateiverifizierung für DayZ gestartet"
 msgid "❌ Failed to start Steam file verification: {}"
 msgstr "❌ Steam-Dateiverifizierung konnte nicht gestartet werden: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:125
+#: gui/main/main_window_operations/mod_operations_handler.py:119
+msgid "Checking all installed mods..."
+msgstr "Alle installierten Mods werden geprüft..."
+
+#: gui/main/main_window_operations/mod_operations_handler.py:156
 msgid "Check ALL installed mods against Steam Workshop?"
 msgstr "ALLE installierten Mods gegen den Steam Workshop prüfen?"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:134
+#: gui/main/main_window_operations/mod_operations_handler.py:165
 msgid "Force update mods operation is already running."
 msgstr "Vorgang „Mods zwangsweise aktualisieren“ läuft bereits."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:149
+#: gui/main/main_window_operations/mod_operations_handler.py:180
 #, python-brace-format
 msgid "❌ Failed to start force update mods: {}"
 msgstr "❌ Zwangsaktualisierung der Mods konnte nicht gestartet werden: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:159
+#: gui/main/main_window_operations/mod_operations_handler.py:190
 msgid "❌ Force update service is not available."
 msgstr "❌ Der Dienst für erzwungene Updates ist nicht verfügbar."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:168
-msgid "Checking all installed mods..."
-msgstr "Alle installierten Mods werden geprüft..."
-
-#: gui/main/main_window_operations/mod_operations_handler.py:185
+#: gui/main/main_window_operations/mod_operations_handler.py:216
 msgid "Force-updating all mods..."
 msgstr "Alle Mods werden zwangsweise aktualisiert..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:188
+#: gui/main/main_window_operations/mod_operations_handler.py:219
 msgid "🔄 Starting force update of all mods..."
 msgstr "🔄 Zwangsaktualisierung aller Mods wird gestartet..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:198
+#: gui/main/main_window_operations/mod_operations_handler.py:228
 #, python-brace-format
 msgid "✅ Force update completed: {} mod checked"
 msgid_plural "✅ Force update completed: {} mods checked"
 msgstr[0] "✅ Zwangsaktualisierung abgeschlossen: {} Mod geprüft"
 msgstr[1] "✅ Zwangsaktualisierung abgeschlossen: {} Mods geprüft"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:206
+#: gui/main/main_window_operations/mod_operations_handler.py:236
 #, python-brace-format
 msgid "⚠️ Force update completed: {} successful, {} failed"
 msgstr "⚠️ Zwangsaktualisierung abgeschlossen: {} erfolgreich, {} fehlgeschlagen"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:220
+#: gui/main/main_window_operations/mod_operations_handler.py:255
 msgid "❌ Failed to start force update: no event loop"
 msgstr "❌ Erzwungenes Update konnte nicht gestartet werden: keine Event-Schleife"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:227
+#: gui/main/main_window_operations/mod_operations_handler.py:262
 #, python-brace-format
 msgid "❌ Failed to initiate force update mods: {}"
 msgstr "❌ Zwangsaktualisierung der Mods konnte nicht eingeleitet werden: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:282
+#: gui/main/main_window_operations/mod_operations_handler.py:317
 msgid "Clean unused mods operation is already running."
 msgstr "Vorgang „Ungenutzte Mods bereinigen“ läuft bereits."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:292
+#: gui/main/main_window_operations/mod_operations_handler.py:327
 msgid "Scanning installed mods and favorites..."
 msgstr "Installierte Mods und Favoriten werden gescannt..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:323
+#: gui/main/main_window_operations/mod_operations_handler.py:358
 #, python-brace-format
 msgid "❌ Failed to open cleanup dialog: {}"
 msgstr "❌ Bereinigungsdialog konnte nicht geöffnet werden: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:421
+#: gui/main/main_window_operations/mod_operations_handler.py:456
 msgid "Cleaning up unused mods..."
 msgstr "Ungenutzte Mods werden bereinigt..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:429
+#: gui/main/main_window_operations/mod_operations_handler.py:464
 msgid ""
 "Steam could not be closed. Close it manually, then run Clean Unused Mods "
 "again."
@@ -3123,21 +3123,21 @@ msgstr ""
 "Steam konnte nicht geschlossen werden. Schließen Sie es manuell und "
 "führen Sie „Ungenutzte Mods bereinigen“ erneut aus."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:461
+#: gui/main/main_window_operations/mod_operations_handler.py:496
 #, python-brace-format
 msgid "❌ Failed to show cleanup dialog: {}"
 msgstr "❌ Bereinigungsdialog konnte nicht angezeigt werden: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:470
+#: gui/main/main_window_operations/mod_operations_handler.py:505
 #, python-brace-format
 msgid "❌ Failed to get unused mods: {}"
 msgstr "❌ Ungenutzte Mods konnten nicht abgerufen werden: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:491
+#: gui/main/main_window_operations/mod_operations_handler.py:526
 msgid "Favorite Servers Unreachable"
 msgstr "Lieblingsserver nicht erreichbar"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:493
+#: gui/main/main_window_operations/mod_operations_handler.py:528
 #, python-brace-format
 msgid ""
 "Cleanup has been cancelled because the mod list of {} favorite server(s) "
@@ -3163,11 +3163,11 @@ msgstr ""
 "Schließen Sie Ihre Lieblingsserver oder stellen Sie sicher, dass sie "
 "online sind, und versuchen Sie es erneut."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:510
+#: gui/main/main_window_operations/mod_operations_handler.py:545
 msgid "Maximum Retries Reached"
 msgstr "Maximale Anzahl an Wiederholungen erreicht"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:512
+#: gui/main/main_window_operations/mod_operations_handler.py:547
 msgid ""
 "You have reached the maximum number of retry attempts. Please try again "
 "later."
@@ -5322,39 +5322,39 @@ msgstr "Ungültiges Adressformat. Bitte IP:Port verwenden (z. B. 127.0.0.1:2302)
 msgid "Invalid port number."
 msgstr "Ungültige Portnummer."
 
-#: gui/server_browser/server_display_formatter.py:210
+#: gui/server_browser/server_display_formatter.py:224
 msgid "Offline (stale)"
 msgstr "Offline (veraltet)"
 
-#: gui/server_browser/server_display_formatter.py:217
+#: gui/server_browser/server_display_formatter.py:231
 msgid "Server unreachable — showing last known data"
 msgstr "Server nicht erreichbar — es werden die zuletzt bekannten Daten angezeigt"
 
-#: gui/server_browser/server_display_formatter.py:246
+#: gui/server_browser/server_display_formatter.py:260
 msgid "Secure (VAC)"
 msgstr "Sicher (VAC)"
 
-#: gui/server_browser/server_display_formatter.py:248
+#: gui/server_browser/server_display_formatter.py:262
 #: gui/server_browser/server_tooltip.py:103
 msgid "Insecure"
 msgstr "Unsicher"
 
-#: gui/server_browser/server_display_formatter.py:278
+#: gui/server_browser/server_display_formatter.py:292
 msgid "🔒 Passworded"
 msgstr "🔒 Passwortgeschützt"
 
-#: gui/server_browser/server_display_formatter.py:281
+#: gui/server_browser/server_display_formatter.py:295
 #: gui/server_browser/server_tooltip.py:96
 msgid "No"
 msgstr "Nein"
 
-#: gui/server_browser/server_display_formatter.py:327
+#: gui/server_browser/server_display_formatter.py:341
 #: gui/server_browser/server_tooltip.py:227
 #, python-brace-format
 msgid "{} ms"
 msgstr "{} ms"
 
-#: gui/server_browser/server_display_formatter.py:330
+#: gui/server_browser/server_display_formatter.py:344
 #, python-brace-format
 msgid "{} | 🕒 {}"
 msgstr "{} | 🕒 {}"
@@ -5404,7 +5404,7 @@ msgstr ""
 "wenn ein Land ausgewählt ist.\n"
 "Auf 'Alle Länder' lassen, um Server von überall anzuzeigen."
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:93
+#: gui/server_browser/selected_server_widget/server_info_section.py:103
 #: gui/server_browser/server_filters_widget.py:121
 msgid "Map:"
 msgstr "Map:"
@@ -5996,7 +5996,7 @@ msgstr "Server konnten nicht geladen werden: {}"
 msgid "Failed to load servers and the fallback cache."
 msgstr "Server und der Fallback-Cache konnten nicht geladen werden."
 
-#: gui/server_browser/selected_server_components/display.py:122
+#: gui/server_browser/selected_server_components/display.py:129
 #: gui/server_browser/selected_server_widget/server_info_section.py:25
 msgid "No server selected"
 msgstr "Kein Server ausgewählt"
@@ -6137,27 +6137,27 @@ msgid_plural "Retrieved %d mods via cached data (server offline)"
 msgstr[0] "%d Mod über gecachte Daten abgerufen (Server offline)"
 msgstr[1] "%d Mods über gecachte Daten abgerufen (Server offline)"
 
-#: gui/server_browser/selected_server_components/mod_query.py:414
+#: gui/server_browser/selected_server_components/mod_query.py:418
 #, python-brace-format
 msgid "The server {} did not respond to A2S queries after {} attempt(s)."
 msgstr "Der Server {} hat nach {} Versuch(en) nicht auf A2S-Abfragen geantwortet."
 
-#: gui/server_browser/selected_server_components/mod_query.py:418
+#: gui/server_browser/selected_server_components/mod_query.py:422
 msgid "This likely means the server is offline or experiencing technical issues."
 msgstr ""
 "Dies bedeutet wahrscheinlich, dass der Server offline ist oder technische"
 " Probleme hat."
 
-#: gui/server_browser/selected_server_components/mod_query.py:421
+#: gui/server_browser/selected_server_components/mod_query.py:425
 msgid "The server status has been updated to 'Offline'."
 msgstr "Der Serverstatus wurde auf 'Offline' aktualisiert."
 
-#: gui/server_browser/selected_server_components/mod_query.py:423
+#: gui/server_browser/selected_server_components/mod_query.py:427
 msgid "Server Status"
 msgstr "Serverstatus"
 
-#: gui/server_browser/selected_server_components/mod_query.py:424
-#: gui/server_browser/selected_server_components/mod_query.py:444
+#: gui/server_browser/selected_server_components/mod_query.py:428
+#: gui/server_browser/selected_server_components/mod_query.py:448
 msgid "Server appears to be offline"
 msgstr "Server scheint offline zu sein"
 
@@ -6249,47 +6249,52 @@ msgstr ""
 msgid "Query in progress..."
 msgstr "Abfrage läuft..."
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:45
+#: gui/server_browser/selected_server_widget/server_info_section.py:38
+#, fuzzy
+msgid "MOTD:"
+msgstr "Mod:"
+
+#: gui/server_browser/selected_server_widget/server_info_section.py:55
 msgid "Server:"
 msgstr "Server:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:68
+#: gui/server_browser/selected_server_widget/server_info_section.py:78
 msgid "Status:"
 msgstr "Status:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:70
+#: gui/server_browser/selected_server_widget/server_info_section.py:80
 msgid "Password:"
 msgstr "Passwort:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:77
+#: gui/server_browser/selected_server_widget/server_info_section.py:87
 msgid "Game Address:"
 msgstr "Spieladresse:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:79
+#: gui/server_browser/selected_server_widget/server_info_section.py:89
 msgid "Query Address:"
 msgstr "Abfrageadresse:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:86
+#: gui/server_browser/selected_server_widget/server_info_section.py:96
 msgid "Rank:"
 msgstr "Rang:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:88
+#: gui/server_browser/selected_server_widget/server_info_section.py:98
 msgid "Players:"
 msgstr "Spieler:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:93
+#: gui/server_browser/selected_server_widget/server_info_section.py:103
 msgid "Mods:"
 msgstr "Mods:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:99
+#: gui/server_browser/selected_server_widget/server_info_section.py:109
 msgid "Distance:"
 msgstr "Entfernung:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:101
+#: gui/server_browser/selected_server_widget/server_info_section.py:111
 msgid "Time:"
 msgstr "Zeit:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:110
+#: gui/server_browser/selected_server_widget/server_info_section.py:120
 msgid "VAC:"
 msgstr "VAC:"
 
@@ -6411,15 +6416,15 @@ msgstr "Serveraktualisierung fehlgeschlagen"
 msgid "Failed to update server information."
 msgstr "Serverinformationen konnten nicht aktualisiert werden."
 
-#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:54
+#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:56
 msgid "Selected Server"
 msgstr "Ausgewählter Server"
 
-#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:127
+#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:129
 msgid "Calculating..."
 msgstr "Wird berechnet..."
 
-#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:143
+#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:145
 msgid "Refresh Server Details"
 msgstr "Serverdetails aktualisieren"
 

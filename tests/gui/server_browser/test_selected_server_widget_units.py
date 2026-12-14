@@ -11,7 +11,7 @@ from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from PyQt6.QtCore import QThreadPool
+from PyQt6.QtCore import Qt, QThreadPool
 from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
 
 from core.interfaces.infrastructure_interfaces import IPreferencesController
@@ -428,6 +428,29 @@ def test_open_url_external_refuses_non_battlemetrics_urls(
         widget._open_url_external("steam://connect/1.2.3.4:2302")
     popen.assert_not_called()
     web.assert_not_called()
+
+
+def test_motd_link_click_opens_via_external_service(
+    widget: SelectedServerWidget,
+) -> None:
+    """MOTD links bypass the BattleMetrics gate via the generic opener.
+
+    Announcement links (wikis, community pages) are server-authored
+    http(s) URLs; they must open through the external-link service, not
+    the BattleMetrics-only opener used for provider-supplied links.
+    """
+    external = MagicMock()
+    widget._external_link_service = external
+    # Anchors only activate when the label allows link access by mouse;
+    # TextSelectableByMouse alone would mask that flag.
+    assert (
+        widget.motd_label.textInteractionFlags()
+        & Qt.TextInteractionFlag.LinksAccessibleByMouse
+    )
+    with patch.object(widget, "_open_url_external") as gated:
+        widget.motd_label.linkActivated.emit("https://dayz.fandom.com/wiki/Rules")
+    external.open_url.assert_called_once_with("https://dayz.fandom.com/wiki/Rules")
+    gated.assert_not_called()
 
 
 def test_safe_set_enabled_runtime_error(widget: SelectedServerWidget) -> None:

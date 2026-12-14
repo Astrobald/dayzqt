@@ -116,6 +116,8 @@ class SelectedServerWidget(
     password_label: QLabel
     distance_label: QLabel
     time_label: QLabel
+    motd_caption_label: QLabel
+    motd_label: QLabel
 
     # Type annotations for injected services
     workshop_display_service: IWorkshopModDisplayService
@@ -300,6 +302,8 @@ class SelectedServerWidget(
         self.password_label = self._server_info_section.password_label
         self.distance_label = self._server_info_section.get_distance_label()
         self.time_label = self._server_info_section.time_label
+        self.motd_caption_label = self._server_info_section.motd_caption_label
+        self.motd_label = self._server_info_section.motd_label
 
         self._setup_ui()
         self._connect_controller_signals()
