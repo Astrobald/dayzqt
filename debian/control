@@ -30,7 +30,7 @@ Depends: python3 (>= 3.12),
          python3-maxminddb (>= 2.6.0),
          ${misc:Depends},
          ${python3:Depends}
-Description: Modern launcher for DayZ with server browser and mod management
- DayZ Launcher is a modern launcher for DayZ with server browser and mod
+Description: Open-source launcher for DayZ with server browser and mod management
+ DayZ Launcher is an open-source launcher for DayZ with server browser and mod
  management. Features include server browsing, mod management, and
  geolocation services using MaxMind and RIR databases.

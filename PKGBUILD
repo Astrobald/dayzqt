@@ -7,7 +7,7 @@ _pkgname=dayzqt
 pkgname=dayzqt-git
 pkgver=0.1.0b10
 pkgrel=1
-pkgdesc='A modern launcher for DayZ with server browser and mod management'
+pkgdesc='An open-source launcher for DayZ with server browser and mod management'
 arch=('any')
 url='https://github.com/Astrobald/dayzqt'
 license=('GPL-3.0-or-later')
@@ -69,7 +69,7 @@ package() {
     cat > "${pkgdir}/usr/share/applications/dayzqt.desktop" <<EOF
 [Desktop Entry]
 Name=DayZQt
-Comment=A modern launcher for DayZ with server browser and mod management
+Comment=An open-source launcher for DayZ with server browser and mod management
 Exec=dayzqt
 Icon=dayzqt
 Terminal=false

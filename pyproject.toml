@@ -8,13 +8,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dayzqt"
 version = "0.1.0b10"
-description = "DayZQt - A modern launcher for DayZ with server browser and mod management"
+description = "DayZQt - An open-source launcher for DayZ with server browser and mod management"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.12"
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: End Users/Desktop",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",

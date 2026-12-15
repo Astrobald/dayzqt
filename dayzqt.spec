@@ -1,7 +1,7 @@
 Name:           dayzqt
 Version:        0.1.0b10
 Release:        1%{?dist}
-Summary:        Modern launcher for DayZ with server browser and mod management
+Summary:        Open-source launcher for DayZ with server browser and mod management
 
 License:        GPL-3.0-or-later
 URL:            https://github.com/Astrobald/dayzqt
@@ -31,7 +31,7 @@ Requires:       python3-keyring >= 25.0.0
 Provides:       dayzqt = %{version}-%{release}
 
 %description
-DayZQt - A modern launcher for DayZ with server browser and mod management.
+DayZQt - An open-source launcher for DayZ with server browser and mod management.
 Features include server browsing, mod management, and geolocation services
 using MaxMind and RIR databases.
 
@@ -62,7 +62,7 @@ mkdir -p %{buildroot}%{_datadir}/applications
 cat > %{buildroot}%{_datadir}/applications/dayzqt.desktop <<'EOF'
 [Desktop Entry]
 Name=DayZQt
-Comment=A modern launcher for DayZ with server browser and mod management
+Comment=An open-source launcher for DayZ with server browser and mod management
 Exec=dayzqt
 Icon=dayzqt
 Terminal=false
