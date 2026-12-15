@@ -328,6 +328,7 @@ class ServerBrowserTab(
         )
         panel.server_selected_from_table.connect(self._on_server_selected_from_table)
         panel.server_selected_cached.connect(self._on_server_selected_cached)
+        panel.clear_filters_requested.connect(self._on_clear_filters_requested)
         panel.header_clicked.connect(self._on_header_clicked)
         panel.favorites_changed.connect(self._on_favorites_changed)
         panel.load_requested.connect(self.manual_refresh)

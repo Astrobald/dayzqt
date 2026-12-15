@@ -1315,6 +1315,22 @@ class TestServerBrowserTabCoverage:
             left_panel_tab._on_clear_filters_requested()
         clear.assert_called_once()
 
+    def test_table_panel_clear_signal_clears_filters(
+        self, qapp: QApplication, left_panel_tab: ServerBrowserTab
+    ) -> None:
+        """The central panel's Reset Filters signal reaches the widget.
+
+        Regression: _build_table_panel never connected the table panel's
+        clear_filters_requested relay, so the empty-state Reset button
+        emitted into the void.
+        """
+        left_panel_tab.server_filters_widget.favorites_only_checkbox.setChecked(True)
+        left_panel_tab.table_panel.clear_filters_requested.emit()
+        assert (
+            left_panel_tab.server_filters_widget.favorites_only_checkbox.isChecked()
+            is False
+        )
+
     def test_update_status_text_appends(
         self, qapp: QApplication, left_panel_tab: ServerBrowserTab
     ) -> None:
