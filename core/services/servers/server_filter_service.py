@@ -15,6 +15,7 @@ Classes:
     PerspectiveFilter: Filter servers by perspective (1PP/3PP).
     ServerTypeFilter: Filter servers by type (Official/Community).
     FavoritesFilter: Filter servers to show only favorites.
+    RecentServersFilter: Filter servers to recently viewed ones.
     ServerFilterService: Main service for server filtering.
 
 Note:
@@ -29,7 +30,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence, Sized
 from typing import Any, Optional, TypeVar, cast
 
-from core.interfaces.server_interfaces import IServerFilterService
+from core.interfaces.server_interfaces import IFavoritesStore, IServerFilterService
 from core.services.geolocation.country_resolver import CountryResolver
 from core.services.map_filter_service import MapFilterService
 from core.utils.safe_logging import get_safe_logger
@@ -416,15 +417,43 @@ class FavoritesFilter(ServerFilter):
             return [s for s in servers if s.get("favorite", False)]
 
 
+def server_identity_id(server: dict[str, Any]) -> str:
+    """Identity used by the favorites/recents filters for a server dict.
+
+    Mirrors the favorites store: the provider ``id`` when present, else
+    the canonical ``ip:port`` form. Returns ``""`` when neither is usable.
+    """
+    server_id = server.get("id")
+    if server_id is not None:
+        return str(server_id)
+    return (
+        IFavoritesStore.canonical_server_id(server.get("ip"), server.get("port")) or ""
+    )
+
+
+class RecentServersFilter(ServerFilter):
+    """Filter servers to recently viewed ones (``recent_ids`` identities)."""
+
+    def apply(
+        self, servers: list[dict[str, Any]], filters: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        """Keep only servers whose identity is in the recent-ids set."""
+        if not filters.get("recent_only"):
+            return servers
+        recent_ids = filters.get("recent_ids") or []
+        wanted = {str(item) for item in recent_ids}
+        return [s for s in servers if server_identity_id(s) in wanted]
+
+
 def _has_restrictive_filters(filters: dict[str, Any]) -> bool:
     """Return True when any filter criterion can legitimately narrow results.
 
     Sentinel values (``"All"``, ``0``, empty strings/lists, ``False``) and
-    internal keys (``*_service``, ``favorite_ids``) do not count.
+    internal keys (``*_service``, ``favorite_ids``, ``recent_ids``) do not count.
     """
     inactive = (None, "", "All", 0, False)
     for key, value in filters.items():
-        if key.endswith("_service") or key == "favorite_ids":
+        if key.endswith("_service") or key in ("favorite_ids", "recent_ids"):
             continue
         if value in inactive or value == []:
             continue
@@ -448,6 +477,7 @@ _FILTER_DATA_FIELDS: dict[str, tuple[str, ...]] = {
     "hide_modded": ("mod_status",),
     "is_modded": ("mod_status", "is_modded"),
     "favorites_only": ("favorite",),
+    "recent_only": ("id", "ip", "port"),
 }
 
 
@@ -501,7 +531,7 @@ class ServerFilterService(IServerFilterService):
             map_filter_service = MapFilterService()
 
         # Create filters in order of application
-        # Country → Search → PlayerCount → Map → Mod → Type → Modded → Perspective → Favorites
+        # Country → Search → PlayerCount → Map → Mod → Type → Modded → Perspective → Favorites → Recent
         country_filter = CountryFilter(country_resolver=country_resolver)
         search_filter = SearchTextFilter(country_filter)
         player_filter = PlayerCountFilter(search_filter)
@@ -511,8 +541,9 @@ class ServerFilterService(IServerFilterService):
         modded_filter = ModdedFilter(type_filter)
         perspective_filter = PerspectiveFilter(modded_filter)
         favorites_filter = FavoritesFilter(perspective_filter, favorites_service)
+        recent_filter = RecentServersFilter(favorites_filter)
 
-        return favorites_filter  # Start of the chain
+        return recent_filter  # Start of the chain
 
     def filter_servers(
         self,
@@ -746,7 +777,7 @@ class ServerFilterService(IServerFilterService):
         for key, value in filters.items():
             if key.endswith("_service") or not value:
                 continue
-            if key in ("favorite_ids", "favorite_servers"):
+            if key in ("favorite_ids", "favorite_servers", "recent_ids"):
                 count = len(value) if isinstance(value, Sized) else 1
                 descriptions.append(f"{key}={count}")
                 continue

@@ -62,6 +62,15 @@ class ServerFilterApplier:
             )
         self._controller._current_filters["favorite_ids"] = self._favorite_ids_cache
 
+        # Recent-server identities (most-recent first) from preferences;
+        # consumed by the recent_only filter in the chain.
+        recent_ids = self._controller.preferences_controller.get(
+            "recent_server_ids", []
+        )
+        self._controller._current_filters["recent_ids"] = (
+            [str(item) for item in recent_ids] if isinstance(recent_ids, list) else []
+        )
+
         # Always ensure all favorites are included in server list
         self._controller._ensure_favorites_are_included()
 

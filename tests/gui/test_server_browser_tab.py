@@ -1141,6 +1141,27 @@ class TestServerBrowserTabCoverage:
         assert tab.hide_panel_button is tab.table_panel.hide_panel_button
         assert tab.show_panel_button is tab.table_panel.show_left_panel_button
 
+    def test_selection_records_recent_server_mru(self, qapp: QApplication) -> None:
+        """Selecting a server prepends its identity to recent_server_ids."""
+        prefs = _FakePrefsDict({})
+
+        def _record(key: str, value: Any) -> None:
+            prefs._values[key] = value
+
+        prefs.set = _record  # type: ignore[method-assign]
+        tab = _build_tab(prefs, qapp)
+
+        tab._on_server_selected_from_table(dict(self.SERVER), 1)
+        assert prefs._values["recent_server_ids"] == ["srv1"]
+
+        other = {**self.SERVER, "id": "srv2", "ip": "5.6.7.8"}
+        tab._on_server_selected_from_table(other, 1)
+        assert prefs._values["recent_server_ids"] == ["srv2", "srv1"]
+
+        # Re-selecting the first server dedupes back to the head.
+        tab._on_server_selected_from_table(dict(self.SERVER), 1)
+        assert prefs._values["recent_server_ids"] == ["srv1", "srv2"]
+
     def test_non_lazy_loading_loads_all_servers(self, qapp: QApplication) -> None:
         from gui.server_browser.server_browser_controller import (
             ServerBrowserController,

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 23:10+0100\n"
+"POT-Creation-Date: 2026-12-15 13:25+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -1050,10 +1050,10 @@ msgstr "تحديد مجلد"
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:379
-#: gui/server_browser/server_display_formatter.py:34
-#: gui/server_browser/server_display_formatter.py:159
-#: gui/server_browser/server_display_formatter.py:226
-#: gui/server_browser/server_display_formatter.py:264
+#: gui/server_browser/server_display_formatter.py:36
+#: gui/server_browser/server_display_formatter.py:161
+#: gui/server_browser/server_display_formatter.py:254
+#: gui/server_browser/server_display_formatter.py:292
 #: gui/server_browser/server_mods_list_widget/helpers.py:47
 #: gui/server_browser/server_mods_list_widget/helpers.py:50
 #: gui/server_browser/server_mods_list_widget/helpers.py:55
@@ -1553,7 +1553,7 @@ msgid ""
 msgstr "مشغّل حديث مفتوح المصدر للعبة DayZ مع متصفح خوادم وإدارة إضافات."
 
 #: gui/main/about_dialog.py:169
-#: gui/server_browser/selected_server_widget/server_info_section.py:118
+#: gui/server_browser/selected_server_widget/server_info_section.py:123
 msgid "Version:"
 msgstr "الإصدار:"
 
@@ -2624,7 +2624,7 @@ msgstr ""
 "• قد تكون بعض الميزات غير متوفرة"
 
 #: gui/main/main_window_components/status_bar.py:679
-#: gui/server_browser/server_display_formatter.py:222
+#: gui/server_browser/server_display_formatter.py:250
 #: gui/server_browser/server_tooltip.py:180
 msgid "Online"
 msgstr "متصل"
@@ -2642,8 +2642,8 @@ msgstr ""
 "• تصفح الخوادم يعمل"
 
 #: gui/main/main_window_components/status_bar.py:696
-#: gui/server_browser/server_display_formatter.py:224
-#: gui/server_browser/server_display_formatter.py:337
+#: gui/server_browser/server_display_formatter.py:252
+#: gui/server_browser/server_display_formatter.py:365
 #: gui/server_browser/server_table_model.py:293
 #: gui/server_browser/server_tooltip.py:182
 #: gui/server_browser/server_tooltip.py:226
@@ -5141,7 +5141,7 @@ msgstr "فانيليا"
 #: gui/server_browser/selected_server_components/distance.py:200
 #: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:292
 #: gui/server_browser/server_data_manager.py:299
-#: gui/server_browser/server_display_formatter.py:85
+#: gui/server_browser/server_display_formatter.py:87
 #: gui/server_browser/server_table_model.py:248
 #: gui/server_browser/server_table_model.py:249
 #: gui/server_browser/server_table_model.py:251
@@ -5154,11 +5154,11 @@ msgstr "فانيليا"
 msgid "N/A"
 msgstr "غير متاح"
 
-#: gui/server_browser/server_browser_tab.py:583
+#: gui/server_browser/server_browser_tab.py:585
 msgid "BattleMetrics API Unavailable"
 msgstr "BattleMetrics API غير متاحة"
 
-#: gui/server_browser/server_browser_tab.py:585
+#: gui/server_browser/server_browser_tab.py:587
 msgid ""
 "Your BattleMetrics API key was rejected (HTTP 403).\n"
 "\n"
@@ -5176,11 +5176,11 @@ msgstr ""
 "لمواصلة تصفح الخوادم، بدّل مصدر قائمة الخوادم إلى Steam أو DayZSA في "
 "الإعدادات، أو اشترك في خطة BattleMetrics API."
 
-#: gui/server_browser/server_browser_tab.py:600
+#: gui/server_browser/server_browser_tab.py:602
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ استعلام A2S قيد التنفيذ..."
 
-#: gui/server_browser/server_browser_tab.py:662
+#: gui/server_browser/server_browser_tab.py:664
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
@@ -5189,57 +5189,57 @@ msgstr ""
 "إعادة جلب قائمة الخوادم من {}، متجاوزًا ذاكرة التخزين المؤقت للحصول على "
 "بيانات جديدة فورًا."
 
-#: gui/server_browser/server_browser_tab.py:755
-#: gui/server_browser/server_browser_tab.py:766
-#: gui/server_browser/server_browser_tab.py:787
+#: gui/server_browser/server_browser_tab.py:778
+#: gui/server_browser/server_browser_tab.py:789
+#: gui/server_browser/server_browser_tab.py:810
 msgid "Direct Connect"
 msgstr "اتصال مباشر"
 
-#: gui/server_browser/server_browser_tab.py:756
+#: gui/server_browser/server_browser_tab.py:779
 msgid "Address cannot be empty."
 msgstr "لا يمكن أن يكون العنوان فارغًا."
 
-#: gui/server_browser/server_browser_tab.py:768
+#: gui/server_browser/server_browser_tab.py:791
 msgid "Invalid address format. Please use IP:Port (e.g., 127.0.0.1:2302)."
 msgstr "تنسيق عنوان غير صالح. يرجى استخدام IP:Port (مثلاً 127.0.0.1:2302)."
 
-#: gui/server_browser/server_browser_tab.py:788
+#: gui/server_browser/server_browser_tab.py:811
 msgid "Invalid port number."
 msgstr "رقم منفذ غير صالح."
 
-#: gui/server_browser/server_display_formatter.py:224
+#: gui/server_browser/server_display_formatter.py:252
 msgid "Offline (stale)"
 msgstr "غير متصل (بيانات قديمة)"
 
-#: gui/server_browser/server_display_formatter.py:231
+#: gui/server_browser/server_display_formatter.py:259
 msgid "Server unreachable — showing last known data"
 msgstr "الخادم غير متاح — يتم عرض آخر البيانات المعروفة"
 
-#: gui/server_browser/server_display_formatter.py:260
+#: gui/server_browser/server_display_formatter.py:288
 msgid "Secure (VAC)"
 msgstr "آمن (VAC)"
 
-#: gui/server_browser/server_display_formatter.py:262
+#: gui/server_browser/server_display_formatter.py:290
 #: gui/server_browser/server_tooltip.py:103
 msgid "Insecure"
 msgstr "غير آمن"
 
-#: gui/server_browser/server_display_formatter.py:292
+#: gui/server_browser/server_display_formatter.py:320
 msgid "🔒 Passworded"
 msgstr "🔒 بكلمة مرور"
 
-#: gui/server_browser/server_display_formatter.py:295
+#: gui/server_browser/server_display_formatter.py:323
 #: gui/server_browser/server_tooltip.py:96
 msgid "No"
 msgstr "لا"
 
-#: gui/server_browser/server_display_formatter.py:341
+#: gui/server_browser/server_display_formatter.py:369
 #: gui/server_browser/server_tooltip.py:227
 #, python-brace-format
 msgid "{} ms"
 msgstr "{} مللي ثانية"
 
-#: gui/server_browser/server_display_formatter.py:344
+#: gui/server_browser/server_display_formatter.py:372
 #, python-brace-format
 msgid "{} | 🕒 {}"
 msgstr "{} | 🕒 {}"
@@ -5269,7 +5269,7 @@ msgid "Country:"
 msgstr "البلد:"
 
 #: gui/server_browser/server_filters_widget.py:105
-#: gui/server_browser/server_filters_widget.py:422
+#: gui/server_browser/server_filters_widget.py:434
 msgid "All Countries"
 msgstr "جميع البلدان"
 
@@ -5287,7 +5287,7 @@ msgstr ""
 "عند تحديد بلد.\n"
 "اتركها على 'جميع البلدان' لعرض خوادم من كل مكان."
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:103
+#: gui/server_browser/selected_server_widget/server_info_section.py:108
 #: gui/server_browser/server_filters_widget.py:121
 msgid "Map:"
 msgstr "الخريطة:"
@@ -5437,24 +5437,39 @@ msgstr ""
 "يتكامل مع عوامل التصفية الأخرى النشطة."
 
 #: gui/server_browser/server_filters_widget.py:283
+#, fuzzy
+msgid "Show Recent Only"
+msgstr "إظهار المفضلة فقط"
+
+#: gui/server_browser/server_filters_widget.py:286
+#, fuzzy
+msgid ""
+"Show only servers you recently viewed.\n"
+"Combines with the other active filters."
+msgstr ""
+"إظهار خوادمك المفضلة فقط.\n"
+"يتكامل مع عوامل التصفية الأخرى النشطة."
+
+#: gui/server_browser/server_filters_widget.py:294
 msgid "🧹 Clear Filters"
 msgstr "🧹 مسح عوامل التصفية"
 
-#: gui/server_browser/server_filters_widget.py:286
+#: gui/server_browser/server_filters_widget.py:297
+#, fuzzy
 msgid ""
 "Reset every filter to its default: search text, country,\n"
 "map, mod, perspective, server type, player counts,\n"
-"hide-modded and favorites-only."
+"hide-modded, favorites-only and recent-only."
 msgstr ""
 "إعادة تعيين كل عامل تصفية إلى قيمته الافتراضية: نص البحث، البلد،\n"
 "الخريطة، الإضافة، المنظور، نوع الخادم، أعداد اللاعبين،\n"
 "إخفاء المعدَّلة والمفضلة فقط."
 
-#: gui/server_browser/server_filters_widget.py:311
+#: gui/server_browser/server_filters_widget.py:322
 msgid "Min players cannot exceed Max players."
 msgstr "لا يمكن أن يتجاوز أدنى عدد لاعبين أقصى عدد لاعبين."
 
-#: gui/server_browser/server_filters_widget.py:398
+#: gui/server_browser/server_filters_widget.py:410
 msgid ""
 "Filter servers by mods installed on them.\n"
 "• Partial mod name (needs DZSA/BattleMetrics data)\n"
@@ -5470,7 +5485,7 @@ msgstr ""
 "لا تتضمن أسماء التعديلات؛ بحث المعرّف\\nيغطي فقط الخوادم التي تم "
 "استقصاؤها عبر A2S."
 
-#: gui/server_browser/server_filters_widget.py:411
+#: gui/server_browser/server_filters_widget.py:423
 msgid ""
 "Mod filtering requires server mod lists, which\n"
 "only the DayZ SALauncher and BattleMetrics sources\n"
@@ -5481,7 +5496,7 @@ msgstr ""
 " DayZ SALauncher وBattleMetrics.\\nاختر أحدهما من الإعدادات لتفعيل\\nهذا "
 "المرشح."
 
-#: gui/server_browser/server_filters_widget.py:440
+#: gui/server_browser/server_filters_widget.py:452
 msgid "All Maps"
 msgstr "جميع الخرائط"
 
@@ -5814,20 +5829,20 @@ msgstr "جارٍ تحديد موقع {} خادم جغرافيًا..."
 msgid "Geolocation complete."
 msgstr "اكتمل تحديد الموقع الجغرافي."
 
-#: gui/server_browser/components/server_filter_applier.py:108
+#: gui/server_browser/components/server_filter_applier.py:117
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "فشلت تصفية الخوادم؛ يتم عرض القائمة غير المصفاة."
 
-#: gui/server_browser/components/server_loader.py:731
+#: gui/server_browser/components/server_loader.py:733
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "خطأ في تحديث الخوادم: {}"
 
-#: gui/server_browser/components/server_loader.py:776
+#: gui/server_browser/components/server_loader.py:778
 msgid "Critical error loading servers."
 msgstr "خطأ حرج في تحميل الخوادم."
 
-#: gui/server_browser/components/server_loader.py:796
+#: gui/server_browser/components/server_loader.py:798
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -5835,26 +5850,26 @@ msgstr ""
 "اتصال الشبكة غير متاح. يتم عرض البيانات المخزنة مؤقتًا (للقراءة فقط). "
 "الاتصالات والتنزيلات لن تعمل."
 
-#: gui/server_browser/components/server_loader.py:805
+#: gui/server_browser/components/server_loader.py:807
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr "اتصال الشبكة غير متاح. يتم عرض البيانات المخزنة مؤقتًا (للقراءة فقط)."
 
-#: gui/server_browser/components/server_loader.py:813
-#: gui/server_browser/components/server_loader.py:823
+#: gui/server_browser/components/server_loader.py:815
+#: gui/server_browser/components/server_loader.py:825
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
 msgstr "اتصال الشبكة غير متاح ولا توجد ذاكرة تخزين مؤقت متاحة. تعذّر عرض الخوادم."
 
-#: gui/server_browser/components/server_loader.py:829
+#: gui/server_browser/components/server_loader.py:831
 msgid "No cache available"
 msgstr "لا توجد ذاكرة تخزين مؤقت متاحة"
 
-#: gui/server_browser/components/server_loader.py:835
+#: gui/server_browser/components/server_loader.py:837
 msgid "Server List Load Failed"
 msgstr "فشل تحميل قائمة الخوادم"
 
-#: gui/server_browser/components/server_loader.py:837
+#: gui/server_browser/components/server_loader.py:839
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5862,12 +5877,12 @@ msgstr ""
 "تعذّر تحميل قائمة الخوادم ولا توجد بيانات مخزنة مؤقتًا متاحة.\n"
 "يرجى التحقق من اتصالك وإعدادات مصدر الخوادم."
 
-#: gui/server_browser/components/server_loader.py:851
+#: gui/server_browser/components/server_loader.py:853
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "فشل تحميل الخوادم: {}"
 
-#: gui/server_browser/components/server_loader.py:859
+#: gui/server_browser/components/server_loader.py:861
 msgid "Failed to load servers and the fallback cache."
 msgstr "فشل تحميل الخوادم والذاكرة المؤقتة الاحتياطية."
 
@@ -5879,7 +5894,7 @@ msgstr "لا خادم محدد"
 #: gui/server_browser/selected_server_components/favorites.py:82
 #: gui/server_browser/selected_server_components/launch.py:133
 #: gui/server_browser/selected_server_components/launch.py:136
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:50
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:62
 msgid "No Server"
 msgstr "لا خادم"
 
@@ -6125,64 +6140,64 @@ msgstr "استعلام قيد التنفيذ..."
 msgid "MOTD:"
 msgstr "الإضافة:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:55
+#: gui/server_browser/selected_server_widget/server_info_section.py:60
 msgid "Server:"
 msgstr "الخادم:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:78
+#: gui/server_browser/selected_server_widget/server_info_section.py:83
 msgid "Status:"
 msgstr "الحالة:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:80
+#: gui/server_browser/selected_server_widget/server_info_section.py:85
 msgid "Password:"
 msgstr "كلمة المرور:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:87
+#: gui/server_browser/selected_server_widget/server_info_section.py:92
 msgid "Game Address:"
 msgstr "عنوان اللعبة:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:89
+#: gui/server_browser/selected_server_widget/server_info_section.py:94
 msgid "Query Address:"
 msgstr "عنوان الاستعلام:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:96
+#: gui/server_browser/selected_server_widget/server_info_section.py:101
 msgid "Rank:"
 msgstr "الرتبة:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:98
+#: gui/server_browser/selected_server_widget/server_info_section.py:103
 msgid "Players:"
 msgstr "اللاعبون:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:103
+#: gui/server_browser/selected_server_widget/server_info_section.py:108
 msgid "Mods:"
 msgstr "التعديلات:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:109
+#: gui/server_browser/selected_server_widget/server_info_section.py:114
 msgid "Distance:"
 msgstr "المسافة:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:111
+#: gui/server_browser/selected_server_widget/server_info_section.py:116
 msgid "Time:"
 msgstr "الوقت:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:120
+#: gui/server_browser/selected_server_widget/server_info_section.py:125
 msgid "VAC:"
 msgstr "VAC:"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:94
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:106
 msgid "Add to favorites?"
 msgstr "إضافة إلى المفضلة؟"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:95
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:107
 #, python-brace-format
 msgid "Add '{name}' to your favorites?"
 msgstr "إضافة \"{name}\" إلى مفضلاتك؟"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:96
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:108
 msgid "Don't ask again"
 msgstr "لا تسأل مرة أخرى"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:98
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:110
 msgid "When checked, this question is no longer asked before launching a server."
 msgstr "عند تحديد هذا الخيار، لن يُسأل هذا السؤال مرة أخرى قبل تشغيل خادم."
 
@@ -6291,11 +6306,11 @@ msgstr "فشل تحديث معلومات الخادم."
 msgid "Selected Server"
 msgstr "الخادم المحدد"
 
-#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:129
+#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:132
 msgid "Calculating..."
 msgstr "جارٍ الحساب..."
 
-#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:145
+#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:148
 msgid "Refresh Server Details"
 msgstr "تحديث تفاصيل الخادم"
 

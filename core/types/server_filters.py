@@ -16,8 +16,9 @@ from typing import Any
 class ServerFilters:
     """Server-browser filter criteria as emitted by the filters widget.
 
-    ``favorite_ids`` is injected internally by the filter applier and is
-    not a widget criterion. ``map_filter_service`` and
+    ``favorite_ids`` and ``recent_ids`` are injected internally by the
+    filter applier and are not widget criteria.
+    ``map_filter_service`` and
     ``mod_filter_service`` carry the live service objects used to rebuild
     the filter chain; they are stripped before filtering.
     """
@@ -33,6 +34,8 @@ class ServerFilters:
     max_players: int = 0
     favorites_only: bool = False
     favorite_ids: list[str] | None = None
+    recent_only: bool = False
+    recent_ids: list[str] | None = None
     map_filter_service: Any | None = field(default=None, repr=False)
     mod_filter_service: Any | None = field(default=None, repr=False)
 
@@ -51,8 +54,8 @@ class ServerFilters:
     def to_dict(self) -> dict[str, Any]:
         """Return the plain-dict form consumed by the filter chain.
 
-        ``favorite_ids`` is emitted only when set: it is injected
-        internally by the filter applier, never by the widget.
+        ``favorite_ids``/``recent_ids`` are emitted only when set: they are
+        injected internally by the filter applier, never by the widget.
         """
         data: dict[str, Any] = {
             "search_text": self.search_text,
@@ -65,11 +68,14 @@ class ServerFilters:
             "min_players": self.min_players,
             "max_players": self.max_players,
             "favorites_only": self.favorites_only,
+            "recent_only": self.recent_only,
             "map_filter_service": self.map_filter_service,
             "mod_filter_service": self.mod_filter_service,
         }
         if self.favorite_ids is not None:
             data["favorite_ids"] = self.favorite_ids
+        if self.recent_ids is not None:
+            data["recent_ids"] = self.recent_ids
         return data
 
     @classmethod
@@ -94,6 +100,8 @@ class ServerFilters:
             max_players=int(data.get("max_players") or 0),
             favorites_only=bool(data.get("favorites_only", False)),
             favorite_ids=data.get("favorite_ids"),
+            recent_only=bool(data.get("recent_only", False)),
+            recent_ids=data.get("recent_ids"),
             map_filter_service=data.get("map_filter_service"),
             mod_filter_service=data.get("mod_filter_service"),
         )

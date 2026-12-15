@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 23:10+0100\n"
+"POT-Creation-Date: 2026-12-15 13:25+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -1071,10 +1071,10 @@ msgstr "Selecionar diretório"
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:379
-#: gui/server_browser/server_display_formatter.py:34
-#: gui/server_browser/server_display_formatter.py:159
-#: gui/server_browser/server_display_formatter.py:226
-#: gui/server_browser/server_display_formatter.py:264
+#: gui/server_browser/server_display_formatter.py:36
+#: gui/server_browser/server_display_formatter.py:161
+#: gui/server_browser/server_display_formatter.py:254
+#: gui/server_browser/server_display_formatter.py:292
 #: gui/server_browser/server_mods_list_widget/helpers.py:47
 #: gui/server_browser/server_mods_list_widget/helpers.py:50
 #: gui/server_browser/server_mods_list_widget/helpers.py:55
@@ -1564,7 +1564,7 @@ msgstr ""
 " e gerenciamento de mods."
 
 #: gui/main/about_dialog.py:169
-#: gui/server_browser/selected_server_widget/server_info_section.py:118
+#: gui/server_browser/selected_server_widget/server_info_section.py:123
 msgid "Version:"
 msgstr "Versão:"
 
@@ -2624,7 +2624,7 @@ msgstr ""
 "• Algumas funcionalidades podem estar indisponíveis"
 
 #: gui/main/main_window_components/status_bar.py:679
-#: gui/server_browser/server_display_formatter.py:222
+#: gui/server_browser/server_display_formatter.py:250
 #: gui/server_browser/server_tooltip.py:180
 msgid "Online"
 msgstr "Online"
@@ -2642,8 +2642,8 @@ msgstr ""
 "• Navegação de servidores funcional"
 
 #: gui/main/main_window_components/status_bar.py:696
-#: gui/server_browser/server_display_formatter.py:224
-#: gui/server_browser/server_display_formatter.py:337
+#: gui/server_browser/server_display_formatter.py:252
+#: gui/server_browser/server_display_formatter.py:365
 #: gui/server_browser/server_table_model.py:293
 #: gui/server_browser/server_tooltip.py:182
 #: gui/server_browser/server_tooltip.py:226
@@ -5225,7 +5225,7 @@ msgstr "Puro"
 #: gui/server_browser/selected_server_components/distance.py:200
 #: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:292
 #: gui/server_browser/server_data_manager.py:299
-#: gui/server_browser/server_display_formatter.py:85
+#: gui/server_browser/server_display_formatter.py:87
 #: gui/server_browser/server_table_model.py:248
 #: gui/server_browser/server_table_model.py:249
 #: gui/server_browser/server_table_model.py:251
@@ -5238,11 +5238,11 @@ msgstr "Puro"
 msgid "N/A"
 msgstr "N/A"
 
-#: gui/server_browser/server_browser_tab.py:583
+#: gui/server_browser/server_browser_tab.py:585
 msgid "BattleMetrics API Unavailable"
 msgstr "API BattleMetrics indisponível"
 
-#: gui/server_browser/server_browser_tab.py:585
+#: gui/server_browser/server_browser_tab.py:587
 msgid ""
 "Your BattleMetrics API key was rejected (HTTP 403).\n"
 "\n"
@@ -5261,11 +5261,11 @@ msgstr ""
 "servidores para Steam ou DayZSA nas Configurações, ou assine um plano API"
 " BattleMetrics."
 
-#: gui/server_browser/server_browser_tab.py:600
+#: gui/server_browser/server_browser_tab.py:602
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ Consulta A2S em andamento..."
 
-#: gui/server_browser/server_browser_tab.py:662
+#: gui/server_browser/server_browser_tab.py:664
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
@@ -5274,59 +5274,59 @@ msgstr ""
 "Rebaixar a lista de servidores de {}, ignorando o cache para obter dados "
 "frescos imediatamente."
 
-#: gui/server_browser/server_browser_tab.py:755
-#: gui/server_browser/server_browser_tab.py:766
-#: gui/server_browser/server_browser_tab.py:787
+#: gui/server_browser/server_browser_tab.py:778
+#: gui/server_browser/server_browser_tab.py:789
+#: gui/server_browser/server_browser_tab.py:810
 msgid "Direct Connect"
 msgstr "Conectar Direto"
 
-#: gui/server_browser/server_browser_tab.py:756
+#: gui/server_browser/server_browser_tab.py:779
 msgid "Address cannot be empty."
 msgstr "O endereço não pode estar vazio."
 
-#: gui/server_browser/server_browser_tab.py:768
+#: gui/server_browser/server_browser_tab.py:791
 msgid "Invalid address format. Please use IP:Port (e.g., 127.0.0.1:2302)."
 msgstr ""
 "Formato de endereço inválido. Por favor, use IP:Port (ex.: "
 "127.0.0.1:2302)."
 
-#: gui/server_browser/server_browser_tab.py:788
+#: gui/server_browser/server_browser_tab.py:811
 msgid "Invalid port number."
 msgstr "Número de porta inválido."
 
-#: gui/server_browser/server_display_formatter.py:224
+#: gui/server_browser/server_display_formatter.py:252
 msgid "Offline (stale)"
 msgstr "Offline (desatualizado)"
 
-#: gui/server_browser/server_display_formatter.py:231
+#: gui/server_browser/server_display_formatter.py:259
 msgid "Server unreachable — showing last known data"
 msgstr "Servidor inacessível — exibindo os últimos dados conhecidos"
 
-#: gui/server_browser/server_display_formatter.py:260
+#: gui/server_browser/server_display_formatter.py:288
 msgid "Secure (VAC)"
 msgstr "Seguro (VAC)"
 
-#: gui/server_browser/server_display_formatter.py:262
+#: gui/server_browser/server_display_formatter.py:290
 #: gui/server_browser/server_tooltip.py:103
 msgid "Insecure"
 msgstr "Inseguro"
 
-#: gui/server_browser/server_display_formatter.py:292
+#: gui/server_browser/server_display_formatter.py:320
 msgid "🔒 Passworded"
 msgstr "🔒 Protegido por senha"
 
-#: gui/server_browser/server_display_formatter.py:295
+#: gui/server_browser/server_display_formatter.py:323
 #: gui/server_browser/server_tooltip.py:96
 msgid "No"
 msgstr "Não"
 
-#: gui/server_browser/server_display_formatter.py:341
+#: gui/server_browser/server_display_formatter.py:369
 #: gui/server_browser/server_tooltip.py:227
 #, python-brace-format
 msgid "{} ms"
 msgstr "{} ms"
 
-#: gui/server_browser/server_display_formatter.py:344
+#: gui/server_browser/server_display_formatter.py:372
 #, python-brace-format
 msgid "{} | 🕒 {}"
 msgstr "{} | 🕒 {}"
@@ -5358,7 +5358,7 @@ msgid "Country:"
 msgstr "País:"
 
 #: gui/server_browser/server_filters_widget.py:105
-#: gui/server_browser/server_filters_widget.py:422
+#: gui/server_browser/server_filters_widget.py:434
 msgid "All Countries"
 msgstr "Todos os Países"
 
@@ -5376,7 +5376,7 @@ msgstr ""
 "quando um país é selecionado.\n"
 "Deixe como 'Todos os Países' para mostrar servidores de qualquer lugar."
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:103
+#: gui/server_browser/selected_server_widget/server_info_section.py:108
 #: gui/server_browser/server_filters_widget.py:121
 msgid "Map:"
 msgstr "Mapa:"
@@ -5527,24 +5527,39 @@ msgstr ""
 "Combina com outros filtros ativos."
 
 #: gui/server_browser/server_filters_widget.py:283
+#, fuzzy
+msgid "Show Recent Only"
+msgstr "Mostrar Favoritos Só"
+
+#: gui/server_browser/server_filters_widget.py:286
+#, fuzzy
+msgid ""
+"Show only servers you recently viewed.\n"
+"Combines with the other active filters."
+msgstr ""
+"Mostrar apenas seus servidores favoritos.\n"
+"Combina com outros filtros ativos."
+
+#: gui/server_browser/server_filters_widget.py:294
 msgid "🧹 Clear Filters"
 msgstr "🧹 Limpar Filtros"
 
-#: gui/server_browser/server_filters_widget.py:286
+#: gui/server_browser/server_filters_widget.py:297
+#, fuzzy
 msgid ""
 "Reset every filter to its default: search text, country,\n"
 "map, mod, perspective, server type, player counts,\n"
-"hide-modded and favorites-only."
+"hide-modded, favorites-only and recent-only."
 msgstr ""
 "Reiniciar todos os filtros para o padrão: texto de busca, país,\n"
 "mapa, mod, perspectiva, tipo de servidor, contagens de jogadores,\n"
 "ooc-modded e favoritos-só."
 
-#: gui/server_browser/server_filters_widget.py:311
+#: gui/server_browser/server_filters_widget.py:322
 msgid "Min players cannot exceed Max players."
 msgstr "O número mínimo de players não pode exceder o máximo."
 
-#: gui/server_browser/server_filters_widget.py:398
+#: gui/server_browser/server_filters_widget.py:410
 msgid ""
 "Filter servers by mods installed on them.\n"
 "• Partial mod name (needs DZSA/BattleMetrics data)\n"
@@ -5560,7 +5575,7 @@ msgstr ""
 "servidores\\nListas só do Steam não têm nomes de mods; a busca por "
 "ID\\ncobre apenas servidores consultados via A2S."
 
-#: gui/server_browser/server_filters_widget.py:411
+#: gui/server_browser/server_filters_widget.py:423
 msgid ""
 "Mod filtering requires server mod lists, which\n"
 "only the DayZ SALauncher and BattleMetrics sources\n"
@@ -5572,7 +5587,7 @@ msgstr ""
 "BattleMetrics.\\nSelecione uma delas nas Configurações para ativar\\neste"
 " filtro."
 
-#: gui/server_browser/server_filters_widget.py:440
+#: gui/server_browser/server_filters_widget.py:452
 msgid "All Maps"
 msgstr "Todas as Mapas"
 
@@ -5903,20 +5918,20 @@ msgstr "Geolocalizando {} servidores..."
 msgid "Geolocation complete."
 msgstr "Geolocalização completa."
 
-#: gui/server_browser/components/server_filter_applier.py:108
+#: gui/server_browser/components/server_filter_applier.py:117
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "Falha ao filtrar servidores; exibindo a lista não filtrada."
 
-#: gui/server_browser/components/server_loader.py:731
+#: gui/server_browser/components/server_loader.py:733
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "Erro ao refrescar servidores: {}"
 
-#: gui/server_browser/components/server_loader.py:776
+#: gui/server_browser/components/server_loader.py:778
 msgid "Critical error loading servers."
 msgstr "Erro crítico carregando servidores."
 
-#: gui/server_browser/components/server_loader.py:796
+#: gui/server_browser/components/server_loader.py:798
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -5924,14 +5939,14 @@ msgstr ""
 "Conexão de rede indisponível. Dados armazenados em cache estão sendo "
 "exibidos (somente leitura). Conexões e downloads não funcionarão."
 
-#: gui/server_browser/components/server_loader.py:805
+#: gui/server_browser/components/server_loader.py:807
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr ""
 "Conexão de rede indisponível. Dados armazenados em cache estão sendo "
 "exibidos (somente leitura)."
 
-#: gui/server_browser/components/server_loader.py:813
-#: gui/server_browser/components/server_loader.py:823
+#: gui/server_browser/components/server_loader.py:815
+#: gui/server_browser/components/server_loader.py:825
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
@@ -5939,15 +5954,15 @@ msgstr ""
 "Conexão de rede indisponível e nenhum cache disponível. Não é possível "
 "exibir servidores."
 
-#: gui/server_browser/components/server_loader.py:829
+#: gui/server_browser/components/server_loader.py:831
 msgid "No cache available"
 msgstr "Nenhum cache disponível"
 
-#: gui/server_browser/components/server_loader.py:835
+#: gui/server_browser/components/server_loader.py:837
 msgid "Server List Load Failed"
 msgstr "Falha ao carregar lista de servidores"
 
-#: gui/server_browser/components/server_loader.py:837
+#: gui/server_browser/components/server_loader.py:839
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5956,12 +5971,12 @@ msgstr ""
 "disponível.\n"
 "Por favor, verifique sua conexão e as configurações da fonte do servidor."
 
-#: gui/server_browser/components/server_loader.py:851
+#: gui/server_browser/components/server_loader.py:853
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "Falha ao carregar servidores: {}"
 
-#: gui/server_browser/components/server_loader.py:859
+#: gui/server_browser/components/server_loader.py:861
 msgid "Failed to load servers and the fallback cache."
 msgstr "Falha ao carregar servidores e fallback em cache indisponível."
 
@@ -5973,7 +5988,7 @@ msgstr "Nenhum servidor selecionado"
 #: gui/server_browser/selected_server_components/favorites.py:82
 #: gui/server_browser/selected_server_components/launch.py:133
 #: gui/server_browser/selected_server_components/launch.py:136
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:50
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:62
 msgid "No Server"
 msgstr "Sem Servidor"
 
@@ -6223,64 +6238,64 @@ msgstr "Consulta em progresso..."
 msgid "MOTD:"
 msgstr "Mod:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:55
+#: gui/server_browser/selected_server_widget/server_info_section.py:60
 msgid "Server:"
 msgstr "Servidor:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:78
+#: gui/server_browser/selected_server_widget/server_info_section.py:83
 msgid "Status:"
 msgstr "Estado:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:80
+#: gui/server_browser/selected_server_widget/server_info_section.py:85
 msgid "Password:"
 msgstr "Senha:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:87
+#: gui/server_browser/selected_server_widget/server_info_section.py:92
 msgid "Game Address:"
 msgstr "Endereço do jogo:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:89
+#: gui/server_browser/selected_server_widget/server_info_section.py:94
 msgid "Query Address:"
 msgstr "Endereço de consulta:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:96
+#: gui/server_browser/selected_server_widget/server_info_section.py:101
 msgid "Rank:"
 msgstr "Rank:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:98
+#: gui/server_browser/selected_server_widget/server_info_section.py:103
 msgid "Players:"
 msgstr "Jogadores:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:103
+#: gui/server_browser/selected_server_widget/server_info_section.py:108
 msgid "Mods:"
 msgstr "Mods:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:109
+#: gui/server_browser/selected_server_widget/server_info_section.py:114
 msgid "Distance:"
 msgstr "Distância:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:111
+#: gui/server_browser/selected_server_widget/server_info_section.py:116
 msgid "Time:"
 msgstr "Tempo:"
 
-#: gui/server_browser/selected_server_widget/server_info_section.py:120
+#: gui/server_browser/selected_server_widget/server_info_section.py:125
 msgid "VAC:"
 msgstr "VAC:"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:94
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:106
 msgid "Add to favorites?"
 msgstr "Adicionar aos favoritos?"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:95
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:107
 #, python-brace-format
 msgid "Add '{name}' to your favorites?"
 msgstr "Adicionar '{name}' aos seus favoritos?"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:96
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:108
 msgid "Don't ask again"
 msgstr "Não perguntar novamente"
 
-#: gui/server_browser/selected_server_widget/main/launch_mixin.py:98
+#: gui/server_browser/selected_server_widget/main/launch_mixin.py:110
 msgid "When checked, this question is no longer asked before launching a server."
 msgstr "Quando marcada, esta pergunta não será feita antes de iniciar um servidor."
 
@@ -6387,11 +6402,11 @@ msgstr "Falha ao atualizar informações do servidor."
 msgid "Selected Server"
 msgstr "Servidor Selecionado"
 
-#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:129
+#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:132
 msgid "Calculating..."
 msgstr "Calculando..."
 
-#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:145
+#: gui/server_browser/selected_server_widget/main/ui_setup_mixin.py:148
 msgid "Refresh Server Details"
 msgstr "Atualizar Detalhes do Servidor"
 

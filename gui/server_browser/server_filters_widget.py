@@ -279,13 +279,24 @@ class ServerFiltersWidget(BaseFiltersWidget):
         filters_layout.addWidget(self.hide_modded_checkbox)
         filters_layout.addWidget(self.favorites_only_checkbox)
 
+        # Recently viewed filter
+        self.recent_only_checkbox = QCheckBox(_("Show Recent Only"))
+        self.recent_only_checkbox.setToolTip(
+            _(
+                "Show only servers you recently viewed.\n"
+                "Combines with the other active filters."
+            )
+        )
+        self.recent_only_checkbox.toggled.connect(self._on_filters_changed)
+        filters_layout.addWidget(self.recent_only_checkbox)
+
         # Clear filters button
         self.clear_filters_button = QPushButton(_("\U0001f9f9 Clear Filters"))
         self.clear_filters_button.setToolTip(
             _(
                 "Reset every filter to its default: search text, country,\n"
                 "map, mod, perspective, server type, player counts,\n"
-                "hide-modded and favorites-only."
+                "hide-modded, favorites-only and recent-only."
             )
         )
         self.clear_filters_button.clicked.connect(self.clear_filters_requested.emit)
@@ -375,6 +386,7 @@ class ServerFiltersWidget(BaseFiltersWidget):
                 else 0
             ),
             favorites_only=self.favorites_only_checkbox.isChecked(),
+            recent_only=self.recent_only_checkbox.isChecked(),
         )
 
     def update_mod_filter_availability(self) -> None:
@@ -531,6 +543,9 @@ class ServerFiltersWidget(BaseFiltersWidget):
             self.preferences_controller.set(
                 "filter_favorites_only", self.favorites_only_checkbox.isChecked()
             )
+            self.preferences_controller.set(
+                "filter_recent_only", self.recent_only_checkbox.isChecked()
+            )
             self.preferences_controller.save_config()
         except (OSError, RuntimeError) as e:
             logger.warning("Could not save filter state: %s", e)
@@ -583,6 +598,9 @@ class ServerFiltersWidget(BaseFiltersWidget):
                 "filter_favorites_only", False
             )
             self.favorites_only_checkbox.setChecked(favorites_only)
+
+            recent_only = self.preferences_controller.get("filter_recent_only", False)
+            self.recent_only_checkbox.setChecked(recent_only)
         except (OSError, RuntimeError) as e:
             logger.warning("Could not restore filter state: %s", e)
 
@@ -598,6 +616,7 @@ class ServerFiltersWidget(BaseFiltersWidget):
         self.max_players_spin.setValue(0)
         self.hide_modded_checkbox.setChecked(False)
         self.favorites_only_checkbox.setChecked(False)
+        self.recent_only_checkbox.setChecked(False)
 
     def get_advanced_filters(self) -> dict[str, Any]:
         """Get advanced filters (min/max players) for API calls."""

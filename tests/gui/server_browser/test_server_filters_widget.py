@@ -91,6 +91,12 @@ class TestGetCurrentFilters:
         widget.favorites_only_checkbox.setChecked(True)
         assert widget.get_current_filters()["favorites_only"] is True
 
+    def test_recent_only_reflects_checkbox(self, widget: ServerFiltersWidget) -> None:
+        """recent_only comes from the widget's own checkbox."""
+        assert widget.get_current_filters()["recent_only"] is False
+        widget.recent_only_checkbox.setChecked(True)
+        assert widget.get_current_filters()["recent_only"] is True
+
     def test_search_text_sanitized(self, widget: ServerFiltersWidget) -> None:
         """Invalid search text is sanitized and set back (lines 290-291)."""
         widget.search_edit.setText("valid text")

@@ -15,6 +15,7 @@ from core.services.servers.server_filter_service import (
     ModFilter,
     PerspectiveFilter,
     PlayerCountFilter,
+    RecentServersFilter,
     SearchTextFilter,
     ServerFilter,
     ServerFilterService,
@@ -277,6 +278,25 @@ class TestServerFilters:
         # No favorites filter
         result = filter.apply(servers_with_favorites, {})
         assert len(result) == 4
+
+    def test_recent_filter_by_id_and_ip_port(self) -> None:
+        """Recent filter matches provider id, else canonical ip:port."""
+        filter = RecentServersFilter()
+        servers: list[dict[str, Any]] = [
+            {"id": "dzsa_1", "name": "A"},
+            {"ip": "1.2.3.4", "port": 2302, "name": "B"},
+            {"id": "dzsa_3", "name": "C"},
+        ]
+        result = filter.apply(
+            servers, {"recent_only": True, "recent_ids": ["dzsa_3", "1.2.3.4:2302"]}
+        )
+        assert [s["name"] for s in result] == ["B", "C"]
+
+        # Disabled or absent: pass-through.
+        assert len(filter.apply(servers, {})) == 3
+        assert len(filter.apply(servers, {"recent_only": False})) == 3
+        # Enabled with no recents recorded: empty result.
+        assert filter.apply(servers, {"recent_only": True, "recent_ids": []}) == []
 
     def test_modded_filter_hidden_excludes_only_modded(self) -> None:
         """Test 'Hide Modded Servers': only confirmed-modded servers are hidden.

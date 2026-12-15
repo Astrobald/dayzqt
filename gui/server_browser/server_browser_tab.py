@@ -33,6 +33,7 @@ from core.interfaces.infrastructure_interfaces import (
 from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.server_interfaces import IServerSource
 from core.interfaces.steam_interfaces import ISteamIntegrationService
+from core.services.servers.server_filter_service import server_identity_id
 from core.utils.safe_logging import get_safe_logger
 from gui.common.dialog_factory import DialogFactory
 from gui.common.theme_manager import IThemeManager
@@ -669,6 +670,25 @@ class ServerBrowserTab(
             self._refresh_tooltip_base() + "\n\n" + status_text
         )
 
+    def _record_recent_server(self, server: dict[str, Any]) -> None:
+        """Remember a viewed server at the head of the recents list.
+
+        Stored as canonical identities (most-recent first, capped) in
+        preferences under ``recent_server_ids``; persisted by the regular
+        config saves (settings window, shutdown), not on every selection.
+        """
+        identity = server_identity_id(server)
+        if not identity:
+            return
+        current = self.preferences_controller.get("recent_server_ids", [])
+        ids = (
+            [str(item) for item in current if isinstance(item, (str, int))]
+            if isinstance(current, list)
+            else []
+        )
+        updated = [identity] + [item for item in ids if item != identity]
+        self.preferences_controller.set("recent_server_ids", updated[:50])
+
     @Slot(dict)
     def _on_server_selected_from_search(self, server: dict[str, Any]) -> None:
         """Handle server selection from the search widget (no rank)."""
@@ -684,6 +704,7 @@ class ServerBrowserTab(
         """Display the selected server details and mod list."""
         if not self.selected_server_widget.update_selected_server(server, display_rank):
             return
+        self._record_recent_server(server)
         self.mods_panel.update_mods(server)
         server_id = server.get("id", "")
         server_ip = server.get("ip", "")
@@ -701,6 +722,7 @@ class ServerBrowserTab(
             server, display_rank
         ):
             return
+        self._record_recent_server(server)
         self.mods_panel.update_mods(server)
         server_id = server.get("id", "")
         server_ip = server.get("ip", "")

@@ -163,6 +163,8 @@ class ServerLoader:
         api_filters = dict(self._controller._current_filters)
         api_filters.pop("favorite_ids", None)  # Not a valid Battlemetrics filter
         api_filters.pop("favorites_only", None)  # Internal filter only
+        api_filters.pop("recent_ids", None)  # Internal filter only
+        api_filters.pop("recent_only", None)  # Internal filter only
         api_filters.pop("favorite_servers", None)  # Internal filter only
         api_filters.pop("map_filter_service", None)  # Service object, not API filter
         api_filters.pop("mod_filter_service", None)  # Service object, not API filter
