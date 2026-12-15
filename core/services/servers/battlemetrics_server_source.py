@@ -180,10 +180,6 @@ class BattleMetricsServerSource(BaseServerSource, IServerSource):
         """BattleMetrics provides an official server rank via its API."""
         return True
 
-    def __del__(self) -> None:
-        """Cleanup on destruction - no need to stop global AsyncRuntime."""
-        # Global AsyncRuntime is managed elsewhere, don't stop it here
-
     def _log_api_key_test_result(self, future: Future[bool]) -> None:
         """Wait for the API key test and log the outcome."""
         try:
