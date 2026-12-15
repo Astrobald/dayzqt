@@ -341,3 +341,83 @@ class TestSteamLogMonitorWorkshopLog:
         assert monitor.probe(730, since).verifying is False
         # Original pair still served (from its own rescan/cache entry).
         assert monitor.probe(APP_ID, since).verifying is True
+
+    def test_same_pair_probe_returns_cached_snapshot(self, tmp_path: Path) -> None:
+        """A repeated probe with the same pair within the throttle window
+        returns the cached object even if the log changed meanwhile."""
+        now = datetime.now()
+        log = _write_workshop_log(
+            tmp_path / "logs" / "workshop_log.txt",
+            [(now - timedelta(seconds=10), "Running full workshop file validation")],
+        )
+        monitor = _monitor(log, None)
+        since = now.timestamp() - 60
+        first = monitor.probe(APP_ID, since)
+        _write_workshop_log(
+            log,
+            [(now - timedelta(seconds=5), "Running full workshop file validation")],
+        )
+        second = monitor.probe(APP_ID, since)
+        assert second is first
+
+    def test_unreadable_workshop_path_yields_empty_snapshot(
+        self, tmp_path: Path
+    ) -> None:
+        """A directory where the log file should be is ignored, not fatal."""
+        directory = tmp_path / "workshop_log.txt"
+        directory.mkdir(parents=True)
+        monitor = _monitor(directory, None)
+        snapshot = monitor.probe(APP_ID, datetime.now().timestamp() - 60)
+        assert snapshot.verifying is False
+        assert snapshot.job_started is False
+
+    def test_truncated_log_drops_partial_first_line(self, tmp_path: Path) -> None:
+        """Logs larger than the tail window drop the cut first line only."""
+        now = datetime.now()
+        log = tmp_path / "logs" / "workshop_log.txt"
+        log.parent.mkdir(parents=True)
+        stamp = _stamp(now - timedelta(seconds=10))
+        padding = "x" * 600_000
+        log.write_text(
+            f"partial-line-without-newline\n{padding}\n"
+            f"[{stamp}] [AppID {APP_ID}] Running full workshop file validation\n",
+            encoding="utf-8",
+        )
+        monitor = _monitor(log, None)
+        snapshot = monitor.probe(APP_ID, now.timestamp() - 60)
+        assert snapshot.verifying is True
+
+    def test_malformed_timestamp_line_is_skipped(self, tmp_path: Path) -> None:
+        """A regex-shaped line with an impossible date is skipped, not fatal."""
+        now = datetime.now()
+        log = tmp_path / "logs" / "workshop_log.txt"
+        log.parent.mkdir(parents=True)
+        log.write_text(
+            "[2026-13-40 99:99:99] [AppID 221100] Download item 111 requested by app\n"
+            f"[{_stamp(now - timedelta(seconds=10))}] [AppID {APP_ID}] "
+            "Download item 222 requested by app\n",
+            encoding="utf-8",
+        )
+        monitor = _monitor(log, None)
+        snapshot = monitor.probe(APP_ID, now.timestamp() - 60)
+        assert "111" not in snapshot.acked_mods
+        assert "222" in snapshot.acked_mods
+
+    def test_state_changed_without_update_clears_verifying(
+        self, tmp_path: Path
+    ) -> None:
+        """A non-Update state change ends workshop verification."""
+        now = datetime.now()
+        log = _write_workshop_log(
+            tmp_path / "logs" / "workshop_log.txt",
+            [
+                (
+                    now - timedelta(seconds=30),
+                    "Running Update,Verifying Installed",
+                ),
+                (now - timedelta(seconds=10), "state changed : Fully Installed"),
+            ],
+        )
+        monitor = _monitor(log, None)
+        snapshot = monitor.probe(APP_ID, now.timestamp() - 60)
+        assert snapshot.verifying is False
