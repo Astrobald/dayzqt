@@ -112,11 +112,9 @@ def _create_geolocation(ctx: ApplicationContext) -> Any:
 
 
 def _create_favorites_store(ctx: ApplicationContext) -> Any:
-    from core.services.servers.tags_store import (
-        FallbackStore,
-        HybridFavoritesManager,
-        TagsStore,
-    )
+    from core.services.servers.favorites_fallback_store import FallbackStore
+    from core.services.servers.hybrid_favorites_manager import HybridFavoritesManager
+    from core.services.servers.tags_store import TagsStore
 
     return HybridFavoritesManager(
         TagsStore(str(AppConfig.get_tags_path())),

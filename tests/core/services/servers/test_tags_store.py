@@ -1020,7 +1020,7 @@ class TestFallbackStoreSaveServers:
         store = FallbackStore(str(fallback_file))
 
         with patch(
-            "core.services.servers.tags_store.atomic_write",
+            "core.services.servers.favorites_fallback_store.atomic_write",
             side_effect=OSError("disk full"),
         ):
             result = store._save_fallback_servers([{"id": "s1"}])
@@ -1034,7 +1034,7 @@ class TestFallbackStoreSaveServers:
         store = FallbackStore(str(fallback_file))
 
         with patch(
-            "core.services.servers.tags_store.atomic_write",
+            "core.services.servers.favorites_fallback_store.atomic_write",
             side_effect=TypeError("bad type"),
         ):
             result = store._save_fallback_servers([{"id": "s1"}])
