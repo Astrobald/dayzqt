@@ -13,6 +13,15 @@ PULSE_LATENCY_MSEC: Final[str] = "PULSE_LATENCY_MSEC"
 # Overlay
 LD_PRELOAD: Final[str] = "LD_PRELOAD"
 
+# Loader variables stripped from the inherited Steam subprocess environment
+# (see SteamIntegrationService._build_base_steam_environment). Variables the
+# user sets explicitly via Launch Options live in localconfig.vdf and are
+# unaffected. LD_LIBRARY_PATH is deliberately NOT stripped: legitimate
+# GPU/driver setups rely on it when DayZQt is launched from a configured
+# shell.
+LOADER_ENV_VARS: Final[frozenset[str]] = frozenset({LD_PRELOAD, "NODE_OPTIONS"})
+LOADER_ENV_VAR_PREFIXES: Final[tuple[str, ...]] = ("DYLD_",)
+
 # Wayland / Display
 SDL_VIDEODRIVER: Final[str] = "SDL_VIDEODRIVER"
 QT_QPA_PLATFORM: Final[str] = "QT_QPA_PLATFORM"

@@ -29,6 +29,8 @@ from core.config.app_config import TimeoutConfig
 from core.config.default_config import DefaultConfig
 from core.constants.env_vars import (
     GDK_BACKEND,
+    LOADER_ENV_VAR_PREFIXES,
+    LOADER_ENV_VARS,
     QT_QPA_PLATFORM,
     SDL_VIDEODRIVER,
 )
@@ -415,6 +417,18 @@ class SteamIntegrationService(ISteamIntegrationService):
         """
         # Start with current environment as base
         env = os.environ.copy()
+
+        # Strip inherited loader variables: they would otherwise leak into
+        # the Steam subprocess (and from there into the game) even when
+        # they only existed for the shell DayZQt was launched from.
+        # Variables set explicitly via Launch Options are unaffected.
+        for key in list(env):
+            if key in LOADER_ENV_VARS or key.startswith(LOADER_ENV_VAR_PREFIXES):
+                logger.debug(
+                    "Stripping inherited loader variable %s from Steam environment",
+                    key,
+                )
+                del env[key]
 
         if not sys.platform.startswith("linux"):
             return env

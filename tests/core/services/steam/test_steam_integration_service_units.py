@@ -249,6 +249,22 @@ def test_build_env_non_linux(monkeypatch: pytest.MonkeyPatch) -> None:
     assert env.get(SDL_VIDEODRIVER) != "wayland,x11"
 
 
+def test_build_env_strips_inherited_loader_vars(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Inherited loader vars are stripped; LD_LIBRARY_PATH is preserved."""
+    monkeypatch.setenv("LD_PRELOAD", "/tmp/evil.so")
+    monkeypatch.setenv("DYLD_INSERT_LIBRARIES", "/tmp/evil.dylib")
+    monkeypatch.setenv("NODE_OPTIONS", "--require=/tmp/evil.js")
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/opt/gpu/lib")
+    env = _service()._build_base_steam_environment()
+    assert "LD_PRELOAD" not in env
+    assert "DYLD_INSERT_LIBRARIES" not in env
+    assert "NODE_OPTIONS" not in env
+    # Deliberately kept: legitimate GPU/driver setups rely on it.
+    assert env["LD_LIBRARY_PATH"] == "/opt/gpu/lib"
+
+
 # _build_flatpak_command
 
 
