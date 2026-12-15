@@ -344,3 +344,91 @@ class LaunchValidator:
                 needs_update.append(mod_id)
 
         return needs_update
+
+    async def check_mod_conflicts(self, mod_ids: list[str]) -> dict[str, Any]:
+        """Check for mod conflicts before installation.
+
+        Checks for duplicate mod IDs and tag-based conflicts (e.g. overhaul
+        vs vanilla, pve vs pvp). Tag-based conflicts are reported as
+        warnings but do not block the launch.
+
+        Args:
+            mod_ids: List of mod IDs to check.
+
+        Returns:
+            Dictionary with 'success', 'message' and 'warnings' keys.
+        """
+        if not mod_ids:
+            return {"success": True, "message": "", "warnings": []}
+
+        seen: dict[str, int] = {}
+        for mod_id in mod_ids:
+            seen[mod_id] = seen.get(mod_id, 0) + 1
+
+        duplicates = {mod_id: count for mod_id, count in seen.items() if count > 1}
+        if duplicates:
+            conflict_list = ", ".join(
+                f"{mod_id} ({count}x)" for mod_id, count in duplicates.items()
+            )
+            message = _(
+                "Duplicate mods detected: {}. Please remove duplicates before launching."
+            ).format(conflict_list)
+            logger.warning(message)
+            return {"success": False, "message": message, "warnings": []}
+
+        # Tag-based conflict detection (heuristic, non-blocking)
+        warnings: list[str] = []
+        metadata_provider = self.mod_metadata_provider
+        if metadata_provider is not None:
+            try:
+                mod_metadata = (
+                    await metadata_provider.get_workshop_mod_details(
+                        mod_ids, force_refresh=False
+                    )
+                    if hasattr(metadata_provider, "get_workshop_mod_details")
+                    else {}
+                )
+                if mod_metadata:
+                    from core.services.mods.mod_business_logic_service.validation_section import (
+                        ValidationSection,
+                    )
+
+                    conflicts = ValidationSection.detect_mod_conflicts(
+                        set(mod_ids), mod_metadata
+                    )
+                    if conflicts:
+                        for mod_id, conflicting_mods in conflicts.items():
+                            warning_msg = _(
+                                "Potential conflict: mod {} conflicts with {}"
+                            ).format(mod_id, ", ".join(conflicting_mods))
+                            logger.warning(warning_msg)
+                            warnings.append(warning_msg)
+            except (OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                logger.debug(f"Could not check tag-based mod conflicts: {e}")
+                warnings.append(_("Could not check mod conflicts; launching anyway"))
+
+        return {"success": True, "message": "", "warnings": warnings}
+
+    def order_mods_for_install(self, mod_ids: list[str]) -> list[str]:
+        """Preserve the server-declared mod order, removing duplicates.
+
+        The server's mod list order is the load order for ``-mod=``;
+        sorting would silently change override priority between mods.
+
+        Args:
+            mod_ids: List of mod IDs to order.
+
+        Returns:
+            Unique mod IDs in server-declared order.
+        """
+        if not mod_ids:
+            return []
+
+        seen: set[str] = set()
+        unique_ordered: list[str] = []
+        for mod_id in mod_ids:
+            if mod_id not in seen:
+                seen.add(mod_id)
+                unique_ordered.append(mod_id)
+
+        return unique_ordered
