@@ -42,6 +42,9 @@ are the same commands the workflow runs inside each container.
 
 Before building packages, ensure you have the correct version synchronized across all packaging files:
 
+`make requirements` additionally needs [uv](https://docs.astral.sh/uv/)
+to regenerate the pinned `requirements*.txt` files.
+
 ```bash
 # Verify version consistency
 echo "pyproject.toml: $(grep '^version' pyproject.toml)"
