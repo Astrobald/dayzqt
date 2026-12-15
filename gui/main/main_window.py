@@ -143,6 +143,66 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
     ) -> None:
         """Initialize the MainWindow."""
         super().__init__(**kwargs)
+        self._apply_window_defaults()
+        # Region internal attributes
+        self._ctx = ctx
+        self._shutdown_started: bool = False
+        self._shutdown_completed: bool = False
+        # Endregion
+
+        self._resolve_core_services(
+            steam_integration_service=steam_integration_service,
+            external_link_service=external_link_service,
+            server_source=server_source,
+            server_manager_service=server_manager_service,
+            preferences_controller=preferences_controller,
+            a2s_query_service=a2s_query_service,
+            mod_metadata_provider=mod_metadata_provider,
+            launcher_controller=launcher_controller,
+            theme_manager=theme_manager,
+            mod_management_controller=mod_management_controller,
+        )
+
+        self._init_internal_state()
+
+        self._initialize_services()
+
+        # Ensure all required services are available
+        assert (
+            self.steam_integration_service is not None
+        ), "steam_integration_service is required"
+        assert (
+            self.preferences_controller is not None
+        ), "preferences_controller is required"
+        assert self.theme_manager is not None, "theme_manager is required"
+        assert self.launcher_controller is not None, "launcher_controller is required"
+        assert (
+            self.mod_management_controller is not None
+        ), "mod_management_controller is required"
+
+        self._create_menu_and_theme_controllers()
+        self._connect_menu_handlers()
+
+        # Initialize UI
+        self.tabs: QTabWidget
+        self._status_bar: QStatusBar
+        self._cached_steam_library_paths: list[Path] | None = None
+
+        # Restore saved geometry BEFORE building the UI so that the
+        # FramelessWindowHint setup and centering logic in _setup_ui do not
+        # overwrite it.
+        self._geometry_manager = WindowGeometryManager(self.preferences_controller)
+        self._geometry_manager.restore(self)
+
+        self._setup_ui()
+        self._setup_main_content()
+
+        self._create_settings_handlers()
+
+        self._finish_initialization()
+
+    def _apply_window_defaults(self) -> None:
+        """Apply the default title, icon, and window geometry."""
         self.setWindowTitle(_("DayZQt (Beta)"))
         self.setWindowIcon(get_window_icon())
         self.setMinimumSize(
@@ -152,12 +212,20 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         # Set default window size from DefaultConfig
         self.resize(DefaultConfig.MAIN_WINDOW_WIDTH, DefaultConfig.MAIN_WINDOW_HEIGHT)
 
-        # Region internal attributes
-        self._ctx = ctx
-        self._shutdown_started: bool = False
-        self._shutdown_completed: bool = False
-        # Endregion
-
+    def _resolve_core_services(
+        self,
+        steam_integration_service: ISteamIntegrationService | None = None,
+        external_link_service: IExternalLinkService | None = None,
+        server_source: IServerSource | None = None,
+        server_manager_service: IServerManagerService | None = None,
+        preferences_controller: IPreferencesController | None = None,
+        a2s_query_service: IA2SQueryService | None = None,
+        mod_metadata_provider: IModMetadataProvider | None = None,
+        launcher_controller: ILauncherController | None = None,
+        theme_manager: IThemeManager | None = None,
+        mod_management_controller: IModManagementController | None = None,
+    ) -> None:
+        """Resolve injected services, falling back to the application context."""
         # Resolve core services from context.
         self.steam_integration_service = steam_integration_service or self._ctx.get(
             "steam_integration_service"
@@ -193,6 +261,8 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         self.threadpool = threadpool
         assert self.threadpool is not None, "Global thread pool should never be None"
 
+    def _init_internal_state(self) -> None:
+        """Initialize internal state, handlers, and the status bar manager."""
         # Log sink buffers messages until the console tab exists; the
         # shared list keeps ``self._log_queue`` readable/writable for
         # callers and tests.
@@ -233,21 +303,8 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         )
         self.status_bar_manager.setParent(self)
 
-        self._initialize_services()
-
-        # Ensure all required services are available
-        assert (
-            self.steam_integration_service is not None
-        ), "steam_integration_service is required"
-        assert (
-            self.preferences_controller is not None
-        ), "preferences_controller is required"
-        assert self.theme_manager is not None, "theme_manager is required"
-        assert self.launcher_controller is not None, "launcher_controller is required"
-        assert (
-            self.mod_management_controller is not None
-        ), "mod_management_controller is required"
-
+    def _create_menu_and_theme_controllers(self) -> None:
+        """Create the menu bar and theme component managers."""
         # Initialize components using composition
         self.menu_bar_manager: MenuBarManager = MenuBarManager(
             self.preferences_controller
@@ -256,6 +313,8 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             self.theme_manager, self.preferences_controller
         )
 
+    def _connect_menu_handlers(self) -> None:
+        """Connect menu actions to their window handlers."""
         # Connect menu handlers
         self.menu_bar_manager.connect_settings_handler(self.on_settings_clicked)
         self.menu_bar_manager.connect_verify_files_handler(self.on_verify_files_clicked)
@@ -285,20 +344,8 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         )
         self.menu_bar_manager.connect_exit_handler(self.on_exit_clicked)
 
-        # Initialize UI
-        self.tabs: QTabWidget
-        self._status_bar: QStatusBar
-        self._cached_steam_library_paths: list[Path] | None = None
-
-        # Restore saved geometry BEFORE building the UI so that the
-        # FramelessWindowHint setup and centering logic in _setup_ui do not
-        # overwrite it.
-        self._geometry_manager = WindowGeometryManager(self.preferences_controller)
-        self._geometry_manager.restore(self)
-
-        self._setup_ui()
-        self._setup_main_content()
-
+    def _create_settings_handlers(self) -> None:
+        """Create the server-source and settings-applier handlers."""
         # Initialize server source handler (needs tab_coordinator)
         self._server_source_handler = ServerSourceHandler(
             preferences_controller=self.preferences_controller,
@@ -317,6 +364,8 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             ctx=self._ctx,
         )
 
+    def _finish_initialization(self) -> None:
+        """Apply the initial theme, shortcuts, and tab order."""
         # Apply initial theme
         self.theme_controller.apply_initial_theme()
 
