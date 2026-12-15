@@ -11,6 +11,7 @@ from typing import Any
 
 from core.utils.safe_logging import get_safe_logger
 from core.utils.server_details import details_of, ensure_details
+from core.utils.server_identity import matches_server_identity
 
 logger = get_safe_logger(__name__)
 
@@ -45,11 +46,7 @@ def matches_server_id(server: dict[str, Any], server_id: str) -> bool:
     schemes (``steam_ip_port``, numeric BattleMetrics ids…), so both
     the ``id`` field and the ``ip:port`` pair are compared.
     """
-    if str(server.get("id") or "") == server_id:
-        return True
-    ip = server.get("ip")
-    port = server.get("port")
-    return bool(ip and port and f"{ip}:{port}" == server_id)
+    return matches_server_identity(server, server_id)
 
 
 def exists_by_id(

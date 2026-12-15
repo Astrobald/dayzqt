@@ -33,8 +33,8 @@ from core.interfaces.infrastructure_interfaces import (
 from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.server_interfaces import IServerSource
 from core.interfaces.steam_interfaces import ISteamIntegrationService
-from core.services.servers.server_filter_service import server_identity_id
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_identity import server_identity_id
 from gui.common.dialog_factory import DialogFactory
 from gui.common.theme_manager import IThemeManager
 from gui.server_browser.server_manager import ServerManager

@@ -30,10 +30,11 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence, Sized
 from typing import Any, Optional, TypeVar, cast
 
-from core.interfaces.server_interfaces import IFavoritesStore, IServerFilterService
+from core.interfaces.server_interfaces import IServerFilterService
 from core.services.geolocation.country_resolver import CountryResolver
 from core.services.map_filter_service import MapFilterService
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_identity import server_identity_id, server_ip_port_id
 
 _ServerT = TypeVar("_ServerT", bound=dict[str, Any])
 
@@ -417,32 +418,28 @@ class FavoritesFilter(ServerFilter):
             return [s for s in servers if s.get("favorite", False)]
 
 
-def server_identity_id(server: dict[str, Any]) -> str:
-    """Identity used by the favorites/recents filters for a server dict.
-
-    Mirrors the favorites store: the provider ``id`` when present, else
-    the canonical ``ip:port`` form. Returns ``""`` when neither is usable.
-    """
-    server_id = server.get("id")
-    if server_id is not None:
-        return str(server_id)
-    return (
-        IFavoritesStore.canonical_server_id(server.get("ip"), server.get("port")) or ""
-    )
-
-
 class RecentServersFilter(ServerFilter):
-    """Filter servers to recently viewed ones (``recent_ids`` identities)."""
+    """Filter servers to recently viewed ones (``recent_ids`` identities).
+
+    A server matches when either its preferred identity or its canonical
+    ``ip:port`` form is recorded — the same multi-form matching the
+    favorites use, so a server recorded under one form still matches
+    when later listed under the other.
+    """
 
     def apply(
         self, servers: list[dict[str, Any]], filters: dict[str, Any]
     ) -> list[dict[str, Any]]:
-        """Keep only servers whose identity is in the recent-ids set."""
+        """Keep only servers whose identity (either form) was recorded."""
         if not filters.get("recent_only"):
             return servers
         recent_ids = filters.get("recent_ids") or []
-        wanted = {str(item) for item in recent_ids}
-        return [s for s in servers if server_identity_id(s) in wanted]
+        wanted = {str(item) for item in recent_ids if str(item)}
+        return [
+            s
+            for s in servers
+            if server_identity_id(s) in wanted or server_ip_port_id(s) in wanted
+        ]
 
 
 def _has_restrictive_filters(filters: dict[str, Any]) -> bool:

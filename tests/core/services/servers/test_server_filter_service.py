@@ -298,6 +298,18 @@ class TestServerFilters:
         # Enabled with no recents recorded: empty result.
         assert filter.apply(servers, {"recent_only": True, "recent_ids": []}) == []
 
+    def test_recent_filter_matches_across_id_forms(self) -> None:
+        """Recorded ip:port matches a server later listed with a provider id."""
+        filter = RecentServersFilter()
+        servers: list[dict[str, Any]] = [
+            {"id": "dzsa_9", "ip": "9.9.9.9", "port": 2302, "name": "Cross"},
+            {"id": "dzsa_8", "ip": "8.8.8.8", "port": 2302, "name": "Other"},
+        ]
+        result = filter.apply(
+            servers, {"recent_only": True, "recent_ids": ["9.9.9.9:2302"]}
+        )
+        assert [s["name"] for s in result] == ["Cross"]
+
     def test_modded_filter_hidden_excludes_only_modded(self) -> None:
         """Test 'Hide Modded Servers': only confirmed-modded servers are hidden.
 

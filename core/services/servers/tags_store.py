@@ -29,6 +29,7 @@ from core.utils.callback_signal import CallbackSignal, Marshal
 from core.utils.exceptions import EXPECTED_ERRORS
 from core.utils.file_utils import atomic_write
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_identity import matches_server_identity, server_identity_id
 
 logger = get_safe_logger(__name__)
 
@@ -431,13 +432,7 @@ class FallbackStore(IFavoritesStore):
     @staticmethod
     def _get_server_id(server: dict[str, Any]) -> str:
         """Get the server ID, preferring the 'id' field over ip:port construction."""
-        server_id = server.get("id")
-        if server_id is not None:
-            return str(server_id)
-        return (
-            IFavoritesStore.canonical_server_id(server.get("ip"), server.get("port"))
-            or ""
-        )
+        return server_identity_id(server)
 
     @staticmethod
     def _merge_server_data(  # pylint: disable=use-implicit-booleaness-not-comparison-to-string
@@ -521,15 +516,7 @@ class FallbackStore(IFavoritesStore):
 
     def _matches_any_id(self, server: dict[str, Any], target_id: str) -> bool:
         """Check if server matches target_id via 'id' or ip:port."""
-        # Check 'id' field
-        if server.get("id") == target_id:
-            return True
-        # Check ip:port
-        ip = server.get("ip")
-        port = server.get("port")
-        if ip and port:
-            return f"{ip}:{port}" == target_id
-        return False
+        return matches_server_identity(server, target_id)
 
     def is_favorite(self, server_id: str) -> bool:
         """Check if a server exists in the fallback store."""
