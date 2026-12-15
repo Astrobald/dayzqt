@@ -19,18 +19,13 @@ from core.utils.safe_logging import get_safe_logger
 
 T = TypeVar("T")
 
+# Tables whose row counts are reported by get_stats(). Only data tables of
+# the cache domain belong here: schema_version is bookkeeping, and the
+# geolocation cache lives in its own database (not a BaseSQLiteService).
 VALID_TABLE_NAMES = frozenset(
     [
         "servers",
         "mods",
-        "workshop_mods",
-        "cache",
-        "users",
-        "preferences",
-        "geolocation",
-        "tags",
-        "favorites",
-        "workshop_versions",
     ]
 )
 

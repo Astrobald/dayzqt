@@ -68,20 +68,13 @@ class TestBaseSQLiteServiceInit:
             assert result[0] == "wal"
 
     def test_valid_table_names_contains_expected_entries(self) -> None:
-        """VALID_TABLE_NAMES contains all expected table names."""
-        for name in [
-            "servers",
-            "mods",
-            "workshop_mods",
-            "cache",
-            "users",
-            "preferences",
-            "geolocation",
-            "tags",
-            "favorites",
-            "workshop_versions",
-        ]:
-            assert name in VALID_TABLE_NAMES
+        """VALID_TABLE_NAMES covers only the cache domain's data tables.
+
+        Legacy names from the unified-cache era (users, preferences, tags,
+        workshop_versions...) and tables in other databases (geo_cache)
+        are not BaseSQLiteService tables and must not reappear here.
+        """
+        assert frozenset({"servers", "mods"}) == VALID_TABLE_NAMES
 
 
 class TestBaseSQLiteServiceConnection:
