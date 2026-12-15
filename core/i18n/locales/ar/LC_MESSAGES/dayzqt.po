@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 18:29+0100\n"
+"POT-Creation-Date: 2026-12-15 20:11+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -1551,10 +1551,8 @@ msgid "DayZQt (Beta)"
 msgstr "DayZQt (Beta)"
 
 #: gui/main/about_dialog.py:168
-msgid ""
-"A modern, open-source launcher for DayZ with server browser and mod "
-"management."
-msgstr "مشغّل حديث مفتوح المصدر للعبة DayZ مع متصفح خوادم وإدارة إضافات."
+msgid "An open-source launcher for DayZ with server browser and mod management."
+msgstr "مشغّل DayZ مفتوح المصدر مع متصفح خوادم وإدارة مودات."
 
 #: gui/main/about_dialog.py:169
 #: gui/server_browser/selected_server_widget/server_info_section.py:123
@@ -2866,7 +2864,9 @@ msgstr "انتهت مهلة إزالة ACF"
 msgid ""
 "⚠️ Could not unsubscribe mod {} from Steam: {} (Steam may restore its ACF"
 " entry on next launch.)"
-msgstr "⚠️ تعذّر إلغاء اشتراك المود {} من Steam: {} (قد يستعيد Steam إدخاله في ACF عند التشغيل التالي.)"
+msgstr ""
+"⚠️ تعذّر إلغاء اشتراك المود {} من Steam: {} (قد يستعيد Steam إدخاله في "
+"ACF عند التشغيل التالي.)"
 
 #: gui/main/main_window_operations/acf_removal_state.py:454
 #: gui/main/main_window_operations/acf_repair_state.py:472
@@ -5446,7 +5446,9 @@ msgstr "عرض الأخيرة فقط"
 msgid ""
 "Show only servers you recently viewed.\n"
 "Combines with the other active filters."
-msgstr "عرض الخوادم التي شاهدتها مؤخرًا فقط.\nيتكامل مع المرشحات النشطة الأخرى."
+msgstr ""
+"عرض الخوادم التي شاهدتها مؤخرًا فقط.\n"
+"يتكامل مع المرشحات النشطة الأخرى."
 
 #: gui/server_browser/server_filters_widget.py:294
 msgid "🧹 Clear Filters"
@@ -5457,7 +5459,10 @@ msgid ""
 "Reset every filter to its default: search text, country,\n"
 "map, mod, perspective, server type, player counts,\n"
 "hide-modded, favorites-only and recent-only."
-msgstr "إعادة تعيين كل مرشح إلى قيمته الافتراضية: نص البحث، البلد،\nالخريطة، المود، المنظور، نوع الخادم، أعداد اللاعبين،\nإخفاء المودات، المفضلة فقط والأخيرة فقط."
+msgstr ""
+"إعادة تعيين كل مرشح إلى قيمته الافتراضية: نص البحث، البلد،\n"
+"الخريطة، المود، المنظور، نوع الخادم، أعداد اللاعبين،\n"
+"إخفاء المودات، المفضلة فقط والأخيرة فقط."
 
 #: gui/server_browser/server_filters_widget.py:322
 msgid "Min players cannot exceed Max players."
@@ -6409,7 +6414,9 @@ msgstr "⏳ جارٍ تجهيز التشغيل..."
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
-msgstr "<div><b>⏳ جارٍ تجهيز التشغيل...</b><br><br>التحقق من المتطلبات الأساسية وتنزيل المودات.<br>يرجى الانتظار.</div>"
+msgstr ""
+"<div><b>⏳ جارٍ تجهيز التشغيل...</b><br><br>التحقق من المتطلبات الأساسية "
+"وتنزيل المودات.<br>يرجى الانتظار.</div>"
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:541
 msgid "❌ Cancel preparation"

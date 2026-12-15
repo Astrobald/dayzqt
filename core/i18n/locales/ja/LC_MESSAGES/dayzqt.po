@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 18:29+0100\n"
+"POT-Creation-Date: 2026-12-15 20:11+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -1518,10 +1518,8 @@ msgid "DayZQt (Beta)"
 msgstr "DayZQt (ベータ版)"
 
 #: gui/main/about_dialog.py:168
-msgid ""
-"A modern, open-source launcher for DayZ with server browser and mod "
-"management."
-msgstr "サーバーブラウザと MOD 管理を備えた、DayZ 用のモダンでオープンソースのランチャー。"
+msgid "An open-source launcher for DayZ with server browser and mod management."
+msgstr "DayZ用オープンソースランチャー（サーバーブラウザとMod管理機能付き）。"
 
 #: gui/main/about_dialog.py:169
 #: gui/server_browser/selected_server_widget/server_info_section.py:123
@@ -2780,7 +2778,9 @@ msgstr "ACF の削除がタイムアウトしました"
 msgid ""
 "⚠️ Could not unsubscribe mod {} from Steam: {} (Steam may restore its ACF"
 " entry on next launch.)"
-msgstr "⚠️ Mod {} の Steam サブスクリプションを解除できませんでした: {} (Steam が次回起動時にその ACF エントリを復元する可能性があります。)"
+msgstr ""
+"⚠️ Mod {} の Steam サブスクリプションを解除できませんでした: {} (Steam が次回起動時にその ACF "
+"エントリを復元する可能性があります。)"
 
 #: gui/main/main_window_operations/acf_removal_state.py:454
 #: gui/main/main_window_operations/acf_repair_state.py:472
@@ -5226,7 +5226,9 @@ msgstr "最近表示したもののみ表示"
 msgid ""
 "Show only servers you recently viewed.\n"
 "Combines with the other active filters."
-msgstr "最近表示したサーバーだけを表示します。\n他のアクティブなフィルターと組み合わせられます。"
+msgstr ""
+"最近表示したサーバーだけを表示します。\n"
+"他のアクティブなフィルターと組み合わせられます。"
 
 #: gui/server_browser/server_filters_widget.py:294
 msgid "🧹 Clear Filters"
@@ -5237,7 +5239,10 @@ msgid ""
 "Reset every filter to its default: search text, country,\n"
 "map, mod, perspective, server type, player counts,\n"
 "hide-modded, favorites-only and recent-only."
-msgstr "各フィルターをデフォルトに戻します：検索テキスト、国、\nマップ、Mod、視点、サーバータイプ、プレイヤー数、\nModdedを隠す、お気に入りのみ、最近のみ。"
+msgstr ""
+"各フィルターをデフォルトに戻します：検索テキスト、国、\n"
+"マップ、Mod、視点、サーバータイプ、プレイヤー数、\n"
+"Moddedを隠す、お気に入りのみ、最近のみ。"
 
 #: gui/server_browser/server_filters_widget.py:322
 msgid "Min players cannot exceed Max players."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 18:29+0100\n"
+"POT-Creation-Date: 2026-12-15 20:11+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1568,12 +1568,8 @@ msgid "DayZQt (Beta)"
 msgstr "DayZQt (Beta)"
 
 #: gui/main/about_dialog.py:168
-msgid ""
-"A modern, open-source launcher for DayZ with server browser and mod "
-"management."
-msgstr ""
-"Un lanceur moderne et open source pour DayZ avec navigateur de serveurs "
-"et gestion des mods."
+msgid "An open-source launcher for DayZ with server browser and mod management."
+msgstr "Un lanceur DayZ open-source avec navigateur de serveurs et gestion de mods."
 
 #: gui/main/about_dialog.py:169
 #: gui/server_browser/selected_server_widget/server_info_section.py:123
@@ -2894,7 +2890,9 @@ msgstr "Délai de suppression de l'ACF dépassé"
 msgid ""
 "⚠️ Could not unsubscribe mod {} from Steam: {} (Steam may restore its ACF"
 " entry on next launch.)"
-msgstr "⚠️ Impossible de désabonner le mod {} de Steam : {} (Steam pourrait restaurer son entrée ACF au prochain lancement.)"
+msgstr ""
+"⚠️ Impossible de désabonner le mod {} de Steam : {} (Steam pourrait "
+"restaurer son entrée ACF au prochain lancement.)"
 
 #: gui/main/main_window_operations/acf_removal_state.py:454
 #: gui/main/main_window_operations/acf_repair_state.py:472
@@ -5587,7 +5585,9 @@ msgstr "Afficher uniquement les récents"
 msgid ""
 "Show only servers you recently viewed.\n"
 "Combines with the other active filters."
-msgstr "Afficher uniquement les serveurs que vous avez récemment consultés.\nSe combine avec les autres filtres actifs."
+msgstr ""
+"Afficher uniquement les serveurs que vous avez récemment consultés.\n"
+"Se combine avec les autres filtres actifs."
 
 #: gui/server_browser/server_filters_widget.py:294
 msgid "🧹 Clear Filters"
@@ -5598,7 +5598,11 @@ msgid ""
 "Reset every filter to its default: search text, country,\n"
 "map, mod, perspective, server type, player counts,\n"
 "hide-modded, favorites-only and recent-only."
-msgstr "Réinitialiser chaque filtre à sa valeur par défaut : texte de recherche, pays,\ncarte, mod, perspective, type de serveur, comptes de joueurs,\nmasquer les modés, favoris uniquement et récents uniquement."
+msgstr ""
+"Réinitialiser chaque filtre à sa valeur par défaut : texte de recherche, "
+"pays,\n"
+"carte, mod, perspective, type de serveur, comptes de joueurs,\n"
+"masquer les modés, favoris uniquement et récents uniquement."
 
 #: gui/server_browser/server_filters_widget.py:322
 msgid "Min players cannot exceed Max players."
@@ -6570,7 +6574,9 @@ msgstr "⏳ Préparation du lancement..."
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
-msgstr "<div><b>⏳ Préparation du lancement...</b><br><br>Vérification des prérequis et téléchargement des mods.<br>Veuillez patienter.</div>"
+msgstr ""
+"<div><b>⏳ Préparation du lancement...</b><br><br>Vérification des "
+"prérequis et téléchargement des mods.<br>Veuillez patienter.</div>"
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:541
 msgid "❌ Cancel preparation"

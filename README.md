@@ -1,6 +1,6 @@
 # DayZQt
 
-A modern launcher for DayZ with server browser, mod management, and Qt-based GUI.
+An open-source launcher for DayZ with server browser, mod management, and Qt-based GUI.
 
 ![DayZQt screenshot](gui/resources/images/dayzqt_desktop.png)
 

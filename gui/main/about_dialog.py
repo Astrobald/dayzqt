@@ -165,7 +165,7 @@ class AboutDialog(BaseDialog):
         version = get_version()
         about_html = f"""
             <h2>{_("DayZQt (Beta)")}</h2>
-            <p>{_("A modern, open-source launcher for DayZ with server browser and mod management.")}</p>
+            <p>{_("An open-source launcher for DayZ with server browser and mod management.")}</p>
             <p><b>{_("Version:")}</b> {version}</p>
             <p><b>{_("License:")}</b> GPL-3.0-or-later</p>
             <p><b>{_("Author:")}</b> DayZQt Team</p>

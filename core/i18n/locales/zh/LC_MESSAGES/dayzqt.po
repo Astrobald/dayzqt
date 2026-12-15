@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 18:29+0100\n"
+"POT-Creation-Date: 2026-12-15 20:11+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -1505,10 +1505,8 @@ msgid "DayZQt (Beta)"
 msgstr "DayZQt（测试版）"
 
 #: gui/main/about_dialog.py:168
-msgid ""
-"A modern, open-source launcher for DayZ with server browser and mod "
-"management."
-msgstr "一款现代的开源 DayZ 启动器，带服务器浏览器和模组管理。"
+msgid "An open-source launcher for DayZ with server browser and mod management."
+msgstr "一款开源 DayZ 启动器，带服务器浏览器和模组管理功能。"
 
 #: gui/main/about_dialog.py:169
 #: gui/server_browser/selected_server_widget/server_info_section.py:123
@@ -5135,7 +5133,9 @@ msgstr "仅显示最近浏览"
 msgid ""
 "Show only servers you recently viewed.\n"
 "Combines with the other active filters."
-msgstr "仅显示你最近查看的服务器。\n可与其它已启用筛选器组合使用。"
+msgstr ""
+"仅显示你最近查看的服务器。\n"
+"可与其它已启用筛选器组合使用。"
 
 #: gui/server_browser/server_filters_widget.py:294
 msgid "🧹 Clear Filters"
@@ -5146,7 +5146,10 @@ msgid ""
 "Reset every filter to its default: search text, country,\n"
 "map, mod, perspective, server type, player counts,\n"
 "hide-modded, favorites-only and recent-only."
-msgstr "将每个筛选器重置为默认值：搜索文本、国家、\n地图、模组、视角、服务器类型、玩家数量、\n隐藏模组、仅收藏、仅最近。"
+msgstr ""
+"将每个筛选器重置为默认值：搜索文本、国家、\n"
+"地图、模组、视角、服务器类型、玩家数量、\n"
+"隐藏模组、仅收藏、仅最近。"
 
 #: gui/server_browser/server_filters_widget.py:322
 msgid "Min players cannot exceed Max players."
