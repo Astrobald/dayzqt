@@ -87,6 +87,13 @@ def sanitize_error_message(message: str) -> str:
     else:
         sanitized = message
 
+    # Redact userinfo credentials embedded in URLs (scheme://user:pass@host)
+    # before URL preservation would otherwise keep them verbatim. The
+    # lookbehind anchors at the authority start, so @ in paths, queries
+    # and plain email addresses are untouched.
+    if "@" in sanitized:
+        sanitized = re.sub(r"(?<=://)[^/@\s]+@", "***@", sanitized)
+
     # Always protect URLs (http://, https://, ftp://, etc.)
     url_pattern = r"https?://[^\s]+|ftp://[^\s]+"
     url_matches = (

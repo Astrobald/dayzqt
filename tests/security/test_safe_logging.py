@@ -107,6 +107,23 @@ class TestSafeLogging:
         sanitized = sanitize_error_message(normal_message)
         assert sanitized == normal_message, "Normal message should be preserved"
 
+    def test_sanitize_url_userinfo_credentials(self) -> None:
+        """Userinfo in URLs is redacted; @ elsewhere survives untouched."""
+        # Credentials embedded in the URL authority must not survive.
+        sanitized = sanitize_error_message(
+            "Request to https://user:s3cret@api.example.com/v1 failed"
+        )
+        assert "s3cret" not in sanitized
+        assert "https://***@api.example.com/v1" in sanitized
+
+        # An @ in the URL path is not userinfo; a plain email address is
+        # redacted by the pre-existing email pattern, not by this rule.
+        sanitized = sanitize_error_message(
+            "See https://example.com/@team and mail ops@example.com"
+        )
+        assert "https://example.com/@team" in sanitized
+        assert "[EMAIL]" in sanitized
+
         # Test URLs should NOT be censored (public server info)
         url_message = "HTTP 400 for https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v0001/"
         sanitized = sanitize_error_message(url_message)
