@@ -641,63 +641,55 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         )
         return report
 
-    def validate_mods(
+    def _read_validation_cache(
         self,
         mod_ids: list[str],
-        progress_callback: Callable[[int, int], None] | None = None,
-    ) -> dict[str, dict[str, Any]]:
-        """Validate a list of workshop mod IDs by checking their existence and DayZ compatibility.
+        progress_callback: Callable[[int, int], None] | None,
+        validation_results: dict[str, dict[str, Any]],
+    ) -> tuple[list[str], bool]:
+        """Split mod_ids into cached results and ids needing a fetch.
 
-        Returns a dictionary with validation results for each mod.
+        Fills ``validation_results`` with cache hits (reporting progress
+        as it goes) and returns ``(mods_to_validate, use_cache)``.
         """
-        if not mod_ids:
-            return {}
-
-        validation_results: dict[str, dict[str, Any]] = {}
         use_cache = self.preferences_controller.get("mod_cache_enabled", True)
 
-        if use_cache:
-            cached_results = {}
-            mods_to_validate = []
-            for mod_id in mod_ids:
-                cache_key = f"mod_validation_{mod_id}"
-                cached_result = self.cache_service.get_domain("mods", cache_key)
-                if cached_result is None and self.mods_cache_service is not None:
-                    candidate = self.mods_cache_service.get_mod_data(cache_key)
-                    if isinstance(candidate, dict) and "valid" in candidate:
-                        cached_result = candidate
-                if cached_result:
-                    cached_results[mod_id] = cached_result
-                else:
-                    mods_to_validate.append(mod_id)
-            for mod_id, cached_result in cached_results.items():
+        if not use_cache:
+            return list(mod_ids), use_cache
+
+        mods_to_validate: list[str] = []
+        for mod_id in mod_ids:
+            cache_key = f"mod_validation_{mod_id}"
+            cached_result = self.cache_service.get_domain("mods", cache_key)
+            if cached_result is None and self.mods_cache_service is not None:
+                candidate = self.mods_cache_service.get_mod_data(cache_key)
+                if isinstance(candidate, dict) and "valid" in candidate:
+                    cached_result = candidate
+            if cached_result:
                 validation_results[mod_id] = cached_result
                 if progress_callback:
                     progress_callback(len(validation_results), len(mod_ids))
-        else:
-            mods_to_validate = mod_ids
+            else:
+                mods_to_validate.append(mod_id)
+        return mods_to_validate, use_cache
 
-        if not mods_to_validate:
-            return validation_results
+    @staticmethod
+    def _assemble_validation_results(
+        *,
+        mods_to_validate: list[str],
+        mod_details: dict[str, Any],
+        failed_ids: set[str],
+        app_id: str,
+        use_cache: bool,
+        total_count: int,
+        validation_results: dict[str, dict[str, Any]],
+        progress_callback: Callable[[int, int], None] | None,
+    ) -> dict[str, Any]:
+        """Build per-mod validation results from fetched details.
 
-        # Check if we're in an async context
-        import asyncio
-
-        try:
-            asyncio.get_running_loop()
-            # We're in an async context, cannot use sync get_mod_details
-            # Return empty dict to indicate error
-            logger.error(
-                "Cannot execute sync validate_mods in async context: Event loop already running"
-            )
-            return validation_results
-        except RuntimeError:
-            # No event loop running, safe to use sync version
-            failed_ids: set[str] = set()
-            mod_details = self.get_mod_details(
-                mods_to_validate, failed_mod_ids=failed_ids
-            )
-
+        Returns the new cache items to persist (``api_error`` results are
+        transient and never cached).
+        """
         new_cache_items: dict[str, Any] = {}
 
         for mod_id in mods_to_validate:
@@ -728,7 +720,7 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                 if details.get("result") != 1:
                     result["error_type"] = "not_found"
                     result["error_message"] = "Mod does not exist or is hidden"
-                elif str(details.get("consumer_app_id", "")) != self._app_id:
+                elif str(details.get("consumer_app_id", "")) != app_id:
                     result["error_type"] = "not_dayz"
                     result["error_message"] = "Mod is not for DayZ"
                 else:
@@ -741,7 +733,58 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                 new_cache_items[f"mod_validation_{mod_id}"] = result
 
             if progress_callback:
-                progress_callback(len(validation_results), len(mod_ids))
+                progress_callback(len(validation_results), total_count)
+
+        return new_cache_items
+
+    def validate_mods(
+        self,
+        mod_ids: list[str],
+        progress_callback: Callable[[int, int], None] | None = None,
+    ) -> dict[str, dict[str, Any]]:
+        """Validate a list of workshop mod IDs by checking their existence and DayZ compatibility.
+
+        Returns a dictionary with validation results for each mod.
+        """
+        if not mod_ids:
+            return {}
+
+        validation_results: dict[str, dict[str, Any]] = {}
+        mods_to_validate, use_cache = self._read_validation_cache(
+            mod_ids, progress_callback, validation_results
+        )
+
+        if not mods_to_validate:
+            return validation_results
+
+        # Check if we're in an async context
+        import asyncio
+
+        try:
+            asyncio.get_running_loop()
+            # We're in an async context, cannot use sync get_mod_details
+            # Return empty dict to indicate error
+            logger.error(
+                "Cannot execute sync validate_mods in async context: Event loop already running"
+            )
+            return validation_results
+        except RuntimeError:
+            # No event loop running, safe to use sync version
+            failed_ids: set[str] = set()
+            mod_details = self.get_mod_details(
+                mods_to_validate, failed_mod_ids=failed_ids
+            )
+
+        new_cache_items = self._assemble_validation_results(
+            mods_to_validate=mods_to_validate,
+            mod_details=mod_details,
+            failed_ids=failed_ids,
+            app_id=self._app_id,
+            use_cache=use_cache,
+            total_count=len(mod_ids),
+            validation_results=validation_results,
+            progress_callback=progress_callback,
+        )
 
         if use_cache and new_cache_items:
             with self._cache_lock_sync:
@@ -772,28 +815,9 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
             return {}
 
         validation_results: dict[str, dict[str, Any]] = {}
-        use_cache = self.preferences_controller.get("mod_cache_enabled", True)
-
-        if use_cache:
-            cached_results = {}
-            mods_to_validate = []
-            for mod_id in mod_ids:
-                cache_key = f"mod_validation_{mod_id}"
-                cached_result = self.cache_service.get_domain("mods", cache_key)
-                if cached_result is None and self.mods_cache_service is not None:
-                    candidate = self.mods_cache_service.get_mod_data(cache_key)
-                    if isinstance(candidate, dict) and "valid" in candidate:
-                        cached_result = candidate
-                if cached_result:
-                    cached_results[mod_id] = cached_result
-                else:
-                    mods_to_validate.append(mod_id)
-            for mod_id, cached_result in cached_results.items():
-                validation_results[mod_id] = cached_result
-                if progress_callback:
-                    progress_callback(len(validation_results), len(mod_ids))
-        else:
-            mods_to_validate = mod_ids
+        mods_to_validate, use_cache = self._read_validation_cache(
+            mod_ids, progress_callback, validation_results
+        )
 
         if not mods_to_validate:
             return validation_results
@@ -803,47 +827,16 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
             mods_to_validate, failed_mod_ids=failed_ids
         )
 
-        new_cache_items: dict[str, Any] = {}
-
-        for mod_id in mods_to_validate:
-            result: dict[str, Any] = {
-                "valid": False,
-                "error_type": None,
-                "error_message": None,
-                "details": None,
-            }
-
-            if mod_id not in mod_details:
-                if mod_id in failed_ids:
-                    # The API request itself failed: the mod status is
-                    # unknown, it must not be reported as "not found".
-                    result["error_type"] = "api_error"
-                    result["error_message"] = (
-                        "Steam API request failed; mod status unknown"
-                    )
-                else:
-                    result["error_type"] = "not_found"
-                    result["error_message"] = "Mod not found in Steam Workshop response"
-            else:
-                details = mod_details[mod_id]
-                result["details"] = details
-                if details.get("result") != 1:
-                    result["error_type"] = "not_found"
-                    result["error_message"] = "Mod does not exist or is hidden"
-                elif str(details.get("consumer_app_id", "")) != self._app_id:
-                    result["error_type"] = "not_dayz"
-                    result["error_message"] = "Mod is not for DayZ"
-                else:
-                    result["valid"] = True
-
-            validation_results[mod_id] = result
-            # api_error is transient: never cache it, or a recovered API
-            # would keep reporting failures until the TTL expires.
-            if use_cache and result["error_type"] != "api_error":
-                new_cache_items[f"mod_validation_{mod_id}"] = result
-
-            if progress_callback:
-                progress_callback(len(validation_results), len(mod_ids))
+        new_cache_items = self._assemble_validation_results(
+            mods_to_validate=mods_to_validate,
+            mod_details=mod_details,
+            failed_ids=failed_ids,
+            app_id=self._app_id,
+            use_cache=use_cache,
+            total_count=len(mod_ids),
+            validation_results=validation_results,
+            progress_callback=progress_callback,
+        )
 
         if use_cache and new_cache_items:
             async with self._cache_lock:
