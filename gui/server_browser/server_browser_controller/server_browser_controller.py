@@ -11,10 +11,19 @@ from core.config.default_config import DefaultConfig
 from core.i18n import _
 from core.interfaces.geolocation_interfaces import IGeolocationService
 from core.interfaces.infrastructure_interfaces import (
+    IAsyncRuntime,
+    ICacheService,
     IPreferencesController,
     IServerManagerService,
 )
-from core.interfaces.server_interfaces import IServerSource
+from core.interfaces.mod_interfaces import IModBusinessLogicService
+from core.interfaces.server_interfaces import (
+    IAsyncA2SQueryService,
+    IBattleMetricsAPIClientAsync,
+    IModListApiService,
+    IServerFilterService,
+    IServerSource,
+)
 from core.types.server_filters import ServerFilters
 from core.utils.safe_logging import get_safe_logger
 from core.utils.thread_safe_flag import ThreadSafeFlag
@@ -50,13 +59,13 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         preferences_controller: IPreferencesController,
         server_manager_service: IServerManagerService,
         server_manager: ServerManager,
-        server_filter_service: Any,
-        mod_list_api_service: Any | None = None,
-        battlemetrics_api_client: Any | None = None,
-        cache_service: Any | None = None,
-        mod_business_logic_service: Any | None = None,
-        a2s_query_service: Any | None = None,
-        async_runtime: Any | None = None,
+        server_filter_service: IServerFilterService,
+        mod_list_api_service: IModListApiService | None = None,
+        battlemetrics_api_client: IBattleMetricsAPIClientAsync | None = None,
+        cache_service: ICacheService | None = None,
+        mod_business_logic_service: IModBusinessLogicService | None = None,
+        a2s_query_service: IAsyncA2SQueryService | None = None,
+        async_runtime: IAsyncRuntime | None = None,
     ):
         """Initialize the ServerBrowserController."""
         self.server_source = server_source

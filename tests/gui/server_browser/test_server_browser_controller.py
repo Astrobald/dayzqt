@@ -2436,6 +2436,7 @@ class TestServerListPipelineE2E:
         qapp: Any,
         tmp_path: Any,
     ) -> None:
+        from core.services.cache.servers_cache_service import ServersCacheService
         from core.services.cache.servers_read_service import ServersReadService
         from core.services.cache.servers_write_service import ServersWriteService
         from core.services.geolocation.country_resolver import CountryResolver
@@ -2452,12 +2453,12 @@ class TestServerListPipelineE2E:
             patch.object(ServersReadService, "_start_periodic_cleanup"),
             patch.object(ServersWriteService, "_start_periodic_cleanup"),
         ):
-            writer = ServersWriteService(tmp_path)
-            reader = ServersReadService(tmp_path)
-        writer.set_servers("k", [dict(s) for s in servers])
+            # The facade the composition root injects (read+write over one DB).
+            cache_service = ServersCacheService(tmp_path)
+        cache_service.set_servers("k", [dict(s) for s in servers])
 
         mock_server_source.cache_key = "k"
-        controller._cache_service = reader
+        controller._cache_service = cache_service
         mock_server_manager.get_load_batch_size.return_value = 10
         mock_server_manager_service.is_favorite.return_value = False
         # The refresh merged the catalogue into _all_servers; the worker
@@ -2503,6 +2504,5 @@ class TestServerListPipelineE2E:
             assert all(resolver.get_country(s) == "DE" for s in filtered_after)
             assert all("api_rank" in s for s in filtered_after)
 
-        writer.shutdown()
-        reader.shutdown()
+        cache_service.shutdown()
         resolver.clear()
