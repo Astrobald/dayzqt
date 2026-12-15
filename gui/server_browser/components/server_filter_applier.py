@@ -6,14 +6,60 @@ Handles filter application logic for the server browser.
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 from core.i18n import _
 from core.interfaces.geolocation_interfaces import IGeolocationService
+from core.interfaces.infrastructure_interfaces import (
+    IPreferencesController,
+    IServerManagerService,
+)
+from core.interfaces.server_interfaces import IServerFilterService, IServerSource
 from core.types.server import Server
 from core.utils.safe_logging import get_safe_logger
 
+if TYPE_CHECKING:
+    from core.services.cache.servers_cache_service import ServersCacheService
+    from gui.server_browser.server_manager import ServerManager
+
 logger = get_safe_logger(__name__)
+
+
+class _FilterApplierController(Protocol):
+    """Controller surface used by :class:`ServerFilterApplier`.
+
+    Declares only the members the applier actually reads, writes, or
+    calls (including the controller callbacks it drives after filtering);
+    ``ServerBrowserController`` satisfies it structurally.
+    """
+
+    _all_servers: list[Server]
+    _full_servers: list[Server]
+    _filtered_servers: list[Server]
+    _current_filters: dict[str, Any]
+    _current_page: int
+    _page_size: int
+    _sort_column: int
+    _sort_ascending: bool
+    _needs_sort: bool
+    _cache_service: ServersCacheService | None
+    preferences_controller: IPreferencesController
+    server_manager: ServerManager
+    server_manager_service: IServerManagerService
+    server_filter_service: IServerFilterService
+    server_source: IServerSource
+
+    def _ensure_favorites_are_included(self) -> None: ...
+
+    def _sort_servers(self) -> None: ...
+
+    def _update_ui(self) -> None: ...
+
+    def _start_geolocation_for_page(self) -> None: ...
+
+    def _get_default_country_list(
+        self, geo_service: IGeolocationService | None
+    ) -> list[str]: ...
 
 
 class ServerFilterApplier:
@@ -22,7 +68,7 @@ class ServerFilterApplier:
     Responsible for applying filters to the server list.
     """
 
-    def __init__(self, controller: Any) -> None:
+    def __init__(self, controller: _FilterApplierController) -> None:
         """Initialize with reference to the main controller for state access."""
         self._controller = controller
         self._favorite_ids_cache: list[str] | None = None
@@ -120,9 +166,14 @@ class ServerFilterApplier:
 
     def _post_process(self) -> None:
         """Post-process filtered servers with ranking and pagination."""
-        # Assign display ranks based on position in the filtered list
+        # Assign display ranks based on position in the filtered list.
+        # Plain dicts still reach _filtered_servers via cache/favorites
+        # paths, so the isinstance branch is load-bearing at runtime even
+        # though the declared element type is Server.
         for rank, server in enumerate(self._controller._filtered_servers, 1):
-            if isinstance(server, Server):
+            if isinstance(
+                server, Server
+            ):  # pyright: ignore[reportUnnecessaryIsInstance]
                 server.display_rank = rank
             else:
                 server["display_rank"] = rank
@@ -271,7 +322,7 @@ class ServerFilterApplier:
                 logger.error(f"Error ensuring country list populated: {e}")
 
     @staticmethod
-    def get_default_country_list(geo_service: IGeolocationService) -> list[str]:
+    def get_default_country_list(geo_service: IGeolocationService | None) -> list[str]:
         """Get default list of countries from the IP geolocation service.
 
         Args:
@@ -279,6 +330,8 @@ class ServerFilterApplier:
 
         """
         try:
+            if geo_service is None:
+                raise AttributeError("geolocation service unavailable")
             return list(geo_service.country_codes())
         except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
             logger.error(f"Error getting default country list: {e}")
@@ -365,7 +418,7 @@ class ServerFilterApplier:
         sorted_servers = controller.server_manager.sort_servers(
             list(servers), controller._sort_column, controller._sort_ascending
         )
-        cache_service = getattr(controller, "_cache_service", None)
+        cache_service = controller._cache_service
         cache_key = getattr(
             getattr(controller, "server_source", None), "cache_key", None
         )

@@ -7,20 +7,50 @@ defaults and triggering a refresh.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Protocol
 
-from core.interfaces.server_interfaces import IServerSource
+from core.interfaces.infrastructure_interfaces import IAsyncRuntime
+from core.interfaces.server_interfaces import (
+    IBattleMetricsAPIClientAsync,
+    IServerSource,
+)
 from core.utils.safe_logging import get_safe_logger
+
+if TYPE_CHECKING:
+    from gui.server_browser.server_manager import ServerManager
 
 logger = get_safe_logger(__name__)
 
 __all__ = ["SourceSwitcher"]
 
 
+class _SourceSwitcherController(Protocol):
+    """Controller surface used by :class:`SourceSwitcher`.
+
+    Declares only the members the switcher actually reads, writes, or
+    calls; ``ServerBrowserController`` satisfies it structurally.
+    """
+
+    _is_refreshing: bool
+    _pending_refresh: tuple[bool, bool] | None
+    _async_runtime: IAsyncRuntime | None
+    _battlemetrics_api_client: IBattleMetricsAPIClientAsync | None
+    server_source: IServerSource
+    server_manager: ServerManager
+
+    def _init_sorting_state(self) -> None: ...
+
+    def _cleanup_unused_server_caches(self, server_source: IServerSource) -> None: ...
+
+    def refresh_servers(
+        self, force_refresh: bool, is_auto_refresh: bool = False
+    ) -> None: ...
+
+
 class SourceSwitcher:
     """Switches the active server source and refreshes server data."""
 
-    def __init__(self, controller: Any) -> None:
+    def __init__(self, controller: _SourceSwitcherController) -> None:
         """Initialize with a reference to the main controller."""
         self._controller = controller
 
@@ -71,13 +101,14 @@ class SourceSwitcher:
     def _close_old_source_sessions(self) -> None:
         """Close HTTP sessions from old server sources to prevent resource leaks."""
         controller = self._controller
-        runtime = getattr(controller, "_async_runtime", None)
+        runtime = controller._async_runtime
 
         # Close BattleMetrics API client session
         try:
             bm_client = controller._battlemetrics_api_client
-            if bm_client and hasattr(bm_client, "shutdown") and runtime is not None:
-                runtime.submit_fire_and_forget(bm_client.shutdown())
+            shutdown_method = getattr(bm_client, "shutdown", None)
+            if shutdown_method is not None and runtime is not None:
+                runtime.submit_fire_and_forget(shutdown_method())
         except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
             logger.warning("Failed to close BattleMetrics session: %s", e)
 

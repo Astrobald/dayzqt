@@ -5,16 +5,49 @@ Handles country lookup batching for the server browser.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QThreadPool
 
 from core.i18n import _
 from core.types.server import Server
 from core.utils.safe_logging import get_safe_logger
 from gui.common.background_worker import Worker
 
+if TYPE_CHECKING:
+    from core.interfaces.infrastructure_interfaces import IPreferencesController
+    from core.interfaces.server_interfaces import IServerSource
+    from gui.server_browser.components.server_filter_applier import (
+        ServerFilterApplier,
+    )
+    from gui.server_browser.server_browser_controller.signals import (
+        ControllerSignals,
+    )
+    from gui.server_browser.server_manager import ServerManager
+
 logger = get_safe_logger(__name__)
+
+
+class _GeolocationController(Protocol):
+    """Controller surface used by :class:`GeolocationManager`.
+
+    Declares only the members the manager actually reads, writes, or
+    calls; ``ServerBrowserController`` satisfies it structurally.
+    """
+
+    preferences_controller: IPreferencesController
+    server_manager: ServerManager
+    server_source: IServerSource
+    signals: ControllerSignals
+    geolocation_threadpool: QThreadPool | None
+    _filter_applier: ServerFilterApplier
+    _filtered_servers: list[Server]
+    _all_servers: list[Server]
+    _current_page: int
+    _page_size: int
+    _geolocation_in_progress: bool
+    _geolocation_page: int
+    _geolocation_cancelled: bool
 
 
 def _connect_geolocation_finished(worker: Worker, callback: Any) -> None:
@@ -37,7 +70,7 @@ class GeolocationManager:
     Responsible for geolocation of server IPs.
     """
 
-    def __init__(self, controller: Any) -> None:
+    def __init__(self, controller: _GeolocationController) -> None:
         """Initialize with reference to the main controller for state access."""
         self._controller = controller
 

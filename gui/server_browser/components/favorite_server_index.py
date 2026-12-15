@@ -6,13 +6,13 @@ favorite refresh can resolve servers without scanning or API calls.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import Any
+from collections.abc import Callable, Sequence
 
+from core.types.server import Server
 from core.utils.server_details import details_of
 
 
-def build_server_index(servers: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def build_server_index(servers: Sequence[Server]) -> dict[str, Server]:
     """Build an index of servers for O(1) lookup.
 
     Returns a dict mapping server IDs to server data.
@@ -21,7 +21,7 @@ def build_server_index(servers: list[dict[str, Any]]) -> dict[str, dict[str, Any
     - IP:port combination
     - Nested 'steamId' from details
     """
-    index: dict[str, dict[str, Any]] = {}
+    index: dict[str, Server] = {}
 
     for server in servers:
         # Index by top-level ID
@@ -59,18 +59,18 @@ class CachedServerIndex:
 
     """
 
-    def __init__(self, get_servers: Callable[[], list[dict[str, Any]]]) -> None:
+    def __init__(self, get_servers: Callable[[], Sequence[Server]]) -> None:
         """Initialize the cache."""
         self._get_servers = get_servers
-        self._index: dict[str, dict[str, Any]] | None = None
+        self._index: dict[str, Server] | None = None
 
-    def get(self) -> dict[str, dict[str, Any]]:
+    def get(self) -> dict[str, Server]:
         """Get the index, building it on first access after invalidation."""
         if self._index is None:
             self._index = build_server_index(self._get_servers())
         return self._index
 
-    def find(self, server_id: str) -> dict[str, Any] | None:
+    def find(self, server_id: str) -> Server | None:
         """Return the server matching ``server_id`` or ``None``."""
         return self.get().get(server_id)
 

@@ -18,7 +18,6 @@ if TYPE_CHECKING:
     from PyQt6.QtCore import QThreadPool
 
     from core.interfaces.infrastructure_interfaces import (
-        ICacheService,
         IPreferencesController,
         IServerManagerService,
     )
@@ -29,6 +28,7 @@ if TYPE_CHECKING:
         IServerFilterService,
         IServerSource,
     )
+    from core.services.cache.servers_cache_service import ServersCacheService
     from core.types.server import Server
     from core.utils.thread_safe_flag import ThreadSafeFlag
     from gui.server_browser.components.favorites_manager import FavoritesManager
@@ -62,7 +62,7 @@ class ServerBrowserControllerBase:
     server_manager: ServerManager
     _mod_list_api_service: IModListApiService | None
     _battlemetrics_api_client: IBattleMetricsAPIClientAsync | None
-    _cache_service: ICacheService | None
+    _cache_service: ServersCacheService | None
     _mod_business_logic_service: IModBusinessLogicService | None
 
     # Thread pools (globalInstance() may return None per type stubs)

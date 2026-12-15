@@ -9,13 +9,25 @@ import asyncio
 import time
 from concurrent.futures import CancelledError
 from concurrent.futures import TimeoutError as FuturesTimeoutError
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QThreadPool
 
 from core.i18n import _
-from core.interfaces.server_interfaces import IFavoritesStore
+from core.interfaces.infrastructure_interfaces import (
+    IAsyncRuntime,
+    IPreferencesController,
+    IServerManagerService,
+)
+from core.interfaces.mod_interfaces import IModBusinessLogicService
+from core.interfaces.server_interfaces import (
+    IFavoritesStore,
+    IModListApiService,
+    IServerFilterService,
+    IServerSource,
+)
 from core.types.server import Server
+from core.types.server_filters import ServerFilters
 from core.utils.exceptions import ServerFetchError
 from core.utils.safe_logging import get_safe_logger
 from core.utils.server_details import details_of, ensure_details
@@ -38,6 +50,34 @@ from gui.server_browser.components.mod_ids_resolver import ModIdsResolver
 logger = get_safe_logger(__name__)
 
 
+class _FavoritesController(Protocol):
+    """Controller surface used by :class:`FavoritesManager`.
+
+    Declares only the members the manager actually reads, writes, or
+    calls; ``ServerBrowserController`` satisfies it structurally.
+    """
+
+    _all_servers: list[Server]
+    _full_servers: list[Server]
+    _current_filters: dict[str, Any]
+    _favorites_bulk_update: bool
+    _favorites_refresh_in_progress: bool
+    _favorites_refreshed: bool
+    _needs_sort: bool
+    _mod_business_logic_service: IModBusinessLogicService | None
+    _mod_list_api_service: IModListApiService | None
+    _async_runtime: IAsyncRuntime | None
+    preferences_controller: IPreferencesController
+    server_manager_service: IServerManagerService
+    server_filter_service: IServerFilterService
+    server_source: IServerSource
+    threadpool: QThreadPool | None
+
+    def apply_filters(self, filters: dict[str, Any] | ServerFilters) -> None: ...
+
+    def _update_ui(self) -> None: ...
+
+
 class FavoritesManager:
     """Handles favorite sync and deduplication.
 
@@ -48,7 +88,7 @@ class FavoritesManager:
     # Cache TTL for mod IDs lives in ModIdsResolver; kept as an alias.
     MOD_CACHE_TTL_SECONDS = ModIdsResolver.MOD_CACHE_TTL_SECONDS
 
-    def __init__(self, controller: Any) -> None:
+    def __init__(self, controller: _FavoritesController) -> None:
         """Initialize with reference to the main controller for state access."""
         self._controller = controller
         self._mod_ids_resolver = ModIdsResolver(controller)
@@ -331,7 +371,7 @@ class FavoritesManager:
         logger.info(f"Refreshing {len(favorite_servers)} favorite servers...")
 
         try:
-            runtime = getattr(self._controller, "_async_runtime", None)
+            runtime = self._controller._async_runtime
             if runtime is None or not runtime.is_running():
                 raise RuntimeError("AsyncRuntime not started")
 
@@ -536,15 +576,15 @@ class FavoritesManager:
                 changed = True
         return changed
 
-    def _build_server_index(self) -> dict[str, dict[str, Any]]:
+    def _build_server_index(self) -> dict[str, Server]:
         """Build an index of servers for O(1) lookup."""
         return build_server_index(self._controller._all_servers)
 
-    def _get_server_index(self) -> dict[str, dict[str, Any]]:
+    def _get_server_index(self) -> dict[str, Server]:
         """Get or build the server index."""
         return self._server_index_cache.get()
 
-    def _find_server_in_memory(self, server_id: str) -> dict[str, Any] | None:
+    def _find_server_in_memory(self, server_id: str) -> Server | None:
         """Search for a server in the in-memory server list to avoid API calls.
 
         Uses an index for O(1) lookup performance.

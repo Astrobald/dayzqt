@@ -5,9 +5,40 @@ Handles page navigation and progressive loading for the server browser.
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, Protocol, cast
 
 from core.i18n import _
+from core.types.server import Server
+from core.types.server_filters import ServerFilters
+
+if TYPE_CHECKING:
+    from gui.server_browser.components.server_loader import ServerLoader
+    from gui.server_browser.server_manager import ServerManager
+
+
+class _PaginationController(Protocol):
+    """Controller surface used by :class:`PaginationManager`.
+
+    Declares only the members the manager actually reads, writes, or
+    calls; ``ServerBrowserController`` satisfies it structurally.
+    """
+
+    _all_servers: list[Server]
+    _filtered_servers: list[Server]
+    _remaining_cached_servers: list[dict[str, Any]]
+    _current_filters: dict[str, Any]
+    _current_page: int
+    _page_size: int
+    _needs_sort: bool
+    _has_loaded_all: bool
+    _server_loader: ServerLoader
+    server_manager: ServerManager
+
+    def apply_filters(self, filters: dict[str, Any] | ServerFilters) -> None: ...
+
+    def _start_geolocation_for_page(self) -> None: ...
+
+    def _update_ui(self) -> None: ...
 
 
 class PaginationManager:
@@ -16,7 +47,7 @@ class PaginationManager:
     Responsible for managing pagination state and navigation.
     """
 
-    def __init__(self, controller: Any) -> None:
+    def __init__(self, controller: _PaginationController) -> None:
         """Initialize with reference to the main controller for state access."""
         self._controller = controller
 

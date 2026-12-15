@@ -6,21 +6,127 @@ Handles server data loading, caching, and refreshing coordination.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any, ClassVar, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Protocol, cast
 
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt, QThreadPool, QTimer
 
 from core.config.default_config import DefaultConfig
 from core.i18n import _
-from core.interfaces.server_interfaces import IServerSource
+from core.interfaces.infrastructure_interfaces import (
+    IPreferencesController,
+    IServerManagerService,
+)
+from core.interfaces.server_interfaces import (
+    IBattleMetricsAPIClientAsync,
+    IServerFilterService,
+    IServerSource,
+)
 from core.types.server import Server
+from core.types.server_filters import ServerFilters
 from core.utils.safe_logging import get_safe_logger, sanitize_error_message
 from core.utils.server_details import details_of
 from gui.common.background_worker import Worker
 from gui.common.dialog_factory import DialogFactory
 from gui.common.gui_thread_safe import single_shot
 
+if TYPE_CHECKING:
+    from core.services.cache.servers_cache_service import ServersCacheService
+    from gui.server_browser.components.server_filter_applier import (
+        ServerFilterApplier,
+    )
+    from gui.server_browser.server_browser_controller.signals import (
+        ControllerSignals,
+    )
+    from gui.server_browser.server_manager import ServerManager
+
 logger = get_safe_logger(__name__)
+
+
+class _LoaderController(Protocol):
+    """Controller surface used by :class:`ServerLoader`.
+
+    Declares only the members the loader actually reads, writes, or
+    calls — including the controller callbacks the loader drives during
+    refresh/cache-load completion, which makes the bidirectional
+    loader↔controller coupling explicit in the type.
+    ``ServerBrowserController`` satisfies it structurally.
+    """
+
+    _all_servers: list[Server]
+    _full_servers: list[Server]
+    _filtered_servers: list[Server]
+    _remaining_cached_servers: list[dict[str, Any]]
+    _current_filters: dict[str, Any]
+    _current_page: int
+    _page_size: int
+    _sort_column: int
+    _sort_ascending: bool
+    _needs_sort: bool
+    _has_loaded_all: bool
+    _is_refreshing: bool
+    _pending_refresh: tuple[bool, bool] | None
+    _favorites_refreshed: bool
+    _bm_blocked_notified: bool
+    _cache_service: ServersCacheService | None
+    _battlemetrics_api_client: IBattleMetricsAPIClientAsync | None
+    _filter_applier: ServerFilterApplier
+    preferences_controller: IPreferencesController
+    server_manager: ServerManager
+    server_manager_service: IServerManagerService
+    server_filter_service: IServerFilterService
+    server_source: IServerSource
+    signals: ControllerSignals
+    threadpool: QThreadPool | None
+
+    def apply_filters(self, filters: dict[str, Any] | ServerFilters) -> None: ...
+
+    def refresh_servers(
+        self, force_refresh: bool, is_auto_refresh: bool = False
+    ) -> None: ...
+
+    def _get_cache_service(self) -> ServersCacheService | None: ...
+
+    def _process_and_load_servers(
+        self, servers: Sequence[dict[str, Any]], cache_type: str
+    ) -> None: ...
+
+    def _handle_cache_load_result(self, cache_loaded: bool) -> None: ...
+
+    def _on_load_finished(self) -> None: ...
+
+    def _assign_house_ranks(self, servers: Any = None) -> None: ...
+
+    def _on_page_loaded(self, servers_page: Sequence[dict[str, Any]]) -> None: ...
+
+    def _update_country_list(self) -> None: ...
+
+    def _update_map_list(self) -> None: ...
+
+    def _ensure_country_list_populated(self) -> None: ...
+
+    def _on_refresh_progress_update(self, progress: int) -> None: ...
+
+    def _on_refresh_success(self, fresh_servers: Sequence[dict[str, Any]]) -> None: ...
+
+    def _sort_and_filter_servers(
+        self, servers: Sequence[dict[str, Any]], filters: dict[str, Any], **kwargs: Any
+    ) -> list[dict[str, Any]]: ...
+
+    def _on_refresh_error(
+        self, error_tuple: tuple[type, BaseException, Any]
+    ) -> None: ...
+
+    def _on_cache_load_result(self, cached_servers: list[Any]) -> None: ...
+
+    def _on_cache_load_error(
+        self, error_tuple: tuple[type, BaseException, Any], original_error: Any
+    ) -> None: ...
+
+    def _start_geolocation_batch_internal(self) -> None: ...
+
+    def _update_ui(self) -> None: ...
+
+    def _delayed_refresh_favorites(self) -> None: ...
 
 
 class ServerLoader:
@@ -39,7 +145,7 @@ class ServerLoader:
         DefaultConfig.SERVER_SOURCE
     ]
 
-    def __init__(self, controller: Any) -> None:
+    def __init__(self, controller: _LoaderController) -> None:
         """Initialize with reference to the main controller for state access."""
         self._controller = controller
         # Monotonic refresh token: only the latest refresh may apply its
@@ -171,13 +277,10 @@ class ServerLoader:
 
         # Accept both bound Qt signals (``.emit``) and plain callables.
         emit_progress = getattr(progress_callback, "emit", progress_callback)
-        return cast(
-            list[Server],
-            self._controller.server_manager.fetch_servers(
-                force_refresh=force_refresh,
-                filters=api_filters,  # Pass the cleaned filters
-                progress_callback=emit_progress,
-            ),
+        return self._controller.server_manager.fetch_servers(
+            force_refresh=force_refresh,
+            filters=api_filters,  # Pass the cleaned filters
+            progress_callback=emit_progress,
         )
 
     def _on_refresh_result(self, seq: int, source: Any, result: Any) -> None:
@@ -217,10 +320,7 @@ class ServerLoader:
             # Try ServersCacheService for offline mode
             if cache_service:
                 for cache_key in cache_keys:
-                    servers = cast(
-                        list[dict[str, Any]] | None,
-                        cache_service.get_servers(cache_key),
-                    )
+                    servers = cache_service.get_servers(cache_key)
                     if servers:
                         logger.info(
                             f"Loaded {len(servers)} servers from cache "
@@ -233,10 +333,7 @@ class ServerLoader:
         # First try ServersCacheService for immediate loading
         if cache_service:
             for cache_key in cache_keys:
-                servers = cast(
-                    list[dict[str, Any]] | None,
-                    cache_service.get_servers(cache_key),
-                )
+                servers = cache_service.get_servers(cache_key)
                 if servers:
                     logger.info(
                         f"Loaded {len(servers)} servers from cache "
@@ -254,6 +351,7 @@ class ServerLoader:
     ) -> None:
         """Process cached servers and load them into the UI."""
         # Process cached servers to ensure geolocation/country data is populated
+        # Optional ServerManager attributes: partial doubles may lack them.
         server_manager = getattr(self._controller, "server_manager", None)
         geo_service = getattr(server_manager, "ip_geolocation_service", None)
         country_resolver = getattr(server_manager, "country_resolver", None)
@@ -291,7 +389,7 @@ class ServerLoader:
         # Use refresh_servers which handles the full fetch pipeline
         self._controller.refresh_servers(force_refresh=False, is_auto_refresh=True)
 
-    def get_cache_service(self) -> Any:
+    def get_cache_service(self) -> ServersCacheService | None:
         """Get cache service from controller."""
         return getattr(self._controller, "_cache_service", None)
 
@@ -382,7 +480,7 @@ class ServerLoader:
 
     # -- page load ----------------------------------------------------
 
-    def on_page_loaded(self, servers_page: list[dict[str, Any]]) -> None:
+    def on_page_loaded(self, servers_page: Sequence[dict[str, Any]]) -> None:
         """Handle a page of servers loaded into the list."""
         # Process ranks in servers
         self._process_server_ranks(servers_page)
@@ -424,7 +522,7 @@ class ServerLoader:
         self._controller._update_map_list()
 
     @staticmethod
-    def _process_server_ranks(servers_page: list[dict[str, Any]]) -> None:
+    def _process_server_ranks(servers_page: Sequence[dict[str, Any]]) -> None:
         """Map the API-provided rank to api_rank.
 
         BattleMetrics is the only API providing a server rank. For
@@ -441,7 +539,7 @@ class ServerLoader:
 
     @staticmethod
     def _create_new_server_lookups(
-        servers_page: list[dict[str, Any]],
+        servers_page: Sequence[dict[str, Any]],
     ) -> tuple[set[str], set[str]]:
         """Create lookup sets for new server IDs and IP:Port combinations."""
         new_server_ids = set()
@@ -560,9 +658,7 @@ class ServerLoader:
         if not fresh_servers:
             return fresh_servers
         cache_service = getattr(controller, "_cache_service", None)
-        cache_key = getattr(
-            getattr(controller, "server_source", None), "cache_key", None
-        )
+        cache_key = getattr(controller.server_source, "cache_key", None)
         if cache_service is None or cache_key is None:
             return fresh_servers
         try:
@@ -744,7 +840,7 @@ class ServerLoader:
             if (
                 not controller._bm_blocked_notified
                 and bm_client is not None
-                and getattr(bm_client, "subscription_blocked", False)
+                and bm_client.subscription_blocked
             ):
                 controller._bm_blocked_notified = True
                 controller.signals.battlemetrics_subscription_blocked.emit()

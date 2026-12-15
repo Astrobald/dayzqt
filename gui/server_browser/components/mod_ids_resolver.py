@@ -8,13 +8,22 @@ to avoid repeated API calls while keeping mod lists fresh.
 from __future__ import annotations
 
 import time
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
 from core.config.default_config import DefaultConfig
+from core.interfaces.infrastructure_interfaces import IPreferencesController
+from core.interfaces.server_interfaces import IModListApiService
 from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
 
 logger = get_safe_logger(__name__)
+
+
+class _ModIdsController(Protocol):
+    """Controller surface used by :class:`ModIdsResolver`."""
+
+    preferences_controller: IPreferencesController
+    _mod_list_api_service: IModListApiService | None
 
 
 class ModIdsResolver:
@@ -26,7 +35,7 @@ class ModIdsResolver:
     # expiring before every scheduled refresh.
     MOD_CACHE_TTL_SECONDS = DefaultConfig.MOD_CACHE_TTL
 
-    def __init__(self, controller: Any) -> None:
+    def __init__(self, controller: _ModIdsController) -> None:
         """Initialize with reference to the main controller for state access."""
         self._controller = controller
         # Mod query cache: {(ip, port): {"mod_ids": [...], "timestamp": float}}

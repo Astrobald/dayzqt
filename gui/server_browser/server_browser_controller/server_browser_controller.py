@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from PyQt6.QtCore import QThreadPool
 
@@ -12,7 +12,6 @@ from core.i18n import _
 from core.interfaces.geolocation_interfaces import IGeolocationService
 from core.interfaces.infrastructure_interfaces import (
     IAsyncRuntime,
-    ICacheService,
     IPreferencesController,
     IServerManagerService,
 )
@@ -44,6 +43,9 @@ from gui.server_browser.server_browser_controller.signals import ControllerSigna
 from gui.server_browser.server_list_state import ServerListState
 from gui.server_browser.server_manager import ServerManager
 
+if TYPE_CHECKING:
+    from core.services.cache.servers_cache_service import ServersCacheService
+
 logger = get_safe_logger(__name__)
 
 
@@ -62,7 +64,7 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         server_filter_service: IServerFilterService,
         mod_list_api_service: IModListApiService | None = None,
         battlemetrics_api_client: IBattleMetricsAPIClientAsync | None = None,
-        cache_service: ICacheService | None = None,
+        cache_service: ServersCacheService | None = None,
         mod_business_logic_service: IModBusinessLogicService | None = None,
         a2s_query_service: IAsyncA2SQueryService | None = None,
         async_runtime: IAsyncRuntime | None = None,
@@ -370,7 +372,7 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
 
     # -- page load -----------------------------------------------------
 
-    def _on_page_loaded(self, servers_page: list[dict[str, Any]]) -> None:
+    def _on_page_loaded(self, servers_page: Sequence[dict[str, Any]]) -> None:
         """Handle page loaded from API."""
         self._server_loader.on_page_loaded(servers_page)
 
@@ -426,7 +428,7 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         self._filter_applier.ensure_country_list_populated()
 
     @staticmethod
-    def _get_default_country_list(geo_service: IGeolocationService) -> list[str]:
+    def _get_default_country_list(geo_service: IGeolocationService | None) -> list[str]:
         """Get default list of countries from the IP geolocation service."""
         return ServerFilterApplier.get_default_country_list(geo_service)
 
@@ -574,7 +576,7 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         """Clean up cache files for unused server sources."""
         self._server_loader.cleanup_unused_caches(active_source)
 
-    def _get_cache_service(self) -> Any:
+    def _get_cache_service(self) -> ServersCacheService | None:
         """Get cache service from injected dependency."""
         return self._server_loader.get_cache_service()
 
