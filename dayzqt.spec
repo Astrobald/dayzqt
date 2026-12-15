@@ -18,7 +18,6 @@ BuildRequires:  python3-pip
 Requires:       python3 >= 3.12
 Requires:       python3-requests >= 2.32.0
 Requires:       python3-urllib3 >= 2.2.3
-Requires:       python3-chardet >= 5.2.0
 Requires:       python3-charset-normalizer >= 3.3.2
 Requires:       python3-PyQt6 >= 6.5.0
 Requires:       python3-vdf
@@ -92,5 +91,23 @@ fi
 %{_datadir}/icons/hicolor/
 
 %changelog
+* Mon Dec 14 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b10-1
+- New upstream release
+* Sat Dec 12 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b9-1
+- New upstream release
+* Fri Dec 11 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b8-1
+- New upstream release
+* Wed Dec 09 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b7-1
+- New upstream release
+* Tue Dec 08 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b6-1
+- New upstream release
+* Sun Dec 06 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b5-1
+- New upstream release
+* Sat Dec 05 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b4-1
+- New upstream release
+* Sat Dec 05 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b3-1
+- New upstream release
+* Fri Dec 04 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b2-1
+- New upstream release
 * Tue Dec 01 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b1-1
 - Initial RPM package
