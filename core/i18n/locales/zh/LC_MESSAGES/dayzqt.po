@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 13:25+0100\n"
+"POT-Creation-Date: 2026-12-15 18:29+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -482,29 +482,15 @@ msgstr "所有模组均已是最新。"
 msgid "Mods ready - {} total"
 msgstr "模组已就绪 - 共 {} 个"
 
-#: core/services/infra/game_launch_service.py:849
-#, python-brace-format
-msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
-msgstr "检测到重复的模组：{}。请在启动前移除重复项。"
-
-#: core/services/infra/game_launch_service.py:877
-#, python-brace-format
-msgid "Potential conflict: mod {} conflicts with {}"
-msgstr "潜在冲突：模组 {} 与 {} 冲突"
-
-#: core/services/infra/game_launch_service.py:883
-msgid "Could not check mod conflicts; launching anyway"
-msgstr "无法检查模组冲突；将继续启动"
-
-#: core/services/infra/game_launch_service.py:916
+#: core/services/infra/game_launch_service.py:856
 msgid "Ownership check skipped: no Steam ID configured"
 msgstr "已跳过所有权检查：未配置 Steam ID"
 
-#: core/services/infra/game_launch_service.py:920
+#: core/services/infra/game_launch_service.py:860
 msgid "Verifying DayZ ownership..."
 msgstr "正在验证 DayZ 所有权……"
 
-#: core/services/infra/game_launch_service.py:928
+#: core/services/infra/game_launch_service.py:868
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "您必须在 Steam 上拥有 DayZ 才能启动游戏。"
 
@@ -679,6 +665,20 @@ msgstr "前置条件已验证"
 #: core/services/infra/launch/launch_validator.py:323
 msgid "Could not verify mod versions; launching with installed mods"
 msgstr "无法验证模组版本；将使用已安装的模组启动"
+
+#: core/services/infra/launch/launch_validator.py:374
+#, python-brace-format
+msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
+msgstr "检测到重复的模组：{}。请在启动前移除重复项。"
+
+#: core/services/infra/launch/launch_validator.py:402
+#, python-brace-format
+msgid "Potential conflict: mod {} conflicts with {}"
+msgstr "潜在冲突：模组 {} 与 {} 冲突"
+
+#: core/services/infra/launch/launch_validator.py:408
+msgid "Could not check mod conflicts; launching anyway"
+msgstr "无法检查模组冲突；将继续启动"
 
 #: core/services/mods/download/coordinator_monitoring.py:126
 #, python-brace-format
@@ -895,6 +895,10 @@ msgstr "超时"
 msgid "Steam did not start in time."
 msgstr "Steam 未能及时启动。"
 
+#: gui/common/base_dialog.py:74
+msgid "Dialog"
+msgstr "对话框"
+
 #: gui/common/base_filters_widget.py:24
 msgid "Filters"
 msgstr "筛选"
@@ -950,19 +954,19 @@ msgid "Resume"
 msgstr "继续"
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:362 gui/main/system_menu.py:42
+#: gui/main/main_window.py:411 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "最小化"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/main/main_window.py:364 gui/main/system_menu.py:47
+#: gui/main/main_window.py:413 gui/main/system_menu.py:47
 #: gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "最大化"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:484
-#: gui/main/main_window.py:366 gui/main/system_menu.py:57
+#: gui/main/main_window.py:415 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "关闭"
 
@@ -1496,7 +1500,7 @@ msgstr "关于"
 msgid "Third-Party Licenses"
 msgstr "第三方许可证"
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:146
+#: gui/main/about_dialog.py:167 gui/main/main_window.py:206
 msgid "DayZQt (Beta)"
 msgstr "DayZQt（测试版）"
 
@@ -1800,26 +1804,26 @@ msgstr ""
 "DayZ 路径：\n"
 "  {}"
 
-#: gui/main/main_window.py:542
+#: gui/main/main_window.py:591
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
 msgstr "⚠ Steam 服务不可达——游戏启动和模组下载已禁用。请检查您的网络连接。"
 
-#: gui/main/main_window.py:562
+#: gui/main/main_window.py:611
 msgid "Loading server browser..."
 msgstr "正在加载服务器浏览器……"
 
-#: gui/main/main_window.py:564
+#: gui/main/main_window.py:613
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "服务器浏览器"
 
-#: gui/main/main_window.py:642
+#: gui/main/main_window.py:691
 msgid "Refreshing servers..."
 msgstr "正在刷新服务器……"
 
-#: gui/main/main_window.py:888
+#: gui/main/main_window.py:937
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1831,23 +1835,23 @@ msgid ""
 "server</td></tr></table>"
 msgstr "<b>键盘快捷键</b><br><br><table><tr><td><b>F11</b></td><td>切换全屏</td></tr><tr><td><b>Ctrl+M</b></td><td>最小化窗口</td></tr><tr><td><b>Esc</b></td><td>退出全屏</td></tr><tr><td><b>Ctrl+Q</b></td><td>退出应用程序</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>切换左侧面板</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>切换模组列表</td></tr><tr><td><b>双击</b></td><td>启动服务器</td></tr></table>"
 
-#: gui/main/main_window.py:903
+#: gui/main/main_window.py:952
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: gui/main/main_window.py:919 gui/main/main_window_components/menu_bar.py:397
+#: gui/main/main_window.py:968 gui/main/main_window_components/menu_bar.py:397
 msgid "Save Diagnostic Report"
 msgstr "保存诊断报告"
 
-#: gui/main/main_window.py:924
+#: gui/main/main_window.py:973
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON 文件 (*.json);;所有文件 (*)"
 
-#: gui/main/main_window.py:937
+#: gui/main/main_window.py:986
 msgid "Diagnostic Report Saved"
 msgstr "诊断报告已保存"
 
-#: gui/main/main_window.py:938
+#: gui/main/main_window.py:987
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1856,11 +1860,11 @@ msgstr ""
 "诊断报告已保存到：\n"
 "{}"
 
-#: gui/main/main_window.py:945
+#: gui/main/main_window.py:994
 msgid "Diagnostic Report Failed"
 msgstr "诊断报告失败"
 
-#: gui/main/main_window.py:946
+#: gui/main/main_window.py:995
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "生成诊断报告失败。详情请查看日志。"
 
@@ -2755,11 +2759,11 @@ msgid "ACF removal timed out"
 msgstr "ACF 移除超时"
 
 #: gui/main/main_window_operations/acf_removal_state.py:396
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid ""
 "⚠️ Could not unsubscribe mod {} from Steam: {} (Steam may restore its ACF"
 " entry on next launch.)"
-msgstr "模组 {} 无法从 Steam 取消订阅（缺少 API 密钥或发生 API 错误）。Steam 可能会在下次启动时恢复其 ACF 条目。"
+msgstr "⚠️ 无法取消订阅 Steam 上的模组 {}：{}（Steam 可能在下次启动时恢复其 ACF 条目。）"
 
 #: gui/main/main_window_operations/acf_removal_state.py:454
 #: gui/main/main_window_operations/acf_repair_state.py:472
@@ -5124,33 +5128,25 @@ msgstr ""
 "与其他已启用的筛选条件叠加生效。"
 
 #: gui/server_browser/server_filters_widget.py:283
-#, fuzzy
 msgid "Show Recent Only"
-msgstr "仅显示收藏"
+msgstr "仅显示最近浏览"
 
 #: gui/server_browser/server_filters_widget.py:286
-#, fuzzy
 msgid ""
 "Show only servers you recently viewed.\n"
 "Combines with the other active filters."
-msgstr ""
-"仅显示您收藏的服务器。\n"
-"与其他已启用的筛选条件叠加生效。"
+msgstr "仅显示你最近查看的服务器。\n可与其它已启用筛选器组合使用。"
 
 #: gui/server_browser/server_filters_widget.py:294
 msgid "🧹 Clear Filters"
 msgstr "🧹 清除筛选"
 
 #: gui/server_browser/server_filters_widget.py:297
-#, fuzzy
 msgid ""
 "Reset every filter to its default: search text, country,\n"
 "map, mod, perspective, server type, player counts,\n"
 "hide-modded, favorites-only and recent-only."
-msgstr ""
-"将所有筛选重置为默认值：搜索文本、国家/地区、\n"
-"地图、模组、视角、服务器类型、玩家数、\n"
-"隐藏模组服和仅收藏。"
+msgstr "将每个筛选器重置为默认值：搜索文本、国家、\n地图、模组、视角、服务器类型、玩家数量、\n隐藏模组、仅收藏、仅最近。"
 
 #: gui/server_browser/server_filters_widget.py:322
 msgid "Min players cannot exceed Max players."
@@ -5184,14 +5180,14 @@ msgstr ""
 msgid "All Maps"
 msgstr "所有地图"
 
-#: gui/server_browser/components/pagination_manager.py:65
+#: gui/server_browser/components/pagination_manager.py:96
 #: gui/server_browser/server_list_state.py:89
 #: gui/server_browser/server_sorting_pagination_manager.py:226
 #, python-brace-format
 msgid "Page {} of {}"
 msgstr "第 {} 页，共 {} 页"
 
-#: gui/server_browser/components/pagination_manager.py:68
+#: gui/server_browser/components/pagination_manager.py:99
 #: gui/server_browser/server_list_state.py:90
 #: gui/server_browser/server_sorting_pagination_manager.py:229
 msgid "Page 1 of 1"
@@ -5488,60 +5484,60 @@ msgstr "{}x 黑夜"
 msgid "Time accel"
 msgstr "时间加速"
 
-#: gui/server_browser/components/favorites_manager.py:511
+#: gui/server_browser/components/favorites_manager.py:551
 #, python-brace-format
 msgid "Error refreshing favorites: {}"
 msgstr "刷新收藏出错：{}"
 
-#: gui/server_browser/components/geolocation_manager.py:99
-#: gui/server_browser/components/geolocation_manager.py:143
+#: gui/server_browser/components/geolocation_manager.py:132
+#: gui/server_browser/components/geolocation_manager.py:176
 #, python-brace-format
 msgid "Geolocating {} servers..."
 msgstr "正在对 {} 台服务器进行地理定位……"
 
-#: gui/server_browser/components/geolocation_manager.py:191
+#: gui/server_browser/components/geolocation_manager.py:224
 msgid "Geolocation complete."
 msgstr "地理定位完成。"
 
-#: gui/server_browser/components/server_filter_applier.py:117
+#: gui/server_browser/components/server_filter_applier.py:163
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "服务器筛选失败；正在显示未筛选的列表。"
 
-#: gui/server_browser/components/server_loader.py:733
+#: gui/server_browser/components/server_loader.py:829
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "刷新服务器出错：{}"
 
-#: gui/server_browser/components/server_loader.py:778
+#: gui/server_browser/components/server_loader.py:874
 msgid "Critical error loading servers."
 msgstr "加载服务器时发生严重错误。"
 
-#: gui/server_browser/components/server_loader.py:798
+#: gui/server_browser/components/server_loader.py:894
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
 msgstr "网络连接不可用。正在显示缓存数据（只读）。连接和下载将无法使用。"
 
-#: gui/server_browser/components/server_loader.py:807
+#: gui/server_browser/components/server_loader.py:903
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr "网络连接不可用。正在显示缓存数据（只读）。"
 
-#: gui/server_browser/components/server_loader.py:815
-#: gui/server_browser/components/server_loader.py:825
+#: gui/server_browser/components/server_loader.py:911
+#: gui/server_browser/components/server_loader.py:921
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
 msgstr "网络连接不可用且无可用缓存。无法显示服务器。"
 
-#: gui/server_browser/components/server_loader.py:831
+#: gui/server_browser/components/server_loader.py:927
 msgid "No cache available"
 msgstr "无可用缓存"
 
-#: gui/server_browser/components/server_loader.py:837
+#: gui/server_browser/components/server_loader.py:933
 msgid "Server List Load Failed"
 msgstr "服务器列表加载失败"
 
-#: gui/server_browser/components/server_loader.py:839
+#: gui/server_browser/components/server_loader.py:935
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5549,12 +5545,12 @@ msgstr ""
 "服务器列表无法加载且无可用缓存数据。\n"
 "请检查您的连接和服务器源设置。"
 
-#: gui/server_browser/components/server_loader.py:853
+#: gui/server_browser/components/server_loader.py:949
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "加载服务器失败：{}"
 
-#: gui/server_browser/components/server_loader.py:861
+#: gui/server_browser/components/server_loader.py:957
 msgid "Failed to load servers and the fallback cache."
 msgstr "加载服务器和备用缓存均失败。"
 
@@ -5791,9 +5787,8 @@ msgid "Query in progress..."
 msgstr "查询进行中……"
 
 #: gui/server_browser/selected_server_widget/server_info_section.py:38
-#, fuzzy
 msgid "MOTD:"
-msgstr "模组："
+msgstr "MOTD："
 
 #: gui/server_browser/selected_server_widget/server_info_section.py:60
 msgid "Server:"
@@ -5964,12 +5959,12 @@ msgstr "正在计算……"
 msgid "Refresh Server Details"
 msgstr "刷新服务器详情"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:299
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:310
 #, python-brace-format
 msgid "Currently showing {} of {} servers"
 msgstr "当前显示 {}/{} 台服务器"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:301
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:312
 #, python-brace-format
 msgid "Currently showing {} servers"
 msgstr "当前显示 {} 台服务器"
@@ -6051,14 +6046,13 @@ msgstr "<div><b>⏳ 当前下载完成后取消…</b><br><br>Steam 当前下载
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:528
 msgid "⏳ Preparing launch..."
-msgstr ""
+msgstr "⏳ 正在准备启动..."
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:531
-#, fuzzy
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
-msgstr "<div><b>❌ 取消准备</b><br><br>取消检查先决条件和下载模组。<br>游戏不会启动。</div>"
+msgstr "<div><b>⏳ 正在准备启动...</b><br><br>正在验证先决条件并下载模组。<br>请稍候。</div>"
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:541
 msgid "❌ Cancel preparation"

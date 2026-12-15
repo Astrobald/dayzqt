@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 13:25+0100\n"
+"POT-Creation-Date: 2026-12-15 18:29+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -489,29 +489,15 @@ msgstr "جميع الإضافات محدّثة."
 msgid "Mods ready - {} total"
 msgstr "الوحدات جاهزة - المجموع {}"
 
-#: core/services/infra/game_launch_service.py:849
-#, python-brace-format
-msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
-msgstr "تم اكتشاف وحدات مكررة: {}. يرجى إزالة التكرارات قبل التشغيل."
-
-#: core/services/infra/game_launch_service.py:877
-#, python-brace-format
-msgid "Potential conflict: mod {} conflicts with {}"
-msgstr "تعارض محتمل: الوحدة {} تتعارض مع {}"
-
-#: core/services/infra/game_launch_service.py:883
-msgid "Could not check mod conflicts; launching anyway"
-msgstr "تعذّر التحقق من تعارض المودات؛ سيتم الإطلاق على أي حال"
-
-#: core/services/infra/game_launch_service.py:916
+#: core/services/infra/game_launch_service.py:856
 msgid "Ownership check skipped: no Steam ID configured"
 msgstr "تم تخطي التحقق من الملكية: لم يتم تكوين معرّف Steam"
 
-#: core/services/infra/game_launch_service.py:920
+#: core/services/infra/game_launch_service.py:860
 msgid "Verifying DayZ ownership..."
 msgstr "جارٍ التحقق من ملكية DayZ..."
 
-#: core/services/infra/game_launch_service.py:928
+#: core/services/infra/game_launch_service.py:868
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "يجب أن تمتلك DayZ على Steam لتشغيل اللعبة."
 
@@ -690,6 +676,20 @@ msgstr "تم التحقق من المتطلبات المسبقة"
 #: core/services/infra/launch/launch_validator.py:323
 msgid "Could not verify mod versions; launching with installed mods"
 msgstr "تعذّر التحقق من إصدارات المودات؛ سيتم الإطلاق بالمودات المثبّتة"
+
+#: core/services/infra/launch/launch_validator.py:374
+#, python-brace-format
+msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
+msgstr "تم اكتشاف وحدات مكررة: {}. يرجى إزالة التكرارات قبل التشغيل."
+
+#: core/services/infra/launch/launch_validator.py:402
+#, python-brace-format
+msgid "Potential conflict: mod {} conflicts with {}"
+msgstr "تعارض محتمل: الوحدة {} تتعارض مع {}"
+
+#: core/services/infra/launch/launch_validator.py:408
+msgid "Could not check mod conflicts; launching anyway"
+msgstr "تعذّر التحقق من تعارض المودات؛ سيتم الإطلاق على أي حال"
 
 #: core/services/mods/download/coordinator_monitoring.py:126
 #, python-brace-format
@@ -913,6 +913,10 @@ msgstr "انتهاء المهلة"
 msgid "Steam did not start in time."
 msgstr "لم يبدأ Steam في الوقت المحدد."
 
+#: gui/common/base_dialog.py:74
+msgid "Dialog"
+msgstr "حوار"
+
 #: gui/common/base_filters_widget.py:24
 msgid "Filters"
 msgstr "عوامل التصفية"
@@ -974,19 +978,19 @@ msgid "Resume"
 msgstr "استئناف"
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:362 gui/main/system_menu.py:42
+#: gui/main/main_window.py:411 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "تصغير"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/main/main_window.py:364 gui/main/system_menu.py:47
+#: gui/main/main_window.py:413 gui/main/system_menu.py:47
 #: gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "تكبير"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:484
-#: gui/main/main_window.py:366 gui/main/system_menu.py:57
+#: gui/main/main_window.py:415 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "إغلاق"
 
@@ -1542,7 +1546,7 @@ msgstr "حول"
 msgid "Third-Party Licenses"
 msgstr "تراخيص الأطراف الثالثة"
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:146
+#: gui/main/about_dialog.py:167 gui/main/main_window.py:206
 msgid "DayZQt (Beta)"
 msgstr "DayZQt (Beta)"
 
@@ -1882,7 +1886,7 @@ msgstr ""
 "مسار DayZ:\n"
 "  {}"
 
-#: gui/main/main_window.py:542
+#: gui/main/main_window.py:591
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
@@ -1890,20 +1894,20 @@ msgstr ""
 "⚠ خدمات Steam غير متاحة — تم تعطيل إطلاق اللعبة وتنزيل الإضافات. تحقق من "
 "اتصالك بالإنترنت."
 
-#: gui/main/main_window.py:562
+#: gui/main/main_window.py:611
 msgid "Loading server browser..."
 msgstr "جارٍ تحميل متصفح الخوادم..."
 
-#: gui/main/main_window.py:564
+#: gui/main/main_window.py:613
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "متصفح الخوادم"
 
-#: gui/main/main_window.py:642
+#: gui/main/main_window.py:691
 msgid "Refreshing servers..."
 msgstr "جارٍ تحديث الخوادم..."
 
-#: gui/main/main_window.py:888
+#: gui/main/main_window.py:937
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1924,23 +1928,23 @@ msgstr ""
 "الإضافات</td></tr><tr><td><b>نقر مزدوج</b></td><td>تشغيل "
 "خادم</td></tr></table>"
 
-#: gui/main/main_window.py:903
+#: gui/main/main_window.py:952
 msgid "Keyboard shortcuts"
 msgstr "اختصارات لوحة المفاتيح"
 
-#: gui/main/main_window.py:919 gui/main/main_window_components/menu_bar.py:397
+#: gui/main/main_window.py:968 gui/main/main_window_components/menu_bar.py:397
 msgid "Save Diagnostic Report"
 msgstr "حفظ تقرير تشخيصي"
 
-#: gui/main/main_window.py:924
+#: gui/main/main_window.py:973
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "ملفات JSON (*.json);;كل الملفات (*)"
 
-#: gui/main/main_window.py:937
+#: gui/main/main_window.py:986
 msgid "Diagnostic Report Saved"
 msgstr "تم حفظ التقرير التشخيصي"
 
-#: gui/main/main_window.py:938
+#: gui/main/main_window.py:987
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1949,11 +1953,11 @@ msgstr ""
 "تم حفظ التقرير التشخيصي في:\n"
 "{}"
 
-#: gui/main/main_window.py:945
+#: gui/main/main_window.py:994
 msgid "Diagnostic Report Failed"
 msgstr "فشل التقرير التشخيصي"
 
-#: gui/main/main_window.py:946
+#: gui/main/main_window.py:995
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "فشل إنشاء التقرير التشخيصي. تحقق من السجلات للتفاصيل."
 
@@ -2858,13 +2862,11 @@ msgid "ACF removal timed out"
 msgstr "انتهت مهلة إزالة ACF"
 
 #: gui/main/main_window_operations/acf_removal_state.py:396
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid ""
 "⚠️ Could not unsubscribe mod {} from Steam: {} (Steam may restore its ACF"
 " entry on next launch.)"
-msgstr ""
-"لم يتم إلغاء اشتراك أي إضافات من Steam (مفتاح API مفقود أو خطأ في API). "
-"قد يستعيد Steam إدخالات ACF الخاصة بها عند التشغيل التالي."
+msgstr "⚠️ تعذّر إلغاء اشتراك المود {} من Steam: {} (قد يستعيد Steam إدخاله في ACF عند التشغيل التالي.)"
 
 #: gui/main/main_window_operations/acf_removal_state.py:454
 #: gui/main/main_window_operations/acf_repair_state.py:472
@@ -5437,33 +5439,25 @@ msgstr ""
 "يتكامل مع عوامل التصفية الأخرى النشطة."
 
 #: gui/server_browser/server_filters_widget.py:283
-#, fuzzy
 msgid "Show Recent Only"
-msgstr "إظهار المفضلة فقط"
+msgstr "عرض الأخيرة فقط"
 
 #: gui/server_browser/server_filters_widget.py:286
-#, fuzzy
 msgid ""
 "Show only servers you recently viewed.\n"
 "Combines with the other active filters."
-msgstr ""
-"إظهار خوادمك المفضلة فقط.\n"
-"يتكامل مع عوامل التصفية الأخرى النشطة."
+msgstr "عرض الخوادم التي شاهدتها مؤخرًا فقط.\nيتكامل مع المرشحات النشطة الأخرى."
 
 #: gui/server_browser/server_filters_widget.py:294
 msgid "🧹 Clear Filters"
 msgstr "🧹 مسح عوامل التصفية"
 
 #: gui/server_browser/server_filters_widget.py:297
-#, fuzzy
 msgid ""
 "Reset every filter to its default: search text, country,\n"
 "map, mod, perspective, server type, player counts,\n"
 "hide-modded, favorites-only and recent-only."
-msgstr ""
-"إعادة تعيين كل عامل تصفية إلى قيمته الافتراضية: نص البحث، البلد،\n"
-"الخريطة، الإضافة، المنظور، نوع الخادم، أعداد اللاعبين،\n"
-"إخفاء المعدَّلة والمفضلة فقط."
+msgstr "إعادة تعيين كل مرشح إلى قيمته الافتراضية: نص البحث، البلد،\nالخريطة، المود، المنظور، نوع الخادم، أعداد اللاعبين،\nإخفاء المودات، المفضلة فقط والأخيرة فقط."
 
 #: gui/server_browser/server_filters_widget.py:322
 msgid "Min players cannot exceed Max players."
@@ -5500,14 +5494,14 @@ msgstr ""
 msgid "All Maps"
 msgstr "جميع الخرائط"
 
-#: gui/server_browser/components/pagination_manager.py:65
+#: gui/server_browser/components/pagination_manager.py:96
 #: gui/server_browser/server_list_state.py:89
 #: gui/server_browser/server_sorting_pagination_manager.py:226
 #, python-brace-format
 msgid "Page {} of {}"
 msgstr "صفحة {} من {}"
 
-#: gui/server_browser/components/pagination_manager.py:68
+#: gui/server_browser/components/pagination_manager.py:99
 #: gui/server_browser/server_list_state.py:90
 #: gui/server_browser/server_sorting_pagination_manager.py:229
 msgid "Page 1 of 1"
@@ -5814,35 +5808,35 @@ msgstr "{}x ليل"
 msgid "Time accel"
 msgstr "تسريع الوقت"
 
-#: gui/server_browser/components/favorites_manager.py:511
+#: gui/server_browser/components/favorites_manager.py:551
 #, python-brace-format
 msgid "Error refreshing favorites: {}"
 msgstr "خطأ في تحديث المفضلة: {}"
 
-#: gui/server_browser/components/geolocation_manager.py:99
-#: gui/server_browser/components/geolocation_manager.py:143
+#: gui/server_browser/components/geolocation_manager.py:132
+#: gui/server_browser/components/geolocation_manager.py:176
 #, python-brace-format
 msgid "Geolocating {} servers..."
 msgstr "جارٍ تحديد موقع {} خادم جغرافيًا..."
 
-#: gui/server_browser/components/geolocation_manager.py:191
+#: gui/server_browser/components/geolocation_manager.py:224
 msgid "Geolocation complete."
 msgstr "اكتمل تحديد الموقع الجغرافي."
 
-#: gui/server_browser/components/server_filter_applier.py:117
+#: gui/server_browser/components/server_filter_applier.py:163
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "فشلت تصفية الخوادم؛ يتم عرض القائمة غير المصفاة."
 
-#: gui/server_browser/components/server_loader.py:733
+#: gui/server_browser/components/server_loader.py:829
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "خطأ في تحديث الخوادم: {}"
 
-#: gui/server_browser/components/server_loader.py:778
+#: gui/server_browser/components/server_loader.py:874
 msgid "Critical error loading servers."
 msgstr "خطأ حرج في تحميل الخوادم."
 
-#: gui/server_browser/components/server_loader.py:798
+#: gui/server_browser/components/server_loader.py:894
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -5850,26 +5844,26 @@ msgstr ""
 "اتصال الشبكة غير متاح. يتم عرض البيانات المخزنة مؤقتًا (للقراءة فقط). "
 "الاتصالات والتنزيلات لن تعمل."
 
-#: gui/server_browser/components/server_loader.py:807
+#: gui/server_browser/components/server_loader.py:903
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr "اتصال الشبكة غير متاح. يتم عرض البيانات المخزنة مؤقتًا (للقراءة فقط)."
 
-#: gui/server_browser/components/server_loader.py:815
-#: gui/server_browser/components/server_loader.py:825
+#: gui/server_browser/components/server_loader.py:911
+#: gui/server_browser/components/server_loader.py:921
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
 msgstr "اتصال الشبكة غير متاح ولا توجد ذاكرة تخزين مؤقت متاحة. تعذّر عرض الخوادم."
 
-#: gui/server_browser/components/server_loader.py:831
+#: gui/server_browser/components/server_loader.py:927
 msgid "No cache available"
 msgstr "لا توجد ذاكرة تخزين مؤقت متاحة"
 
-#: gui/server_browser/components/server_loader.py:837
+#: gui/server_browser/components/server_loader.py:933
 msgid "Server List Load Failed"
 msgstr "فشل تحميل قائمة الخوادم"
 
-#: gui/server_browser/components/server_loader.py:839
+#: gui/server_browser/components/server_loader.py:935
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5877,12 +5871,12 @@ msgstr ""
 "تعذّر تحميل قائمة الخوادم ولا توجد بيانات مخزنة مؤقتًا متاحة.\n"
 "يرجى التحقق من اتصالك وإعدادات مصدر الخوادم."
 
-#: gui/server_browser/components/server_loader.py:853
+#: gui/server_browser/components/server_loader.py:949
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "فشل تحميل الخوادم: {}"
 
-#: gui/server_browser/components/server_loader.py:861
+#: gui/server_browser/components/server_loader.py:957
 msgid "Failed to load servers and the fallback cache."
 msgstr "فشل تحميل الخوادم والذاكرة المؤقتة الاحتياطية."
 
@@ -6136,9 +6130,8 @@ msgid "Query in progress..."
 msgstr "استعلام قيد التنفيذ..."
 
 #: gui/server_browser/selected_server_widget/server_info_section.py:38
-#, fuzzy
 msgid "MOTD:"
-msgstr "الإضافة:"
+msgstr "رسالة اليوم:"
 
 #: gui/server_browser/selected_server_widget/server_info_section.py:60
 msgid "Server:"
@@ -6314,12 +6307,12 @@ msgstr "جارٍ الحساب..."
 msgid "Refresh Server Details"
 msgstr "تحديث تفاصيل الخادم"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:299
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:310
 #, python-brace-format
 msgid "Currently showing {} of {} servers"
 msgstr "يتم عرض {} من أصل {} خادم حاليًا"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:301
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:312
 #, python-brace-format
 msgid "Currently showing {} servers"
 msgstr "يتم عرض {} خادم حاليًا"
@@ -6410,16 +6403,13 @@ msgstr ""
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:528
 msgid "⏳ Preparing launch..."
-msgstr ""
+msgstr "⏳ جارٍ تجهيز التشغيل..."
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:531
-#, fuzzy
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
-msgstr ""
-"<div><b>❌ إلغاء التحضير</b><br><br>إلغاء التحقق من المتطلبات وتنزيل "
-"المودات.<br>لن يتم تشغيل اللعبة.</div>"
+msgstr "<div><b>⏳ جارٍ تجهيز التشغيل...</b><br><br>التحقق من المتطلبات الأساسية وتنزيل المودات.<br>يرجى الانتظار.</div>"
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:541
 msgid "❌ Cancel preparation"

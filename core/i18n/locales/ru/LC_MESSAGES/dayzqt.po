@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 13:25+0100\n"
+"POT-Creation-Date: 2026-12-15 18:29+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -491,29 +491,15 @@ msgstr "Все моды обновлены."
 msgid "Mods ready - {} total"
 msgstr "Моды готовы - всего: {}"
 
-#: core/services/infra/game_launch_service.py:849
-#, python-brace-format
-msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
-msgstr "Обнаружены дублирующиеся моды: {}. Удалите дубликаты перед запуском."
-
-#: core/services/infra/game_launch_service.py:877
-#, python-brace-format
-msgid "Potential conflict: mod {} conflicts with {}"
-msgstr "Возможный конфликт: мод {} конфликтует с {}"
-
-#: core/services/infra/game_launch_service.py:883
-msgid "Could not check mod conflicts; launching anyway"
-msgstr "Не удалось проверить конфликты модов; запуск будет продолжен"
-
-#: core/services/infra/game_launch_service.py:916
+#: core/services/infra/game_launch_service.py:856
 msgid "Ownership check skipped: no Steam ID configured"
 msgstr "Проверка владения пропущена: Steam ID не настроен"
 
-#: core/services/infra/game_launch_service.py:920
+#: core/services/infra/game_launch_service.py:860
 msgid "Verifying DayZ ownership..."
 msgstr "Проверка владения DayZ..."
 
-#: core/services/infra/game_launch_service.py:928
+#: core/services/infra/game_launch_service.py:868
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "Чтобы запустить игру, необходимо владеть DayZ в Steam."
 
@@ -690,6 +676,20 @@ msgstr "Предварительные условия проверены"
 #: core/services/infra/launch/launch_validator.py:323
 msgid "Could not verify mod versions; launching with installed mods"
 msgstr "Не удалось проверить версии модов; запуск с установленными модами"
+
+#: core/services/infra/launch/launch_validator.py:374
+#, python-brace-format
+msgid "Duplicate mods detected: {}. Please remove duplicates before launching."
+msgstr "Обнаружены дублирующиеся моды: {}. Удалите дубликаты перед запуском."
+
+#: core/services/infra/launch/launch_validator.py:402
+#, python-brace-format
+msgid "Potential conflict: mod {} conflicts with {}"
+msgstr "Возможный конфликт: мод {} конфликтует с {}"
+
+#: core/services/infra/launch/launch_validator.py:408
+msgid "Could not check mod conflicts; launching anyway"
+msgstr "Не удалось проверить конфликты модов; запуск будет продолжен"
 
 #: core/services/mods/download/coordinator_monitoring.py:126
 #, python-brace-format
@@ -915,6 +915,10 @@ msgstr "Тайм-аут"
 msgid "Steam did not start in time."
 msgstr "Steam не запустился вовремя."
 
+#: gui/common/base_dialog.py:74
+msgid "Dialog"
+msgstr "Диалог"
+
 #: gui/common/base_filters_widget.py:24
 msgid "Filters"
 msgstr "Фильтры"
@@ -978,19 +982,19 @@ msgid "Resume"
 msgstr "Продолжить"
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:362 gui/main/system_menu.py:42
+#: gui/main/main_window.py:411 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "Свернуть"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/main/main_window.py:364 gui/main/system_menu.py:47
+#: gui/main/main_window.py:413 gui/main/system_menu.py:47
 #: gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "Развернуть"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:484
-#: gui/main/main_window.py:366 gui/main/system_menu.py:57
+#: gui/main/main_window.py:415 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "Закрыть"
 
@@ -1538,7 +1542,7 @@ msgstr "О программе"
 msgid "Third-Party Licenses"
 msgstr "Лицензии сторонних компонентов"
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:146
+#: gui/main/about_dialog.py:167 gui/main/main_window.py:206
 msgid "DayZQt (Beta)"
 msgstr "DayZQt (бета)"
 
@@ -1866,7 +1870,7 @@ msgstr ""
 "Путь DayZ:\n"
 "  {}"
 
-#: gui/main/main_window.py:542
+#: gui/main/main_window.py:591
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
@@ -1874,20 +1878,20 @@ msgstr ""
 "⚠ Сервисы Steam недоступны — запуск игры и загрузка модов отключены. "
 "Проверьте подключение к интернету."
 
-#: gui/main/main_window.py:562
+#: gui/main/main_window.py:611
 msgid "Loading server browser..."
 msgstr "Загрузка браузера серверов..."
 
-#: gui/main/main_window.py:564
+#: gui/main/main_window.py:613
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "Браузер серверов"
 
-#: gui/main/main_window.py:642
+#: gui/main/main_window.py:691
 msgid "Refreshing servers..."
 msgstr "Обновление серверов..."
 
-#: gui/main/main_window.py:888
+#: gui/main/main_window.py:937
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -1908,23 +1912,23 @@ msgstr ""
 "модов</td></tr><tr><td><b>Двойной клик</b></td><td>Запустить "
 "сервер</td></tr></table>"
 
-#: gui/main/main_window.py:903
+#: gui/main/main_window.py:952
 msgid "Keyboard shortcuts"
 msgstr "Горячие клавиши"
 
-#: gui/main/main_window.py:919 gui/main/main_window_components/menu_bar.py:397
+#: gui/main/main_window.py:968 gui/main/main_window_components/menu_bar.py:397
 msgid "Save Diagnostic Report"
 msgstr "Сохранить диагностический отчёт"
 
-#: gui/main/main_window.py:924
+#: gui/main/main_window.py:973
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON-файлы (*.json);;Все файлы (*)"
 
-#: gui/main/main_window.py:937
+#: gui/main/main_window.py:986
 msgid "Diagnostic Report Saved"
 msgstr "Диагностический отчёт сохранён"
 
-#: gui/main/main_window.py:938
+#: gui/main/main_window.py:987
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -1933,11 +1937,11 @@ msgstr ""
 "Диагностический отчёт сохранён в:\n"
 "{}"
 
-#: gui/main/main_window.py:945
+#: gui/main/main_window.py:994
 msgid "Diagnostic Report Failed"
 msgstr "Не удалось сохранить диагностический отчёт"
 
-#: gui/main/main_window.py:946
+#: gui/main/main_window.py:995
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "Не удалось создать диагностический отчёт. Подробности в журналах."
 
@@ -2843,13 +2847,11 @@ msgid "ACF removal timed out"
 msgstr "Таймаут удаления ACF"
 
 #: gui/main/main_window_operations/acf_removal_state.py:396
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid ""
 "⚠️ Could not unsubscribe mod {} from Steam: {} (Steam may restore its ACF"
 " entry on next launch.)"
-msgstr ""
-"Не удалось отписаться от {} мода в Steam (отсутствует ключ API или ошибка"
-" API). Steam может восстановить его запись ACF при следующем запуске."
+msgstr "⚠️ Не удалось отписаться от мода {} в Steam: {} (Steam может восстановить его запись ACF при следующем запуске.)"
 
 #: gui/main/main_window_operations/acf_removal_state.py:454
 #: gui/main/main_window_operations/acf_repair_state.py:472
@@ -5482,33 +5484,25 @@ msgstr ""
 "Комбинируется с другими активными фильтрами."
 
 #: gui/server_browser/server_filters_widget.py:283
-#, fuzzy
 msgid "Show Recent Only"
-msgstr "Показывать только избранные"
+msgstr "Показывать только недавние"
 
 #: gui/server_browser/server_filters_widget.py:286
-#, fuzzy
 msgid ""
 "Show only servers you recently viewed.\n"
 "Combines with the other active filters."
-msgstr ""
-"Показывать только ваши избранные серверы.\n"
-"Комбинируется с другими активными фильтрами."
+msgstr "Показывать только недавно просмотренные серверы.\nСовместимо с другими активными фильтрами."
 
 #: gui/server_browser/server_filters_widget.py:294
 msgid "🧹 Clear Filters"
 msgstr "🧹 Очистить фильтры"
 
 #: gui/server_browser/server_filters_widget.py:297
-#, fuzzy
 msgid ""
 "Reset every filter to its default: search text, country,\n"
 "map, mod, perspective, server type, player counts,\n"
 "hide-modded, favorites-only and recent-only."
-msgstr ""
-"Сбросить все фильтры к значениям по умолчанию: текст поиска, страна,\n"
-"карта, мод, ракурс, тип сервера, число игроков,\n"
-"скрытие модовых и только избранные."
+msgstr "Сбросить каждый фильтр к значению по умолчанию: текст поиска, страна,\nкарта, мод, перспектива, тип сервера, число игроков,\nскрыть моды, только избранное и только недавние."
 
 #: gui/server_browser/server_filters_widget.py:322
 msgid "Min players cannot exceed Max players."
@@ -5546,14 +5540,14 @@ msgstr ""
 msgid "All Maps"
 msgstr "Все карты"
 
-#: gui/server_browser/components/pagination_manager.py:65
+#: gui/server_browser/components/pagination_manager.py:96
 #: gui/server_browser/server_list_state.py:89
 #: gui/server_browser/server_sorting_pagination_manager.py:226
 #, python-brace-format
 msgid "Page {} of {}"
 msgstr "Страница {} из {}"
 
-#: gui/server_browser/components/pagination_manager.py:68
+#: gui/server_browser/components/pagination_manager.py:99
 #: gui/server_browser/server_list_state.py:90
 #: gui/server_browser/server_sorting_pagination_manager.py:229
 msgid "Page 1 of 1"
@@ -5858,35 +5852,35 @@ msgstr "ночь x{}"
 msgid "Time accel"
 msgstr "Ускорение времени"
 
-#: gui/server_browser/components/favorites_manager.py:511
+#: gui/server_browser/components/favorites_manager.py:551
 #, python-brace-format
 msgid "Error refreshing favorites: {}"
 msgstr "Ошибка обновления избранных: {}"
 
-#: gui/server_browser/components/geolocation_manager.py:99
-#: gui/server_browser/components/geolocation_manager.py:143
+#: gui/server_browser/components/geolocation_manager.py:132
+#: gui/server_browser/components/geolocation_manager.py:176
 #, python-brace-format
 msgid "Geolocating {} servers..."
 msgstr "Геолокация {} серверов..."
 
-#: gui/server_browser/components/geolocation_manager.py:191
+#: gui/server_browser/components/geolocation_manager.py:224
 msgid "Geolocation complete."
 msgstr "Геолокация завершена."
 
-#: gui/server_browser/components/server_filter_applier.py:117
+#: gui/server_browser/components/server_filter_applier.py:163
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "Фильтрация серверов не удалась; показан нефильтрованный список."
 
-#: gui/server_browser/components/server_loader.py:733
+#: gui/server_browser/components/server_loader.py:829
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "Ошибка обновления серверов: {}"
 
-#: gui/server_browser/components/server_loader.py:778
+#: gui/server_browser/components/server_loader.py:874
 msgid "Critical error loading servers."
 msgstr "Критическая ошибка загрузки серверов."
 
-#: gui/server_browser/components/server_loader.py:798
+#: gui/server_browser/components/server_loader.py:894
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -5894,14 +5888,14 @@ msgstr ""
 "Сетевое подключение недоступно. Показаны кэшированные данные (только "
 "чтение). Подключения и загрузки не будут работать."
 
-#: gui/server_browser/components/server_loader.py:807
+#: gui/server_browser/components/server_loader.py:903
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr ""
 "Сетевое подключение недоступно. Показаны кэшированные данные (только "
 "чтение)."
 
-#: gui/server_browser/components/server_loader.py:815
-#: gui/server_browser/components/server_loader.py:825
+#: gui/server_browser/components/server_loader.py:911
+#: gui/server_browser/components/server_loader.py:921
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
@@ -5909,15 +5903,15 @@ msgstr ""
 "Сетевое подключение недоступно и кэш отсутствует. Не удаётся отобразить "
 "серверы."
 
-#: gui/server_browser/components/server_loader.py:831
+#: gui/server_browser/components/server_loader.py:927
 msgid "No cache available"
 msgstr "Кэш недоступен"
 
-#: gui/server_browser/components/server_loader.py:837
+#: gui/server_browser/components/server_loader.py:933
 msgid "Server List Load Failed"
 msgstr "Загрузка списка серверов не удалась"
 
-#: gui/server_browser/components/server_loader.py:839
+#: gui/server_browser/components/server_loader.py:935
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5925,12 +5919,12 @@ msgstr ""
 "Не удалось загрузить список серверов и кэшированные данные недоступны.\n"
 "Проверьте подключение и настройки источника серверов."
 
-#: gui/server_browser/components/server_loader.py:853
+#: gui/server_browser/components/server_loader.py:949
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "Не удалось загрузить серверы: {}"
 
-#: gui/server_browser/components/server_loader.py:861
+#: gui/server_browser/components/server_loader.py:957
 msgid "Failed to load servers and the fallback cache."
 msgstr "Не удалось загрузить серверы и резервный кэш."
 
@@ -6185,9 +6179,8 @@ msgid "Query in progress..."
 msgstr "Выполняется запрос..."
 
 #: gui/server_browser/selected_server_widget/server_info_section.py:38
-#, fuzzy
 msgid "MOTD:"
-msgstr "Мод:"
+msgstr "MOTD:"
 
 #: gui/server_browser/selected_server_widget/server_info_section.py:60
 msgid "Server:"
@@ -6362,12 +6355,12 @@ msgstr "Вычисление..."
 msgid "Refresh Server Details"
 msgstr "Обновить сведения сервера"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:299
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:310
 #, python-brace-format
 msgid "Currently showing {} of {} servers"
 msgstr "Сейчас показано {} из {} серверов"
 
-#: gui/server_browser/server_browser_controller/server_browser_controller.py:301
+#: gui/server_browser/server_browser_controller/server_browser_controller.py:312
 #, python-brace-format
 msgid "Currently showing {} servers"
 msgstr "Сейчас показано {} серверов"
@@ -6464,16 +6457,13 @@ msgstr ""
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:528
 msgid "⏳ Preparing launch..."
-msgstr ""
+msgstr "⏳ Подготовка запуска..."
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:531
-#, fuzzy
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
-msgstr ""
-"<div><b>❌ Отменить подготовку</b><br><br>Отменить проверку требований и "
-"загрузку модов.<br>Игра не будет запущена.</div>"
+msgstr "<div><b>⏳ Подготовка запуска...</b><br><br>Проверка предварительных условий и загрузка модов.<br>Пожалуйста, подождите.</div>"
 
 #: gui/server_browser/server_browser_panels/server_mods_panel.py:541
 msgid "❌ Cancel preparation"

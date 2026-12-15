@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from .theme_manager import IThemeManager
 
 from core.config.default_config import DefaultConfig
+from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
 
 from ..theme.colors import current_palette
@@ -53,7 +54,7 @@ class BaseDialog(QDialog):
         self,
         theme_manager: Optional["IThemeManager"],
         preferences_controller: Optional["IPreferencesController"] = None,
-        title: str = "Dialog",
+        title: str | None = None,
         parent: QWidget | None = None,
         force_custom_title_bar: bool = False,
     ) -> None:
@@ -62,7 +63,7 @@ class BaseDialog(QDialog):
         Args:
             theme_manager: Theme manager for styling
             preferences_controller: Preferences controller for settings (optional)
-            title: Dialog title
+            title: Dialog title (defaults to the translated "Dialog")
             parent: Parent widget
             force_custom_title_bar: Force custom title bar regardless of preferences
 
@@ -70,7 +71,7 @@ class BaseDialog(QDialog):
         super().__init__(parent)
         self.theme_manager = theme_manager
         self.preferences_controller = preferences_controller
-        self._dialog_title = title
+        self._dialog_title = title if title is not None else _("Dialog")
         self._title_bar_controller: TitleBarController | None = None
         self._force_custom_title_bar = force_custom_title_bar
 
