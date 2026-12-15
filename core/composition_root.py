@@ -330,53 +330,19 @@ def _create_local_mod_parser(ctx: ApplicationContext) -> Any:
 
 
 def _create_workshop_mod_downloader(ctx: ApplicationContext) -> Any:
-    from core.config.app_config import TimeoutConfig
-    from core.services.mods.download.timeout_management_service import (
-        TimeoutManagementService,
-    )
-    from core.services.mods.download.validation_service import ValidationService
-    from core.services.mods.workshop_mod_downloader import (
-        DownloadMonitorService,
-        ModExistenceChecker,
-        SteamDownloadTrigger,
-        SteamPathResolver,
-        SteamWorkshopUrlBuilder,
-        WorkshopModDownloader,
-    )
+    from core.services.mods.workshop_mod_downloader import WorkshopModDownloader
     from core.utils.game_app_id import get_game_app_id
 
-    app_id = int(get_game_app_id(ctx.get("preferences_controller")))
-    checker = ModExistenceChecker(app_id=app_id)
-    url_builder = SteamWorkshopUrlBuilder(app_id=app_id)
-    trigger = SteamDownloadTrigger(
-        ctx.get("external_link_service"),
-        url_builder,
-    )
-    path_resolver = SteamPathResolver(
-        ctx.get("steam_integration_service"), app_id=app_id
-    )
-    timeout = TimeoutConfig.calculate_download_timeout(1)
-    validator = ValidationService()
-    monitor = DownloadMonitorService(
-        checker,
-        path_resolver,
-        timeout=timeout,
-        acf_manager=ctx.get("acf_manager"),
+    # The download stack wiring lives in WorkshopModDownloader.create so
+    # the composition root and direct constructions cannot drift apart.
+    return WorkshopModDownloader.create(
+        external_links=ctx.get("external_link_service"),
         steam_integration=ctx.get("steam_integration_service"),
-        validator=validator,
-        timeout_tracker=TimeoutManagementService(),
-    )
-    return WorkshopModDownloader(
-        checker,
-        trigger,
-        monitor,
-        path_resolver,
-        ctx.get("mod_metadata_provider"),
-        ctx.get("workshop_mod_display_service"),
-        ctx.get("steam_integration_service"),
         acf_manager=ctx.get("acf_manager"),
-        validator=validator,
+        mod_metadata_provider=ctx.get("mod_metadata_provider"),
+        app_id=int(get_game_app_id(ctx.get("preferences_controller"))),
         workshop_api_client=ctx.get("workshop_api_client"),
+        workshop_display_service=ctx.get("workshop_mod_display_service"),
     )
 
 

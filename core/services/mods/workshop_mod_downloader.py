@@ -6,8 +6,8 @@ specialized injected services.
 
 Exports:
     WorkshopModDownloader: Main downloader service implementing IModDownloader.
-    legacy_constructor: Class method that builds a downloader from its
-        dependencies.
+    create: Class method that builds a downloader from its dependencies
+        (the single wiring path, also used by the composition root).
 """
 
 from typing import Any
@@ -50,7 +50,7 @@ class WorkshopModDownloader(DownloadCoordinator):
     """
 
     @classmethod
-    def legacy_constructor(
+    def create(
         cls,
         external_links: IExternalLinkService,
         steam_integration: ISteamIntegrationService,
@@ -58,11 +58,14 @@ class WorkshopModDownloader(DownloadCoordinator):
         mod_metadata_provider: IModMetadataProvider,
         app_id: int,
         workshop_api_client: Any | None = None,
+        workshop_display_service: Any | None = None,
     ) -> "WorkshopModDownloader":
         """Create a WorkshopModDownloader instance with all dependencies injected.
 
         Build a downloader from its dependencies using the default
-        parameter order.
+        parameter order. This is the single wiring path for the download
+        stack (existence checker, trigger, path resolver, validator,
+        monitor); the composition root delegates here.
 
         Args:
             external_links: Service for external link operations
@@ -72,6 +75,7 @@ class WorkshopModDownloader(DownloadCoordinator):
             app_id: Steam AppID for workshop content
             workshop_api_client: Optional Steam Workshop API client used to
                 subscribe mods before their download is triggered
+            workshop_display_service: Optional display service for mod info
 
         Returns:
             Configured WorkshopModDownloader instance
@@ -100,7 +104,7 @@ class WorkshopModDownloader(DownloadCoordinator):
             download_monitor=monitor,
             path_resolver=path_resolver,
             mod_metadata_provider=mod_metadata_provider,
-            workshop_display_service=None,
+            workshop_display_service=workshop_display_service,
             steam_integration=steam_integration,
             acf_manager=acf_manager,
             validator=validator,

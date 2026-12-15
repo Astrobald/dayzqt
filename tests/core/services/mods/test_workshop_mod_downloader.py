@@ -61,7 +61,7 @@ def downloader(
     mock_metadata_provider: Mock,
 ) -> WorkshopModDownloader:
     """Fixture pour WorkshopModDownloader avec tous les mocks"""
-    return WorkshopModDownloader.legacy_constructor(
+    return WorkshopModDownloader.create(
         external_links=mock_external_links,
         steam_integration=mock_steam_integration,
         acf_manager=mock_acf_manager,
