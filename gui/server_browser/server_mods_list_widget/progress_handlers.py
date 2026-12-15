@@ -407,8 +407,8 @@ class ProgressHandlers:
             "<br>".join(lines),
         )
 
-    def _show_completion_message(self, success: bool, message: str) -> None:
-        """Display the operation completion message."""
+    def _show_completion_message_guarded(self, success: bool, message: str) -> None:
+        """Show the completion message, then always finish the operation UI."""
         try:
             self.show_completion_message(success, message)
         except Exception:

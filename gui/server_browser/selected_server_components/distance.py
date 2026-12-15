@@ -135,8 +135,8 @@ class DistanceCalculator(IDistanceCalculator):
                 and server_lon is not None
             ):
                 # Use cached path so repeated identical queries are O(1).
-                # _cached_calculate_distance is a classmethod so call via the
-                # instance; it still has full access to lru_cache.
+                # _cached_calculate_distance is a staticmethod wrapped in
+                # lru_cache; calling it via the instance is fine.
                 # Normalise None → "" for lru_cache keys so that every
                 # distinct server produces its own cache entry instead of all
                 # IP-less servers sharing a single "None" slot.

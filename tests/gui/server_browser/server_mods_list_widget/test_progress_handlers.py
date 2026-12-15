@@ -767,7 +767,7 @@ class TestControllerUpdateFinished:
         result = self._make_result(success_count=0, fail_count=0, succeeded_ids=set())
 
         mock_parent._show_completion_message = (
-            lambda s, m: handlers._show_completion_message(s, m)
+            lambda s, m: handlers._show_completion_message_guarded(s, m)
         )
 
         with (
@@ -940,7 +940,7 @@ class TestShowCompletionMessageError:
             side_effect=RuntimeError("dialog gone")
         )
         with patch.object(handlers, "_finish_operation_ui") as finish:
-            handlers._show_completion_message(True, "done")
+            handlers._show_completion_message_guarded(True, "done")
         finish.assert_called_once()
 
 

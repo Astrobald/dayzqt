@@ -700,7 +700,7 @@ class ServerModsListWidget(
 
     def _show_completion_message(self, success: bool, message: str) -> None:
         """Display the operation completion message."""
-        self._progress_handlers._show_completion_message(success, message)
+        self._progress_handlers._show_completion_message_guarded(success, message)
 
     def get_mod_status(self) -> str:
         """Determine the overall mod status for the current server.
