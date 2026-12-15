@@ -119,3 +119,66 @@ def test_save_config_after_modification(
     assert last_call == ((modified_config,), {})
     assert modified_config["SERVER_IP"] == "192.168.1.1"
     assert modified_config["NEW_SETTING"] is True
+
+
+def test_unset_existing_key_returns_true(
+    preferences_controller: PreferencesController,
+) -> None:
+    """unset() removes a loaded key (case-insensitive) and reports True."""
+    assert preferences_controller.unset("player_name") is True
+    assert preferences_controller.get("PLAYER_NAME") is None
+
+
+def test_unset_missing_key_returns_false(
+    preferences_controller: PreferencesController,
+) -> None:
+    """unset() on an absent key reports False instead of raising."""
+    assert preferences_controller.unset("NOPE") is False
+
+
+def test_get_config_returns_a_copy(
+    preferences_controller: PreferencesController,
+) -> None:
+    """Mutating the returned dict must not leak into internal state."""
+    snapshot = preferences_controller.get_config()
+    snapshot["PLAYER_NAME"] = "Mutated"
+    snapshot["NEW"] = 1
+    assert preferences_controller.get("PLAYER_NAME") == "TestPlayer"
+    assert preferences_controller.get("NEW") is None
+
+
+def test_reload_config_picks_up_store_changes(
+    preferences_controller: PreferencesController, mock_config_store: MagicMock
+) -> None:
+    """reload_config() replaces the in-memory cache from the store."""
+    mock_config_store.load_config.return_value = {"MODE": "new", "EXTRA": 5}
+    preferences_controller.reload_config()
+    assert preferences_controller.get("MODE") == "new"
+    assert preferences_controller.get("EXTRA") == 5
+
+
+def test_save_config_emits_only_on_store_success(
+    preferences_controller: PreferencesController, mock_config_store: MagicMock
+) -> None:
+    """config_saved fires only when the store reports success."""
+    seen: list[bool] = []
+    preferences_controller.config_saved.connect(lambda: seen.append(True))
+
+    mock_config_store.save_config.return_value = False
+    assert preferences_controller.save_config() is False
+    assert seen == []
+
+    mock_config_store.save_config.return_value = True
+    assert preferences_controller.save_config() is True
+    assert seen == [True]
+
+
+def test_first_run_flag_round_trip(
+    preferences_controller: PreferencesController, mock_config_store: MagicMock
+) -> None:
+    """is_first_run defaults True; marking persists through save_config."""
+    assert preferences_controller.is_first_run() is True
+    preferences_controller.mark_first_run_shown()
+    assert preferences_controller.is_first_run() is False
+    saved_config = mock_config_store.save_config.call_args.args[0]
+    assert saved_config["FIRST_RUN_GUIDE_SHOWN"] is True
