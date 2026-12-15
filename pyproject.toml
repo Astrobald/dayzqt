@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dayzqt"
-version = "0.1.0b10"
+version = "0.1.0b11"
 description = "DayZQt - An open-source launcher for DayZ with server browser and mod management"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
