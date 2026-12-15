@@ -563,3 +563,57 @@ class TestAsyncA2SQueryServiceIntegration:
                     "Async failure",
                     exc_info=True,
                 )
+
+    def test_sync_wrapper_timeout_degrades_without_traceback(
+        self, service: AsyncA2SQueryService
+    ) -> None:
+        """A future timeout degrades to (None, None, 'A2S') with a plain warning."""
+        import concurrent.futures
+
+        timed_out: concurrent.futures.Future[object] = concurrent.futures.Future()
+        timed_out.set_exception(TimeoutError("query timed out"))
+        with patch("core.async_runtime.async_runtime") as mock_runtime:
+            mock_runtime.submit_coroutine.return_value = timed_out
+            with patch.object(service.logger, "warning") as mock_warning:
+                result = service.get_full_server_data("127.0.0.1", 2302, 27015, 5)
+        assert result == (None, None, "A2S")
+        mock_warning.assert_called_once()
+        assert "timed out" in str(mock_warning.call_args)
+
+    @pytest.mark.asyncio
+    async def test_get_server_info_timeout_returns_none(
+        self, service: AsyncA2SQueryService
+    ) -> None:
+        """An unresponsive server degrades to None instead of raising."""
+        service._orchestrator.get_server_info_async = AsyncMock(  # type: ignore[method-assign]
+            side_effect=TimeoutError("no response")
+        )
+        assert await service.get_server_info_async("1.2.3.4", 27015) is None
+
+    @pytest.mark.asyncio
+    async def test_get_server_info_generic_error_returns_none(
+        self, service: AsyncA2SQueryService
+    ) -> None:
+        """Orchestrator errors degrade to None instead of propagating."""
+        service._orchestrator.get_server_info_async = AsyncMock(  # type: ignore[method-assign]
+            side_effect=OSError("socket gone")
+        )
+        assert await service.get_server_info_async("1.2.3.4", 27015) is None
+
+    def test_cache_delegation_passthrough(
+        self, service: AsyncA2SQueryService, sample_server_info: ServerInfo
+    ) -> None:
+        """Offline-cache helpers delegate verbatim to the A2S cache service."""
+        service._cache.is_server_cached_offline = MagicMock(return_value=True)  # type: ignore[method-assign]
+        service._cache.get_cached_info = MagicMock(return_value=sample_server_info)  # type: ignore[method-assign]
+        service._cache.cache_server_offline = MagicMock()  # type: ignore[method-assign]
+        service._cache.cache_info = MagicMock()  # type: ignore[method-assign]
+        service._cache.cache_ttl = 42
+
+        assert service.is_server_cached_offline("k") is True
+        service.cache_server_offline("k")
+        service._cache.cache_server_offline.assert_called_once_with("k")
+        assert service.get_cached_server_info("k") is sample_server_info
+        service.cache_server_info("k", sample_server_info)
+        service._cache.cache_info.assert_called_once_with("k", sample_server_info)
+        assert service.info_cache_ttl == 42
