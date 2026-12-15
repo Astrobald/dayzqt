@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from core.interfaces.server_interfaces import IBattleMetricsAPIClientAsync
 from core.services.servers.battlemetrics_api_client import (
     BattleMetricsAPIClientAsync,
     RequestError,
@@ -253,3 +254,27 @@ async def test_make_request_403_trips_subscription_breaker(
     response2 = await api_client.client.make_request_async(url)
     assert response2 == {}
     assert call_count == 1
+
+
+class TestApiKeyCharsValidator:
+    """The charset validator lives on the interface (GUI reaches it there)."""
+
+    @pytest.mark.parametrize(
+        ("api_key", "expected"),
+        [
+            ("abcXYZ_09-.", True),
+            ("  abcXYZ_09-.  ", True),
+            ("", False),
+            ("has space", False),
+            ("bad!chars", False),
+            ("accentsé", False),
+        ],
+    )
+    def test_interface_validator(self, api_key: str, expected: bool) -> None:
+        assert IBattleMetricsAPIClientAsync.is_valid_api_key_chars(api_key) is expected
+
+    def test_concrete_inherits_interface_validator(self) -> None:
+        """The concrete client inherits the interface validator unchanged."""
+        assert BattleMetricsAPIClientAsync.is_valid_api_key_chars(
+            "abc_123-."
+        ) is IBattleMetricsAPIClientAsync.is_valid_api_key_chars("abc_123-.")

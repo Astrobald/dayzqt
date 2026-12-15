@@ -13,12 +13,15 @@ Classes:
     IA2SQueryService: Interface for A2S protocol queries.
 """
 
+import re
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator, Sequence
 from typing import Any
 
 from core.types.a2s_data_classes import DayzMod, ServerInfo
 from core.types.server import Server
+
+_BATTLEMETRICS_API_KEY_CHARS_RE = re.compile(r"^[a-zA-Z0-9_\-\.]+$")
 
 
 class IBattleMetricsAPIClientAsync(ABC):
@@ -38,6 +41,22 @@ class IBattleMetricsAPIClientAsync(ABC):
             str: The API key string.
 
         """
+
+    @staticmethod
+    def is_valid_api_key_chars(api_key: str) -> bool:
+        """Return True if the key uses the allowed character set.
+
+        Checks only the character set (no length requirement), so callers
+        that need a stricter format check can add their own length rule.
+
+        Args:
+            api_key: API key to validate.
+
+        Returns:
+            True if the key is non-empty and only uses allowed characters.
+
+        """
+        return bool(_BATTLEMETRICS_API_KEY_CHARS_RE.match(api_key.strip()))
 
     @property
     @abstractmethod
