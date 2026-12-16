@@ -56,7 +56,10 @@ jobs:
     needs: resolve
     if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || contains(inputs.jobs, 'arch')
     runs-on: ubuntu-latest
-    container: archlinux:base-devel
+    # mirror.gcr.io is Google's pull-through cache for Docker Hub: it
+    # avoids the anonymous-pull rate limits that hit docker.io from
+    # GitHub-hosted runners.
+    container: mirror.gcr.io/library/archlinux:base-devel
     steps:
       - uses: actions/checkout@v7
         with:
@@ -207,8 +210,9 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || contains(inputs.jobs, 'fedora')
     runs-on: ubuntu-latest
     # Pinned to the current stable Fedora so %python3_sitelib targets the
-    # python3 version shipped by that release.
-    container: fedora:45
+    # python3 version shipped by that release. mirror.gcr.io avoids
+    # Docker Hub anonymous-pull rate limits on hosted runners.
+    container: mirror.gcr.io/library/fedora:45
     steps:
       - uses: actions/checkout@v7
         with:
