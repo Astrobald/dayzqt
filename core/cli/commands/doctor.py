@@ -33,7 +33,11 @@ def _check_steam_executable(ctx: ApplicationContext) -> dict[str, Any]:
         exe = _resolve(finder.find_steam_executable)
         if exe:
             return {"ok": True, "message": f"Steam executable found: {exe}"}
-        return {"ok": False, "message": "Steam executable not found on this system"}
+        return {
+            "ok": False,
+            "message": "Steam executable not found on this system",
+            "fix": "Install Steam or configure the Steam executable path in Settings",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -45,7 +49,11 @@ def _check_steam_running(ctx: ApplicationContext) -> dict[str, Any]:
         running = _resolve(finder.is_steam_running)
         if running:
             return {"ok": True, "message": "Steam client is running"}
-        return {"ok": False, "message": "Steam client is not running"}
+        return {
+            "ok": False,
+            "message": "Steam client is not running",
+            "fix": "Start the Steam client",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -57,7 +65,11 @@ def _check_steam_path(ctx: ApplicationContext) -> dict[str, Any]:
         path = _resolve(steam.find_steam_path)
         if path:
             return {"ok": True, "message": f"Steam path: {path}"}
-        return {"ok": False, "message": "Steam installation path not found"}
+        return {
+            "ok": False,
+            "message": "Steam installation path not found",
+            "fix": "Point Steam integration to your Steam installation folder",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -69,7 +81,11 @@ def _check_steam_libraries(ctx: ApplicationContext) -> dict[str, Any]:
         paths = _resolve(steam.get_steam_library_paths)
         if paths:
             return {"ok": True, "message": f"{len(paths)} library folder(s)"}
-        return {"ok": False, "message": "no Steam library folders found"}
+        return {
+            "ok": False,
+            "message": "no Steam library folders found",
+            "fix": "Add Steam library folders in Settings > Steam",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -82,7 +98,11 @@ def _check_dayz_path(ctx: ApplicationContext) -> dict[str, Any]:
         dayz_path = _resolve(lambda: steam.find_dayz_game_path(libraries))
         if dayz_path:
             return {"ok": True, "message": f"DayZ path: {dayz_path}"}
-        return {"ok": False, "message": "DayZ installation not found"}
+        return {
+            "ok": False,
+            "message": "DayZ installation not found",
+            "fix": "Install DayZ via Steam or add a library folder containing DayZ",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -100,7 +120,11 @@ def _check_dayz_prerequisites(ctx: ApplicationContext) -> dict[str, Any]:
             return {"ok": True, "message": "DayZ prerequisites valid"}
         errors = validation.get("errors", []) if isinstance(validation, dict) else []
         detail = "; ".join(errors) if errors else "prerequisites not met"
-        return {"ok": False, "message": f"DayZ prerequisites failed: {detail}"}
+        return {
+            "ok": False,
+            "message": f"DayZ prerequisites failed: {detail}",
+            "fix": "Verify DayZ game files via Steam",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -108,14 +132,24 @@ def _check_dayz_prerequisites(ctx: ApplicationContext) -> dict[str, Any]:
 def _check_dayz_owned(ctx: ApplicationContext) -> dict[str, Any]:
     """Check whether DayZ is owned by the configured Steam account."""
     try:
-        steam_id = ctx.get("preferences_controller").get("USER_STEAM_ID", "")
+        prefs = ctx.get("preferences_controller")
+        steam_id = prefs.get("USER_STEAM_ID", "")
         if not steam_id:
-            return {"ok": False, "skip": True, "message": "no USER_STEAM_ID configured"}
+            return {
+                "ok": False,
+                "skip": True,
+                "message": "no USER_STEAM_ID configured",
+                "fix": "Set your Steam ID in Settings > Account",
+            }
         verifier = ctx.get("steam_ownership_verifier")
         status = _resolve(lambda: verifier.verify_dayz_ownership(str(steam_id)))
         if status == OwnershipStatus.OWNED:
             return {"ok": True, "message": "DayZ owned on this Steam account"}
-        return {"ok": False, "message": f"DayZ ownership: {status}"}
+        return {
+            "ok": False,
+            "message": f"DayZ ownership: {status}",
+            "fix": "Purchase DayZ on Steam",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -127,7 +161,11 @@ def _check_steam_api_key(ctx: ApplicationContext) -> dict[str, Any]:
         api_key = prefs.get("STEAM_API_KEY", "")
         if api_key:
             return {"ok": True, "message": "Steam API key configured"}
-        return {"ok": False, "message": "STEAM_API_KEY not configured in preferences"}
+        return {
+            "ok": False,
+            "message": "STEAM_API_KEY not configured in preferences",
+            "fix": "Add a Steam Web API key in Settings > API",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -144,7 +182,11 @@ def _check_servers_cache(ctx: ApplicationContext) -> dict[str, Any]:
                 break
         if count > 0:
             return {"ok": True, "message": f"{count}+ servers reachable in cache"}
-        return {"ok": False, "message": "no servers available in cache"}
+        return {
+            "ok": False,
+            "message": "no servers available in cache",
+            "fix": "Refresh the server list in the Server Browser",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -169,7 +211,11 @@ def _check_config_file(ctx: ApplicationContext) -> dict[str, Any]:
         config = prefs.get_config()
         if config:
             return {"ok": True, "message": "configuration file present"}
-        return {"ok": False, "message": "configuration file is empty or missing"}
+        return {
+            "ok": False,
+            "message": "configuration file is empty or missing",
+            "fix": "Run DayZQt once to create the user configuration",
+        }
     except Exception as exc:  # pylint: disable=broad-exception-caught
         return {"ok": False, "message": f"could not check: {exc}"}
 
@@ -235,8 +281,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             "status": _status_symbol(r),
             "check": r["name"],
             "message": r.get("message", ""),
+            "fix": r.get("fix", ""),
         }
         for r in results
     ]
-    print_table(rows, ["status", "check", "message"], no_header=False)
+    print_table(rows, ["status", "check", "message", "fix"], no_header=False)
     return 1 if failed else 0

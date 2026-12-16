@@ -215,6 +215,156 @@ def test_check_config_file_empty() -> None:
     assert result["ok"] is False
 
 
+def test_check_steam_executable_not_found_has_fix() -> None:
+    finder = _make_finder(find_steam_executable=None)
+    result = doctor_mod._check_steam_executable(
+        _ctx({"steam_executable_finder": finder})
+    )
+    assert result["ok"] is False
+    assert "fix" in result
+    assert "Install Steam" in result["fix"]
+
+
+def test_check_steam_api_key_not_configured_has_fix() -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = ""
+    result = doctor_mod._check_steam_api_key(_ctx({"preferences_controller": prefs}))
+    assert result["ok"] is False
+    assert result["fix"] == "Add a Steam Web API key in Settings > API"
+
+
+def test_check_servers_cache_empty_has_fix() -> None:
+    source = MagicMock()
+    source.get_servers_paginated.return_value = [[]]
+    result = doctor_mod._check_servers_cache(_ctx({"server_source": source}))
+    assert result["ok"] is False
+    assert result["fix"] == "Refresh the server list in the Server Browser"
+
+
+def test_check_dayz_owned_not_owned_has_fix() -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = "76561197960287930"
+    verifier = MagicMock()
+    verifier.verify_dayz_ownership.return_value = OwnershipStatus.NOT_OWNED
+    services = {"preferences_controller": prefs, "steam_ownership_verifier": verifier}
+    result = doctor_mod._check_dayz_owned(_ctx(services))
+    assert result["ok"] is False
+    assert result["fix"] == "Purchase DayZ on Steam"
+
+
+def test_check_dayz_owned_no_steam_id_has_fix() -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = ""
+    verifier = MagicMock()
+    services = {"preferences_controller": prefs, "steam_ownership_verifier": verifier}
+    result = doctor_mod._check_dayz_owned(_ctx(services))
+    assert result.get("skip") is True
+    assert result["fix"] == "Set your Steam ID in Settings > Account"
+
+
+def test_check_ok_has_no_fix() -> None:
+    finder = _make_finder(find_steam_executable="/usr/bin/steam")
+    result = doctor_mod._check_steam_executable(
+        _ctx({"steam_executable_finder": finder})
+    )
+    assert result["ok"] is True
+    assert "fix" not in result
+
+
+def test_doctor_json_output_includes_fix(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = ""
+    prefs.get_config.return_value = {}
+    steam = MagicMock()
+    steam.find_steam_executable.return_value = None
+    steam.is_steam_running.return_value = False
+    steam.find_steam_path.return_value = None
+    steam.get_steam_library_paths.return_value = []
+    steam.find_dayz_game_path.return_value = None
+    steam.validate_dayz_prerequisites.return_value = {"valid": False}
+    verifier = MagicMock()
+    verifier.verify_dayz_ownership.return_value = "NOT_OWNED"
+    source = MagicMock()
+    source.get_servers_paginated.return_value = [[]]
+    facade = MagicMock()
+    facade.get_installed_mods.return_value = set()
+
+    services = {
+        "preferences_controller": prefs,
+        "steam_executable_finder": steam,
+        "steam_integration_service": steam,
+        "steam_ownership_verifier": verifier,
+        "server_source": source,
+        "mod_management_facade": facade,
+    }
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _ctx(services))
+
+    assert main(["doctor", "--format", "json"]) == 1
+    out = capsys.readouterr().out
+    import json
+
+    data = json.loads(out)
+    assert isinstance(data, list)
+    steam_exe = next(item for item in data if item["name"] == "steam_executable")
+    assert steam_exe["ok"] is False
+    assert (
+        steam_exe["fix"]
+        == "Install Steam or configure the Steam executable path in Settings"
+    )
+
+
+def test_doctor_table_output_includes_fix(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = ""
+    prefs.get_config.return_value = {}
+    steam = MagicMock()
+    steam.find_steam_executable.return_value = None
+    steam.is_steam_running.return_value = False
+    steam.find_steam_path.return_value = None
+    steam.get_steam_library_paths.return_value = []
+    steam.find_dayz_game_path.return_value = None
+    steam.validate_dayz_prerequisites.return_value = {"valid": False}
+    verifier = MagicMock()
+    verifier.verify_dayz_ownership.return_value = "NOT_OWNED"
+    source = MagicMock()
+    source.get_servers_paginated.return_value = [[]]
+    facade = MagicMock()
+    facade.get_installed_mods.return_value = set()
+
+    services = {
+        "preferences_controller": prefs,
+        "steam_executable_finder": steam,
+        "steam_integration_service": steam,
+        "steam_ownership_verifier": verifier,
+        "server_source": source,
+        "mod_management_facade": facade,
+    }
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _ctx(services))
+
+    assert main(["doctor"]) == 1
+    out = capsys.readouterr().out
+    assert "steam_executable" in out
+    assert "Install Steam or configure" in out
+
+
+def test_doctor_table_row_without_fix_shows_empty(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    _patch_checks(
+        monkeypatch,
+        [{"ok": True, "message": "fine"}],
+    )
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: _ctx({}))
+
+    assert main(["doctor"]) == 0
+    out = capsys.readouterr().out
+    assert "fine" in out
+
+
 def test_doctor_json_output(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     prefs = MagicMock()
     prefs.get.return_value = ""
