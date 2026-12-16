@@ -21,7 +21,58 @@ from core.interfaces.server_interfaces import (
     IBattleMetricsResponseParser,
     IServerHeuristics,
 )
+from core.types.a2s_data_classes import DayzMod, ModStatus
 from core.types.server import Server
+
+# ---- Defensive validation helpers (network input is untrusted) --------------
+
+_SERVER_ID_MAX_LEN = 128
+_NAME_MAX_LEN = 200
+_MAP_MAX_LEN = 100
+_VERSION_MAX_LEN = 50
+_REGION_MAX_LEN = 50
+_COUNTRY_MAX_LEN = 10
+_PLAYERS_MAX = 10_000
+_PING_MAX = 60_000
+_RANK_MAX = 1_000_000
+_STATUS_MAX_LEN = 20
+
+
+def _safe_str(value: Any, max_len: int) -> str:
+    """Return ``value`` as a string trimmed to ``max_len`` (empty if not str)."""
+    if not isinstance(value, str):
+        return ""
+    return value[:max_len]
+
+
+def _safe_int(value: Any, low: int, high: int, default: int | None = 0) -> int | None:
+    """Return ``value`` as an int within ``[low, high]``, else ``default``."""
+    try:
+        ivalue = int(value)
+    except (TypeError, ValueError):
+        return default
+    return ivalue if low <= ivalue <= high else default
+
+
+def _safe_float(value: Any, low: float, high: float) -> float | None:
+    """Return ``value`` as a float within ``[low, high]``, else None."""
+    if value is None:
+        return None
+    try:
+        fvalue = float(value)
+    except (TypeError, ValueError):
+        return None
+    return fvalue if low <= fvalue <= high else None
+
+
+def _safe_server_id(value: Any) -> str | None:
+    """Return a non-empty, non-'None' server ID trimmed to max length."""
+    if not isinstance(value, str):
+        return None
+    sid = value.strip()
+    if not sid or sid.lower() == "none":
+        return None
+    return sid[:_SERVER_ID_MAX_LEN]
 
 
 class BattleMetricsResponseParser(IBattleMetricsResponseParser):
@@ -73,50 +124,52 @@ class BattleMetricsResponseParser(IBattleMetricsResponseParser):
 
         """
         try:
-            attributes = server_data.get("attributes", {})
-            server_id = str(server_data.get("id", ""))
+            attributes = server_data.get("attributes", {}) or {}
+            details = attributes.get("details", {}) or {}
+
+            # ---- ID (never accept str(None) from a missing/malformed field) ----
+            # data.id is canonical in JSON:API; fall back to attributes.id then
+            # battlemetrics_id. Check data.id first so it wins on conflict.
+            server_id = _safe_server_id(server_data.get("id"))
             if not server_id:
-                logging.warning("Server data missing ID, skipping.")
-                return None
+                server_id = _safe_server_id(attributes.get("id"))
+            if not server_id:
+                server_id = _safe_server_id(attributes.get("battlemetrics_id"))
+            if not server_id:
+                return None  # Cannot index a server without a usable ID
 
-            name = attributes.get("name", "Unknown Server")
-            details = attributes.get("details", {})
+            # ---- Name (bounded, fallback) ----
+            name = _safe_str(attributes.get("name"), _NAME_MAX_LEN) or "Unknown Server"
 
-            ip = details.get("ip") or attributes.get("ip")
-            port = details.get("port") or attributes.get("port")
-            port_query = details.get("portQuery") or attributes.get("portQuery")
+            # ---- IP + ports (bounded) ----
+            ip = _safe_str(details.get("ip") or attributes.get("ip"), 45)
+            if not ip:
+                return None  # Cannot index a server without an IP
 
-            if not ip or not port:
-                logging.warning(
-                    "Server %s (ID: %s) missing IP or port, skipping.",
-                    name,
-                    server_id,
+            port = _safe_int(details.get("port") or attributes.get("port"), 1, 65535, 0)
+            if not port:
+                return None  # Cannot index a server without a usable port
+            port_query = (
+                _safe_int(
+                    details.get("portQuery") or attributes.get("portQuery"),
+                    1,
+                    65535,
+                    0,
                 )
-                return None
+                or None
+            )
 
-            # Ensure port is an integer
-            try:
-                port = int(port)
-            except (ValueError, TypeError):
-                logging.warning(
-                    "Invalid port value for server %s: %s, skipping.", name, port
-                )
-                return None
+            # ---- Player counts (bounded) ----
+            players = _safe_int(attributes.get("players"), 0, _PLAYERS_MAX, 0)
+            max_players = _safe_int(attributes.get("maxPlayers"), 0, _PLAYERS_MAX, 0)
 
-            # Ensure portQuery is an integer if present
-            if port_query:
-                try:
-                    port_query = int(port_query)
-                except (ValueError, TypeError):
-                    logging.warning(
-                        "Invalid portQuery value for server %s: %s",
-                        name,
-                        port_query,
-                    )
-                    port_query = None
+            # ---- Ping / rank (bounded) ----
+            ping = _safe_int(attributes.get("ping"), 0, _PING_MAX, 0)
+            rank = _safe_int(attributes.get("rank"), 1, _RANK_MAX, None)
 
-            server_lat: float | None = attributes.get("lat")
-            server_lon: float | None = attributes.get("lon")
+            # ---- Geo (bounded floats) ----
+            server_lat = _safe_float(attributes.get("lat"), -90.0, 90.0)
+            server_lon = _safe_float(attributes.get("lon"), -180.0, 180.0)
 
             # Attempt to get lat/lon from included serverGroup data if not directly available
             if server_lat is None or server_lon is None:
@@ -134,61 +187,148 @@ class BattleMetricsResponseParser(IBattleMetricsResponseParser):
                         ):
                             sg_attrs = included.get("attributes", {})
                             if server_lat is None:
-                                server_lat = sg_attrs.get("latitude")
+                                server_lat = _safe_float(
+                                    sg_attrs.get("latitude"), -90.0, 90.0
+                                )
                             if server_lon is None:
-                                server_lon = sg_attrs.get("longitude")
+                                server_lon = _safe_float(
+                                    sg_attrs.get("longitude"), -180.0, 180.0
+                                )
                             break
 
-            # Create server_data dict for heuristics
-            server_data_dict = {
-                "id": server_id,
-                "name": name,
-                "players": attributes.get("players", 0),
-                "maxPlayers": attributes.get("maxPlayers", 0),
-                "ip": ip,
-                "port": port,
-                "country": details.get("country", attributes.get("country", "")),
-                "details": details,  # Pass through the full details object for heuristics
-            }
+            # ---- Version / region / country / map (bounded strings) ----
+            game_version = (
+                _safe_str(attributes.get("version"), _VERSION_MAX_LEN) or "1.20.0"
+            )
+            region = _safe_str(attributes.get("region"), _REGION_MAX_LEN) or "Unknown"
+            country = _safe_str(
+                details.get("country") or attributes.get("country"), _COUNTRY_MAX_LEN
+            )
+            map_name = (
+                _safe_str(details.get("map"), _MAP_MAX_LEN)
+                or _safe_str(details.get("dayz_map"), _MAP_MAX_LEN)
+                or "Unknown"
+            )
 
-            # Add portQuery if available
-            if port_query is not None:
-                server_data_dict["portQuery"] = port_query
+            # ---- Players/maxPlayers sanity: players must not exceed max (if known) ----
+            if (
+                max_players is not None
+                and players is not None
+                and max_players > 0
+                and players > max_players
+            ):
+                players = max_players
 
-            # Determine is_modded: use BM modIds only if present and non-empty.
-            # BM details.modIds is intentionally not populated for mod detection;
-            # we rely on A2S queries for accuracy. Without explicit mod data,
-            # is_modded must be None (unknown), not False (which would skip A2S).
+            # ---- VAC / password / battlEye (booleans, default False) ----
+            vac = bool(attributes.get("vac", False))
+            password = bool(attributes.get("password", False))
+            battleye = bool(attributes.get("battlEye", False))
+
+            # ---- Versioned fields ----
+            allowed_build = _safe_int(attributes.get("allowedBuild"), 0, 10_000_000, 0)
+            dedicated = bool(attributes.get("dedicated", False))
+            island = _safe_str(details.get("island"), _MAP_MAX_LEN)
+            language = _safe_int(attributes.get("language"), 0, 10, 0)
+            platform = _safe_str(attributes.get("platform"), 50)
+            required_build = _safe_str(
+                attributes.get("requiredBuild"), _VERSION_MAX_LEN
+            )
+            required_version = _safe_str(
+                attributes.get("requiredVersion"), _VERSION_MAX_LEN
+            )
+            time_left = _safe_int(attributes.get("timeLeft"), 0, 2_147_483_647, 0)
+            description = _safe_str(details.get("description"), 1000)
+
+            # ---- DayZ-specific rules (from details) ----
+            dlcs: list[int] = []
+            for raw_dlc in details.get("dlcs", []) or []:
+                if isinstance(raw_dlc, dict) and "id" in raw_dlc:
+                    try:
+                        dlcs.append(int(raw_dlc["id"]))
+                    except (TypeError, ValueError):
+                        continue
+                elif isinstance(raw_dlc, (int, str)):
+                    try:
+                        dlcs.append(int(raw_dlc))
+                    except (TypeError, ValueError):
+                        continue
+
+            mods: list[DayzMod] = []
+
+            # Preserve raw modIds in details for mod management system
             raw_mod_ids = details.get("modIds")
             detected_modded: bool | None = (
                 bool(raw_mod_ids)
                 if isinstance(raw_mod_ids, list) and raw_mod_ids
                 else None
             )
-
-            # Ensure modIds are preserved in details for mod management system
-            # The mod management system uses details.modIds to determine required mods
             if raw_mod_ids and isinstance(raw_mod_ids, list):
                 details["modIds"] = raw_mod_ids
 
+            logging.debug(
+                "Parsed BattleMetrics server %s: %d mods, rank=%d, ping=%d",
+                server_id,
+                len(mods),
+                rank,
+                ping,
+            )
+
             return Server(
                 {
-                    **server_data_dict,
+                    "id": server_id,
+                    "name": name,
+                    "ip": ip,
+                    "port": port,
+                    "portQuery": port_query,
+                    "players": players,
+                    "maxPlayers": max_players,
+                    "ping": ping,
+                    "rank": rank,
+                    "map": map_name,
+                    "version": game_version,
+                    "region": region,
+                    "country": country,
+                    "lat": server_lat,
+                    "lon": server_lon,
+                    "vac": vac,
+                    "password": password,
+                    "battlEye": battleye,
+                    "dedicated": dedicated,
+                    "allowedBuild": allowed_build,
+                    "language": language,
+                    "platform": platform,
+                    "requiredBuild": required_build,
+                    "requiredVersion": required_version,
+                    "timeLeft": time_left,
+                    "description": description,
+                    "dlcs": dlcs,
+                    "mods": mods,
+                    "island": island,
+                    "status": _safe_str(attributes.get("status"), _STATUS_MAX_LEN)
+                    or "online",
+                    "is_modded": detected_modded,
+                    "mod_status": (
+                        ModStatus.MODDED.name
+                        if detected_modded
+                        else ModStatus.UNKNOWN.name
+                    ),
+                    "details": details,
                     "is_official": (
-                        self.server_heuristics.is_official_server(server_data_dict)
+                        self.server_heuristics.is_official_server(
+                            {
+                                "id": server_id,
+                                "name": name,
+                                "players": players,
+                                "maxPlayers": max_players,
+                                "ip": ip,
+                                "port": port,
+                                "country": country,
+                                "version": game_version,
+                            }
+                        )
                         if self.server_heuristics
                         else False
                     ),
-                    "is_modded": detected_modded,
-                    "ping": attributes.get("ping", 0),
-                    "rank": attributes.get("rank", 999999),
-                    "status": attributes.get("status", "online"),
-                    "game_version": attributes.get("version", "1.20.0"),
-                    "region": attributes.get("region", "Unknown"),
-                    "lat": server_lat,
-                    "lon": server_lon,
-                    "map": details.get("map") or details.get("dayz_map") or "Unknown",
-                    "details": details,  # Pass through the full details object with modIds
                 }
             )
         except (AttributeError, KeyError, TypeError) as e:

@@ -249,3 +249,148 @@ def test_parse_server_data_malformed_attributes_returns_none(
     server_data = {"id": "12345", "attributes": "not-a-dict"}
 
     assert parser.parse_server_data(server_data, []) is None
+
+
+# ---- Defensive validation tests (network input is untrusted) ----------------
+
+
+def test_parse_server_data_id_none_rejected(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """A missing ID (str(None) -> 'None') must be rejected, not accepted."""
+    server_data = get_sample_server_data()
+    server_data["id"] = None  # json null → str(None) would be "None"
+
+    assert parser.parse_server_data(server_data, []) is None
+
+
+def test_parse_server_data_id_empty_rejected(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """An empty ID must be rejected."""
+    server_data = get_sample_server_data()
+    server_data["id"] = ""
+
+    assert parser.parse_server_data(server_data, []) is None
+
+
+def test_parse_server_data_players_exceed_max_clamped(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """players > maxPlayers is clamped to maxPlayers, not rejected."""
+    server_data = get_sample_server_data({"players": 90, "maxPlayers": 60})
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert parsed["players"] == 60
+    assert parsed["maxPlayers"] == 60
+
+
+def test_parse_server_data_players_beyond_bound_defaults_zero(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """players beyond the absolute bound falls back to 0."""
+    server_data = get_sample_server_data({"players": 99_999})
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert parsed["players"] == 0
+
+
+def test_parse_server_data_ping_beyond_bound_defaults_zero(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """ping beyond the absolute bound falls back to 0."""
+    server_data = get_sample_server_data({"ping": 99_999})
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert parsed["ping"] == 0
+
+
+def test_parse_server_data_rank_beyond_bound_defaults_zero(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """rank beyond the absolute bound falls back to None (unknown)."""
+    server_data = get_sample_server_data({"rank": 9_999_999})
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert parsed["rank"] is None
+
+
+def test_parse_server_data_lat_out_of_bounds_is_none(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """lat outside [-90, 90] becomes None."""
+    server_data = get_sample_server_data({"lat": 200.0})
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert parsed["lat"] is None
+
+
+def test_parse_server_data_lon_out_of_bounds_is_none(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """lon outside [-180, 180] becomes None."""
+    server_data = get_sample_server_data({"lon": 500.0})
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert parsed["lon"] is None
+
+
+def test_parse_server_data_name_too_long_trimmed(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """A name longer than 200 chars is trimmed, not rejected."""
+    server_data = get_sample_server_data({"name": "x" * 500})
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert len(parsed["name"]) == 200
+
+
+def test_parse_server_data_map_too_long_trimmed(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """A map name longer than 100 chars is trimmed."""
+    server_data = get_sample_server_data()
+    server_data["attributes"]["details"]["map"] = "x" * 500
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert len(parsed["map"]) == 100
+
+
+def test_parse_server_data_players_non_numeric_defaults_zero(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """A non-numeric players value falls back to 0."""
+    server_data = get_sample_server_data({"players": "not-a-number"})
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert parsed["players"] == 0
+
+
+def test_parse_server_data_port_out_of_range_rejected(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """A port outside [1, 65535] results in server rejection."""
+    server_data = get_sample_server_data({"port": 99999})
+
+    assert parser.parse_server_data(server_data, []) is None
+
+
+def test_parse_server_data_id_129_chars_trimmed(
+    parser: BattleMetricsResponseParser,
+) -> None:
+    """An ID longer than 128 chars is trimmed."""
+    server_data = get_sample_server_data()
+    server_data["id"] = "x" * 150  # root-level id (canonical in JSON:API)
+
+    parsed = parser.parse_server_data(server_data, [])
+    assert parsed is not None
+    assert len(parsed["id"]) == 128
