@@ -961,7 +961,7 @@ class TestKeyboardShortcutHandler:
         shortcuts = window.findChildren(
             __import__("PyQt6.QtGui", fromlist=["QShortcut"]).QShortcut
         )
-        assert len(shortcuts) == 3
+        assert len(shortcuts) == 5
 
     def test_toggle_fullscreen_when_normal(self, qtbot: Any) -> None:
         window = QMainWindow()
@@ -972,6 +972,78 @@ class TestKeyboardShortcutHandler:
         handler._toggle_fullscreen()
 
         assert window.isFullScreen() is True
+
+    def test_focus_server_browser_search_switches_tab_and_focuses(
+        self, qtbot: Any
+    ) -> None:
+        window: Any = QMainWindow()
+        qtbot.addWidget(window)
+
+        handler = KeyboardShortcutHandler(window)
+        handler.setup()
+
+        mock_tab = MagicMock()
+        mock_search_edit = MagicMock()
+        mock_tab.server_filters_widget.search_edit = mock_search_edit
+        mock_coordinator = MagicMock()
+        mock_coordinator.get_server_browser_tab.return_value = mock_tab
+        window.tab_coordinator = mock_coordinator
+
+        mock_tabs = MagicMock()
+        mock_tabs.count.return_value = 1
+        mock_tabs.widget.return_value = mock_tab
+        window.tabs = mock_tabs
+
+        handler._focus_server_browser_search()
+
+        mock_tabs.setCurrentIndex.assert_called_once_with(0)
+        mock_search_edit.setFocus.assert_called_once()
+
+    def test_focus_server_browser_search_no_tab_is_noop(self, qtbot: Any) -> None:
+        window: Any = QMainWindow()
+        qtbot.addWidget(window)
+
+        handler = KeyboardShortcutHandler(window)
+        handler.setup()
+
+        mock_coordinator = MagicMock()
+        mock_coordinator.get_server_browser_tab.return_value = None
+        window.tab_coordinator = mock_coordinator
+
+        # Must not raise when no browser tab exists.
+        handler._focus_server_browser_search()
+
+    def test_refresh_server_list_calls_controller(self, qtbot: Any) -> None:
+        window: Any = QMainWindow()
+        qtbot.addWidget(window)
+
+        handler = KeyboardShortcutHandler(window)
+        handler.setup()
+
+        mock_controller = MagicMock()
+        mock_tab = MagicMock()
+        mock_tab.controller = mock_controller
+        mock_coordinator = MagicMock()
+        mock_coordinator.get_server_browser_tab.return_value = mock_tab
+        window.tab_coordinator = mock_coordinator
+
+        handler._refresh_server_list()
+
+        mock_controller.refresh_servers.assert_called_once_with(force_refresh=True)
+
+    def test_refresh_server_list_no_tab_is_noop(self, qtbot: Any) -> None:
+        window: Any = QMainWindow()
+        qtbot.addWidget(window)
+
+        handler = KeyboardShortcutHandler(window)
+        handler.setup()
+
+        mock_coordinator = MagicMock()
+        mock_coordinator.get_server_browser_tab.return_value = None
+        window.tab_coordinator = mock_coordinator
+
+        # Must not raise when no browser tab exists.
+        handler._refresh_server_list()
 
     def test_toggle_fullscreen_when_already_fullscreen(self, qtbot: Any) -> None:
         window = QMainWindow()

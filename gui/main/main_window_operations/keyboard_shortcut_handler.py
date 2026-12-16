@@ -24,7 +24,9 @@ logger = get_safe_logger(__name__)
 class KeyboardShortcutHandler:
     """Handles keyboard shortcuts for the main window.
 
-    Manages F11 (fullscreen), Ctrl+M (minimize), and Escape (exit fullscreen).
+    Manages F11 (fullscreen), Ctrl+M (minimize), Escape (exit fullscreen),
+    Ctrl+F (focus server browser search + switch to browser tab) and
+    Ctrl+R (refresh server list).
 
     Args:
         main_window: The main window instance to control.
@@ -51,7 +53,57 @@ class KeyboardShortcutHandler:
         escape_shortcut = QShortcut(QKeySequence.StandardKey.Cancel, self._main_window)
         escape_shortcut.activated.connect(self._exit_fullscreen)
 
+        # Ctrl+F: focus the server browser search field and switch to the
+        # browser tab when another tab is active.
+        search_shortcut = QShortcut(QKeySequence("Ctrl+F"), self._main_window)
+        search_shortcut.activated.connect(self._focus_server_browser_search)
+
+        # Ctrl+R: refresh the server list.
+        refresh_shortcut = QShortcut(QKeySequence("Ctrl+R"), self._main_window)
+        refresh_shortcut.activated.connect(self._refresh_server_list)
+
         logger.debug("Keyboard shortcuts configured")
+
+    def _get_browser_tab(self) -> Any | None:
+        """Return the server browser tab, or None when not available."""
+        tab_coordinator = getattr(self._main_window, "tab_coordinator", None)
+        if tab_coordinator is None:
+            return None
+        return tab_coordinator.get_server_browser_tab()
+
+    def _switch_to_browser_tab(self) -> None:
+        """Make the server browser tab the active tab, when present."""
+        tab = self._get_browser_tab()
+        if tab is None:
+            return
+        tabs = getattr(self._main_window, "tabs", None)
+        if tabs is None:
+            return
+        for index in range(tabs.count()):
+            if tabs.widget(index) is tab:
+                tabs.setCurrentIndex(index)
+                break
+
+    def _focus_server_browser_search(self) -> None:
+        """Switch to the browser tab and focus its search field."""
+        tab = self._get_browser_tab()
+        if tab is None:
+            return
+        self._switch_to_browser_tab()
+        search_edit = getattr(tab.server_filters_widget, "search_edit", None)
+        if search_edit is not None:
+            search_edit.setFocus()
+            logger.debug("Focused server browser search field")
+
+    def _refresh_server_list(self) -> None:
+        """Refresh the server list from the browser tab controller."""
+        tab = self._get_browser_tab()
+        if tab is None:
+            return
+        controller = getattr(tab, "controller", None)
+        if controller is not None:
+            controller.refresh_servers(force_refresh=True)
+            logger.debug("Refreshed server list via Ctrl+R")
 
     def _toggle_fullscreen(self) -> None:
         """Toggle fullscreen mode."""
