@@ -693,7 +693,7 @@ class TestTagsStoreSaveTags:
         backup_file = tags_file.with_suffix(".json.bak")
         assert backup_file.exists()
         saved = json.loads(tags_file.read_text())
-        assert set(saved["server1"]) == {"tag1", "tag2"}
+        assert set(saved["tags"]["server1"]) == {"tag1", "tag2"}
 
     def test_save_tags_no_backup_when_file_missing(self, tmp_path: Path) -> None:
         """No backup is created when the main file doesn't exist."""
@@ -876,7 +876,7 @@ class TestFallbackStoreFileOperations:
 
         FallbackStore(str(fallback_file))
         assert fallback_file.exists()
-        assert json.loads(fallback_file.read_text()) == []
+        assert json.loads(fallback_file.read_text())["servers"] == []
 
     def test_ensure_file_backup_restore_oserror(self, tmp_path: Path) -> None:
         """When backup restore fails with OSError, fall back to saving empty."""
@@ -888,7 +888,7 @@ class TestFallbackStoreFileOperations:
             FallbackStore(str(fallback_file))
 
         assert fallback_file.exists()
-        assert json.loads(fallback_file.read_text()) == []
+        assert json.loads(fallback_file.read_text())["servers"] == []
 
 
 class TestFallbackStoreLoadServers:
@@ -926,7 +926,7 @@ class TestFallbackStoreLoadServers:
         assert "_old_id" not in result[0]
         # File should have been saved without _old_id
         saved = json.loads(fallback_file.read_text())
-        assert "_old_id" not in saved[0]
+        assert "_old_id" not in saved["servers"][0]
 
     def test_load_fallback_servers_invalid_data(self, tmp_path: Path) -> None:
         """Invalid server data (no id/ip/port) returns empty list."""
@@ -979,7 +979,7 @@ class TestFallbackStoreSaveServers:
 
         result = store._save_fallback_servers(servers)
         assert result is True
-        assert json.loads(fallback_file.read_text()) == servers
+        assert json.loads(fallback_file.read_text())["servers"] == servers
         backup_file = fallback_file.with_suffix(".json.bak")
         assert backup_file.exists()
 
@@ -1661,3 +1661,220 @@ class TestHybridFavoritesManagerExtended:
             result = hybrid_manager.remove_favorite("1.1.1.1:2302")
             assert result is True
             mock_removed.emit.assert_called_once_with("1.1.1.1:2302")
+
+
+class TestPersistedStoreValidation:
+    """Defensive validation of persisted tags/favorites files.
+
+    Both stores accept the legacy bare layout and the schema-versioned
+    envelope, bound every field read from disk, and degrade to an empty
+    store on unknown schemas instead of crashing.
+    """
+
+    # -- TagsStore ------------------------------------------------------
+
+    def test_tags_loads_envelope_format(self, tmp_path: Path) -> None:
+        """Schema-versioned envelope loads correctly."""
+        tags_file = tmp_path / "tags.json"
+        tags_file.write_text(
+            json.dumps({"schemaVersion": 1, "tags": {"s1": ["fav", "old"]}})
+        )
+
+        store = TagsStore(str(tags_file))
+        assert store.get_all_tags() == {"s1": {"fav", "old"}}
+
+    def test_tags_unknown_schema_version_starts_empty(self, tmp_path: Path) -> None:
+        """An unknown schema version degrades to an empty store."""
+        tags_file = tmp_path / "tags.json"
+        tags_file.write_text(json.dumps({"schemaVersion": 99, "tags": {"s1": ["fav"]}}))
+
+        store = TagsStore(str(tags_file))
+        assert store.get_all_tags() == {}
+
+    def test_tags_legacy_format_self_heals(self, tmp_path: Path) -> None:
+        """A legacy bare-dict file loads once then rewrites as envelope."""
+        tags_file = tmp_path / "tags.json"
+        tags_file.write_text('{"s1": ["fav"]}')
+
+        store = TagsStore(str(tags_file))
+        assert store.get_all_tags() == {"s1": {"fav"}}
+
+        saved = json.loads(tags_file.read_text())
+        assert saved["schemaVersion"] == 1
+        assert saved["tags"] == {"s1": ["fav"]}
+
+    def test_tags_fields_are_bounded(self, tmp_path: Path) -> None:
+        """Tags, server ids and tag counts are bounded on load."""
+        long_tag = "t" * 500
+        many_tags = [f"tag{i}" for i in range(30)]
+        long_server_id = "s" * 300
+        tags_file = tmp_path / "tags.json"
+        tags_file.write_text(
+            json.dumps(
+                {
+                    "schemaVersion": 1,
+                    "tags": {
+                        "s1": [long_tag, 42, None, "ok"],
+                        "s2": many_tags,
+                        long_server_id: ["fav"],
+                        "s3": [],
+                        "s4": "not-a-list",
+                    },
+                }
+            )
+        )
+
+        store = TagsStore(str(tags_file))
+        tags = store.get_all_tags()
+
+        assert tags["s1"] == {"t" * 100, "ok"}
+        assert len(tags["s2"]) == 20
+        assert "s" * 128 in tags
+        assert "s3" not in tags
+        assert "s4" not in tags
+
+    def test_tags_server_cap(self, tmp_path: Path) -> None:
+        """The store is capped at 500 servers, most recent entries kept."""
+        tags = {f"server{i:04d}": ["fav"] for i in range(600)}
+        tags_file = tmp_path / "tags.json"
+        tags_file.write_text(json.dumps({"schemaVersion": 1, "tags": tags}))
+
+        store = TagsStore(str(tags_file))
+        loaded = store.get_all_tags()
+
+        assert len(loaded) == 500
+        assert "server0000" not in loaded
+        assert "server0599" in loaded
+
+    def test_tags_add_tag_rejects_out_of_bounds(self, tmp_path: Path) -> None:
+        """add_tag ignores empty/oversized tags and oversized server ids."""
+        tags_file = tmp_path / "tags.json"
+        store = TagsStore(str(tags_file))
+
+        store.add_tag("s1", "")
+        store.add_tag("s1", "x" * 101)
+        store.add_tag("s" * 129, "fav")
+        store.add_tag("s1", "fav")
+
+        assert store.get_tags("s1") == {"fav"}
+        assert store.get_all_tags().keys() == {"s1"}
+
+    def test_tags_add_tag_enforces_per_server_cap(self, tmp_path: Path) -> None:
+        """A server cannot accumulate more than 20 tags."""
+        tags_file = tmp_path / "tags.json"
+        store = TagsStore(str(tags_file))
+
+        for i in range(25):
+            store.add_tag("s1", f"tag{i}")
+
+        assert len(store.get_tags("s1")) == 20
+
+    # -- FallbackStore --------------------------------------------------
+
+    def test_favorites_loads_envelope_format(self, tmp_path: Path) -> None:
+        """Schema-versioned envelope loads correctly."""
+        fallback_file = tmp_path / "fallback.json"
+        fallback_file.write_text(
+            json.dumps(
+                {
+                    "schemaVersion": 1,
+                    "servers": [{"id": "s1", "name": "Server 1"}],
+                }
+            )
+        )
+
+        store = FallbackStore(str(fallback_file))
+        servers = store.load_favorite_servers()
+        assert len(servers) == 1
+        assert servers[0]["id"] == "s1"
+
+    def test_favorites_unknown_schema_version_starts_empty(
+        self, tmp_path: Path
+    ) -> None:
+        """An unknown schema version degrades to an empty store."""
+        fallback_file = tmp_path / "fallback.json"
+        fallback_file.write_text(
+            json.dumps({"schemaVersion": 99, "servers": [{"id": "s1"}]})
+        )
+
+        store = FallbackStore(str(fallback_file))
+        assert store.load_favorite_servers() == []
+
+    def test_favorites_legacy_format_self_heals(self, tmp_path: Path) -> None:
+        """A legacy bare-list file loads once then rewrites as envelope."""
+        fallback_file = tmp_path / "fallback.json"
+        fallback_file.write_text('[{"id": "s1", "name": "Server 1"}]')
+
+        store = FallbackStore(str(fallback_file))
+        assert len(store.load_favorite_servers()) == 1
+
+        saved = json.loads(fallback_file.read_text())
+        assert saved["schemaVersion"] == 1
+        assert saved["servers"] == [{"id": "s1", "name": "Server 1"}]
+
+    def test_favorites_non_dict_entries_dropped(self, tmp_path: Path) -> None:
+        """Non-mapping entries are dropped instead of crashing the load."""
+        fallback_file = tmp_path / "fallback.json"
+        fallback_file.write_text(
+            json.dumps(
+                [
+                    {"id": "s1", "name": "Server 1"},
+                    42,
+                    "not-a-server",
+                    None,
+                    {"name": "No identity"},
+                    {"ip": "1.2.3.4", "port": 2302},
+                ]
+            )
+        )
+
+        store = FallbackStore(str(fallback_file))
+        servers = store.load_favorite_servers()
+
+        assert len(servers) == 2
+        assert servers[0]["id"] == "s1"
+        assert servers[1]["ip"] == "1.2.3.4"
+
+    def test_favorites_fields_are_bounded(self, tmp_path: Path) -> None:
+        """id/name/ip/port and arbitrary strings are bounded on load."""
+        fallback_file = tmp_path / "fallback.json"
+        fallback_file.write_text(
+            json.dumps(
+                {
+                    "schemaVersion": 1,
+                    "servers": [
+                        {
+                            "id": "i" * 300,
+                            "name": "n" * 500,
+                            "ip": "1.2.3.4",
+                            "port": "not-a-port",
+                            "motd": "m" * 5000,
+                        },
+                        {"ip": "5.6.7.8", "port": 70000},
+                    ],
+                }
+            )
+        )
+
+        store = FallbackStore(str(fallback_file))
+        servers = store.load_favorite_servers()
+
+        assert len(servers) == 1
+        entry = servers[0]
+        assert entry["id"] == "i" * 128
+        assert entry["name"] == "n" * 200
+        assert "port" not in entry
+        assert entry["motd"] == "m" * 1000
+
+    def test_favorites_server_cap(self, tmp_path: Path) -> None:
+        """The store is capped at 500 servers, newest entries kept."""
+        servers = [{"id": f"s{i:04d}"} for i in range(600)]
+        fallback_file = tmp_path / "fallback.json"
+        fallback_file.write_text(json.dumps({"schemaVersion": 1, "servers": servers}))
+
+        store = FallbackStore(str(fallback_file))
+        loaded = store.load_favorite_servers()
+
+        assert len(loaded) == 500
+        assert loaded[0]["id"] == "s0100"
+        assert loaded[-1]["id"] == "s0599"

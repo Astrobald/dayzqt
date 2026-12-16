@@ -1,8 +1,11 @@
 """Fallback favorites store for offline/direct-IP servers.
 
 ``FallbackStore`` persists complete server dicts for favorites that are
-not available via the tag-based API path (offline or direct-IP servers),
-ensuring data integrity through atomic writes.
+not available via the tag-based API path (offline or direct-IP servers)
+as a schema-versioned JSON document, ensuring data integrity through
+atomic writes. Every field read back from disk is validated and
+bounded, so a corrupt or hand-edited file degrades to the backup, then
+to an empty store — never to a crash.
 """
 
 import copy
@@ -10,7 +13,7 @@ import json
 import shutil
 import threading
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from core.interfaces.server_interfaces import IFavoritesStore
 from core.utils.exceptions import EXPECTED_ERRORS
@@ -19,6 +22,15 @@ from core.utils.safe_logging import get_safe_logger
 from core.utils.server_identity import matches_server_identity, server_identity_id
 
 logger = get_safe_logger(__name__)
+
+_SCHEMA_VERSION = 1
+_MAX_FILE_BYTES = 10 * 1024 * 1024
+_MAX_SERVERS = 500
+_MAX_ID_LENGTH = 128
+_MAX_NAME_LENGTH = 200
+_MAX_IP_LENGTH = 64
+_MAX_FIELD_LENGTH = 1000
+_MAX_PORT = 65535
 
 
 class FallbackStore(IFavoritesStore):
@@ -68,30 +80,100 @@ class FallbackStore(IFavoritesStore):
     ) -> tuple[list[dict[str, Any]] | None, bool]:
         """Read and validate a fallback servers JSON file.
 
-        Returns ``(servers, stripped_old_id)`` where servers is the cleaned
-        list or None when the file is missing, unreadable, corrupt, or fails
-        validation; ``stripped_old_id`` reports whether transient ``_old_id``
-        keys were removed during cleaning.
+        Returns ``(servers, needs_rewrite)`` where servers is the
+        normalized list or None when the file is missing, unreadable,
+        corrupt, or fails validation; ``needs_rewrite`` reports whether
+        the file should be rewritten in the current format (legacy
+        layout or transient ``_old_id`` keys removed during cleaning).
         """
         if not path.exists():
             return None, False
         try:
+            if path.stat().st_size > _MAX_FILE_BYTES:
+                logger.warning(f"Fallback servers file {path} exceeds size limit")
+                return None, False
             with path.open("r", encoding="utf-8") as f:
-                data = json.load(f)
+                raw = json.load(f)
         except (OSError, json.JSONDecodeError) as e:
             logger.warning(f"Could not load fallback servers file {path}: {e}")
             return None, False
-        if not isinstance(data, list) or not self._validate_servers_data(data):
+        legacy_format = False
+        if isinstance(raw, dict):
+            if raw.get("schemaVersion") != _SCHEMA_VERSION:
+                logger.warning(f"Unknown fallback servers schema in {path}")
+                return None, False
+            data = raw.get("servers")
+        elif isinstance(raw, list):
+            data = raw
+            legacy_format = True
+        else:
+            logger.warning(f"Invalid fallback servers data format in {path}")
+            return None, False
+        if not isinstance(data, list):
             logger.warning(f"Invalid fallback servers data format in {path}")
             return None, False
         cleaned_data = []
         stripped_old_id = False
         for server in data:
-            server_copy = server.copy()
-            if server_copy.pop("_old_id", None) is not None:
+            normalized = self._normalize_server(server)
+            if normalized is None:
+                continue
+            if normalized.pop("_old_id", None) is not None:
                 stripped_old_id = True
-            cleaned_data.append(server_copy)
-        return cast(list[dict[str, Any]], cleaned_data), stripped_old_id
+            cleaned_data.append(normalized)
+        if len(cleaned_data) > _MAX_SERVERS:
+            logger.warning(
+                f"Truncating fallback servers from {len(cleaned_data)} "
+                f"to {_MAX_SERVERS} entries"
+            )
+            cleaned_data = cleaned_data[-_MAX_SERVERS:]
+        return cleaned_data, legacy_format or stripped_old_id
+
+    @staticmethod
+    def _normalize_server(server: Any) -> dict[str, Any] | None:
+        """Validate and bound one persisted server entry.
+
+        Returns a normalized copy, or None when the entry is unusable
+        (not a mapping or carrying no usable server identity).
+        """
+        if not isinstance(server, dict):
+            return None
+        normalized = server.copy()
+        if "id" in normalized:
+            raw_id = normalized["id"]
+            if isinstance(raw_id, str) and raw_id.strip():
+                normalized["id"] = raw_id.strip()[:_MAX_ID_LENGTH]
+            else:
+                del normalized["id"]
+        for key, limit in (("name", _MAX_NAME_LENGTH), ("ip", _MAX_IP_LENGTH)):
+            if key not in normalized:
+                continue
+            value = normalized[key]
+            if isinstance(value, str):
+                normalized[key] = value[:limit]
+            else:
+                del normalized[key]
+        if "port" in normalized:
+            port = FallbackStore._bounded_port(normalized["port"])
+            if port is None:
+                del normalized["port"]
+            else:
+                normalized["port"] = port
+        for key, value in normalized.items():
+            if isinstance(value, str) and len(value) > _MAX_FIELD_LENGTH:
+                normalized[key] = value[:_MAX_FIELD_LENGTH]
+        if not server_identity_id(normalized):
+            return None
+        return normalized
+
+    @staticmethod
+    def _bounded_port(value: Any) -> int | None:
+        """Return ``value`` as a valid port number, or None when invalid."""
+        try:
+            port = int(str(value).strip())
+        except (TypeError, ValueError):
+            return None
+        return port if 1 <= port <= _MAX_PORT else None
 
     def _load_fallback_servers(self) -> list[dict[str, Any]]:
         """Load fallback servers from the JSON file.
@@ -106,12 +188,10 @@ class FallbackStore(IFavoritesStore):
         with self._lock:
             if self._fallback_cache is not None:
                 return copy.deepcopy(self._fallback_cache)
-            servers, stripped_old_id = self._read_servers_file(self.fallback_file_path)
+            servers, needs_rewrite = self._read_servers_file(self.fallback_file_path)
             source_path = self.fallback_file_path
             if servers is None:
-                servers, stripped_old_id = self._read_servers_file(
-                    self.backup_file_path
-                )
+                servers, needs_rewrite = self._read_servers_file(self.backup_file_path)
                 source_path = self.backup_file_path
                 if servers is not None:
                     logger.warning(
@@ -121,7 +201,7 @@ class FallbackStore(IFavoritesStore):
                     )
             if servers is None:
                 servers = []
-            elif stripped_old_id and source_path == self.fallback_file_path:
+            elif needs_rewrite and source_path == self.fallback_file_path:
                 self._save_fallback_servers(servers, create_backup=False)
             self._fallback_cache = servers
             return copy.deepcopy(servers)
@@ -146,7 +226,10 @@ class FallbackStore(IFavoritesStore):
                 logger.warning(f"Failed to create backup of fallback file: {e}")
 
         try:
-            atomic_write(self.fallback_file_path, servers)
+            atomic_write(
+                self.fallback_file_path,
+                {"schemaVersion": _SCHEMA_VERSION, "servers": servers},
+            )
             self._fallback_cache = None
             logger.debug(
                 f"Saved {len(servers)} fallback servers to {self.fallback_file_path}. Backup created: {create_backup}"
@@ -352,6 +435,11 @@ class FallbackStore(IFavoritesStore):
     def _validate_servers_data(servers: list[dict[str, Any]]) -> bool:
         """Perform basic validation on server data structure."""
         for i, server in enumerate(servers):
+            if not isinstance(
+                server, dict
+            ):  # pyright: ignore[reportUnnecessaryIsInstance]
+                logger.error(f"Server at index {i} is not a mapping.")
+                return False
             if "id" not in server and ("ip" not in server or "port" not in server):
                 logger.error(
                     f"Server at index {i} is missing required identification fields ('id' or 'ip'/'port')."
