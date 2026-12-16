@@ -174,6 +174,9 @@ class TimeoutConfig:
     # Launch execution timeouts
     GAME_APPEARANCE_TIMEOUT: int = 120  # 120 seconds for DayZ process to appear
     GAME_MONITOR_INTERVAL: int = 10  # 10 seconds between process polling
+    # Shorter poll while waiting for the process to appear: a crash inside
+    # one 10s interval would otherwise go unnoticed by the exit monitor.
+    GAME_APPEARANCE_POLL_INTERVAL: float = 1.0
 
     # HTTP timeouts
     HTTP_TIMEOUT_DEFAULT: int = 10  # 10 seconds default

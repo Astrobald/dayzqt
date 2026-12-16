@@ -26,6 +26,9 @@ def test_pipewire_restoration_waits_for_game_to_appear(mocker: Any) -> None:
     """
     executor = LaunchExecutor.__new__(LaunchExecutor)
     executor.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+    executor.GAME_APPEARANCE_POLL_INTERVAL = (
+        0  # pyright: ignore[reportAttributeAccessIssue]
+    )
     executor.GAME_APPEARANCE_TIMEOUT = 30  # pyright: ignore[reportAttributeAccessIssue]
 
     # not appeared, appeared, still running, exited
@@ -52,6 +55,9 @@ def test_pipewire_restoration_restores_after_appearance_timeout(mocker: Any) -> 
     """If the game never appears, settings are restored as a safety net."""
     executor = LaunchExecutor.__new__(LaunchExecutor)
     executor.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+    executor.GAME_APPEARANCE_POLL_INTERVAL = (
+        0  # pyright: ignore[reportAttributeAccessIssue]
+    )
     executor.GAME_APPEARANCE_TIMEOUT = (  # pyright: ignore[reportAttributeAccessIssue]
         0  # deadline already passed
     )

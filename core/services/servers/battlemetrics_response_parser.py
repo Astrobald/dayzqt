@@ -21,7 +21,7 @@ from core.interfaces.server_interfaces import (
     IBattleMetricsResponseParser,
     IServerHeuristics,
 )
-from core.types.a2s_data_classes import DayzMod, ModStatus
+from core.types.a2s_data_classes import ModStatus
 from core.types.server import Server
 
 # ---- Defensive validation helpers (network input is untrusted) --------------
@@ -253,8 +253,6 @@ class BattleMetricsResponseParser(IBattleMetricsResponseParser):
                     except (TypeError, ValueError):
                         continue
 
-            mods: list[DayzMod] = []
-
             # Preserve raw modIds in details for mod management system
             raw_mod_ids = details.get("modIds")
             detected_modded: bool | None = (
@@ -266,9 +264,9 @@ class BattleMetricsResponseParser(IBattleMetricsResponseParser):
                 details["modIds"] = raw_mod_ids
 
             logging.debug(
-                "Parsed BattleMetrics server %s: %d mods, rank=%d, ping=%d",
+                "Parsed BattleMetrics server %s: %d modIds, rank=%d, ping=%d",
                 server_id,
-                len(mods),
+                len(raw_mod_ids) if isinstance(raw_mod_ids, list) else 0,
                 rank,
                 ping,
             )
@@ -302,7 +300,6 @@ class BattleMetricsResponseParser(IBattleMetricsResponseParser):
                     "timeLeft": time_left,
                     "description": description,
                     "dlcs": dlcs,
-                    "mods": mods,
                     "island": island,
                     "status": _safe_str(attributes.get("status"), _STATUS_MAX_LEN)
                     or "online",

@@ -85,6 +85,9 @@ class TestPipewireRestoreException:
     def test_restore_setting_exception_swallowed(self, mocker: Any) -> None:
         ex = _executor()
         ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+        ex.GAME_APPEARANCE_POLL_INTERVAL = (
+            0  # pyright: ignore[reportAttributeAccessIssue]
+        )
         ex.GAME_APPEARANCE_TIMEOUT = 0  # pyright: ignore[reportAttributeAccessIssue]
 
         def fake_run(cmd: list[str], *args: Any, **kwargs: Any) -> Any:
@@ -188,6 +191,9 @@ class TestCrashMonitoring:
     ) -> None:
         ex = _executor()
         ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+        ex.GAME_APPEARANCE_POLL_INTERVAL = (
+            0  # pyright: ignore[reportAttributeAccessIssue]
+        )
         ex.CRASH_DETECTION_THRESHOLD = (
             0.1  # pyright: ignore[reportAttributeAccessIssue]
         )
@@ -233,6 +239,9 @@ class TestCrashMonitoring:
     def test_process_never_appears_leaves_none(self, mocker: Any) -> None:
         ex = _executor()
         ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+        ex.GAME_APPEARANCE_POLL_INTERVAL = (
+            0  # pyright: ignore[reportAttributeAccessIssue]
+        )
         ex.GAME_APPEARANCE_TIMEOUT = 0  # pyright: ignore[reportAttributeAccessIssue]
 
         mocker.patch.object(

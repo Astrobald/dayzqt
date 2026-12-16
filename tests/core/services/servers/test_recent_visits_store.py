@@ -54,6 +54,29 @@ class TestRecordVisit:
         assert record is not None
         assert record["snapshots"][-1]["players"] == 7
 
+    def test_oversized_id_is_rejected(self, store: RecentVisitsStore) -> None:
+        store.record_visit("x" * 200, players=5)
+        assert store.list_recent_ids() == []
+        assert store.get_record("x" * 200) is None
+
+    def test_visit_without_snapshot_data_records_no_snapshot(
+        self, store: RecentVisitsStore
+    ) -> None:
+        store.record_visit("srv1")
+        record = store.get_record("srv1")
+        assert record is not None
+        assert record["visits"] == 1
+        assert record["snapshots"] == []
+
+    def test_zero_players_still_counts_as_snapshot_data(
+        self, store: RecentVisitsStore
+    ) -> None:
+        store.record_visit("srv1", players=0, max_players=60)
+        record = store.get_record("srv1")
+        assert record is not None
+        assert len(record["snapshots"]) == 1
+        assert record["snapshots"][0]["players"] == 0
+
 
 class TestPruning:
     def test_expired_records_dropped_on_load(self, tmp_path: Path) -> None:
@@ -135,6 +158,35 @@ class TestCorruptionRecovery:
         store = RecentVisitsStore(path)
         assert store.list_recent_ids() == []
 
+    def test_oversized_id_dropped_on_load(self, tmp_path: Path) -> None:
+        path = tmp_path / "recent_visits.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "schemaVersion": 1,
+                    "records": [
+                        {
+                            "id": "x" * 200,
+                            "name": "",
+                            "visited_at": time.time(),
+                            "visits": 1,
+                            "snapshots": [],
+                        },
+                        {
+                            "id": "ok",
+                            "name": "",
+                            "visited_at": time.time(),
+                            "visits": 1,
+                            "snapshots": [],
+                        },
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        store = RecentVisitsStore(path)
+        assert store.list_recent_ids() == ["ok"]
+
 
 class TestSeedFromIds:
     def test_seeds_only_when_empty(self, store: RecentVisitsStore) -> None:
@@ -143,6 +195,10 @@ class TestSeedFromIds:
         # Second seed never overwrites real history.
         assert store.seed_from_ids(["c"]) == 0
         assert store.list_recent_ids() == ["a", "b"]
+
+    def test_seed_skips_oversized_ids(self, store: RecentVisitsStore) -> None:
+        assert store.seed_from_ids(["x" * 200, "ok"]) == 1
+        assert store.list_recent_ids() == ["ok"]
 
     def test_get_record_returns_copy(self, store: RecentVisitsStore) -> None:
         store.record_visit("srv1", players=5)

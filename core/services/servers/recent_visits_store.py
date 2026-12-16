@@ -31,6 +31,7 @@ _SCHEMA_VERSION = 1
 _RETENTION_SECONDS = 90 * 24 * 60 * 60
 _MAX_RECORDS = 200
 _MAX_SNAPSHOTS_PER_RECORD = 20
+_MAX_SERVER_ID_LEN = 128
 
 
 def _bounded_int(value: Any, low: int, high: int) -> int | None:
@@ -113,7 +114,11 @@ class RecentVisitsStore(IRecentVisitsStore):
         if not isinstance(entry, dict):
             return None
         server_id = entry.get("id")
-        if not isinstance(server_id, str) or not server_id:
+        if (
+            not isinstance(server_id, str)
+            or not server_id
+            or len(server_id) > _MAX_SERVER_ID_LEN
+        ):
             return None
         visited_at = entry.get("visited_at")
         if not isinstance(visited_at, (int, float)) or visited_at <= 0:
@@ -130,7 +135,7 @@ class RecentVisitsStore(IRecentVisitsStore):
                     snapshots.append(normalized)
         snapshots.sort(key=lambda s: s["ts"])
         return {
-            "id": server_id[:128],
+            "id": server_id,
             "name": _bounded_text(entry.get("name"), 200),
             "visited_at": float(visited_at),
             "visits": visits,
@@ -204,14 +209,14 @@ class RecentVisitsStore(IRecentVisitsStore):
         ping: int | None = None,
     ) -> None:
         """Record one view of a server (upsert + snapshot, then persist)."""
-        if not server_id:
+        if not server_id or len(server_id) > _MAX_SERVER_ID_LEN:
             return
         now = time.time()
         with self._lock:
             record = self._records.get(server_id)
             if record is None:
                 record = {
-                    "id": server_id[:128],
+                    "id": server_id,
                     "name": "",
                     "visited_at": now,
                     "visits": 0,
@@ -222,16 +227,26 @@ class RecentVisitsStore(IRecentVisitsStore):
             record["visits"] = int(record.get("visits", 0)) + 1
             if name:
                 record["name"] = name[:200]
-            record["snapshots"].append(
-                {
-                    "ts": now,
-                    "players": _bounded_int(players, 0, 10_000),
-                    "max_players": _bounded_int(max_players, 0, 10_000),
-                    "map": map_name[:100],
-                    "ping": _bounded_int(ping, 0, 60_000),
-                }
-            )
-            record["snapshots"] = record["snapshots"][-_MAX_SNAPSHOTS_PER_RECORD:]
+            snapshot_players = _bounded_int(players, 0, 10_000)
+            snapshot_max_players = _bounded_int(max_players, 0, 10_000)
+            snapshot_ping = _bounded_int(ping, 0, 60_000)
+            snapshot_map = map_name[:100]
+            if (
+                snapshot_players is not None
+                or snapshot_max_players is not None
+                or snapshot_ping is not None
+                or snapshot_map
+            ):
+                record["snapshots"].append(
+                    {
+                        "ts": now,
+                        "players": snapshot_players,
+                        "max_players": snapshot_max_players,
+                        "map": snapshot_map,
+                        "ping": snapshot_ping,
+                    }
+                )
+                record["snapshots"] = record["snapshots"][-_MAX_SNAPSHOTS_PER_RECORD:]
             self._records = self._pruned(self._records, now)
             self._save()
 
@@ -261,12 +276,16 @@ class RecentVisitsStore(IRecentVisitsStore):
             now = time.time()
             created = 0
             for server_id in server_ids:
-                if not isinstance(server_id, str) or not server_id:
+                if (
+                    not isinstance(server_id, str)
+                    or not server_id
+                    or len(server_id) > _MAX_SERVER_ID_LEN
+                ):
                     continue
                 if server_id in self._records:
                     continue
                 self._records[server_id] = {
-                    "id": server_id[:128],
+                    "id": server_id,
                     "name": "",
                     "visited_at": now,
                     "visits": 1,

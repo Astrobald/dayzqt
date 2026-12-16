@@ -571,7 +571,7 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
         Returns None if server data is invalid.
         """
         try:
-            ip, query_port = self._parse_server_address(server_data)
+            ip, raw_query_port = self._parse_server_address(server_data)
 
             # Validate IP address
             if not ip:
@@ -589,8 +589,9 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
                 return None
 
             # Validate query port
-            if query_port < 1 or query_port > 65535:
-                query_port = None  # type: ignore[assignment]
+            query_port: int | None = (
+                raw_query_port if 1 <= raw_query_port <= 65535 else None
+            )
 
             # Validate and normalize server name
             name = _safe_str(server_data.get("name", ""), _SERVER_NAME_MAX_LEN)

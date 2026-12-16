@@ -56,6 +56,7 @@ class LaunchExecutor:
     LAUNCH_TIMEOUT = TimeoutConfig.SUBPROCESS_TIMEOUT_LONG
     GAME_APPEARANCE_TIMEOUT = TimeoutConfig.GAME_APPEARANCE_TIMEOUT
     GAME_MONITOR_INTERVAL = TimeoutConfig.GAME_MONITOR_INTERVAL
+    GAME_APPEARANCE_POLL_INTERVAL = TimeoutConfig.GAME_APPEARANCE_POLL_INTERVAL
     # If the DayZ process exits within this many seconds of appearing, it is
     # treated as a probable crash and its logs are analyzed. DayZ normally
     # runs for tens of minutes, so an exit under a minute is suspicious.
@@ -684,7 +685,7 @@ class LaunchExecutor:
             if self._dayz_process_running():
                 appeared = True
                 break
-            time.sleep(self.GAME_MONITOR_INTERVAL)
+            time.sleep(self.GAME_APPEARANCE_POLL_INTERVAL)
         if not appeared:
             logger.debug("Crash monitor: DayZ process never appeared")
             return

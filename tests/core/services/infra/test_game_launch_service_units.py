@@ -1368,6 +1368,7 @@ def test_schedule_pipewire_subprocess_error(monkeypatch: Any) -> None:
     svc = _service(preferences=FakePrefs({}))
     svc._executor.GAME_APPEARANCE_TIMEOUT = 0.01  # type: ignore[assignment]
     svc._executor.GAME_MONITOR_INTERVAL = 0.001  # type: ignore[assignment]
+    svc._executor.GAME_APPEARANCE_POLL_INTERVAL = 0.001
     with patch("subprocess.run", side_effect=_run):
         svc._executor._schedule_pipewire_restoration({})
     assert call_count["n"] >= 1
@@ -1406,6 +1407,7 @@ def test_schedule_pipewire_game_appears_then_exits(monkeypatch: Any) -> None:
     svc = _service(preferences=FakePrefs({}))
     svc._executor.GAME_APPEARANCE_TIMEOUT = 120
     svc._executor.GAME_MONITOR_INTERVAL = 0.001  # type: ignore[assignment]
+    svc._executor.GAME_APPEARANCE_POLL_INTERVAL = 0.001
     with patch("subprocess.run", side_effect=_run):
         svc._executor._schedule_pipewire_restoration(
             {"clock.force-rate": "48000", "clock.force-quantum": "512"}
@@ -1446,6 +1448,7 @@ def test_schedule_pipewire_restore_quantum(monkeypatch: Any) -> None:
     svc = _service(preferences=FakePrefs({}))
     svc._executor.GAME_APPEARANCE_TIMEOUT = 120
     svc._executor.GAME_MONITOR_INTERVAL = 0.001  # type: ignore[assignment]
+    svc._executor.GAME_APPEARANCE_POLL_INTERVAL = 0.001
     with patch("subprocess.run", side_effect=_run):
         svc._executor._schedule_pipewire_restoration(
             {"clock.force-rate": "48000", "clock.force-quantum": "512"}
@@ -1488,6 +1491,7 @@ def test_schedule_pipewire_restore_exception(monkeypatch: Any) -> None:
     svc = _service(preferences=FakePrefs({}))
     svc._executor.GAME_APPEARANCE_TIMEOUT = 120
     svc._executor.GAME_MONITOR_INTERVAL = 0.001  # type: ignore[assignment]
+    svc._executor.GAME_APPEARANCE_POLL_INTERVAL = 0.001
     with patch("subprocess.run", side_effect=_run):
         svc._executor._schedule_pipewire_restoration({"clock.force-rate": "48000"})
 
@@ -1880,6 +1884,7 @@ def test_schedule_pipewire_restoration(monkeypatch: Any, tmp_path: Path) -> None
     svc = _service(preferences=FakePrefs({}))
     svc._executor.GAME_APPEARANCE_TIMEOUT = 0.01  # type: ignore[assignment]
     svc._executor.GAME_MONITOR_INTERVAL = 0.001  # type: ignore[assignment]
+    svc._executor.GAME_APPEARANCE_POLL_INTERVAL = 0.001
     with patch("subprocess.run", side_effect=_run):
         svc._executor._schedule_pipewire_restoration({"clock.force-rate": "48000"})
     assert calls["pgrep"] >= 1
@@ -1914,6 +1919,7 @@ def test_schedule_pipewire_restoration_reset(monkeypatch: Any) -> None:
     svc = _service(preferences=FakePrefs({}))
     svc._executor.GAME_APPEARANCE_TIMEOUT = 0.01  # type: ignore[assignment]
     svc._executor.GAME_MONITOR_INTERVAL = 0.001  # type: ignore[assignment]
+    svc._executor.GAME_APPEARANCE_POLL_INTERVAL = 0.001
     with patch("subprocess.run", side_effect=_run):
         svc._executor._schedule_pipewire_restoration({})
     assert ran["restored"] is True
@@ -2236,6 +2242,7 @@ async def test_wait_for_dayz_process_true_when_running() -> None:
     ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
     ex.GAME_APPEARANCE_TIMEOUT = 5
     ex.GAME_MONITOR_INTERVAL = 0.01  # type: ignore[assignment]
+    ex.GAME_APPEARANCE_POLL_INTERVAL = 0.01
     assert await ex._wait_for_dayz_process() is True
     ex._launch_dayz.assert_not_called()
 
