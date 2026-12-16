@@ -282,7 +282,7 @@ class TestParseSteamServerDataEdgeCases:
         }
         result = steam_source._parse_steam_server_data(data)
         assert result is not None
-        assert result["portQuery"] == 0
+        assert result["portQuery"] is None
 
     def test_non_str_name(self, steam_source: SteamAPIServerSource) -> None:
         """name is not a str -> defaults to empty -> 'Unknown Server'."""

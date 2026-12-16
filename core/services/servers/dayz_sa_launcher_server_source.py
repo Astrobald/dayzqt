@@ -50,6 +50,33 @@ from core.utils.safe_logging import get_safe_logger
 FETCH_ERRORS: tuple[type[BaseException], ...] = (*EXPECTED_ERRORS, TimeoutError)
 
 
+# ---- Defensive validation helpers (network input is untrusted) --------------
+
+_SERVER_NAME_MAX_LEN = 200
+_MAP_MAX_LEN = 100
+_VERSION_MAX_LEN = 50
+_COUNTRY_MAX_LEN = 10
+_WORKSHOP_ID_MAX_LEN = 128
+_MOD_NAME_MAX_LEN = 200
+_PLAYERS_MAX = 10_000
+
+
+def _safe_str(value: Any, max_len: int) -> str:
+    """Return ``value`` as a string trimmed to ``max_len`` (empty if not str)."""
+    if not isinstance(value, str):
+        return ""
+    return value[:max_len]
+
+
+def _safe_int(value: Any, low: int, high: int, default: int) -> int:
+    """Return ``value`` as an int within ``[low, high]``, else ``default``."""
+    try:
+        ivalue = int(value)
+    except (TypeError, ValueError):
+        return default
+    return ivalue if low <= ivalue <= high else default
+
+
 class DayZSALauncherServerSource(BaseServerSource, IServerSource):
     """Server source for dayzsalauncher.com API.
 
@@ -380,7 +407,9 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
                     )
                     continue
                 try:
-                    mapped_servers.append(self._map_server_data(raw_server))
+                    mapped = self._map_server_data(raw_server)
+                    if mapped is not None:
+                        mapped_servers.append(mapped)
                 except (AttributeError, TypeError, ValueError, KeyError) as e:
                     self.logger.warning("Skipping malformed DayZSA server entry: %s", e)
             self._memory_cache = mapped_servers
@@ -459,41 +488,39 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
         return self._ip_port_index.get(key)
 
     @staticmethod
-    def _map_server_data(server: dict[str, Any]) -> Server:
-        """Map the server data from the DayZSALauncher API format to the.
+    def _map_server_data(server: dict[str, Any]) -> Server | None:
+        """Map the server data from the dayzsalauncher.com API format to the.
 
         internal format used by the application.
         Includes robust validation of server data.
+
+        Returns None when the server has no usable IP or port (zombie
+        server that cannot be indexed or connected to).
         """
         endpoint = server.get("endpoint", {}) or {}
         ip = endpoint.get("ip")
         port = server.get("gamePort", 0)
         query_port = endpoint.get("port", 0)
 
-        # Validate and normalize port values
+        # Path guard: reject zombie servers (no IP or no valid port)
+        if not ip or not isinstance(ip, str) or not ip.strip():
+            return None
+        ip = ip.strip()
         try:
-            port = int(port) if port else 0
+            port = int(port)
         except (ValueError, TypeError):
-            port = 0
-
+            return None
+        if port < 1 or port > 65535:
+            return None
         try:
             query_port = int(query_port) if query_port else 0
         except (ValueError, TypeError):
             query_port = 0
-
-        # Validate IP address format (basic validation)
-        if ip and not isinstance(ip, str):
-            ip = None
-
-        # Validate port range (1-65535)
-        if port < 1 or port > 65535:
-            port = 0
-
         if query_port < 1 or query_port > 65535:
             query_port = 0
 
         # Generate server ID only if we have valid IP and port
-        server_id = f"dzsa_{ip}_{port}" if ip and port > 0 else None
+        server_id = f"dzsa_{ip}_{port}"
 
         # Improved status detection heuristic
         status = "unknown"
@@ -533,28 +560,13 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
                     status = "offline" if has_mods or not mods else "unknown"
 
         # Validate and normalize player counts
-        try:
-            players = int(server.get("players", 0))
-            if players < 0:
-                players = 0
-        except (ValueError, TypeError):
-            players = 0
-
-        try:
-            max_players = int(server.get("maxPlayers", 0))
-            if max_players < 0:
-                max_players = 0
-        except (ValueError, TypeError):
-            max_players = 0
+        players = _safe_int(server.get("players", 0), 0, _PLAYERS_MAX, 0)
+        max_players = _safe_int(server.get("maxPlayers", 0), 0, _PLAYERS_MAX, 0)
 
         # Validate and normalize name
-        name = server.get("name")
-        if not name or not isinstance(name, str):
+        name = _safe_str(server.get("name"), _SERVER_NAME_MAX_LEN).strip()
+        if not name:
             name = "Unknown Server"
-        else:
-            name = name.strip()
-            if not name:
-                name = "Unknown Server"
 
         # Validate mods list
         mods = server.get("mods", [])
@@ -564,19 +576,24 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
         from core.types.a2s_data_classes import ModStatus
 
         is_modded = len(mods) > 0
-        mod_status = ModStatus.MODDED.name if is_modded else ModStatus.VANILLA.name
+        mod_status = ModStatus.MODDED.name if is_modded else ModStatus.UNKNOWN.name
 
         workshop_ids = []
         mod_names = []
         if is_modded:
             for m in mods:
                 if isinstance(m, dict):
-                    wid = m.get("workshopId")
-                    mod_name = m.get("name")
+                    wid_raw = m.get("workshopId")
+                    wid = (
+                        _safe_str(str(wid_raw), _WORKSHOP_ID_MAX_LEN)
+                        if wid_raw is not None
+                        else ""
+                    )
+                    mod_name = _safe_str(m.get("name"), _MOD_NAME_MAX_LEN)
                     if wid:
-                        workshop_ids.append(str(wid))
+                        workshop_ids.append(wid)
                     if mod_name:
-                        mod_names.append(str(mod_name))
+                        mod_names.append(mod_name)
             workshop_ids = [m for m in workshop_ids if m]
 
         return Server(
@@ -588,10 +605,10 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
                 "players": players,
                 "maxPlayers": max_players,
                 "status": status,
-                "version": server.get("version"),
-                "map": server.get("map"),
-                "country": server.get("country"),
-                "time": server.get("time"),
+                "version": _safe_str(server.get("version"), _VERSION_MAX_LEN),
+                "map": _safe_str(server.get("map"), _MAP_MAX_LEN),
+                "country": _safe_str(server.get("country"), _COUNTRY_MAX_LEN),
+                "time": _safe_str(server.get("time"), _VERSION_MAX_LEN),
                 "battlEye": server.get("battlEye"),
                 "password": server.get("password"),
                 "mods": workshop_ids,

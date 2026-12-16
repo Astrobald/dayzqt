@@ -41,6 +41,31 @@ from core.utils.progress_tracker import create_stepped_progress
 from core.utils.safe_logging import get_safe_logger
 from core.utils.server_perspective import resolve_perspective
 
+# ---- Defensive validation helpers (network input is untrusted) --------------
+
+_SERVER_NAME_MAX_LEN = 200
+_MAP_MAX_LEN = 100
+_VERSION_MAX_LEN = 50
+_COUNTRY_MAX_LEN = 10
+_GAMETYPE_MAX_LEN = 500
+_PLAYERS_MAX = 10_000
+
+
+def _safe_str(value: Any, max_len: int) -> str:
+    """Return ``value`` as a string trimmed to ``max_len`` (empty if not str)."""
+    if not isinstance(value, str):
+        return ""
+    return value[:max_len]
+
+
+def _safe_int(value: Any, low: int, high: int, default: int) -> int:
+    """Return ``value`` as an int within ``[low, high]``, else ``default``."""
+    try:
+        ivalue = int(value)
+    except (TypeError, ValueError):
+        return default
+    return ivalue if low <= ivalue <= high else default
+
 
 class SteamAPIServerSource(BaseServerSource, IServerSource):
     """Steam API implementation for DayZ server listing.
@@ -565,30 +590,19 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
 
             # Validate query port
             if query_port < 1 or query_port > 65535:
-                query_port = 0
+                query_port = None  # type: ignore[assignment]
 
             # Validate and normalize server name
-            name = server_data.get("name", "")
-            if not isinstance(name, str):
-                name = ""
+            name = _safe_str(server_data.get("name", ""), _SERVER_NAME_MAX_LEN)
             name = name.replace("\u0001", "").strip()
             if not name:
                 name = "Unknown Server"
 
             # Validate and normalize player counts
-            try:
-                players = int(server_data.get("players", 0))
-                if players < 0:
-                    players = 0
-            except (ValueError, TypeError):
-                players = 0
-
-            try:
-                max_players = int(server_data.get("max_players", 0))
-                if max_players < 0:
-                    max_players = 0
-            except (ValueError, TypeError):
-                max_players = 0
+            players = _safe_int(server_data.get("players", 0), 0, _PLAYERS_MAX, 0)
+            max_players = _safe_int(
+                server_data.get("max_players", 0), 0, _PLAYERS_MAX, 0
+            )
 
             # Enforce the exclude-empty option client-side: bare fallback
             # queries return unfiltered servers, so the \empty\1 clause
@@ -602,25 +616,18 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
             status = "online" if server_data.get("players") is not None else "offline"
 
             # Validate map name
-            map_name = server_data.get("map", "")
-            if not isinstance(map_name, str):
-                map_name = ""
-            map_name = self._normalize_map_name(map_name)
+            map_name = self._normalize_map_name(
+                _safe_str(server_data.get("map", ""), _MAP_MAX_LEN)
+            )
 
             # Validate version
-            version = server_data.get("version", "")
-            if not isinstance(version, str):
-                version = ""
+            version = _safe_str(server_data.get("version", ""), _VERSION_MAX_LEN)
 
             # Validate country
-            country = server_data.get("country", "")
-            if not isinstance(country, str):
-                country = ""
+            country = _safe_str(server_data.get("country", ""), _COUNTRY_MAX_LEN)
 
             # Validate gametype/keywords
-            gametype = server_data.get("gametype", "")
-            if not isinstance(gametype, str):
-                gametype = ""
+            gametype = _safe_str(server_data.get("gametype", ""), _GAMETYPE_MAX_LEN)
 
             from core.types.a2s_data_classes import ModStatus
 

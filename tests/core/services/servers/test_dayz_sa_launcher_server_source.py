@@ -110,6 +110,7 @@ class TestDayZSALauncherServerSource:
         }
 
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
 
         assert mapped["name"] == "Test Server"
         assert mapped["ip"] == "127.0.0.1"
@@ -133,14 +134,7 @@ class TestDayZSALauncherServerSource:
         }
 
         mapped = dzsa_source._map_server_data(api_data)
-
-        assert mapped["name"] == "Broken Server"
-        assert mapped["ip"] is None
-        assert mapped["port"] == 0
-        assert mapped["players"] == 0
-        assert (
-            mapped["status"] == "offline"
-        )  # Default when online field missing and players=0
+        assert mapped is None
 
     def test_get_servers_paginated_success(
         self,
@@ -166,7 +160,11 @@ class TestDayZSALauncherServerSource:
         ) -> list[Server]:
             # Map the raw data
             mapped_servers = [
-                dzsa_source._map_server_data(s) for s in raw_api_data["result"]
+                m
+                for m in (
+                    dzsa_source._map_server_data(s) for s in raw_api_data["result"]
+                )
+                if m is not None
             ]
             # Update memory cache and indexes (as real implementation does)
             dzsa_source._memory_cache = mapped_servers
@@ -317,8 +315,7 @@ class TestMapServerDataEdgeCases:
             "gamePort": "not_a_number",
         }
         mapped = dzsa_source._map_server_data(api_data)
-        assert mapped["port"] == 0
-        assert mapped["portQuery"] == 0
+        assert mapped is None
 
     def test_map_server_data_port_out_of_range(
         self, dzsa_source: DayZSALauncherServerSource
@@ -330,8 +327,7 @@ class TestMapServerDataEdgeCases:
             "gamePort": 0,
         }
         mapped = dzsa_source._map_server_data(api_data)
-        assert mapped["port"] == 0
-        assert mapped["portQuery"] == 0
+        assert mapped is None
 
     def test_map_server_data_negative_port(
         self, dzsa_source: DayZSALauncherServerSource
@@ -342,9 +338,7 @@ class TestMapServerDataEdgeCases:
             "gamePort": -5,
         }
         mapped = dzsa_source._map_server_data(api_data)
-        assert mapped["port"] == 0
-        assert mapped["portQuery"] == 0
-        assert mapped["id"] is None  # port is 0, so no id
+        assert mapped is None
 
     def test_map_server_data_non_string_ip(
         self, dzsa_source: DayZSALauncherServerSource
@@ -355,8 +349,7 @@ class TestMapServerDataEdgeCases:
             "gamePort": 2302,
         }
         mapped = dzsa_source._map_server_data(api_data)
-        assert mapped["ip"] is None
-        assert mapped["id"] is None  # ip is None
+        assert mapped is None
 
     def test_map_server_data_status_field_offline(
         self, dzsa_source: DayZSALauncherServerSource
@@ -371,6 +364,7 @@ class TestMapServerDataEdgeCases:
             "mods": [],
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["status"] == "offline"
 
     def test_map_server_data_status_field_online(
@@ -384,6 +378,7 @@ class TestMapServerDataEdgeCases:
             "status": "online",
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["status"] == "online"
 
     def test_map_server_data_invalid_status_field(
@@ -398,6 +393,7 @@ class TestMapServerDataEdgeCases:
             "mods": [],
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["status"] == "offline"  # has mods (empty list, so not has_mods)
 
     def test_map_server_data_invalid_status_no_mods(
@@ -412,6 +408,7 @@ class TestMapServerDataEdgeCases:
             "mods": [],
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["status"] == "offline"
 
     def test_map_server_data_no_status_no_online_field(
@@ -425,6 +422,7 @@ class TestMapServerDataEdgeCases:
             "mods": [],
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["status"] in ("offline", "unknown")
 
     def test_map_server_data_negative_players(
@@ -438,6 +436,7 @@ class TestMapServerDataEdgeCases:
             "maxPlayers": "60",
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["players"] == 0
 
     def test_map_server_data_invalid_max_players(
@@ -451,6 +450,7 @@ class TestMapServerDataEdgeCases:
             "maxPlayers": "NaN",
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["maxPlayers"] == 0
 
     def test_map_server_data_empty_name(
@@ -463,6 +463,7 @@ class TestMapServerDataEdgeCases:
             "gamePort": 2302,
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["name"] == "Unknown Server"
 
     def test_map_server_data_none_name(
@@ -475,6 +476,7 @@ class TestMapServerDataEdgeCases:
             "gamePort": 2302,
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["name"] == "Unknown Server"
 
     def test_map_server_data_non_string_name(
@@ -487,6 +489,7 @@ class TestMapServerDataEdgeCases:
             "gamePort": 2302,
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["name"] == "Unknown Server"
 
     def test_map_server_data_non_list_mods(
@@ -500,9 +503,10 @@ class TestMapServerDataEdgeCases:
             "mods": "not_a_list",
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["mods"] == []
         assert mapped["is_modded"] is False
-        assert mapped["mod_status"] == "VANILLA"
+        assert mapped["mod_status"] == "UNKNOWN"
 
     def test_map_server_data_with_mod_names(
         self, dzsa_source: DayZSALauncherServerSource
@@ -519,6 +523,7 @@ class TestMapServerDataEdgeCases:
             ],
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["mods"] == ["111", "222"]
         assert mapped["mod_names"] == ["Mod One", "Mod Two", "No ID Mod"]
         assert mapped["is_modded"] is True
@@ -535,6 +540,7 @@ class TestMapServerDataEdgeCases:
             "mods": [{"name": "Mod", "workshopId": 7654321}],
         }
         mapped = dzsa_source._map_server_data(api_data)
+        assert mapped is not None
         assert mapped["mods"] == ["7654321"]
 
 
