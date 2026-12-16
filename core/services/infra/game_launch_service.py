@@ -34,6 +34,7 @@ from core.services.infra.launch.launch_executor import LaunchExecutor
 from core.services.infra.launch.launch_validator import LaunchValidator
 from core.types.mod_progress import ModProgress
 from core.types.ownership_status import OwnershipStatus
+from core.utils.dayz_log_analyzer import DayzLogAnalysisResult
 from core.utils.game_app_id import get_game_app_id
 from core.utils.preference_values import pref_int
 from core.utils.safe_logging import get_safe_logger
@@ -352,6 +353,15 @@ class GameLaunchService(BaseAsyncService):
         the responsibility of the launcher controller's stop operation.
         """
         self._executor.cancel_launch()
+
+    @property
+    def last_crash_diagnostic(self) -> DayzLogAnalysisResult | None:
+        """Most recent crash diagnostic from the launch executor, if any.
+
+        Populated by the background exit monitor when DayZ exits prematurely
+        after a launch; reset at the start of each new launch attempt.
+        """
+        return self._executor.last_crash_diagnostic
 
     async def _launch_game_locked(
         self,

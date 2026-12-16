@@ -58,6 +58,10 @@ class IMenuBarManager:
         """Connect the repair acf file action handler."""
         raise NotImplementedError
 
+    def connect_crash_diagnostic_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the crash diagnostic action handler."""
+        raise NotImplementedError
+
     def connect_toggle_console_tab_handler(
         self, handler: Callable[[bool], None]
     ) -> None:
@@ -107,6 +111,7 @@ class MenuBarManager(IMenuBarManager):
         self.about_handler: Callable[[], None] | None = None
         self.keyboard_shortcuts_handler: Callable[[], None] | None = None
         self.diagnostic_report_handler: Callable[[], None] | None = None
+        self.crash_diagnostic_handler: Callable[[], None] | None = None
         self.theme_action_group: QActionGroup | None = None
         self.show_console_tab_action: QAction | None = None
         self.preferences_controller = preferences_controller
@@ -408,6 +413,24 @@ class MenuBarManager(IMenuBarManager):
                 if self.diagnostic_report_handler:
                     diagnostic_action.triggered.connect(self.diagnostic_report_handler)
 
+            crash_diagnostic_action = help_menu.addAction(_("Crash diagnostic"))
+            if crash_diagnostic_action is not None:
+                crash_diagnostic_action.setStatusTip(
+                    _("Show crash signatures detected after the last launch")
+                )
+                crash_diagnostic_action.setToolTip(
+                    _(
+                        "\U0001f4cb CRASH DIAGNOSTIC\n"
+                        "• Lists crash signatures matched in the last DayZ log\n"
+                        "• Shows plain-language explanations and remediation hints\n"
+                        "• Available after a launch that ended prematurely"
+                    )
+                )
+                if self.crash_diagnostic_handler:
+                    crash_diagnostic_action.triggered.connect(
+                        self.crash_diagnostic_handler
+                    )
+
     def _setup_theme_menu(self, menubar: QMenuBar) -> None:
         """Set up the theme menu directly in the menu bar."""
         theme_menu = menubar.addMenu(_("Theme"))
@@ -495,6 +518,10 @@ class MenuBarManager(IMenuBarManager):
     def connect_diagnostic_report_handler(self, handler: Callable[[], None]) -> None:
         """Connect the diagnostic report action handler."""
         self.diagnostic_report_handler = handler
+
+    def connect_crash_diagnostic_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the crash diagnostic action handler."""
+        self.crash_diagnostic_handler = handler
 
     def set_console_tab_checked(self, checked: bool) -> None:
         """Set the checked state of the console tab menu action."""

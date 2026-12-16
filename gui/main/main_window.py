@@ -342,6 +342,9 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         self.menu_bar_manager.connect_diagnostic_report_handler(
             self.on_save_diagnostic_report
         )
+        self.menu_bar_manager.connect_crash_diagnostic_handler(
+            self.on_crash_diagnostic_clicked
+        )
         self.menu_bar_manager.connect_exit_handler(self.on_exit_clicked)
 
     def _create_settings_handlers(self) -> None:
@@ -1006,6 +1009,53 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         pool: QThreadPool | None = QThreadPool.globalInstance()
         if pool is not None:
             pool.start(worker)
+
+    def on_crash_diagnostic_clicked(self) -> None:
+        """Handle the Crash diagnostic menu action."""
+        diagnostic = self.launcher_controller.last_crash_diagnostic
+        if diagnostic is None:
+            text = _("No crash detected for the last launch.")
+        else:
+            signatures = sorted(
+                diagnostic.signatures,
+                key=lambda s: {"critical": 0, "high": 1, "medium": 2, "low": 3}.get(
+                    s.severity, 9
+                ),
+            )
+            if not signatures:
+                latest = diagnostic.latest_log_path
+                detail = ""
+                if latest is not None:
+                    detail = "\n" + _("Logs: {}").format(str(latest))
+                text = _(
+                    "The last launch crashed, but no known crash signature "
+                    "was found in the logs.{}"
+                ).format(detail)
+            else:
+                titles = {
+                    "access_violation": _("Access violation"),
+                    "out_of_memory": _("Out of memory"),
+                    "d3d_device_lost": _("Graphics device lost"),
+                    "stack_overflow": _("Stack overflow"),
+                    "missing_mod": _("Missing mod"),
+                    "connection_timeout": _("Connection timed out"),
+                    "file_not_found": _("File not found"),
+                    "assertion_failure": _("Assertion failed"),
+                }
+                lines: list[str] = []
+                for sig in signatures:
+                    title = titles.get(sig.name, sig.name)
+                    lines.append(f"• {title} ({sig.severity}): {sig.explanation}")
+                    lines.append(f"  {_('Fix')}: {sig.fix_suggestion}")
+                text = "\n".join(lines)
+
+        DialogFactory.information(
+            self,
+            self.theme_manager,
+            self.preferences_controller,
+            _("Crash Diagnostic"),
+            text,
+        )
 
     def closeEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, event: Any

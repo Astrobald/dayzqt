@@ -25,6 +25,7 @@ from core.interfaces.server_interfaces import IServerSource
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.services.infra.game_launch_service import GameLaunchResult, GameLaunchService
 from core.types.mod_progress import ModProgress
+from core.utils.dayz_log_analyzer import DayzLogAnalysisResult
 from core.utils.safe_logging import get_safe_logger
 
 __all__ = [
@@ -179,6 +180,11 @@ class ILauncherController:
             True if DayZ processes are found running, False otherwise.
 
         """
+        raise NotImplementedError
+
+    @property
+    def last_crash_diagnostic(self) -> DayzLogAnalysisResult | None:
+        """Most recent crash diagnostic from the last launch, if any."""
         raise NotImplementedError
 
 
@@ -565,3 +571,12 @@ class LauncherController(ILauncherController):
             except subprocess.CalledProcessError:
                 continue
         return False
+
+    @property
+    def last_crash_diagnostic(self) -> DayzLogAnalysisResult | None:
+        """Most recent crash diagnostic from the last launch, if any.
+
+        Delegates to the game launch service / executor which populates it
+        from the background exit monitor.
+        """
+        return self.game_launcher.last_crash_diagnostic

@@ -539,6 +539,20 @@ class TestLauncherController:
         # Verify
         assert result is False
 
+    def test_last_crash_diagnostic_delegates_to_game_launcher(self) -> None:
+        """last_crash_diagnostic delegates to game_launcher."""
+        from core.utils.dayz_log_analyzer import DayzLogAnalysisResult
+
+        expected = DayzLogAnalysisResult(
+            signatures=(),
+            files_inspected=0,
+            files_considered=0,
+            latest_log_path=None,
+            latest_log_mtime=None,
+        )
+        self.mock_game_launcher.last_crash_diagnostic = expected
+        assert self.controller.last_crash_diagnostic is expected
+
 
 class TestLauncherControllerGaps:
     """Cover remaining branches of LauncherController."""
