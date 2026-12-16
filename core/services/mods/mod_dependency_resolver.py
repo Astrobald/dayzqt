@@ -22,6 +22,14 @@ from core.utils.safe_logging import get_safe_logger
 # Create a module-level logger
 logger = get_safe_logger(__name__)
 
+# Hard bounds for resolution against untrusted Workshop graphs: a hostile
+# or pathological dependency chain must not turn into unbounded sequential
+# API rounds or an unbounded in-memory set. Real DayZ dependency chains are
+# a few levels deep with at most dozens of transitive deps, so these caps
+# only engage on abusive graphs.
+_MAX_RESOLUTION_ROUNDS = 10
+_MAX_RESOLVED_DEPS = 2000
+
 
 class ModDependencyResolver(IModDependencyResolver):
     """Service for resolving mod dependencies.
@@ -62,7 +70,16 @@ class ModDependencyResolver(IModDependencyResolver):
 
         logger.debug(f"Initial mods for dependency check: {mod_ids}")
 
+        rounds = 0
         while to_check:
+            if rounds >= _MAX_RESOLUTION_ROUNDS:
+                logger.warning(
+                    f"\u26a0\ufe0f Dependency resolution stopped after "
+                    f"{_MAX_RESOLUTION_ROUNDS} rounds ({len(all_deps)} deps "
+                    "resolved); deeper dependencies not expanded"
+                )
+                break
+            rounds += 1
             mods_to_query = sorted([str(mod_id) for mod_id in to_check])
             logger.debug(f"Checking dependencies for batch: {mods_to_query}")
             details_batch = await self.workshop_api_client.get_mod_details_async(
@@ -97,6 +114,13 @@ class ModDependencyResolver(IModDependencyResolver):
                     logger.debug(f"Dependency relation: Mod {mod_id} requires {dep_id}")
 
                     if dep_id not in all_deps:
+                        if len(all_deps) >= _MAX_RESOLVED_DEPS:
+                            logger.warning(
+                                f"\u26a0\ufe0f Dependency resolution truncated at "
+                                f"{_MAX_RESOLVED_DEPS} mods; remaining dependencies "
+                                "not expanded"
+                            )
+                            return all_deps
                         new_deps_found.add(dep_id)
                         all_deps.add(dep_id)
                         logger.debug(f"Found NEW dependency: {dep_id} for mod {mod_id}")

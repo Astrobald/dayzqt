@@ -199,6 +199,46 @@ class TestGetModDependencies:
         assert "111" in result
         assert "333" in result
 
+    @pytest.mark.asyncio
+    async def test_deep_chain_stops_at_round_cap(
+        self, resolver: ModDependencyResolver, mock_workshop_client: MagicMock
+    ) -> None:
+        """A 15-deep chain stops expanding after the round cap (10)."""
+
+        async def deep_chain(
+            ids: list[str],
+        ) -> dict[str, dict[str, list[dict[str, str]]]]:
+            return {
+                mod_id: {
+                    "children": [
+                        {"publishedfileid": str(int(mod_id) + 1)},
+                    ]
+                }
+                for mod_id in ids
+            }
+
+        mock_workshop_client.get_mod_details_async = AsyncMock(side_effect=deep_chain)
+
+        result = await resolver.get_mod_dependencies(["0"])
+
+        # Initial mod + one dep per round for 10 rounds; deeper not expanded.
+        assert result == {str(i) for i in range(11)}
+
+    @pytest.mark.asyncio
+    async def test_wide_graph_stops_at_total_cap(
+        self, resolver: ModDependencyResolver, mock_workshop_client: MagicMock
+    ) -> None:
+        """A mod advertising thousands of children is truncated at the cap."""
+        children = [{"publishedfileid": str(i)} for i in range(1, 3001)]
+        mock_workshop_client.get_mod_details_async = AsyncMock(
+            return_value={"1": {"children": children}}
+        )
+
+        result = await resolver.get_mod_dependencies(["1"])
+
+        assert len(result) == 2000
+        assert "1" in result
+
 
 class TestGetValidModDependenciesAsync:
     """Tests for ModDependencyResolver.get_valid_mod_dependencies_async()."""
