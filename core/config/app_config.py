@@ -663,6 +663,17 @@ class AppConfig:
         return cls.get_user_state_dir() / "fallback_favorites.json"
 
     @classmethod
+    def get_recent_visits_path(cls) -> Path:
+        """Get the path to the recent-visits file.
+
+        Returns:
+            Path to recent_visits.json stored in the state directory for
+            recently viewed servers.
+
+        """
+        return cls.get_user_state_dir() / "recent_visits.json"
+
+    @classmethod
     def get_workshop_versions_path(cls) -> Path:
         """Get the path to the workshop versions cache file.
 

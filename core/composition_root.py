@@ -123,6 +123,21 @@ def _create_favorites_store(ctx: ApplicationContext) -> Any:
     )
 
 
+def _create_recent_visits_store(ctx: ApplicationContext) -> Any:
+    from core.services.servers.recent_visits_store import RecentVisitsStore
+
+    store = RecentVisitsStore()
+    # One-time migration from the preference-based recents list (v1):
+    # seed identities when the store is empty, then drop the legacy key.
+    prefs = ctx.get("preferences_controller")
+    legacy_ids = prefs.get("recent_server_ids", []) if prefs is not None else []
+    if isinstance(legacy_ids, list) and legacy_ids:
+        created = store.seed_from_ids([str(i) for i in legacy_ids])
+        if created and prefs is not None:
+            prefs.unset("recent_server_ids")
+    return store
+
+
 def _create_bm_client(ctx: ApplicationContext) -> Any:
     from core.services.servers.battlemetrics_api_client import (
         BattleMetricsAPIClientAsync,
@@ -554,6 +569,7 @@ def create_application_context(
     ctx.register("ip_geolocation_service", _create_geolocation)
 
     ctx.register("favorites_store", _create_favorites_store)
+    ctx.register("recent_visits_store", _create_recent_visits_store)
     ctx.register("battlemetrics_api_client", _create_bm_client)
     ctx.register("server_source_factory", _create_server_source_factory)
     ctx.register(

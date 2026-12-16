@@ -61,6 +61,8 @@ class _FilterApplierController(Protocol):
         self, geo_service: IGeolocationService | None
     ) -> list[str]: ...
 
+    def recent_server_ids(self) -> list[str]: ...
+
 
 class ServerFilterApplier:
     """Handles filter application logic.
@@ -110,11 +112,8 @@ class ServerFilterApplier:
 
         # Recent-server identities (most-recent first) from preferences;
         # consumed by the recent_only filter in the chain.
-        recent_ids = self._controller.preferences_controller.get(
-            "recent_server_ids", []
-        )
         self._controller._current_filters["recent_ids"] = (
-            [str(item) for item in recent_ids] if isinstance(recent_ids, list) else []
+            self._controller.recent_server_ids()
         )
 
         # Always ensure all favorites are included in server list

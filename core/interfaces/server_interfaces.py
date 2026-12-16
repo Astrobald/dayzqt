@@ -486,6 +486,40 @@ class IA2SQueryLockManager(ABC):
         """Clear the dialog cache entry for a server."""
 
 
+class IRecentVisitsStore(ABC):
+    """Interface for the recently-viewed-servers store.
+
+    Records viewed servers (identity, visit count, last-visit time and
+    bounded per-visit snapshots) for the recents filter and future
+    history displays.
+    """
+
+    @abstractmethod
+    def record_visit(
+        self,
+        server_id: str,
+        *,
+        name: str = "",
+        map_name: str = "",
+        players: int | None = None,
+        max_players: int | None = None,
+        ping: int | None = None,
+    ) -> None:
+        """Record one view of a server (upsert + snapshot)."""
+
+    @abstractmethod
+    def list_recent_ids(self) -> list[str]:
+        """Return recorded server identities, most recently visited first."""
+
+    @abstractmethod
+    def get_record(self, server_id: str) -> dict[str, Any] | None:
+        """Return one stored record by identity, or None when unknown."""
+
+    @abstractmethod
+    def seed_from_ids(self, server_ids: list[str]) -> int:
+        """Import legacy recent ids when the store is still empty."""
+
+
 class IModListApiService(ABC):
     """Interface for multi-source server mod list queries.
 

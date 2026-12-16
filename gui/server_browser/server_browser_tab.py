@@ -34,7 +34,6 @@ from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.server_interfaces import IServerSource
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.utils.safe_logging import get_safe_logger
-from core.utils.server_identity import server_identity_id
 from gui.common.dialog_factory import DialogFactory
 from gui.common.theme_manager import IThemeManager
 from gui.server_browser.server_manager import ServerManager
@@ -263,6 +262,7 @@ class ServerBrowserTab(
             battlemetrics_api_client=self._services.battlemetrics_api_client,
             cache_service=self._services.servers_cache_service,
             mod_business_logic_service=self._services.mod_business_logic_service,
+            recent_visits_store=self._services.recent_visits_store,
             a2s_query_service=self.a2s_query_service,
             server_filter_service=self._services.server_filter_service,
             async_runtime=self._services.async_runtime,
@@ -672,23 +672,13 @@ class ServerBrowserTab(
         )
 
     def _record_recent_server(self, server: dict[str, Any]) -> None:
-        """Remember a viewed server at the head of the recents list.
+        """Record a viewed server in the recent-visits store.
 
-        Stored as canonical identities (most-recent first, capped) in
-        preferences under ``recent_server_ids``; persisted by the regular
-        config saves (settings window, shutdown), not on every selection.
+        The snapshot (players/map/ping as seen) is persisted by the store
+        itself on every recorded visit; the recents filter reads the
+        identity list back through the controller.
         """
-        identity = server_identity_id(server)
-        if not identity:
-            return
-        current = self.preferences_controller.get("recent_server_ids", [])
-        ids = (
-            [str(item) for item in current if isinstance(item, (str, int))]
-            if isinstance(current, list)
-            else []
-        )
-        updated = [identity] + [item for item in ids if item != identity]
-        self.preferences_controller.set("recent_server_ids", updated[:50])
+        self.controller.record_recent_visit(server)
 
     @Slot(dict)
     def _on_server_selected_from_search(self, server: dict[str, Any]) -> None:

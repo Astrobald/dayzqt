@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from core.interfaces.server_interfaces import (
         IBattleMetricsAPIClientAsync,
         IModListApiService,
+        IRecentVisitsStore,
         IServerFilterService,
         IServerSource,
     )
@@ -64,6 +65,7 @@ class ServerBrowserControllerBase:
     _battlemetrics_api_client: IBattleMetricsAPIClientAsync | None
     _cache_service: ServersCacheService | None
     _mod_business_logic_service: IModBusinessLogicService | None
+    _recent_visits_store: IRecentVisitsStore | None
 
     # Thread pools (globalInstance() may return None per type stubs)
     threadpool: QThreadPool | None

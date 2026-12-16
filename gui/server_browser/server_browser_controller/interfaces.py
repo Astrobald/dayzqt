@@ -36,6 +36,14 @@ class IServerBrowserController(ABC):
         """Apply filters to server list."""
 
     @abstractmethod
+    def record_recent_visit(self, server: dict[str, Any]) -> None:
+        """Record a viewed server in the recent-visits store (no-op if absent)."""
+
+    @abstractmethod
+    def recent_server_ids(self) -> list[str]:
+        """Return recently viewed server identities, most recent first."""
+
+    @abstractmethod
     def sort_servers(self, column: int) -> None:
         """Sort servers by column."""
 

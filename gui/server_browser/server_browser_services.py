@@ -18,6 +18,7 @@ if TYPE_CHECKING:
         IGeolocationService,
     )
     from core.interfaces.infrastructure_interfaces import IAsyncRuntime
+    from core.interfaces.server_interfaces import IRecentVisitsStore
 
 logger = get_safe_logger(__name__)
 
@@ -53,6 +54,7 @@ class ServerBrowserServices:
     mod_filter_service: Any | None = None
     country_resolver: ICountryResolver | None = None
     async_runtime: IAsyncRuntime | None = None
+    recent_visits_store: IRecentVisitsStore | None = None
 
     @classmethod
     def resolve(cls, ctx: Any | None) -> ServerBrowserServices:
@@ -88,5 +90,6 @@ class ServerBrowserServices:
             map_filter_service=try_get(ctx, "map_filter_service"),
             mod_filter_service=try_get(ctx, "mod_filter_service"),
             country_resolver=try_get(ctx, "country_resolver"),
+            recent_visits_store=try_get(ctx, "recent_visits_store"),
             async_runtime=try_get(ctx, "async_runtime"),
         )

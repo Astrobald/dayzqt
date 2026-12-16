@@ -25,6 +25,7 @@ from core.interfaces.server_interfaces import (
 )
 from core.types.server_filters import ServerFilters
 from core.utils.safe_logging import get_safe_logger
+from core.utils.server_identity import server_identity_id
 from core.utils.thread_safe_flag import ThreadSafeFlag
 from gui.server_browser.components.a2s_info_prober import A2SInfoProber
 from gui.server_browser.components.favorites_manager import FavoritesManager
@@ -44,6 +45,7 @@ from gui.server_browser.server_list_state import ServerListState
 from gui.server_browser.server_manager import ServerManager
 
 if TYPE_CHECKING:
+    from core.interfaces.server_interfaces import IRecentVisitsStore
     from core.services.cache.servers_cache_service import ServersCacheService
 
 logger = get_safe_logger(__name__)
@@ -54,6 +56,8 @@ __all__ = ["ServerBrowserController"]
 
 class ServerBrowserController(IServerBrowserController, ServerBrowserControllerBase):
     """Coordinates server browsing: loading, filtering, sorting, pagination, auto-refresh, favorites, and geolocation."""
+
+    _RECENT_FILTER_CAP = 50
 
     def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         self,
@@ -66,6 +70,7 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         battlemetrics_api_client: IBattleMetricsAPIClientAsync | None = None,
         cache_service: ServersCacheService | None = None,
         mod_business_logic_service: IModBusinessLogicService | None = None,
+        recent_visits_store: IRecentVisitsStore | None = None,
         a2s_query_service: IAsyncA2SQueryService | None = None,
         async_runtime: IAsyncRuntime | None = None,
     ):
@@ -79,6 +84,7 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         self._battlemetrics_api_client = battlemetrics_api_client
         self._cache_service = cache_service
         self._mod_business_logic_service = mod_business_logic_service
+        self._recent_visits_store = recent_visits_store
         self._a2s_info_prober = (
             A2SInfoProber(a2s_query_service, async_runtime=async_runtime)
             if a2s_query_service is not None
@@ -323,6 +329,39 @@ class ServerBrowserController(IServerBrowserController, ServerBrowserControllerB
         prober.probe_servers(servers)
 
     # -- sorting & filtering ------------------------------------------
+
+    def record_recent_visit(self, server: dict[str, Any]) -> None:
+        """Record a viewed server in the recent-visits store (no-op if absent)."""
+        if self._recent_visits_store is None:
+            return
+        identity = server_identity_id(server)
+        if not identity:
+            return
+
+        def _to_int(value: Any) -> int | None:
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return None
+
+        self._recent_visits_store.record_visit(
+            identity,
+            name=str(server.get("name") or ""),
+            map_name=str(server.get("map") or ""),
+            players=_to_int(server.get("players")),
+            max_players=_to_int(
+                server.get("maxPlayers")
+                if server.get("maxPlayers") is not None
+                else server.get("max_players")
+            ),
+            ping=_to_int(server.get("ping")),
+        )
+
+    def recent_server_ids(self) -> list[str]:
+        """Return recently viewed server identities, most recent first."""
+        if self._recent_visits_store is None:
+            return []
+        return self._recent_visits_store.list_recent_ids()[: self._RECENT_FILTER_CAP]
 
     def apply_filters(self, filters: dict[str, Any] | ServerFilters) -> None:
         """Apply filters to server list."""
