@@ -23,6 +23,8 @@ from typing import TYPE_CHECKING, Any, Protocol
 if TYPE_CHECKING:
     from core.types.ownership_status import OwnershipStatus
 
+from core.utils.cancellation import CancellationToken
+
 
 class ISteamIntegration(Protocol):
     """Protocol for Steam integration dependency.
@@ -205,10 +207,17 @@ class ISteamIntegrationService(ABC):
         return
 
     @abstractmethod
-    async def get_installed_mods(self) -> set[str]:
+    async def get_installed_mods(
+        self, cancellation_token: CancellationToken | None = None
+    ) -> set[str]:
         """Get set of installed mod IDs from Steam Workshop.
 
         Scans all Steam library paths for valid mod directories in the workshop content folder.
+
+        Args:
+            cancellation_token: Optional token polled between library scans;
+                when cancellation is requested the scan stops early and returns
+                the mods collected so far.
 
         Returns:
             set[str]: Set of installed mod IDs.

@@ -19,6 +19,7 @@ import shlex
 import subprocess
 import sys
 import time
+from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -44,6 +45,7 @@ from core.interfaces.steam_interfaces import (
 )
 from core.services.path_auto_detector import is_path_accessible
 from core.services.steam.steam_path_resolver import SteamPathResolver
+from core.utils.cancellation import CancellationToken
 from core.utils.display_detection import is_wayland_session
 
 # Export the interface for external modules
@@ -66,6 +68,29 @@ def _is_steam_process_name(proc_name: str) -> bool:
     if base.endswith(".exe"):
         base = base[: -len(".exe")]
     return base in _STEAM_PROCESS_NAMES
+
+
+@dataclass
+class ModScanMetrics:
+    """Metrics for a single installed-mods directory scan.
+
+    Exposes timing, counts and classified errors so callers can monitor
+    scan health without parsing logs.
+    """
+
+    duration_seconds: float = 0.0
+    libraries_scanned: int = 0
+    mods_found: int = 0
+    errors: dict[str, int] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a plain-dict view of the metrics (JSON-serialisable)."""
+        return {
+            "duration_seconds": self.duration_seconds,
+            "libraries_scanned": self.libraries_scanned,
+            "mods_found": self.mods_found,
+            "errors": dict(self.errors),
+        }
 
 
 class SteamIntegrationService(ISteamIntegrationService):
@@ -108,6 +133,8 @@ class SteamIntegrationService(ISteamIntegrationService):
         # delete operation via invalidate_installed_mods_cache().
         self._installed_mods_scan_cache: set[str] | None = None
         self._installed_mods_scan_time: float = 0.0
+        # Metrics from the most recent get_installed_mods() scan.
+        self._last_scan_metrics: ModScanMetrics = ModScanMetrics()
 
     _INSTALLED_MODS_SCAN_TTL_SECONDS = 30.0
 
@@ -617,7 +644,9 @@ class SteamIntegrationService(ISteamIntegrationService):
             logger.debug(f"Permission error checking root files in {mod_dir}: {e}")
             return False
 
-    async def get_installed_mods(self) -> set[str]:
+    async def get_installed_mods(
+        self, cancellation_token: CancellationToken | None = None
+    ) -> set[str]:
         """Get set of installed mod IDs from Steam Workshop.
 
         Scans all Steam library paths for valid mod directories in the workshop
@@ -625,6 +654,15 @@ class SteamIntegrationService(ISteamIntegrationService):
         / addons validation), so results are cached for
         ``_INSTALLED_MODS_SCAN_TTL_SECONDS`` and invalidated explicitly after
         install/delete operations.
+
+        Args:
+            cancellation_token: Optional token polled between library scans;
+                when cancellation is requested the scan stops early and returns
+                the mods collected so far.
+
+        Returns:
+            Set of installed mod IDs.
+
         """
         cached = self._get_fresh_installed_mods_scan()
         if cached is not None:
@@ -633,13 +671,30 @@ class SteamIntegrationService(ISteamIntegrationService):
         steam_library_paths = await self.get_steam_library_paths()
         all_installed_mod_ids: set[str] = set()
 
+        metrics = ModScanMetrics()
+        start_time = time.monotonic()
+        cancelled = False
+
         for library_path in steam_library_paths:
+            # Abort early if cancellation was requested. Partial results are
+            # intentionally NOT cached so a cancelled scan cannot poison the
+            # TTL cache with an incomplete (or empty) mod list.
+            if cancellation_token is not None and cancellation_token.is_cancelled:
+                cancelled = True
+                logger.warning(
+                    "Installed-mods scan cancelled after %d libraries / %d mods",
+                    metrics.libraries_scanned,
+                    len(all_installed_mod_ids),
+                )
+                break
+
             workshop_dir = (
                 library_path / "steamapps" / "workshop" / "content" / self.app_id
             )
 
             if await asyncio.to_thread(workshop_dir.exists):
                 logger.info(f"Scanning for mods in: {workshop_dir}")
+                metrics.libraries_scanned += 1
 
                 installed_in_lib: set[str] = set()
                 try:
@@ -648,16 +703,20 @@ class SteamIntegrationService(ISteamIntegrationService):
                         partial(list, workshop_dir.iterdir())
                     )
                     for item in items:
-                        # A mod is only "installed" if its directory is valid (not an empty shell)
-                        if (
-                            await asyncio.to_thread(item.is_dir)
-                            and item.name.isdigit()
-                            and await asyncio.to_thread(
-                                self._is_mod_content_valid, item
-                            )
-                        ):
+                        # Path guard: only numeric directory names are treated
+                        # as mod IDs. This rejects traversal-style or non-numeric
+                        # names before they reach any filesystem operation.
+                        if not item.name.isdigit():
+                            continue
+                        # A mod is only "installed" if its directory is valid
+                        # (not an empty shell).
+                        if await asyncio.to_thread(
+                            item.is_dir
+                        ) and await asyncio.to_thread(self._is_mod_content_valid, item):
                             installed_in_lib.add(item.name)
                 except OSError as e:
+                    error_cls = type(e).__name__
+                    metrics.errors[error_cls] = metrics.errors.get(error_cls, 0) + 1
                     logger.error(
                         f"Error reading workshop directory {workshop_dir}: {e}"
                     )
@@ -669,11 +728,19 @@ class SteamIntegrationService(ISteamIntegrationService):
                     )
                     all_installed_mod_ids.update(installed_in_lib)
 
+        metrics.duration_seconds = time.monotonic() - start_time
+        metrics.mods_found = len(all_installed_mod_ids)
+        self._last_scan_metrics = metrics
+
         if not all_installed_mod_ids:
             logger.info("No valid installed mods found in any Steam library.")
 
-        self._installed_mods_scan_cache = set(all_installed_mod_ids)
-        self._installed_mods_scan_time = time.monotonic()
+        # Only cache a *complete* scan. A cancelled scan returns its partial
+        # results to the caller but leaves the cache untouched, so the next
+        # call within TTL rescans the disk instead of serving stale data.
+        if not cancelled:
+            self._installed_mods_scan_cache = set(all_installed_mod_ids)
+            self._installed_mods_scan_time = time.monotonic()
         return set(all_installed_mod_ids)
 
     def _get_fresh_installed_mods_scan(self) -> set[str] | None:
@@ -696,3 +763,16 @@ class SteamIntegrationService(ISteamIntegrationService):
         """
         self._installed_mods_scan_cache = None
         self._installed_mods_scan_time = 0.0
+
+    @property
+    def last_scan_metrics(self) -> ModScanMetrics:
+        """Metrics from the most recent ``get_installed_mods()`` scan.
+
+        Returns a defensive copy so callers cannot mutate internal state.
+        """
+        return ModScanMetrics(
+            duration_seconds=self._last_scan_metrics.duration_seconds,
+            libraries_scanned=self._last_scan_metrics.libraries_scanned,
+            mods_found=self._last_scan_metrics.mods_found,
+            errors=dict(self._last_scan_metrics.errors),
+        )

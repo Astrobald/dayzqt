@@ -1563,3 +1563,150 @@ def test_invalidate_installed_mods_cache_resets_state() -> None:
 
     assert service._installed_mods_scan_cache is None
     assert service._installed_mods_scan_time == 0.0
+
+
+# Installed-mods scan metrics
+
+
+@pytest.mark.asyncio
+async def test_get_installed_mods_exposes_scan_metrics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """last_scan_metrics reports duration, libraries scanned and mods found."""
+    steamapps = tmp_path / "steam" / "steamapps"
+    steamapps.mkdir(parents=True)
+    workshop_dir = steamapps / "workshop" / "content" / "221100"
+    workshop_dir.mkdir(parents=True)
+
+    valid_mod = workshop_dir / "123456"
+    valid_mod.mkdir()
+    (valid_mod / "meta.cpp").write_text("publishedid=1", encoding="utf-8")
+
+    service = _service(prefs_data={"steamapps_path": str(steamapps)})
+    monkeypatch.setattr(
+        "core.services.steam.steam_path_resolver.is_path_accessible",
+        lambda p: True,
+    )
+    monkeypatch.setattr(
+        "core.services.steam.steam_path_resolver.validate_parsed_path",
+        lambda p: Path(p) if p else None,
+    )
+
+    mods = await service.get_installed_mods()
+    assert mods == {"123456"}
+
+    metrics = service.last_scan_metrics
+    assert metrics.mods_found == 1
+    assert metrics.libraries_scanned == 1
+    assert metrics.duration_seconds >= 0.0
+    assert metrics.errors == {}
+
+
+@pytest.mark.asyncio
+async def test_get_installed_mods_cancellation_stops_early(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A cancelled token stops the scan between libraries."""
+    steamapps = tmp_path / "steam" / "steamapps"
+    steamapps.mkdir(parents=True)
+    workshop_dir = steamapps / "workshop" / "content" / "221100"
+    workshop_dir.mkdir(parents=True)
+
+    valid_mod = workshop_dir / "123456"
+    valid_mod.mkdir()
+    (valid_mod / "meta.cpp").write_text("publishedid=1", encoding="utf-8")
+
+    service = _service(prefs_data={"steamapps_path": str(steamapps)})
+    monkeypatch.setattr(
+        "core.services.steam.steam_path_resolver.is_path_accessible",
+        lambda p: True,
+    )
+    monkeypatch.setattr(
+        "core.services.steam.steam_path_resolver.validate_parsed_path",
+        lambda p: Path(p) if p else None,
+    )
+
+    # Token already cancelled: scan must not read the disk.
+    cancelled_token = MagicMock()
+    cancelled_token.is_cancelled = True
+
+    mods = await service.get_installed_mods(cancellation_token=cancelled_token)
+    assert mods == set()
+
+    # Metrics must still be recorded (libraries_scanned stays 0 due to early abort).
+    metrics = service.last_scan_metrics
+    assert metrics.mods_found == 0
+    assert metrics.libraries_scanned == 0
+
+
+@pytest.mark.asyncio
+async def test_get_installed_mods_cancelled_scan_does_not_poison_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A cancelled scan must not store partial results in the TTL cache."""
+    steamapps = tmp_path / "steam" / "steamapps"
+    steamapps.mkdir(parents=True)
+    workshop_dir = steamapps / "workshop" / "content" / "221100"
+    workshop_dir.mkdir(parents=True)
+
+    valid_mod = workshop_dir / "123456"
+    valid_mod.mkdir()
+    (valid_mod / "meta.cpp").write_text("publishedid=1", encoding="utf-8")
+
+    service = _service(prefs_data={"steamapps_path": str(steamapps)})
+    monkeypatch.setattr(
+        "core.services.steam.steam_path_resolver.is_path_accessible",
+        lambda p: True,
+    )
+    monkeypatch.setattr(
+        "core.services.steam.steam_path_resolver.validate_parsed_path",
+        lambda p: Path(p) if p else None,
+    )
+
+    # Cancelled scan: returns empty but must not cache it.
+    cancelled_token = MagicMock()
+    cancelled_token.is_cancelled = True
+    mods = await service.get_installed_mods(cancellation_token=cancelled_token)
+    assert mods == set()
+
+    # Cache must NOT contain an empty set: a fresh call must rescan the disk.
+    assert service._installed_mods_scan_cache is None
+    assert service._installed_mods_scan_time == 0.0
+
+    # Follow-up call without token must find the real mod.
+    mods = await service.get_installed_mods()
+    assert mods == {"123456"}
+    assert service.last_scan_metrics.mods_found == 1
+
+
+@pytest.mark.asyncio
+async def test_get_installed_mods_path_guard_rejects_traversal_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Non-numeric directory names (potential traversal) are rejected."""
+    steamapps = tmp_path / "steam" / "steamapps"
+    steamapps.mkdir(parents=True)
+    workshop_dir = steamapps / "workshop" / "content" / "221100"
+    workshop_dir.mkdir(parents=True)
+
+    traversal_mod = workshop_dir / "not_a_mod_id"
+    traversal_mod.mkdir()
+    (traversal_mod / "meta.cpp").write_text("publishedid=1", encoding="utf-8")
+
+    valid_mod = workshop_dir / "123456"
+    valid_mod.mkdir()
+    (valid_mod / "meta.cpp").write_text("publishedid=1", encoding="utf-8")
+
+    service = _service(prefs_data={"steamapps_path": str(steamapps)})
+    monkeypatch.setattr(
+        "core.services.steam.steam_path_resolver.is_path_accessible",
+        lambda p: True,
+    )
+    monkeypatch.setattr(
+        "core.services.steam.steam_path_resolver.validate_parsed_path",
+        lambda p: Path(p) if p else None,
+    )
+
+    mods = await service.get_installed_mods()
+    assert mods == {"123456"}
+    assert "not_a_mod_id" not in mods
