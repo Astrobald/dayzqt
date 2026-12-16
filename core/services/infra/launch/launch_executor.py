@@ -15,6 +15,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from core.async_runtime import async_runtime
@@ -24,6 +25,10 @@ from core.i18n import _
 from core.services.infra.launch.game_launch_models import GameLaunchResult
 from core.services.steam.steam_launch_options_service import (
     SteamLaunchOptionsService,
+)
+from core.utils.dayz_log_analyzer import (
+    DayzLogAnalysisResult,
+    analyze_dayz_logs,
 )
 from core.utils.dayz_log_cleaner import clean_dayz_logs_on_launch
 from core.utils.game_app_id import get_game_app_id
@@ -51,6 +56,10 @@ class LaunchExecutor:
     LAUNCH_TIMEOUT = TimeoutConfig.SUBPROCESS_TIMEOUT_LONG
     GAME_APPEARANCE_TIMEOUT = TimeoutConfig.GAME_APPEARANCE_TIMEOUT
     GAME_MONITOR_INTERVAL = TimeoutConfig.GAME_MONITOR_INTERVAL
+    # If the DayZ process exits within this many seconds of appearing, it is
+    # treated as a probable crash and its logs are analyzed. DayZ normally
+    # runs for tens of minutes, so an exit under a minute is suspicious.
+    CRASH_DETECTION_THRESHOLD: float = 60.0
 
     def __init__(
         self,
@@ -76,6 +85,11 @@ class LaunchExecutor:
         self._launch_cancelled = threading.Event()
         self._cancel_generation = 0
         self._cancel_lock = threading.Lock()
+        # Crash diagnostic: result of the log analysis performed when the
+        # DayZ process exits prematurely after a launch. Populated by the
+        # _monitor_dayz_exit background thread.
+        self._crash_diagnostic: DayzLogAnalysisResult | None = None
+        self._crash_diagnostic_lock = threading.Lock()
 
     def _set_callbacks(
         self,
@@ -144,6 +158,10 @@ class LaunchExecutor:
         pipewire_settings_applied = False
         original_pipewire_settings: dict[str, str] = {}
         launch_command_accepted = False
+        # Reset any stale crash diagnostic from a previous launch: a new
+        # attempt starts with a clean diagnostic state.
+        with self._crash_diagnostic_lock:
+            self._crash_diagnostic = None
         try:
             self._status(
                 _("Launching DayZ on {}:{}...").format(
@@ -228,6 +246,28 @@ class LaunchExecutor:
                 if await self._wait_for_dayz_process():
                     self._status(_("Game launched successfully"))
                     self._progress(_("DayZ launched"), 100)
+                    # Start background crash monitoring: if DayZ exits
+                    # prematurely, analyze its logs for crash signatures.
+                    try:
+                        library_paths = (
+                            await self.steam_service.get_steam_library_paths()
+                        )
+                    except (
+                        AttributeError,
+                        RuntimeError,
+                        OSError,
+                        ValueError,
+                        TypeError,
+                    ):
+                        library_paths = []
+                    app_id = get_game_app_id(self.preferences)
+                    thread = threading.Thread(
+                        target=self._monitor_dayz_exit,
+                        args=(library_paths, app_id),
+                        daemon=True,
+                        name="dayz-crash-monitor",
+                    )
+                    thread.start()
                     return GameLaunchResult(True, _("Game launched"))
 
                 if self._launch_cancelled.is_set():
@@ -626,6 +666,65 @@ class LaunchExecutor:
             )
 
         atexit.register(_restore)
+
+    def _monitor_dayz_exit(self, library_paths: list[Path], app_id: str) -> None:
+        """Monitor the DayZ process until it exits.
+
+        If the process exits within ``CRASH_DETECTION_THRESHOLD`` seconds of
+        appearing, the DayZ logs are analyzed for crash signatures and the
+        result is stored in ``_crash_diagnostic`` for later retrieval.
+
+        Runs as a daemon thread so it does not block launcher shutdown.
+        """
+        appeared = False
+        deadline = time.monotonic() + self.GAME_APPEARANCE_TIMEOUT
+        while time.monotonic() < deadline:
+            if self._launch_cancelled.is_set():
+                return
+            if self._dayz_process_running():
+                appeared = True
+                break
+            time.sleep(self.GAME_MONITOR_INTERVAL)
+        if not appeared:
+            logger.debug("Crash monitor: DayZ process never appeared")
+            return
+
+        started_at = time.monotonic()
+        while self._dayz_process_running():
+            if self._launch_cancelled.is_set():
+                return
+            time.sleep(self.GAME_MONITOR_INTERVAL)
+
+        runtime = time.monotonic() - started_at
+        if runtime >= self.CRASH_DETECTION_THRESHOLD:
+            logger.info(
+                "DayZ ran for %.1fs before exiting — not treated as a crash",
+                runtime,
+            )
+            return
+
+        logger.warning(
+            "DayZ exited after %.1fs — analyzing logs for crash signatures",
+            runtime,
+        )
+        try:
+            result = analyze_dayz_logs(library_paths, app_id)
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.warning("Crash log analysis failed: %s", exc)
+            return
+        with self._crash_diagnostic_lock:
+            self._crash_diagnostic = result
+        logger.info(
+            "Crash diagnostic stored: %d signature(s) matched across %d file(s)",
+            len(result.signatures),
+            result.files_inspected,
+        )
+
+    @property
+    def last_crash_diagnostic(self) -> DayzLogAnalysisResult | None:
+        """Most recent crash diagnostic, if any."""
+        with self._crash_diagnostic_lock:
+            return self._crash_diagnostic
 
     @staticmethod
     def _restore_setting(

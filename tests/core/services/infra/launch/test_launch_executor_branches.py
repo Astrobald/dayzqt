@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import threading
 from pathlib import Path
 from typing import Any
@@ -10,12 +11,18 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from core.services.infra.launch.launch_executor import LaunchExecutor
+from core.utils.dayz_log_analyzer import (
+    DayzLogAnalysisResult,
+    DayzLogSignature,
+)
 
 
 def _executor() -> LaunchExecutor:
     """Executor instance without heavy service wiring."""
     executor = LaunchExecutor.__new__(LaunchExecutor)
     executor._launch_cancelled = threading.Event()
+    executor._crash_diagnostic = None
+    executor._crash_diagnostic_lock = threading.Lock()
     return executor
 
 
@@ -171,3 +178,71 @@ class TestCleanupModsFile:
         mocker.patch("os.remove", side_effect=OSError("denied"))
         # Should not raise.
         LaunchExecutor._cleanup_mods_file(str(f))
+
+
+class TestCrashMonitoring:
+    """_monitor_dayz_exit stores a diagnostic on premature exit."""
+
+    def test_quick_exit_stores_crash_diagnostic(
+        self, tmp_path: Path, mocker: Any
+    ) -> None:
+        ex = _executor()
+        ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+        ex.CRASH_DETECTION_THRESHOLD = (
+            0.1  # pyright: ignore[reportAttributeAccessIssue]
+        )
+
+        running = [True]
+
+        def fake_running() -> bool:
+            return running[0]
+
+        mocker.patch.object(
+            LaunchExecutor, "_dayz_process_running", staticmethod(fake_running)
+        )
+
+        fake_result = DayzLogAnalysisResult(
+            signatures=(
+                DayzLogSignature(
+                    name="access_violation",
+                    pattern=re.compile(r"access violation"),
+                    explanation="access violation",
+                    fix_suggestion="verify files",
+                    severity="high",
+                ),
+            ),
+            files_inspected=1,
+            files_considered=1,
+            latest_log_path=None,
+            latest_log_mtime=None,
+        )
+        mocker.patch(
+            "core.services.infra.launch.launch_executor.analyze_dayz_logs",
+            return_value=fake_result,
+        )
+
+        thread = threading.Thread(
+            target=ex._monitor_dayz_exit, args=([tmp_path], "221100"), daemon=True
+        )
+        thread.start()
+        running[0] = False
+        thread.join(timeout=5)
+
+        assert ex.last_crash_diagnostic is fake_result
+
+    def test_process_never_appears_leaves_none(self, mocker: Any) -> None:
+        ex = _executor()
+        ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+        ex.GAME_APPEARANCE_TIMEOUT = 0  # pyright: ignore[reportAttributeAccessIssue]
+
+        mocker.patch.object(
+            LaunchExecutor,
+            "_dayz_process_running",
+            staticmethod(lambda: False),
+        )
+        mocker.patch(
+            "core.services.infra.launch.launch_executor.analyze_dayz_logs",
+        )
+
+        ex._monitor_dayz_exit([Path("/does/not/exist")], "221100")
+        assert ex.last_crash_diagnostic is None
