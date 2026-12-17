@@ -122,7 +122,8 @@ class TestModBusinessLogicService:
         mock_mod_metadata_provider.get_mod_dependencies.return_value = {"123", "456"}
         # Mock workshop details for dependency validation
         mock_mod_metadata_provider.get_workshop_mod_details.return_value = {
-            "456": {"title": "Dep Mod", "file_size": 1000}
+            "123": {"title": "Base Mod", "file_size": 100},
+            "456": {"title": "Dep Mod", "file_size": 1000},
         }
 
         required_mods = await mod_business_logic_service.get_required_mod_ids()
@@ -142,6 +143,9 @@ class TestModBusinessLogicService:
             {"details": {"modIds": ["123"]}}
         ]
         mock_mod_metadata_provider.get_mod_dependencies.return_value = {"123"}
+        mock_mod_metadata_provider.get_workshop_mod_details.return_value = {
+            "123": {"title": "Mod123", "file_size": 100}
+        }
 
         # First call - should call the provider
         required1 = await mod_business_logic_service.get_required_mod_ids()

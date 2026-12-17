@@ -21,7 +21,11 @@ from tests.mock_factories import make_service_mock
 
 @pytest.fixture
 def mock_mod_metadata_provider() -> MagicMock:
-    return make_service_mock(IModMetadataProvider)
+    provider = make_service_mock(IModMetadataProvider)
+    # Empty details mean "unverifiable" (fail-open): no mod is flagged
+    # unresolved unless a test configures specific details.
+    provider.get_workshop_mod_details = AsyncMock(return_value={})
+    return provider
 
 
 @pytest.fixture
@@ -1549,3 +1553,103 @@ class TestSelectedSourceIsolation:
         mod_list_service.query_dzsa.assert_not_called()
         mod_list_service.query_battlemetrics.assert_not_called()
         a2s_service.get_server_mods.assert_called_once()
+
+
+class TestReportClassification:
+    """Non-Workshop mod IDs are named; unresolvable IDs are excluded."""
+
+    @pytest.mark.asyncio
+    async def test_non_numeric_mod_ids_are_reported_non_installable(
+        self,
+        service: ModRequiredIdsService,
+        mock_server_manager: MagicMock,
+    ) -> None:
+        mock_server_manager.get_favorite_servers.return_value = [
+            {
+                "id": "1",
+                "name": "srv1",
+                "details": {"modIds": ["abc", "100", "200"]},
+            },
+        ]
+        with _patch_validate(service, {"100", "200"}):
+            report = await service.get_required_mods_report()
+
+        assert report.non_installable_mods == ["abc"]
+        assert report.mod_ids == {"100", "200"}
+        assert report.unresolved_mods == []
+
+    @pytest.mark.asyncio
+    async def test_unresolvable_mod_ids_are_reported(
+        self,
+        service: ModRequiredIdsService,
+        mock_mod_metadata_provider: MagicMock,
+        mock_server_manager: MagicMock,
+    ) -> None:
+        mock_server_manager.get_favorite_servers.return_value = [
+            {
+                "id": "1",
+                "name": "srv1",
+                "details": {"modIds": ["100", "999"]},
+            },
+        ]
+        mock_mod_metadata_provider.get_workshop_mod_details = AsyncMock(
+            return_value={"100": {"title": "Mod100"}}
+        )
+        with _patch_validate(service, {"100", "999"}):
+            report = await service.get_required_mods_report()
+
+        assert report.unresolved_mods == ["999"]
+        # mod_ids stays complete: unresolved mods are still required,
+        # they are only flagged via unresolved_mods / installable_mod_ids.
+        assert report.mod_ids == {"100", "999"}
+        assert report.installable_mod_ids == {"100"}
+        assert report.non_installable_mods == []
+
+    @pytest.mark.asyncio
+    async def test_empty_mod_details_fails_open(
+        self,
+        service: ModRequiredIdsService,
+        mock_mod_metadata_provider: MagicMock,
+        mock_server_manager: MagicMock,
+    ) -> None:
+        """An empty metadata response is unverifiable, not proof of absence."""
+        mock_server_manager.get_favorite_servers.return_value = [
+            {
+                "id": "1",
+                "name": "srv1",
+                "details": {"modIds": ["100", "999"]},
+            },
+        ]
+        mock_mod_metadata_provider.get_workshop_mod_details = AsyncMock(return_value={})
+        with _patch_validate(service, {"100", "999"}):
+            report = await service.get_required_mods_report()
+
+        assert report.unresolved_mods == []
+        assert report.mod_ids == {"100", "999"}
+
+    @pytest.mark.asyncio
+    async def test_cache_hit_preserves_classification_fields(
+        self,
+        service: ModRequiredIdsService,
+        mock_mod_metadata_provider: MagicMock,
+        mock_server_manager: MagicMock,
+    ) -> None:
+        """A cache hit must replay non_installable/unresolved mods."""
+        mock_server_manager.get_favorite_servers.return_value = [
+            {
+                "id": "1",
+                "name": "srv1",
+                "details": {"modIds": ["abc", "100", "999"]},
+            },
+        ]
+        mock_mod_metadata_provider.get_workshop_mod_details = AsyncMock(
+            return_value={"100": {"title": "Mod100"}}
+        )
+        with _patch_validate(service, {"100", "999"}):
+            first = await service.get_required_mods_report()
+            second = await service.get_required_mods_report()
+
+        assert first.unresolved_mods == ["999"]
+        assert second.non_installable_mods == ["abc"]
+        assert second.unresolved_mods == ["999"]
+        assert second.mod_ids == {"100", "999"}

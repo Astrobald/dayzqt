@@ -110,6 +110,11 @@ class ModRequiredIdsService:
         # still reports whether the aggregation was complete.
         self._unresolved_servers: list[str] = []
         self._total_servers: int = 0
+        # Same cache-generation bookkeeping for the mod classification
+        # fields: they are recomputed only on a cache miss, so a cache hit
+        # must replay them from memory to stay consistent.
+        self._non_installable_mods: list[str] = []
+        self._unresolved_mods: list[str] = []
 
     async def get_required_mod_ids(self) -> set[str]:
         """Aggregate all mod IDs from saved servers and resolves their dependencies.
@@ -140,6 +145,8 @@ class ModRequiredIdsService:
         """
         start_time = time.time()
 
+        non_installable_mod_ids: set[str] = set()
+
         # Check cache first. The cache has no event for a favorite server
         # changing its mod list remotely, so entries older than the TTL are
         # treated as a miss and recomputed.
@@ -155,6 +162,8 @@ class ModRequiredIdsService:
                     mod_ids=cached,
                     unresolved_servers=list(self._unresolved_servers),
                     total_servers=self._total_servers,
+                    non_installable_mods=list(self._non_installable_mods),
+                    unresolved_mods=list(self._unresolved_mods),
                 )
             logger.debug(
                 "Required mods cache expired (age=%.0fs, TTL=%ds); recomputing.",
@@ -173,6 +182,8 @@ class ModRequiredIdsService:
         if not saved_servers:
             logger.info("No saved servers found. No mods are considered required.")
             self._unresolved_servers = []
+            self._non_installable_mods = []
+            self._unresolved_mods = []
             self.cache_service.set_required_mods_cache(set())
             return RequiredModsReport(mod_ids=set(), total_servers=0)
 
@@ -194,14 +205,18 @@ class ModRequiredIdsService:
             raw_mod_ids = server_mod_details.get("modIds", [])
             if not isinstance(raw_mod_ids, list):
                 raw_mod_ids = []
-            base_mod_ids = {
-                str(mod_id)
-                for mod_id in raw_mod_ids
-                if mod_id
-                and str(mod_id).strip()
-                and str(mod_id).lower() != "modded"
-                and str(mod_id).isdigit()
-            }
+            base_mod_ids: set[str] = set()
+            for mod_id in raw_mod_ids:
+                if not mod_id or not str(mod_id).strip():
+                    continue
+                if str(mod_id).lower() == "modded":
+                    continue
+                if str(mod_id).isdigit():
+                    base_mod_ids.add(str(mod_id))
+                else:
+                    # Non-numeric IDs (e.g., local mods) are not Workshop
+                    # items: they are reported as non installable.
+                    non_installable_mod_ids.add(str(mod_id))
 
             # If server has cached mod data, use it
             if base_mod_ids:
@@ -237,10 +252,15 @@ class ModRequiredIdsService:
                         str(s.get("name", s.get("id", "Unknown")))
                         for s in favorites_needing_update
                     )
+                    self._unresolved_servers = unresolved_servers
+                    self._total_servers = total_servers
+                    self._non_installable_mods = sorted(non_installable_mod_ids)
+                    self._unresolved_mods = []
                     return RequiredModsReport(
                         mod_ids=set(all_base_mod_ids),
                         unresolved_servers=unresolved_servers,
                         total_servers=total_servers,
+                        non_installable_mods=sorted(non_installable_mod_ids),
                     )
 
                 # Check if we should use DayZSALauncher API first
@@ -605,11 +625,14 @@ class ModRequiredIdsService:
             logger.info("No mods found across all saved servers.")
             self._unresolved_servers = unresolved_servers
             self._total_servers = total_servers
+            self._non_installable_mods = sorted(non_installable_mod_ids)
+            self._unresolved_mods = []
             self.cache_service.set_required_mods_cache(set())
             return RequiredModsReport(
                 mod_ids=set(),
                 unresolved_servers=unresolved_servers,
                 total_servers=total_servers,
+                non_installable_mods=sorted(non_installable_mod_ids),
             )
 
         logger.info(
@@ -650,8 +673,40 @@ class ModRequiredIdsService:
 
         logger.debug(f"Required mods after dependency resolution: {all_required_mods}")
 
+        # Upfront resolvability check: flag required mods whose Workshop
+        # item cannot be resolved. They stay in mod_ids — they are still
+        # required (consumers deciding which installed mods are safe to
+        # delete must see them) — and are exposed via unresolved_mods so
+        # install paths can skip or report them. An empty or failed
+        # metadata response is unverifiable, not proof of absence, so it
+        # fails open and flags nothing.
+        unresolved_mods: list[str] = []
+        if all_required_mods:
+            try:
+                mod_details = await self.mod_metadata_provider.get_workshop_mod_details(
+                    list(all_required_mods)
+                )
+                if mod_details:
+                    unresolved_mods = sorted(
+                        mod_id
+                        for mod_id in all_required_mods
+                        if mod_id not in mod_details
+                    )
+                    if unresolved_mods:
+                        logger.warning(
+                            f"{len(unresolved_mods)} required mod(s) not resolvable: "
+                            f"{unresolved_mods}"
+                        )
+            except (OSError, RuntimeError, ConnectionError, TimeoutError) as e:
+                logger.warning(
+                    f"Could not verify mod resolvability: {e}; "
+                    "keeping all required mods"
+                )
+
         self._unresolved_servers = unresolved_servers
         self._total_servers = total_servers
+        self._non_installable_mods = sorted(non_installable_mod_ids)
+        self._unresolved_mods = unresolved_mods
         if unresolved_servers:
             logger.warning(
                 f"{len(unresolved_servers)} favorite server(s) could not be resolved: "
@@ -662,6 +717,8 @@ class ModRequiredIdsService:
             mod_ids=all_required_mods,
             unresolved_servers=unresolved_servers,
             total_servers=total_servers,
+            non_installable_mods=sorted(non_installable_mod_ids),
+            unresolved_mods=unresolved_mods,
         )
 
     async def _get_all_favorite_servers_with_details(self) -> list[dict[str, Any]]:
