@@ -228,18 +228,22 @@ class ServerModsPanel(QWidget):
 
     def update_mods(self, server: dict[str, Any]) -> None:
         """Update mods for the selected server and reset the launch flow."""
-        if self._connect_in_progress and self._is_same_server(server):
-            # The final launch is in flight: a same-server refresh must not
-            # recompute the action state (PLAY would offer a duplicate
-            # launch that cancels the running one) nor swap the progress
-            # view back to the mods widget mid-connect.
-            return
         if (
-            self._launch_in_progress or self._awaiting_process
-        ) and self._is_same_server(server):
+            self._connect_in_progress
+            or self._awaiting_process
+            or (
+                self._state == LaunchFlowState.RUNNING
+                and not self._is_same_server(server)
+            )
+        ):
+            # A final launch is in flight (connect or process detection),
+            # or the current server is running and the selection changes:
+            # ignore selection changes until the flow resolves so the
+            # in-flight server is not swapped out from under it.
+            return
+        if self._launch_in_progress and self._is_same_server(server):
             # Ignore background refreshes of the same server while a launch
-            # preparation is in progress (keep the progress view visible)
-            # or while waiting for the DayZ process to be detected.
+            # preparation is in progress (keep the progress view visible).
             return
 
         if self._launch_in_progress:

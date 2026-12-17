@@ -288,15 +288,43 @@ class TestServerChangesDuringLaunch:
         assert not panel._connect_in_progress
         assert panel._state == LaunchFlowState.PREPARING
 
-    def test_other_server_still_updates_during_connect(
-        self, panel: ServerModsPanel
-    ) -> None:
-        """Selecting a different server is not blocked by the connect guard."""
+    def test_other_server_blocked_during_connect(self, panel: ServerModsPanel) -> None:
+        """A different server selection is blocked while a connect is in flight.
+
+        The in-flight launch owns the button: the selection change is ignored
+        so the connect server is not swapped out from under the launch.
+        """
         self._reach_connect_state(panel)
         panel.update_mods(SERVER_B)
 
-        assert panel._current_server == SERVER_B
-        assert panel._state == LaunchFlowState.PLAY
+        assert panel._current_server == SERVER_A
+        assert panel._state == LaunchFlowState.PREPARING
+        assert panel._connect_in_progress
+        assert not panel.action_button.isEnabled()
+
+    def test_other_server_blocked_while_running(self, panel: ServerModsPanel) -> None:
+        """A different server selection is ignored while the current server runs.
+
+        The RUNNING state is owned by the game-process check: swapping
+        servers must not reset the flow to a provisional clickable PLAY.
+        """
+        panel.update_mods(SERVER_A)
+        panel._set_state(LaunchFlowState.RUNNING)
+        panel.update_mods(SERVER_B)
+
+        assert panel._current_server == SERVER_A
+
+    def test_same_server_update_applies_while_running(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """A refresh of the running server is still applied."""
+        panel.update_mods(SERVER_A)
+        update_mock = cast(Any, panel.widget.update_mods)
+        calls_after_first = update_mock.call_count
+        panel._set_state(LaunchFlowState.RUNNING)
+        panel.update_mods(SERVER_A)
+
+        assert update_mock.call_count == calls_after_first + 1
 
 
 class TestRunningState:
