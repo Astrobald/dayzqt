@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QMenuBar, QWidget
 
 from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
+from gui.common.menu_tooltip_position import install_menu_tooltip_position_filter
 from gui.common.theme_manager import get_available_themes
 
 logger = get_safe_logger(__name__)
@@ -430,6 +431,11 @@ class MenuBarManager(IMenuBarManager):
                     crash_diagnostic_action.triggered.connect(
                         self.crash_diagnostic_handler
                     )
+
+        for menu_action in menubar.actions():
+            menu = menu_action.menu()
+            if menu is not None:
+                install_menu_tooltip_position_filter(menu)
 
     def _setup_theme_menu(self, menubar: QMenuBar) -> None:
         """Set up the theme menu directly in the menu bar."""
