@@ -8,13 +8,15 @@ description: Systematic packaging/release consistency review. Verifies that vers
 Audit the scopes given in the user's prompt, **in order**. Each scope is
 either:
 
-- a single file (`pyproject.toml`, `PKGBUILD`, `dayzqt.spec`,
+- a single file (`pyproject.toml`, `packaging/arch/PKGBUILD`,
+  `packaging/fedora/dayzqt.spec`,
   `requirements.txt`, `requirements-dev.txt`,
   `PACKAGING.md`, `LINUX.md`, `WINDOWS.md`, `MACOS.md`,
-  `debian/changelog`, `debian/control`, `debian/rules`,
-  `debian/copyright`, `debian/compat`),
-- a single directory (`debian/`, `scripts/compatibility/`,
-  `scripts/update_version/`),
+  `packaging/debian/changelog`, `packaging/debian/control`,
+  `packaging/debian/rules`,
+  `packaging/debian/copyright`, `packaging/debian/compat`),
+- a single directory (`packaging/debian/`, `packaging/appimage/`,
+  `scripts/compatibility/`, `scripts/update_version/`),
 - or a global scope:
   - `packaging:version-sync` — cross-file version consistency,
   - `packaging:makefile` — Makefile packaging targets

@@ -1,5 +1,5 @@
 # Auto-generated PKGBUILD template for dayzqt
-# This file was created by 'make pkgbuild' from scripts/PKGBUILD.template
+# This file was created by 'make pkgbuild' from packaging/arch/PKGBUILD.template
 # __PKGVER__ is replaced with the version from pyproject.toml.
 # Edit manually as needed for your Arch Linux packaging needs
 

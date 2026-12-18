@@ -1,7 +1,12 @@
 # Packaging Guide
 
-This document explains how DayZQt packages (.deb, .rpm, Arch) are built,
-both locally and through the GitHub Actions release workflow.
+This document explains how DayZQt packages (.deb, .rpm, Arch)
+are built, both locally and through the GitHub Actions release workflow.
+Packaging files live under `packaging/`:
+
+- `packaging/arch/` — `PKGBUILD`, `PKGBUILD.template`, `.SRCINFO`
+- `packaging/fedora/` — `dayzqt.spec`
+- `packaging/debian/` — Debian metadata (`control`, `rules`, `changelog`, …)
 
 ---
 
@@ -23,7 +28,8 @@ whenever a GitHub Release is published, or on manual `workflow_dispatch`.
 
 - The workflow rewrites `pyproject.toml` to the release tag version,
   then runs `scripts/update_version/update_version.py` to sync
-  `PKGBUILD`, `debian/changelog`, and `dayzqt.spec`.
+  `packaging/arch/PKGBUILD`, `packaging/debian/changelog`, and
+  `packaging/fedora/dayzqt.spec`.
 - For release builds the PKGBUILD `pkgname` is switched from
   `dayzqt-git` to `dayzqt`.
 - Built artifacts are uploaded as workflow artifacts
@@ -48,8 +54,8 @@ to regenerate the pinned `requirements*.txt` files.
 ```bash
 # Verify version consistency
 echo "pyproject.toml: $(grep '^version' pyproject.toml)"
-echo "PKGBUILD:       $(grep '^pkgver' PKGBUILD)"
-echo "debian/changelog: $(head -1 debian/changelog)"
+echo "PKGBUILD:       $(grep '^pkgver' packaging/arch/PKGBUILD)"
+echo "debian/changelog: $(head -1 packaging/debian/changelog)"
 ```
 
 ---
@@ -79,8 +85,9 @@ podman run -it --rm -v $(pwd):/src debian:bookworm bash
 
 # 2. Inside the container
 cd /src
-apt update && apt install -y python3 python3-pip python3-setuptools devscripts debhelper
-dpkg-buildpackage -us -uc -b
+apt update && apt install -y python3 python3-pip rsync \
+    devscripts debhelper dpkg-dev
+make deb ENV_PYTHON=python3
 
 # 3. The .deb file will be returned in the mounted volume
 ```
@@ -99,10 +106,10 @@ root=/var/lib/schroot/chroots/bookworm
 personality=linux
 " > /etc/schroot/chroot.d/bookworm.conf'
 
-# 3. Build
+# 3. Build (make deb stages packaging/debian/ into the build tree)
 schroot -c bookworm -u root -- apt update
-schroot -c bookworm -u root -- mk-build-deps --install --remove debian/control
-schroot -c bookworm -c . dpkg-buildpackage -us -uc -b
+schroot -c bookworm -u root -- mk-build-deps --install --remove packaging/debian/control
+schroot -c bookworm -c /src make deb ENV_PYTHON=python3
 ```
 
 ### Verification
@@ -139,7 +146,7 @@ newgrp mock
 rpkg build --nowait
 
 # Option 2: Using mock directly
-rpmbuild -ba dayzqt.spec --define "_topdir $(pwd)"
+rpmbuild -ba packaging/fedora/dayzqt.spec --define "_topdir $(pwd)"
 
 # Option 3: Via Makefile
 make rpm
@@ -179,7 +186,8 @@ make update-version
 ```
 
 This script reads the version from `pyproject.toml` and updates:
-- `PKGBUILD` → `pkgver=X.Y.Z`
-- `debian/changelog` → `dayzqt (X.Y.Z-1) unstable`
-- `dayzqt.spec` → `Version: X.Y.Z`
+- `packaging/arch/PKGBUILD` → `pkgver=X.Y.Z`
+- `packaging/debian/changelog` → `dayzqt (X.Y.Z-1) unstable`
+- `packaging/fedora/dayzqt.spec` → `Version: X.Y.Z`
 - `gui/main/about_dialog.py` → version is read dynamically from `pyproject.toml` (no manual edit required)
+

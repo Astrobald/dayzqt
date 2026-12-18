@@ -3,10 +3,10 @@
 Update version across PKGBUILD, .SRCINFO, Debian, and RPM packaging files.
 
 This script reads the version from pyproject.toml and updates:
-- PKGBUILD (pkgver=)
-- .SRCINFO (regenerated via makepkg --printsrcinfo)
-- debian/changelog (via dch)
-- dayzqt.spec (Version:)
+- packaging/arch/PKGBUILD (pkgver=)
+- packaging/arch/.SRCINFO (regenerated via makepkg --printsrcinfo)
+- packaging/debian/changelog (via dch)
+- packaging/fedora/dayzqt.spec (Version:)
 """
 
 import re
@@ -15,10 +15,12 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).parent.parent.parent
+
 
 def get_version_from_pyproject() -> str:
     """Extract version from pyproject.toml."""
-    pyproject_path = Path(__file__).parent.parent.parent / "pyproject.toml"
+    pyproject_path = REPO_ROOT / "pyproject.toml"
 
     if not pyproject_path.exists():
         raise FileNotFoundError("pyproject.toml not found")
@@ -35,7 +37,7 @@ def get_version_from_pyproject() -> str:
 
 def update_pkgbuild(new_version: str) -> None:
     """Update pkgver in PKGBUILD."""
-    pkgbuild_path = Path(__file__).parent.parent.parent / "PKGBUILD"
+    pkgbuild_path = REPO_ROOT / "packaging" / "arch" / "PKGBUILD"
 
     if not pkgbuild_path.exists():
         print("\u26a0\ufe0f  PKGBUILD not found, skipping")
@@ -57,16 +59,16 @@ def update_pkgbuild(new_version: str) -> None:
 
 def update_srcinfo() -> None:
     """Regenerate .SRCINFO from PKGBUILD when makepkg is available."""
-    repo_root = Path(__file__).parent.parent.parent
-    srcinfo_path = repo_root / ".SRCINFO"
+    arch_dir = REPO_ROOT / "packaging" / "arch"
+    srcinfo_path = arch_dir / ".SRCINFO"
 
-    if not (repo_root / "PKGBUILD").exists() or not srcinfo_path.exists():
+    if not (arch_dir / "PKGBUILD").exists() or not srcinfo_path.exists():
         return
 
     try:
         result = subprocess.run(
             ["makepkg", "--printsrcinfo"],
-            cwd=repo_root,
+            cwd=arch_dir,
             capture_output=True,
             text=True,
             check=True,
@@ -81,11 +83,13 @@ def update_srcinfo() -> None:
 
 
 def update_debian_changelog(new_version: str) -> None:
-    """Update debian/changelog using dch command."""
+    """Update packaging/debian/changelog using dch command."""
     try:
-        # Try using dch (Debian changelog tool)
+        # dch locates debian/changelog relative to the working directory;
+        # packaging/ is the directory that contains debian/.
         subprocess.run(
             ["dch", "-v", f"{new_version}-1", "New upstream release"],
+            cwd=REPO_ROOT / "packaging",
             capture_output=True,
             text=True,
             check=True,
@@ -93,7 +97,7 @@ def update_debian_changelog(new_version: str) -> None:
         print("\u2705 Updated debian/changelog via dch")
     except (subprocess.CalledProcessError, FileNotFoundError):
         # Fallback: prepend a new entry manually (dch is Debian-only).
-        changelog_path = Path(__file__).parent.parent.parent / "debian" / "changelog"
+        changelog_path = REPO_ROOT / "packaging" / "debian" / "changelog"
 
         if not changelog_path.exists():
             print("\u26a0\ufe0f  debian/changelog not found, skipping")
@@ -131,7 +135,7 @@ def update_debian_changelog(new_version: str) -> None:
 
 def update_rpm_spec(new_version: str) -> None:
     """Update Version in dayzqt.spec."""
-    spec_path = Path(__file__).parent.parent.parent / "dayzqt.spec"
+    spec_path = REPO_ROOT / "packaging" / "fedora" / "dayzqt.spec"
 
     if not spec_path.exists():
         print("\u26a0\ufe0f  dayzqt.spec not found, skipping")

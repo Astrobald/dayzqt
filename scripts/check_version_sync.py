@@ -2,9 +2,9 @@
 """Verify that the project version is consistent across packaging files.
 
 Source of truth: pyproject.toml [project.version]. Compared against:
-- PKGBUILD (pkgver=)
-- dayzqt.spec (Version:)
-- debian/changelog (first entry, version part before the Debian revision)
+- packaging/arch/PKGBUILD (pkgver=)
+- packaging/fedora/dayzqt.spec (Version:)
+- packaging/debian/changelog (first entry, version part before the Debian revision)
 
 Exit status 0 when all agree, 1 otherwise. Used by CI and runnable locally
 via `python scripts/check_version_sync.py`.
@@ -26,7 +26,7 @@ def pyproject_version() -> str:
 def pkgbuild_version() -> str:
     match = re.search(
         r"^pkgver\s*=\s*([\w.]+)",
-        (ROOT / "PKGBUILD").read_text(encoding="utf-8"),
+        (ROOT / "packaging" / "arch" / "PKGBUILD").read_text(encoding="utf-8"),
         re.MULTILINE,
     )
     return match.group(1) if match else ""
@@ -35,14 +35,18 @@ def pkgbuild_version() -> str:
 def spec_version() -> str:
     match = re.search(
         r"^Version:\s*(\S+)",
-        (ROOT / "dayzqt.spec").read_text(encoding="utf-8"),
+        (ROOT / "packaging" / "fedora" / "dayzqt.spec").read_text(encoding="utf-8"),
         re.MULTILINE,
     )
     return match.group(1) if match else ""
 
 
 def changelog_version() -> str:
-    first = (ROOT / "debian" / "changelog").read_text(encoding="utf-8").splitlines()[0]
+    first = (
+        (ROOT / "packaging" / "debian" / "changelog")
+        .read_text(encoding="utf-8")
+        .splitlines()[0]
+    )
     match = re.match(r"^\S+\s*\(([^)]+)\)", first)
     if not match:
         return ""
@@ -53,9 +57,9 @@ def changelog_version() -> str:
 def main() -> int:
     expected = pyproject_version()
     found = {
-        "PKGBUILD": pkgbuild_version(),
-        "dayzqt.spec": spec_version(),
-        "debian/changelog": changelog_version(),
+        "packaging/arch/PKGBUILD": pkgbuild_version(),
+        "packaging/fedora/dayzqt.spec": spec_version(),
+        "packaging/debian/changelog": changelog_version(),
     }
 
     ok = True

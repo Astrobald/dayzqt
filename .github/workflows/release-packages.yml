@@ -104,7 +104,7 @@ jobs:
           fi
           python3 scripts/update_version/update_version.py
           # Release builds ship as 'dayzqt'; 'dayzqt-git' is for VCS builds.
-          sed -i 's/^pkgname=dayzqt-git/pkgname=dayzqt/' PKGBUILD
+          sed -i 's/^pkgname=dayzqt-git/pkgname=dayzqt/' packaging/arch/PKGBUILD
 
       - name: Build package
         run: su - builder -c "cd '$GITHUB_WORKSPACE' && make pkg-local ENV_PYTHON=python3"
@@ -289,7 +289,7 @@ jobs:
       (github.event_name == 'release' || inputs.publish == true) &&
       needs.arch.result == 'success' &&
       needs.debian.result == 'success' &&
-      needs.fedora.result == 'success'
+      needs.fedora.result == 'success' 
     runs-on: ubuntu-latest
     steps:
       - name: Download all build artifacts

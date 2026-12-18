@@ -17,6 +17,7 @@ RSYNC_EXCLUDES := --exclude=.git --exclude=.idea --exclude=.vscode \
 	--exclude=build --exclude=dist --exclude='*.egg-info' \
 	--exclude=htmlcov --exclude=.pytest_cache --exclude=.mypy_cache \
 	--exclude=.ruff_cache --exclude=.dayzqt_cache --exclude=logs \
+	--exclude=packaging \
 	--exclude=reports --exclude=temp_cache --exclude=i18n-work \
 	--exclude=node_modules --exclude='*.tar.gz' --exclude='*.pkg.tar.zst' \
 	--exclude='*.rpm' --exclude='*.deb' --exclude='*.log' \
@@ -254,9 +255,9 @@ requirements:
 
 pkgbuild: check-python-version
 	@echo "Generating PKGBUILD template for Arch Linux..."
-	@if [ ! -f "PKGBUILD" ]; then \
+	@if [ ! -f "packaging/arch/PKGBUILD" ]; then \
 		PKG_VER=$$($(ENV_PYTHON) -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"); \
-		sed "s/__PKGVER__/$${PKG_VER}/" scripts/PKGBUILD.template > PKGBUILD; \
+		sed "s/__PKGVER__/$${PKG_VER}/" packaging/arch/PKGBUILD.template > packaging/arch/PKGBUILD; \
 		echo "PKGBUILD template created successfully."; \
 	else \
 		echo "PKGBUILD already exists. Edit it manually for your packaging needs."; \
@@ -264,7 +265,7 @@ pkgbuild: check-python-version
 
 srcinfo:
 	@echo "Regenerating .SRCINFO from PKGBUILD..."
-	@makepkg --printsrcinfo > .SRCINFO
+	@(cd packaging/arch && makepkg --printsrcinfo) > packaging/arch/.SRCINFO
 	@echo ".SRCINFO updated."
 
 # Build Arch Linux package
@@ -303,7 +304,7 @@ pkg: check-python-version
 	echo "Preparing temporary build directory ($${BUILD_DIR})..."; \
 	rm -rf "$${BUILD_DIR}"; \
 	mkdir -p "$${BUILD_DIR}"; \
-	cp PKGBUILD "$${BUILD_DIR}/"; \
+	cp packaging/arch/PKGBUILD "$${BUILD_DIR}/"; \
 	mv "$${ARCHIVE_NAME}" "$${BUILD_DIR}/"; \
 	sed -i 's|^source=.*|source=("$${_pkgname}-$${pkgver}.tar.gz")|' "$${BUILD_DIR}/PKGBUILD"; \
 	\
@@ -351,7 +352,7 @@ pkg-local: check-python-version
 	echo "Preparing build directory ($${BUILD_DIR})..."; \
 	rm -rf "$${BUILD_DIR}"; \
 	mkdir -p "$${BUILD_DIR}"; \
-	cp PKGBUILD "$${BUILD_DIR}/"; \
+	cp packaging/arch/PKGBUILD "$${BUILD_DIR}/"; \
 	mv "$${ARCHIVE_NAME}" "$${BUILD_DIR}/"; \
 	sed -i 's|^source=.*|source=("$${_pkgname}-$${pkgver}.tar.gz")|' "$${BUILD_DIR}/PKGBUILD"; \
 	\
@@ -437,8 +438,8 @@ rpm: check-python-version
 		exit 1; \
 	fi; \
 	\
-	if [ ! -f "dayzqt.spec" ]; then \
-		echo "Error: 'dayzqt.spec' not found. Cannot build RPM package."; \
+	if [ ! -f "packaging/fedora/dayzqt.spec" ]; then \
+		echo "Error: 'packaging/fedora/dayzqt.spec' not found. Cannot build RPM package."; \
 		exit 1; \
 	fi; \
 	\
@@ -455,7 +456,7 @@ rpm: check-python-version
 	echo "Setting up RPM build environment..."; \
 	rm -rf "$${RPM_BUILD_DIR}"; \
 	mkdir -p "$${RPM_BUILD_DIR}"/{SOURCES,SPECS,BUILD,RPMS,SRPMS,SOURCES}; \
-	cp dayzqt.spec "$${RPM_BUILD_DIR}/SPECS/"; \
+	cp packaging/fedora/dayzqt.spec "$${RPM_BUILD_DIR}/SPECS/"; \
 	mv "$${ARCHIVE_NAME}" "$${RPM_BUILD_DIR}/SOURCES/"; \
 	\
 	echo "Building RPM package..."; \
@@ -489,13 +490,13 @@ deb: check-python-version
 		exit 1; \
 	fi; \
 	\
-	if [ ! -d "debian" ]; then \
-		echo "Error: 'debian/' directory not found. Cannot build DEB package."; \
+	if [ ! -d "packaging/debian" ]; then \
+		echo "Error: 'packaging/debian/' directory not found. Cannot build DEB package."; \
 		exit 1; \
 	fi; \
 	\
 	if command -v dpkg-checkbuilddeps > /dev/null 2>&1 && \
-		! dpkg-checkbuilddeps debian/control; then \
+		! dpkg-checkbuilddeps packaging/debian/control; then \
 		echo "Error: Debian build dependencies are missing (listed above)."; \
 		echo "On Debian/Ubuntu: sudo apt install build-essential devscripts debhelper"; \
 		echo "On other distributions: build inside a Debian chroot or container"; \
@@ -506,10 +507,10 @@ deb: check-python-version
 	echo "Creating source archive..."; \
 	rm -rf "$${SRC_COPY_DIR}"; \
 	mkdir -p "$${SRC_COPY_DIR}"; \
-	rsync -a $(RSYNC_EXCLUDES) --exclude='debian' . "$${SRC_COPY_DIR}/"; \
+	rsync -a $(RSYNC_EXCLUDES) . "$${SRC_COPY_DIR}/"; \
 	\
 	mkdir -p "$${SRC_COPY_DIR}/debian"; \
-	cp debian/* "$${SRC_COPY_DIR}/debian/"; \
+	cp packaging/debian/* "$${SRC_COPY_DIR}/debian/"; \
 	\
 	if ! tar -C "$${SRC_COPY_DIR}" -czf "$${ARCHIVE_NAME}" --transform "s|^\./|dayzqt_$${PKG_VER}/|" .; then \
 		echo "Error: Failed to create source archive."; \
