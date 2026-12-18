@@ -8,6 +8,9 @@ __pycache__/
 venv/
 env/
 
+# Build / temporary artefacts (downloaded by build_appimage.sh)
+.linuxdeploy-tools/
+
 # Distribution / packaging
 build/
 dist/
@@ -17,6 +20,7 @@ dist/
 *.pkg.tar.xz
 *.pkg.tar.gz
 *.orig.tar.gz
+*.AppImage
 
 # Virtual environments
 *.venv/

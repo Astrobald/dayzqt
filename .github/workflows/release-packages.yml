@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       jobs:
-        description: "Which jobs to run: 'all' or a comma-separated list (arch,debian,fedora)"
+        description: "Which jobs to run: 'all' or a comma-separated list (arch,debian,fedora,appimage)"
         type: string
         default: "all"
 
@@ -279,17 +279,76 @@ jobs:
           name: fedora-packages
           path: '*.rpm'
 
+  appimage:
+    needs: resolve
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || contains(inputs.jobs, 'appimage')
+    runs-on: ubuntu-latest
+    # Ubuntu 22.04 = glibc 2.35 floor: the AppImage built here runs on
+    # Ubuntu 22.04+, Debian 12+, Fedora 36+, Arch (recent). Excludes
+    # Debian 11 / old Slackware (glibc < 2.35).
+    container: ubuntu:22.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Install system dependencies + Python 3.12 (deadsnakes PPA)
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            software-properties-common curl ca-certificates squashfs-tools \
+            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 \
+            fonts-liberation fonts-noto-color-emoji
+          add-apt-repository -y ppa:deadsnakes/ppa
+          apt-get install -y --no-install-recommends \
+            python3.12 python3.12-venv python3.12-dev
+
+      - name: Sync version
+        env:
+          TAG_VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -e
+          if [ -n "$TAG_VERSION" ]; then
+            python3.12 - "$TAG_VERSION" <<'EOF'
+          import re
+          import sys
+          from pathlib import Path
+
+          path = Path("pyproject.toml")
+          content = path.read_text(encoding="utf-8")
+          content = re.sub(
+              r'^version\s*=\s*"[^"]+"',
+              f'version = "{sys.argv[1]}"',
+              content,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          path.write_text(content, encoding="utf-8")
+          EOF
+          fi
+          python3.12 scripts/update_version/update_version.py
+
+      - name: Build AppImage
+        run: make appimage PYTHON=python3.12 ENV_PYTHON=python3.12
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: appimage
+          path: '*.AppImage'
+
   publish:
-    needs: [resolve, arch, debian, fedora]
-    # Publish only when every format built successfully: a subset run
+    needs: [resolve, arch, debian, fedora, appimage]
+    # Publish only when every requested format built successfully: a subset run
     # (jobs=arch,debian) with publish=true must not ship a partial release.
     if: >-
       always() && needs.resolve.result == 'success' &&
       needs.resolve.outputs.tag != '' &&
       (github.event_name == 'release' || inputs.publish == true) &&
-      needs.arch.result == 'success' &&
-      needs.debian.result == 'success' &&
-      needs.fedora.result == 'success' 
+      ( !contains(inputs.jobs, 'arch') || needs.arch.result == 'success' ) &&
+      ( !contains(inputs.jobs, 'debian') || needs.debian.result == 'success' ) &&
+      ( !contains(inputs.jobs, 'fedora') || needs.fedora.result == 'success' ) &&
+      ( !contains(inputs.jobs, 'appimage') || needs.appimage.result == 'success' )
     runs-on: ubuntu-latest
     steps:
       - name: Download all build artifacts

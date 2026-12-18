@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.astrobald.dayzqt</id>
+  <name>DayZQt</name>
+  <summary>DayZ server browser and mod launcher</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <description>
+    <p>
+      DayZQt is an open-source launcher for DayZ. It provides a server
+      browser with filters and favorites, Steam Workshop mod management
+      (install, update, repair), direct server connection, and launch
+      options for the DayZ client.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.astrobald.dayzqt.desktop</launchable>
+
+  <provides>
+    <binary>dayzqt</binary>
+  </provides>
+
+  <categories>
+    <category>Game</category>
+  </categories>
+
+  <keywords>
+    <keyword>dayz</keyword>
+    <keyword>arma</keyword>
+    <keyword>server browser</keyword>
+    <keyword>mods</keyword>
+    <keyword>workshop</keyword>
+    <keyword>launcher</keyword>
+  </keywords>
+
+  <url type="homepage">https://github.com/Astrobald/dayzqt</url>
+  <url type="vcs-browser">https://github.com/Astrobald/dayzqt</url>
+
+  <developer>
+    <id>io.github.astrobald</id>
+    <name>Astrobald</name>
+  </developer>
+
+  <!-- Empty rating: the launcher itself contains no rated content. -->
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.1.0b14" date="2026-12-18">
+      <description>
+        <p>
+          Pre-launch required-mods summary per server, File &gt; Recent
+          menu for quick reconnects, reorganized status bar, and a fix
+          for bogus crash diagnostics after manual stops.
+        </p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,12 +1,13 @@
 # Packaging Guide
 
-This document explains how DayZQt packages (.deb, .rpm, Arch)
+This document explains how DayZQt packages (.deb, .rpm, Arch, AppImage)
 are built, both locally and through the GitHub Actions release workflow.
 Packaging files live under `packaging/`:
 
 - `packaging/arch/` — `PKGBUILD`, `PKGBUILD.template`, `.SRCINFO`
 - `packaging/fedora/` — `dayzqt.spec`
 - `packaging/debian/` — Debian metadata (`control`, `rules`, `changelog`, …)
+- `packaging/appimage/` — PyInstaller spec, build script, AppStream metainfo
 
 ---
 
@@ -17,13 +18,15 @@ Packaging files live under `packaging/`:
 3. [Debian Package (.deb)](#debian-package-deb)
 4. [RPM Package (.rpm)](#rpm-package-rpm)
 5. [Version Synchronization](#version-synchronization)
+6. [AppImage](#appimage)
 
 ---
 
 ## CI Release Packages (GitHub Actions)
 
-`.github/workflows/release-packages.yml` builds all three package formats
-in clean containers (Arch `base-devel`, Ubuntu + debhelper, Fedora 45)
+`.github/workflows/release-packages.yml` builds all four package formats
+in clean containers (Arch `base-devel`, Ubuntu + debhelper, Fedora 45,
+Ubuntu 22.04 for the AppImage)
 whenever a GitHub Release is published, or on manual `workflow_dispatch`.
 
 - The workflow rewrites `pyproject.toml` to the release tag version,
@@ -37,10 +40,11 @@ whenever a GitHub Release is published, or on manual `workflow_dispatch`.
   triggered by a published release (or `publish: true`), attached to
   the GitHub Release via `gh release upload`.
 - `workflow_dispatch` accepts `tag`, `publish`, and `jobs`
-  (`all` or a comma-separated subset: `arch,debian,fedora`).
+  (`all` or a comma-separated subset: `arch,debian,fedora,appimage`).
 
-The Makefile targets below (`make deb`, `make rpm`, `make pkg-local`)
-are the same commands the workflow runs inside each container.
+The Makefile targets below (`make deb`, `make rpm`, `make pkg-local`,
+`make appimage`) are the same commands the workflow runs inside each
+container.
 
 ---
 
@@ -191,3 +195,11 @@ This script reads the version from `pyproject.toml` and updates:
 - `packaging/fedora/dayzqt.spec` → `Version: X.Y.Z`
 - `gui/main/about_dialog.py` → version is read dynamically from `pyproject.toml` (no manual edit required)
 
+## AppImage
+
+`make appimage` builds a portable AppImage via
+`packaging/appimage/build_appimage.sh` (PyInstaller onedir bundle +
+linuxdeploy). It requires FUSE or falls back to extract-and-run inside
+containers. The GitHub workflow builds it in an `ubuntu:22.04`
+container, which sets the glibc floor (Ubuntu 22.04+, Debian 12+,
+Fedora 36+).

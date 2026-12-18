@@ -32,7 +32,7 @@ RSYNC_EXCLUDES := --exclude=.git --exclude=.idea --exclude=.vscode \
 # baseline as files are split (entries that drop under 500 lines are reported).
 LINE_LIMIT_BASELINE := scripts/quality_gates_baseline.txt
 
-.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates lock pkgbuild srcinfo pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps
+.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates lock pkgbuild srcinfo pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps appimage appimage-clean
 
 help:
 	@echo "dayzqt Makefile"
@@ -64,6 +64,8 @@ help:
 	@echo "  make pkg-local            Build the Arch Linux package locally (faster, no chroot)"
 	@echo "  make rpm                  Build RPM package for Fedora/RHEL/CentOS"
 	@echo "  make deb                  Build DEB package for Debian/Ubuntu"
+	@echo "  make appimage             Build AppImage for Linux (portable, no distro install)"
+	@echo "  make appimage-clean       Remove AppImage build artifacts (AppDir, venv, tools)"
 	@echo "  make rebuild-env          Clean and rebuild the entire development environment"
 	@echo "  make icons-update         Generate application icons from the source image"
 	@echo "  make update-version       Synchronize version numbers across packaging files and About"
@@ -535,4 +537,17 @@ deb: check-python-version
 	rm -rf "$${SRC_COPY_DIR}"; \
 	\
 	echo "--- DEB package build completed successfully! ---"
- \
+
+# Build a portable AppImage (PyInstaller onedir + linuxdeploy).
+# Uses packaging/appimage/build_appimage.sh; see that script for the steps.
+appimage: check-python-version
+	@echo "Building DayZQt AppImage..."
+	ENV_PYTHON="$(ENV_PYTHON)" bash packaging/appimage/build_appimage.sh
+	@echo "Done. The AppImage is in the project root (DayZQt-*-x86_64.AppImage)."
+
+# Remove AppImage build artifacts: AppDir, PyInstaller output, dedicated venv,
+# downloaded linuxdeploy tools.
+appimage-clean:
+	@echo "Cleaning AppImage build artifacts..."
+	rm -rf AppDir/ dist/dayzqt/ build/ .venv-appimage/ .linuxdeploy-tools/ *.egg-info/
+	@echo "AppImage artifacts cleaned."
