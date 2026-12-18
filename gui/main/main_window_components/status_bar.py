@@ -158,7 +158,11 @@ class StatusBarManager(IStatusBarManager, QObject):
         # size grip is disabled.
         status_bar.setSizeGripEnabled(False)
 
-        # DayZQt connection status (leftmost)
+        # Left group (system indicators): added via addWidget so they sit
+        # on the left of the status bar, leaving the transient message
+        # area free in the middle.
+
+        # DayZQt connection status
         self.steam_connection_status_icon_label = QLabel()
         self.steam_connection_status_icon_label.setTextFormat(Qt.TextFormat.RichText)
         self.steam_connection_status_icon_label.setAlignment(
@@ -168,18 +172,52 @@ class StatusBarManager(IStatusBarManager, QObject):
             _("Checking Steam connection...")
         )
         self.steam_connection_status_text_label.setTextFormat(Qt.TextFormat.RichText)
-        status_bar.addPermanentWidget(self.steam_connection_status_icon_label)
-        status_bar.addPermanentWidget(self.steam_connection_status_text_label)
+        status_bar.addWidget(self.steam_connection_status_icon_label)
+        status_bar.addWidget(self.steam_connection_status_text_label)
 
         # Separator + Steam client status
-        status_bar.addPermanentWidget(QLabel(" | "))
+        status_bar.addWidget(QLabel(" | "))
         self.steam_status_icon_label = QLabel()
         self.steam_status_icon_label.setTextFormat(Qt.TextFormat.RichText)
         self.steam_status_icon_label.setAlignment(Qt.AlignmentFlag.AlignVCenter)
         self.steam_status_text_label = QLabel(_("Checking Steam status..."))
         self.steam_status_text_label.setTextFormat(Qt.TextFormat.RichText)
-        status_bar.addPermanentWidget(self.steam_status_icon_label)
-        status_bar.addPermanentWidget(self.steam_status_text_label)
+        status_bar.addWidget(self.steam_status_icon_label)
+        status_bar.addWidget(self.steam_status_text_label)
+
+        # Server count indicator: filtered/total servers.
+        status_bar.addWidget(QLabel(" | "))
+        self._server_count_label = QLabel("\U0001f4ca " + _("Servers: \u2014"))
+        self._server_count_label.setToolTip(
+            _(
+                "Number of servers displayed / total loaded.\n"
+                "Use filters to narrow the list."
+            )
+        )
+        status_bar.addWidget(self._server_count_label)
+
+        # Worker count indicator: active background workers.
+        status_bar.addWidget(QLabel(" | "))
+        self._worker_count_label = QLabel("\u2699 " + _("Workers: 0"))
+        self._worker_count_label.setToolTip(
+            _("Number of background workers currently active.")
+        )
+        status_bar.addWidget(self._worker_count_label)
+        self._workers_label = self._worker_count_label
+        self._worker_label = self._worker_count_label
+
+        # Cache freshness indicator: age of the cached server list.
+        status_bar.addWidget(QLabel(" | "))
+        self._cache_freshness_label = QLabel("\U0001f5c4 " + _("Cache: \u2014"))
+        self._cache_freshness_label.setToolTip(
+            _("Age of the cached server list (freshness).")
+        )
+        status_bar.addWidget(self._cache_freshness_label)
+        self._cache_age_label = self._cache_freshness_label
+        self._cache_status_label = self._cache_freshness_label
+        self._cache_label = self._cache_freshness_label
+
+        # Right group (selected-server context), right-justified.
 
         # Server address indicator: IP:port of the selected server.
         status_bar.addPermanentWidget(QLabel(" | "))
@@ -203,20 +241,11 @@ class StatusBarManager(IStatusBarManager, QObject):
         )
         status_bar.addPermanentWidget(self._mod_count_label)
 
-        # Server count indicator: filtered/total servers.
-        status_bar.addPermanentWidget(QLabel(" | "))
-        self._server_count_label = QLabel("\U0001f4ca " + _("Servers: \u2014"))
-        self._server_count_label.setToolTip(
-            _(
-                "Number of servers displayed / total loaded.\n"
-                "Use filters to narrow the list."
-            )
-        )
-        status_bar.addPermanentWidget(self._server_count_label)
-
         # Mod update count indicator: mods needing update for the selected server.
         status_bar.addPermanentWidget(QLabel(" | "))
         self._mod_update_count_label = QLabel("\U0001f504 " + _("Updates: \u2014"))
+        # Rightmost permanent widget: keep the text off the window edge.
+        self._mod_update_count_label.setContentsMargins(0, 0, 6, 0)
         self._mod_update_count_label.setToolTip(
             _(
                 "Number of mods that need to be updated for the selected server.\n"
@@ -225,34 +254,15 @@ class StatusBarManager(IStatusBarManager, QObject):
         )
         status_bar.addPermanentWidget(self._mod_update_count_label)
 
-        # Worker count indicator: active background workers.
-        status_bar.addPermanentWidget(QLabel(" | "))
-        self._worker_count_label = QLabel("\u2699 " + _("Workers: 0"))
-        self._worker_count_label.setToolTip(
-            _("Number of background workers currently active.")
-        )
-        status_bar.addPermanentWidget(self._worker_count_label)
-        self._workers_label = self._worker_count_label
-        self._worker_label = self._worker_count_label
-
-        # Cache freshness indicator: age of the cached server list.
-        status_bar.addPermanentWidget(QLabel(" | "))
-        self._cache_freshness_label = QLabel("\U0001f5c4 " + _("Cache: \u2014"))
-        self._cache_freshness_label.setToolTip(
-            _("Age of the cached server list (freshness).")
-        )
-        status_bar.addPermanentWidget(self._cache_freshness_label)
-        self._cache_age_label = self._cache_freshness_label
-        self._cache_status_label = self._cache_freshness_label
-        self._cache_label = self._cache_freshness_label
-
-        # Long-operation indicator (hidden by default, shown by begin_busy/end_busy).
+        # Long-operation indicator (hidden by default, shown by
+        # begin_busy/end_busy). Kept in the left group so its appearance
+        # never shifts the right-justified server-context labels.
         self._busy_label = QLabel("")
         self._busy_message_label = QLabel("")
         self._busy_label.setVisible(False)
         self._busy_message_label.setVisible(False)
-        status_bar.addPermanentWidget(self._busy_label)
-        status_bar.addPermanentWidget(self._busy_message_label)
+        status_bar.addWidget(self._busy_label)
+        status_bar.addWidget(self._busy_message_label)
 
         # Periodic worker-count refresh.
         self._worker_refresh_timer = QTimer(self)
@@ -763,7 +773,7 @@ class StatusBarManager(IStatusBarManager, QObject):
                 message if message is not None else _("Working...")
             )
             self._busy_message_label.setVisible(True)
-        self._busy_label.setText(BUSY_FRAMES[0])
+        self._busy_label.setText(f" | {BUSY_FRAMES[0]}")
         self._busy_label.setVisible(True)
         if self._busy_timer is None:
             timer = QTimer(self)
@@ -805,4 +815,4 @@ class StatusBarManager(IStatusBarManager, QObject):
         if self._busy_label is None:
             return
         self._busy_frame_index = (self._busy_frame_index + 1) % len(BUSY_FRAMES)
-        self._busy_label.setText(BUSY_FRAMES[self._busy_frame_index])
+        self._busy_label.setText(f" | {BUSY_FRAMES[self._busy_frame_index]}")

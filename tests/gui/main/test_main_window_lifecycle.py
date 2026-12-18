@@ -667,6 +667,37 @@ class TestRemainingBranches:
             sbt.server_selected.emit({"ip": "1.1.1.1", "port": 1})
         mock_clear.assert_called()
 
+    def test_refresh_mod_update_count_no_mods_clears(self, window: MainWindow) -> None:
+        """Empty mod list (no server) -> clear_mod_update_count, not 0."""
+        sbt = _sbt(window)
+        empty_widget = MagicMock()
+        empty_widget.has_current_mods = False
+        mods_panel = MagicMock()
+        mods_panel.widget = empty_widget
+        with (
+            patch.object(sbt, "mods_panel", mods_panel),
+            patch.object(
+                window.status_bar_manager, "clear_mod_update_count"
+            ) as mock_clear,
+            patch.object(
+                window.status_bar_manager, "update_mod_update_count"
+            ) as mock_update,
+        ):
+            window._refresh_mod_update_count(sbt)
+        mock_clear.assert_called_once()
+        mock_update.assert_not_called()
+
+    def test_recent_fallback_label_formats_steam_id(self) -> None:
+        label = MainWindow._recent_fallback_label("steam_1.2.3.4_2302")
+        assert label == "1.2.3.4:2302"
+
+    def test_recent_fallback_label_keeps_ip_port_and_unknown_ids(self) -> None:
+        assert MainWindow._recent_fallback_label("1.2.3.4:2302") == "1.2.3.4:2302"
+        assert MainWindow._recent_fallback_label("bm_12345") == "bm_12345"
+        assert MainWindow._recent_fallback_label("steam_1.2.3.4_2302_extra") == (
+            "steam_1.2.3.4_2302_extra"
+        )
+
     def test_mouse_press_falls_through_to_super(self, window: MainWindow) -> None:
         event = QMouseEvent(
             QEvent.Type.MouseButtonPress,

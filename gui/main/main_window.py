@@ -766,6 +766,20 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             mods_widget.mod_count_updated.connect(
                 self.status_bar_manager.update_mod_count
             )
+        if mods_widget is not None and hasattr(mods_widget, "mods_status_changed"):
+            mods_widget.mods_status_changed.connect(
+                lambda: self._refresh_mod_update_count(server_browser_tab)
+            )
+
+        # Pre-launch mods summary pinned to the right end of the tab bar.
+        self._summary_corner_label = QLabel()
+        self._summary_corner_label.setContentsMargins(0, 0, 6, 6)
+        self._summary_corner_label.setVisible(False)
+        self._summary_message = ""
+        self.tabs.setCornerWidget(self._summary_corner_label, Qt.Corner.TopRightCorner)
+        self.tabs.currentChanged.connect(self._on_tab_changed_summary_visibility)
+        if mods_widget is not None and hasattr(mods_widget, "summary_message_changed"):
+            mods_widget.summary_message_changed.connect(self._on_mods_summary_message)
 
         # Server address indicator: update when a server is selected,
         # clear when the mods list is hidden (right panel collapsed).
@@ -780,22 +794,9 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             filtered_count = controller.get_filtered_servers_count()
             self.status_bar_manager.update_server_count(filtered_count, total_count)
             self._update_status_bar_cache_freshness()
-            # Update mod update count
-            mods_widget = getattr(server_browser_tab, "mods_panel", None)
-            if mods_widget is not None:
-                widget = getattr(mods_widget, "widget", None)
-                if widget is not None:
-                    try:
-                        mods_needing_update = widget.get_mods_needing_update()
-                        self.status_bar_manager.update_mod_update_count(
-                            len(mods_needing_update)
-                        )
-                    except (AttributeError, TypeError):
-                        self.status_bar_manager.clear_mod_update_count()
-                else:
-                    self.status_bar_manager.clear_mod_update_count()
-            else:
-                self.status_bar_manager.clear_mod_update_count()
+            # Mod statuses are still loading at selection time; the real
+            # count is refreshed when mods_status_changed fires.
+            self._refresh_mod_update_count(server_browser_tab)
 
         server_browser_tab.server_selected.connect(_on_server_selected)
         server_browser_tab.table_panel.hide_mods_requested.connect(
@@ -810,6 +811,32 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         server_browser_tab.server_count_changed.connect(
             self.status_bar_manager.update_server_count
         )
+
+    def _on_mods_summary_message(self, msg: str) -> None:
+        """Display the mods pre-launch summary in the tab-bar corner."""
+        self._summary_message = msg
+        label = self._summary_corner_label
+        label.setText(msg)
+        label.setToolTip(msg)
+        label.setVisible(bool(msg) and not self.tabs.currentIndex())
+
+    def _on_tab_changed_summary_visibility(self, index: int) -> None:
+        """Keep the summary corner visible only on the Server Browser tab."""
+        self._summary_corner_label.setVisible(bool(self._summary_message) and not index)
+
+    def _refresh_mod_update_count(self, server_browser_tab: Any) -> None:
+        """Refresh the status-bar mod update count for the current server."""
+        mods_panel = getattr(server_browser_tab, "mods_panel", None)
+        widget = getattr(mods_panel, "widget", None) if mods_panel else None
+        if widget is None or not widget.has_current_mods:
+            self.status_bar_manager.clear_mod_update_count()
+            return
+        try:
+            count = len(widget.get_mods_needing_update())
+        except (AttributeError, TypeError):
+            self.status_bar_manager.clear_mod_update_count()
+            return
+        self.status_bar_manager.update_mod_update_count(count)
 
     def _wire_server_browser_cleanup_request(self) -> None:
         """Route the favorite-removal cleanup offer to the mod handler."""

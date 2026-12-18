@@ -86,7 +86,7 @@ def test_begin_busy_shows_spinner_and_message(
     assert _is_shown(cast(QWidget, status_manager._busy_label)) is True
     assert _is_shown(cast(QWidget, status_manager._busy_message_label)) is True
     assert _label_text(status_manager._busy_message_label) == "Updating mods..."
-    assert _label_text(status_manager._busy_label) in BUSY_FRAMES
+    assert _label_text(status_manager._busy_label).removeprefix(" | ") in BUSY_FRAMES
     # And the spinner timer is now running.
     assert status_manager._busy_timer is not None
     assert status_manager._busy_timer.isActive() is True
