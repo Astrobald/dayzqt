@@ -208,3 +208,23 @@ class TestSeedFromIds:
         again = store.get_record("srv1")
         assert again is not None
         assert len(again["snapshots"]) == 1
+
+
+class TestClear:
+    def test_clear_empties_records_and_persists(
+        self, store: RecentVisitsStore, tmp_path: Path
+    ) -> None:
+        store.record_visit("srv1", name="Alpha", players=10)
+        store.record_visit("srv2", name="Beta")
+        assert store.list_recent_ids() == ["srv2", "srv1"]
+
+        store.clear()
+
+        assert store.list_recent_ids() == []
+        assert store.get_record("srv1") is None
+        reloaded = RecentVisitsStore(tmp_path / "recent_visits.json")
+        assert reloaded.list_recent_ids() == []
+
+    def test_clear_on_empty_store_is_noop(self, store: RecentVisitsStore) -> None:
+        store.clear()
+        assert store.list_recent_ids() == []

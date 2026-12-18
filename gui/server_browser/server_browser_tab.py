@@ -680,6 +680,36 @@ class ServerBrowserTab(
         """
         self.controller.record_recent_visit(server)
 
+    def reconnect_to_server(self, server_id: str) -> None:
+        """Select a previously visited server by its stored identity.
+
+        Resolves the identity through the active server source and shows
+        the usual not-found dialog when it cannot be resolved.
+        """
+        server = self.server_source.get_server_by_id(server_id)
+        if server is None:
+            DialogFactory.information(
+                self,
+                self.theme_manager,
+                self.preferences_controller,
+                _("Server not found"),
+                _(
+                    "The last visited server is no longer in the cache."
+                    " Refresh the server list."
+                ),
+            )
+            return
+        self._on_server_selected_from_table(server, None)
+
+    def clear_recent_history(self) -> None:
+        """Clear the recent-visits store and refresh the active filters."""
+        store = self._services.recent_visits_store
+        if store is not None:
+            store.clear()
+        self._on_filters_changed(
+            self.server_filters_widget.get_current_filters().to_dict()
+        )
+
     @Slot(dict)
     def _on_server_selected_from_search(self, server: dict[str, Any]) -> None:
         """Handle server selection from the search widget (no rank)."""

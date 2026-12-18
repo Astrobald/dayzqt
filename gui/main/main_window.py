@@ -346,6 +346,67 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             self.on_crash_diagnostic_clicked
         )
         self.menu_bar_manager.connect_exit_handler(self.on_exit_clicked)
+        self.menu_bar_manager.connect_recent_servers_provider(
+            self._get_recent_server_entries
+        )
+        self.menu_bar_manager.connect_reconnect_handler(
+            self._on_reconnect_recent_server
+        )
+        self.menu_bar_manager.connect_clear_recent_handler(
+            self._on_clear_recent_history
+        )
+
+    def _get_recent_server_entries(self) -> list[tuple[str, str]]:
+        """List recent servers as (identity, label) pairs for the Recent menu."""
+        store = self._ctx.get_initialized("recent_visits_store")
+        if store is None:
+            return []
+        try:
+            ids = store.list_recent_ids()[:8]
+        except OSError:
+            return []
+        entries: list[tuple[str, str]] = []
+        for server_id in ids:
+            record = store.get_record(server_id)
+            name = str((record or {}).get("name") or "").strip()
+            entries.append((server_id, name or self._recent_fallback_label(server_id)))
+        return entries
+
+    @staticmethod
+    def _recent_fallback_label(server_id: str) -> str:
+        """Return a readable ``ip:port`` label when no server name is stored."""
+        candidate = server_id
+        for prefix in ("steam_", "dzsa_"):
+            if candidate.startswith(prefix):
+                candidate = candidate[len(prefix) :]
+                break
+        if "_" in candidate:
+            ip, _, port = candidate.rpartition("_")
+            if "." in ip and port.isdigit():
+                return f"{ip}:{port}"
+        return server_id
+
+    def _on_reconnect_recent_server(self, server_id: str) -> None:
+        """Reconnect to a server picked from the Recent menu."""
+        if self.tab_coordinator is None:
+            return
+        tab = self.tab_coordinator.get_server_browser_tab()
+        if tab is None:
+            return
+        # The Recent menu is global: bring the Server Browser tab forward
+        # so the selection is actually visible to the user.
+        index = self.tabs.indexOf(tab)
+        if index != -1:
+            self.tabs.setCurrentIndex(index)
+        tab.reconnect_to_server(server_id)
+
+    def _on_clear_recent_history(self) -> None:
+        """Clear the recent servers history from the Recent menu."""
+        if self.tab_coordinator is None:
+            return
+        tab = self.tab_coordinator.get_server_browser_tab()
+        if tab is not None:
+            tab.clear_recent_history()
 
     def _create_settings_handlers(self) -> None:
         """Create the server-source and settings-applier handlers."""

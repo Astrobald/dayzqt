@@ -264,6 +264,12 @@ class RecentVisitsStore(IRecentVisitsStore):
             record = self._records.get(server_id)
             return copy.deepcopy(record) if record is not None else None
 
+    def clear(self) -> None:
+        """Remove all records and persist the emptied store."""
+        with self._lock:
+            self._records = {}
+            self._save()
+
     def seed_from_ids(self, server_ids: Iterable[Any]) -> int:
         """Import legacy recent ids (no snapshots) when the store is empty.
 

@@ -516,6 +516,10 @@ class IRecentVisitsStore(ABC):
         """Return one stored record by identity, or None when unknown."""
 
     @abstractmethod
+    def clear(self) -> None:
+        """Remove all recorded visits and persist the empty store."""
+
+    @abstractmethod
     def seed_from_ids(self, server_ids: list[str]) -> int:
         """Import legacy recent ids when the store is still empty."""
 

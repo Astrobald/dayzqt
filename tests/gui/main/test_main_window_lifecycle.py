@@ -13,7 +13,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from PyQt6.QtCore import QCoreApplication, QEvent, QPointF, Qt, QThreadPool
 from PyQt6.QtGui import QKeyEvent, QMouseEvent
-from PyQt6.QtWidgets import QApplication, QMenu
+from PyQt6.QtWidgets import QApplication, QMenu, QWidget
 
 from gui.common.console_widget import ConsoleWidget
 from gui.main.main_window import MainWindow, get_window_icon
@@ -307,6 +307,31 @@ class TestMenuActions:
             window.on_save_diagnostic_report()
             self._wait_diagnostic_worker()
         mock_warn.assert_called_once()
+
+    def test_on_reconnect_recent_server_switches_to_browser_tab(
+        self, window: MainWindow, qtbot: Any
+    ) -> None:
+        assert window.tab_coordinator is not None
+        browser_tab = window.tab_coordinator.get_server_browser_tab()
+        assert browser_tab is not None
+        dummy = QWidget()
+        qtbot.addWidget(dummy)
+        dummy_index = window.tabs.addTab(dummy, "Other")
+        try:
+            window.tabs.setCurrentIndex(dummy_index)
+            with patch.object(browser_tab, "reconnect_to_server") as mock_reconnect:
+                window._on_reconnect_recent_server("server-1")
+
+            mock_reconnect.assert_called_once_with("server-1")
+            assert window.tabs.currentIndex() == window.tabs.indexOf(browser_tab)
+        finally:
+            window.tabs.removeTab(dummy_index)
+
+    def test_on_reconnect_recent_server_no_tab_is_noop(
+        self, window: MainWindow
+    ) -> None:
+        with patch.object(window, "tab_coordinator", None):
+            window._on_reconnect_recent_server("server-1")  # must not raise
 
 
 class TestEventForwards:

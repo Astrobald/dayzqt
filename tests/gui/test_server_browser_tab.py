@@ -1657,3 +1657,53 @@ class TestRefreshProgressSlots:
     ) -> None:
         left_panel_tab._on_refresh_progress(42)
         assert left_panel_tab.progress_bar.value() == 42
+
+    def test_reconnect_to_server_selects_resolved_server(
+        self, qapp: QApplication, left_panel_tab: ServerBrowserTab
+    ) -> None:
+        """Reconnect resolves the stored identity and selects the server."""
+        left_panel_tab.server_source.get_server_by_id.return_value = {  # type: ignore[attr-defined]
+            "id": "1",
+            "name": "Test Server",
+            "ip": "1.2.3.4",
+            "port": 27015,
+        }
+        with patch.object(
+            left_panel_tab.selected_server_widget,
+            "update_selected_server",
+            return_value=True,
+        ) as update_mock:
+            left_panel_tab.reconnect_to_server("1")
+
+        update_mock.assert_called_once()
+        left_panel_tab.server_source.get_server_by_id.assert_called_once_with("1")  # type: ignore[attr-defined]
+
+    def test_reconnect_to_server_not_found_shows_dialog(
+        self, qapp: QApplication, left_panel_tab: ServerBrowserTab
+    ) -> None:
+        """When get_server_by_id returns None, an information dialog is shown."""
+        left_panel_tab.server_source.get_server_by_id.return_value = None  # type: ignore[attr-defined]
+
+        with patch(
+            "gui.server_browser.server_browser_tab.DialogFactory.information"
+        ) as mock_info:
+            left_panel_tab.reconnect_to_server("99")
+
+        mock_info.assert_called_once()
+        args = mock_info.call_args[0]
+        assert "Server not found" in args[3]
+        assert "Refresh" in args[4]
+
+    def test_clear_recent_history_clears_store_and_refilters(
+        self, qapp: QApplication, left_panel_tab: ServerBrowserTab
+    ) -> None:
+        """Clearing recents empties the store and reapplies current filters."""
+        store = left_panel_tab._services.recent_visits_store
+        with (
+            patch.object(store, "clear") as clear_mock,
+            patch.object(left_panel_tab, "_on_filters_changed") as filters_mock,
+        ):
+            left_panel_tab.clear_recent_history()
+
+        clear_mock.assert_called_once_with()
+        filters_mock.assert_called_once()

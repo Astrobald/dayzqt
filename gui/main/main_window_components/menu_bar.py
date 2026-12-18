@@ -10,7 +10,7 @@ from collections.abc import Callable
 from typing import Any
 
 from PyQt6.QtGui import QAction, QActionGroup
-from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QMenuBar, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QMenu, QMenuBar, QWidget
 
 from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
@@ -73,6 +73,20 @@ class IMenuBarManager:
         """Connect the exit action handler."""
         raise NotImplementedError
 
+    def connect_recent_servers_provider(
+        self, provider: Callable[[], list[tuple[str, str]]]
+    ) -> None:
+        """Connect the provider listing recent servers as (id, label)."""
+        raise NotImplementedError
+
+    def connect_reconnect_handler(self, handler: Callable[[str], None]) -> None:
+        """Connect the reconnect-to-server action handler."""
+        raise NotImplementedError
+
+    def connect_clear_recent_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the clear-recent-history action handler."""
+        raise NotImplementedError
+
     def connect_theme_change_handler(self, handler: Callable[[str], None]) -> None:
         """Connect the theme change action handler."""
         raise NotImplementedError
@@ -113,6 +127,10 @@ class MenuBarManager(IMenuBarManager):
         self.keyboard_shortcuts_handler: Callable[[], None] | None = None
         self.diagnostic_report_handler: Callable[[], None] | None = None
         self.crash_diagnostic_handler: Callable[[], None] | None = None
+        self.recent_servers_provider: Callable[[], list[tuple[str, str]]] | None = None
+        self.reconnect_handler: Callable[[str], None] | None = None
+        self.clear_recent_handler: Callable[[], None] | None = None
+        self._recent_menu: QMenu | None = None
         self.theme_action_group: QActionGroup | None = None
         self.show_console_tab_action: QAction | None = None
         self.preferences_controller = preferences_controller
@@ -158,6 +176,13 @@ class MenuBarManager(IMenuBarManager):
                 )
                 if self.exit_handler:
                     exit_action.triggered.connect(self.exit_handler)
+
+            recent_menu = file_menu.addMenu(_("Recent"))
+            if recent_menu is not None:
+                recent_menu.setToolTipsVisible(True)
+                install_menu_tooltip_position_filter(recent_menu)
+                recent_menu.aboutToShow.connect(self._populate_recent_menu)
+                self._recent_menu = recent_menu
 
         settings_menu = menubar.addMenu(_("Settings"))
         if settings_menu is not None:
@@ -437,6 +462,42 @@ class MenuBarManager(IMenuBarManager):
             if menu is not None:
                 install_menu_tooltip_position_filter(menu)
 
+    def _populate_recent_menu(self) -> None:
+        """Rebuild the Recent submenu entries each time it is opened."""
+        menu = self._recent_menu
+        if menu is None:
+            return
+        menu.clear()
+        entries = self.recent_servers_provider() if self.recent_servers_provider else []
+        if not entries:
+            empty_action = menu.addAction(_("No recent servers"))
+            if empty_action is not None:
+                empty_action.setEnabled(False)
+        else:
+            for server_id, label in entries:
+                action = menu.addAction(label)
+                if action is None:
+                    continue
+                action.setToolTip(server_id)
+                action.triggered.connect(
+                    lambda _checked=False, sid=server_id: self._on_recent_pick(sid)
+                )
+            menu.addSeparator()
+        clear_action = menu.addAction(_("Clear Recent History"))
+        if clear_action is not None:
+            clear_action.setToolTip(
+                _("Remove all entries from the recent servers list")
+            )
+            if self.clear_recent_handler is not None and entries:
+                clear_action.triggered.connect(self.clear_recent_handler)
+            else:
+                clear_action.setEnabled(False)
+
+    def _on_recent_pick(self, server_id: str) -> None:
+        """Forward a recent-server pick to the connected handler."""
+        if self.reconnect_handler is not None:
+            self.reconnect_handler(server_id)
+
     def _setup_theme_menu(self, menubar: QMenuBar) -> None:
         """Set up the theme menu directly in the menu bar."""
         theme_menu = menubar.addMenu(_("Theme"))
@@ -508,6 +569,20 @@ class MenuBarManager(IMenuBarManager):
     def connect_exit_handler(self, handler: Callable[[], None]) -> None:
         """Connect the exit action handler."""
         self.exit_handler = handler
+
+    def connect_recent_servers_provider(
+        self, provider: Callable[[], list[tuple[str, str]]]
+    ) -> None:
+        """Connect the provider listing recent servers as (id, label)."""
+        self.recent_servers_provider = provider
+
+    def connect_reconnect_handler(self, handler: Callable[[str], None]) -> None:
+        """Connect the reconnect-to-server action handler."""
+        self.reconnect_handler = handler
+
+    def connect_clear_recent_handler(self, handler: Callable[[], None]) -> None:
+        """Connect the clear-recent-history action handler."""
+        self.clear_recent_handler = handler
 
     def connect_theme_change_handler(self, handler: Callable[[str], None]) -> None:
         """Connect the theme change action handler."""
