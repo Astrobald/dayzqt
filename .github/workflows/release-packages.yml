@@ -296,7 +296,8 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            software-properties-common curl ca-certificates squashfs-tools \
+            software-properties-common gnupg gpg-agent dirmngr curl ca-certificates \
+            squashfs-tools \
             libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 \
             fonts-liberation fonts-noto-color-emoji
           add-apt-repository -y ppa:deadsnakes/ppa
