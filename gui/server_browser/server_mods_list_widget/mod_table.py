@@ -358,8 +358,17 @@ class ModTableBuilder:
         parent.repair_button.setEnabled(bool(sorted_mods))
         parent.refresh_button.setEnabled(bool(sorted_mods))
 
-    def populate_fallback(self, mod_ids: list[str]) -> None:
-        """Populate the table from raw mod ids when metadata fetch failed."""
+    def populate_fallback(
+        self, mod_ids: list[str], names: dict[str, str] | None = None
+    ) -> None:
+        """Populate the table from raw mod ids when metadata fetch failed.
+
+        Args:
+            mod_ids: List of mod IDs to display.
+            names: Optional dict mapping mod_id → real workshop title/name.
+                When provided, use the real name instead of the ``Mod {id}``
+                fallback for mods that have a match.
+        """
         parent = self.parent
         # Build minimal mod dicts so we can apply the same priority sort
         # as the metadata-driven path. All fallback rows are treated as
@@ -370,10 +379,13 @@ class ModTableBuilder:
         for mod_id in mod_ids:
             mod_id_str = str(mod_id)
             mod_info = parent._get_mod_info(mod_id_str)
+            mod_name = (names or {}).get(mod_id_str) or mod_info.get(
+                "name", _("Mod {}").format(mod_id_str)
+            )
             fallback_rows.append(
                 {
                     "mod_id": mod_id_str,
-                    "mod_name": mod_info.get("name", _("Mod {}").format(mod_id_str)),
+                    "mod_name": mod_name,
                     "status": ModStatus.NOT_INSTALLED.value,
                 }
             )
@@ -395,7 +407,10 @@ class ModTableBuilder:
         for row, mod in enumerate(sorted_rows):
             mod_id_str = str(mod["mod_id"])
             mod_info = parent._get_mod_info(mod_id_str)
-            mod_name = mod_info.get("name", _("Mod {}").format(mod_id_str))
+            if names and mod_id_str in names:
+                mod_name = names[mod_id_str]
+            else:
+                mod_name = mod_info.get("name", _("Mod {}").format(mod_id_str))
             status_text, status_color, status_tooltip = parent._get_mod_status(
                 mod_id_str, mod_info
             )

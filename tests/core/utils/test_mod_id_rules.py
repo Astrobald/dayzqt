@@ -4,6 +4,7 @@ from core.utils.mod_id_rules import (
     MAX_MOD_ID_DIGITS,
     MIN_MOD_ID_DIGITS,
     MIN_REASONABLE_MOD_ID,
+    is_ascii_digit_mod_id,
     is_valid_mod_id,
     is_valid_mod_id_format,
 )
@@ -94,3 +95,26 @@ class TestModIdEnhancedValidation:
 
     def test_reasonable_threshold_value(self) -> None:
         assert MIN_REASONABLE_MOD_ID == 10000000
+
+
+class TestAsciiDigitModId:
+    """Tests for the permissive ASCII-digit mod ID check."""
+
+    def test_ascii_digits_any_length_accepted(self) -> None:
+        assert is_ascii_digit_mod_id("100")
+        assert is_ascii_digit_mod_id("12345678901234567890")
+
+    def test_empty_and_non_digit_rejected(self) -> None:
+        assert not is_ascii_digit_mod_id("")
+        assert not is_ascii_digit_mod_id("abc")
+        assert not is_ascii_digit_mod_id("123abc")
+        assert not is_ascii_digit_mod_id(" 123")
+
+    def test_non_ascii_digits_rejected(self) -> None:
+        # Arabic-Indic digits pass str.isdigit() but are not Workshop IDs.
+        assert not is_ascii_digit_mod_id("\u0661\u0662\u0663")
+        assert not is_ascii_digit_mod_id("\u00b2")
+
+    def test_non_string_rejected(self) -> None:
+        assert not is_ascii_digit_mod_id(12345678)
+        assert not is_ascii_digit_mod_id(None)

@@ -18,6 +18,7 @@ from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.services.mods.cache_service import ModCacheService
 from core.types.required_mods_report import RequiredModsReport
+from core.utils.mod_id_rules import is_ascii_digit_mod_id
 from core.utils.safe_logging import get_safe_logger
 from core.utils.server_details import details_of, ensure_details
 
@@ -209,14 +210,16 @@ class ModRequiredIdsService:
             for mod_id in raw_mod_ids:
                 if not mod_id or not str(mod_id).strip():
                     continue
-                if str(mod_id).lower() == "modded":
+                mod_id_str = str(mod_id)
+                if mod_id_str.lower() == "modded":
                     continue
-                if str(mod_id).isdigit():
-                    base_mod_ids.add(str(mod_id))
+                if is_ascii_digit_mod_id(mod_id_str):
+                    base_mod_ids.add(mod_id_str)
                 else:
-                    # Non-numeric IDs (e.g., local mods) are not Workshop
-                    # items: they are reported as non installable.
-                    non_installable_mod_ids.add(str(mod_id))
+                    # Non-Workshop IDs (local mods, placeholders, non-ASCII
+                    # digits) cannot be fetched through the Workshop: they
+                    # are reported as non installable.
+                    non_installable_mod_ids.add(mod_id_str)
 
             # If server has cached mod data, use it
             if base_mod_ids:

@@ -35,9 +35,21 @@ __all__ = [
     "MIN_MOD_ID_DIGITS",
     "MIN_REASONABLE_MOD_ID",
     "MOD_ID_PATTERN",
+    "is_ascii_digit_mod_id",
     "is_valid_mod_id",
     "is_valid_mod_id_format",
 ]
+
+
+def is_ascii_digit_mod_id(value: object) -> bool:
+    """Report whether ``value`` is a non-empty ASCII-digit string.
+
+    Unlike ``str.isdigit()``, this rejects non-ASCII digits (e.g.
+    Arabic-Indic numerals) which can never be Workshop IDs. No length
+    bound is applied: server-reported and persisted IDs are accepted at
+    any digit count, unlike :func:`is_valid_mod_id_format`.
+    """
+    return isinstance(value, str) and value.isascii() and value.isdigit()
 
 
 def is_valid_mod_id_format(mod_id: object) -> bool:

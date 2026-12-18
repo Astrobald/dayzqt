@@ -37,6 +37,10 @@ from core.interfaces.infrastructure_interfaces import (
 from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.mod_management_interface import IModManagementController
 from core.interfaces.steam_interfaces import ISteamIntegrationService
+from core.services.mods.required_mods_summary import (
+    build_summary_message,
+    compute_server_mods_summary,
+)
 from core.types.mod_operation_result import InstalledModsTracker, ModOperationResult
 from core.types.mod_status import ModStatus
 from core.utils.async_helpers import safe_create_task
@@ -109,6 +113,7 @@ class ServerModsListWidget(
 
     mod_count_updated = Signal(int)
     mods_status_changed = Signal()
+    summary_message_changed = Signal(str)
     _steam_state_checked = Signal(str, bool)
     _workshop_open_failed = Signal(str)
 
@@ -304,7 +309,9 @@ class ServerModsListWidget(
             self._current_mod_ids = []
             self._current_mods = []
             self._all_mods = []
+            self._publish_summary_message("")
             self.mod_count_updated.emit(0)
+            self.mods_status_changed.emit()
             return
 
         details = details_of(server)
@@ -335,7 +342,9 @@ class ServerModsListWidget(
             self._current_mod_ids = []
             self._current_mods = []
             self._all_mods = []
+            self._publish_summary_message("")
             self.mod_count_updated.emit(0)
+            self.mods_status_changed.emit()
             return
 
         mod_ids = [str(mod_id) for mod_id in mod_ids]
@@ -431,6 +440,31 @@ class ServerModsListWidget(
             self._actor_started = False
             raise
 
+    async def _fetch_workshop_names(self, mod_ids: list[str]) -> dict[str, str]:
+        """Fetch real workshop titles for mod IDs to avoid Mod {id} placeholders.
+
+        Best-effort: failures are silently ignored so the fallback still
+        degrades gracefully to ``Mod {id}``.
+
+        Args:
+            mod_ids: List of mod IDs to look up.
+
+        Returns:
+            Dict mapping mod_id → real workshop title (empty on failure).
+        """
+        if not mod_ids:
+            return {}
+        try:
+            details = await self.mod_metadata_provider.get_workshop_mod_details(mod_ids)
+            names: dict[str, str] = {}
+            for mod_id, info in details.items():
+                if isinstance(info, dict) and isinstance(info.get("title"), str):
+                    names[str(mod_id)] = info["title"]
+            return names
+        except Exception:
+            logger.debug("Failed to fetch workshop names for %d mods", len(mod_ids))
+            return {}
+
     async def _do_refresh(
         self,
         mod_ids: list[str],
@@ -447,7 +481,8 @@ class ServerModsListWidget(
             raise
         except (AttributeError, RuntimeError, OSError, KeyError, ValueError) as e:
             logger.warning("Failed to fetch mod data (%s): %s", reason, e)
-            self._table_builder.populate_fallback(mod_ids)
+            names = await self._fetch_workshop_names(mod_ids)
+            self._table_builder.populate_fallback(mod_ids, names=names)
             # Mirror the fallback rows so the search filter operates on
             # what is actually displayed instead of resurrecting the
             # previous server's ``_all_mods``.
@@ -455,6 +490,7 @@ class ServerModsListWidget(
             # Still need to switch from the "Loading..." placeholder
             # to the (now populated) table view.
             self._show_table_view()
+            self._compute_and_display_summary()
             # Fallback rows are reported as ``not_installed``: the mod counter
             # and the action button must be notified even on failure,
             # otherwise the panel keeps its previous state (e.g. PLAY) while
@@ -473,6 +509,7 @@ class ServerModsListWidget(
         # container must be hidden here so the new data is actually
         # visible to the user.
         self._show_table_view()
+        self._compute_and_display_summary()
         self.mods_status_changed.emit()
         logger.debug(
             "Refresh completed (reason=%s, force=%s, mods=%d)",
@@ -492,6 +529,44 @@ class ServerModsListWidget(
         # it with the new theme. Skip if using fallback data (different schema).
         if self._current_mods and "mod_name" in self._current_mods[0]:
             self._table_builder.populate_with_data(self._current_mods)
+        self._compute_and_display_summary()
+
+    def _compute_and_display_summary(self) -> None:
+        """Compute and display the pre-launch summary for the selected server.
+
+        Counts are derived from ``_current_mods`` — the same resolved
+        statuses shown in the table — so the summary always matches the
+        selected server instead of aggregating every favorite.
+        """
+        mods = self._current_mods
+        if not mods:
+            self._publish_summary_message("")
+            return
+
+        async def _do_compute() -> None:
+            try:
+                summary = await compute_server_mods_summary(
+                    mods,
+                    self.mod_metadata_provider,
+                )
+                msg = build_summary_message(summary)
+
+                def _publish() -> None:
+                    # A newer refresh may have replaced ``_current_mods``
+                    # while the metadata fetch was in flight; only publish
+                    # when this snapshot is still the displayed one.
+                    if self._current_mods is mods:
+                        self._publish_summary_message(msg)
+
+                marshal_to_gui_thread(_publish)
+            except Exception as exc:
+                logger.debug("Failed to compute summary: %s", exc)
+
+        safe_create_task(_do_compute())
+
+    def _publish_summary_message(self, msg: str) -> None:
+        """Publish the pre-launch summary text (displayed by the main window)."""
+        self.summary_message_changed.emit(msg)
 
     def _on_mod_search_changed(self, text: str) -> None:
         """Filter the mod list by name or ID."""
@@ -549,6 +624,7 @@ class ServerModsListWidget(
         self._current_mod_ids = []
         self._all_mods = []
         self.mod_table.setRowCount(0)
+        self._publish_summary_message("")
         self.mod_count_updated.emit(0)
         self.mods_status_changed.emit()
 
@@ -724,6 +800,11 @@ class ServerModsListWidget(
     def get_mods_needing_install(self) -> list[str]:
         """Return mod IDs that are not installed."""
         return get_mods_needing(self._current_mods, ModStatus.NOT_INSTALLED.value)
+
+    @property
+    def has_current_mods(self) -> bool:
+        """Return ``True`` when rows are loaded for the selected server."""
+        return bool(self._current_mods)
 
     def get_mods_needing_update(self) -> list[str]:
         """Return mod IDs that need update."""

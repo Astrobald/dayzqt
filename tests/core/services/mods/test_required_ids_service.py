@@ -1568,13 +1568,14 @@ class TestReportClassification:
             {
                 "id": "1",
                 "name": "srv1",
-                "details": {"modIds": ["abc", "100", "200"]},
+                "details": {"modIds": ["abc", "\u0661\u0662\u0663", "100", "200"]},
             },
         ]
         with _patch_validate(service, {"100", "200"}):
             report = await service.get_required_mods_report()
 
-        assert report.non_installable_mods == ["abc"]
+        # "abc" and the Arabic-Indic digits are not Workshop IDs.
+        assert report.non_installable_mods == ["abc", "\u0661\u0662\u0663"]
         assert report.mod_ids == {"100", "200"}
         assert report.unresolved_mods == []
 

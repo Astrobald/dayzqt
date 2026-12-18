@@ -1529,6 +1529,84 @@ class TestAllModsCacheLifecycle:
         assert widget._all_mods == widget._current_mods
         assert [m["mod_id"] for m in widget._all_mods] == ["7"]
 
+    @pytest.mark.asyncio
+    async def test_do_refresh_fallback_partial_names(self, qapp: QApplication) -> None:
+        """On fetch failure, mods missing from ``names`` fall back to
+        the ``Mod {id}`` label instead of ``None``."""
+        widget = self._make_widget(qapp)
+        widget.mod_info_manager = MagicMock()
+        widget.mod_info_manager.create_server_mods_data = AsyncMock(
+            side_effect=RuntimeError("boom")
+        )
+        widget.mod_metadata_provider = MagicMock()
+        widget.mod_metadata_provider.get_workshop_mod_details = AsyncMock(
+            return_value={"7": {"title": "Real Mod Name"}}
+        )
+        widget._all_mods = [{"mod_id": "stale", "mod_name": "Other server"}]
+
+        await widget._do_refresh(["7", "9"], force_refresh=True, reason="test")
+
+        rows = [(row["mod_id"], row["mod_name"]) for row in widget._current_mods]
+        assert rows == [("9", "Mod 9"), ("7", "Real Mod Name")]
+
+    @pytest.mark.asyncio
+    async def test_do_refresh_fallback_uses_workshop_names(
+        self, qapp: QApplication
+    ) -> None:
+        """On fetch failure, real workshop titles are used when the provider
+        returns them instead of the ``Mod {id}`` placeholder."""
+        widget = self._make_widget(qapp)
+        widget.mod_info_manager = MagicMock()
+        widget.mod_info_manager.create_server_mods_data = AsyncMock(
+            side_effect=RuntimeError("boom")
+        )
+        widget.mod_metadata_provider = MagicMock()
+        widget.mod_metadata_provider.get_workshop_mod_details = AsyncMock(
+            return_value={
+                "7": {"title": "Real Mod Name"},
+                "9": {"title": "Another Mod"},
+            }
+        )
+        widget._all_mods = [{"mod_id": "stale", "mod_name": "Other server"}]
+
+        await widget._do_refresh(["7", "9"], force_refresh=True, reason="test")
+
+        assert widget._all_mods == widget._current_mods
+        # The real names should be used instead of "Mod 7" / "Mod 9"
+        names = {m["mod_id"]: m["mod_name"] for m in widget._current_mods}
+        assert names == {"7": "Real Mod Name", "9": "Another Mod"}
+
+    @pytest.mark.asyncio
+    async def test_fetch_workshop_names_returns_titles(
+        self, qapp: QApplication
+    ) -> None:
+        """Directly verify ``_fetch_workshop_names`` extracts titles from the
+        metadata provider."""
+        widget = self._make_widget(qapp)
+        widget.mod_metadata_provider = MagicMock()
+        widget.mod_metadata_provider.get_workshop_mod_details = AsyncMock(
+            return_value={
+                "123": {"title": "Super Mod"},
+                "456": {"title": "Another Title"},
+            }
+        )
+        names = await widget._fetch_workshop_names(["123", "456"])
+        assert names == {"123": "Super Mod", "456": "Another Title"}
+
+    @pytest.mark.asyncio
+    async def test_fetch_workshop_names_handles_failure(
+        self, qapp: QApplication
+    ) -> None:
+        """``_fetch_workshop_names`` must degrade gracefully when the provider
+        raises."""
+        widget = self._make_widget(qapp)
+        widget.mod_metadata_provider = MagicMock()
+        widget.mod_metadata_provider.get_workshop_mod_details = AsyncMock(
+            side_effect=RuntimeError("boom")
+        )
+        names = await widget._fetch_workshop_names(["123"])
+        assert names == {}
+
 
 class TestThemeChangeNoDuplication:
     """Regression tests for theme change crash/duplicate bug.
