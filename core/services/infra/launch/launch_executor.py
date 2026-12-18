@@ -696,6 +696,13 @@ class LaunchExecutor:
                 return
             time.sleep(self.GAME_MONITOR_INTERVAL)
 
+        # A user-requested stop (Stop DayZ / launch cancel) sets
+        # _launch_cancelled via cancel_launch(); the process may have
+        # exited between loop iterations, so re-check before treating
+        # the exit as a crash.
+        if self._launch_cancelled.is_set():
+            return
+
         runtime = time.monotonic() - started_at
         if runtime >= self.CRASH_DETECTION_THRESHOLD:
             logger.info(

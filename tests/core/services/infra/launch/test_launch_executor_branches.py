@@ -236,6 +236,40 @@ class TestCrashMonitoring:
 
         assert ex.last_crash_diagnostic is fake_result
 
+    def test_user_stop_is_not_reported_as_crash(
+        self, tmp_path: Path, mocker: Any
+    ) -> None:
+        """Stop DayZ sets the cancel flag; the exit must not be diagnosed."""
+        ex = _executor()
+        ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+        ex.GAME_APPEARANCE_POLL_INTERVAL = (
+            0  # pyright: ignore[reportAttributeAccessIssue]
+        )
+        ex.CRASH_DETECTION_THRESHOLD = (
+            0.1  # pyright: ignore[reportAttributeAccessIssue]
+        )
+
+        running = [True]
+        mocker.patch.object(
+            LaunchExecutor, "_dayz_process_running", staticmethod(lambda: running[0])
+        )
+        analyze = mocker.patch(
+            "core.services.infra.launch.launch_executor.analyze_dayz_logs"
+        )
+
+        thread = threading.Thread(
+            target=ex._monitor_dayz_exit, args=([tmp_path], "221100"), daemon=True
+        )
+        thread.start()
+        # Simulate "Stop DayZ": the cancel flag is set, then the process
+        # exits — whichever monitor guard fires first, no diagnostic.
+        ex._launch_cancelled.set()
+        running[0] = False
+        thread.join(timeout=5)
+
+        assert ex.last_crash_diagnostic is None
+        analyze.assert_not_called()
+
     def test_process_never_appears_leaves_none(self, mocker: Any) -> None:
         ex = _executor()
         ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
