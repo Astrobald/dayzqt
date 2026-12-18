@@ -203,3 +203,17 @@ linuxdeploy). It requires FUSE or falls back to extract-and-run inside
 containers. The GitHub workflow builds it in an `ubuntu:22.04`
 container, which sets the glibc floor (Ubuntu 22.04+, Debian 12+,
 Fedora 36+).
+
+The container's system dependencies are installed by
+`packaging/appimage/container-setup.sh`, shared between CI and local
+reproduction — run the exact CI environment before pushing workflow
+changes:
+
+```bash
+podman run --rm -v "$PWD":/src -w /src ubuntu:22.04 \
+    bash packaging/appimage/container-setup.sh
+# then, inside the same container style:
+podman run --rm -v "$PWD":/src -w /src ubuntu:22.04 \
+    bash -c "bash packaging/appimage/container-setup.sh && \
+             make appimage PYTHON=python3.12 ENV_PYTHON=python3.12"
+```

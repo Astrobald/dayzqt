@@ -292,18 +292,9 @@ jobs:
         with:
           ref: ${{ needs.resolve.outputs.ref }}
 
-      - name: Install system dependencies + Python 3.12 (deadsnakes PPA)
-        run: |
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            software-properties-common gnupg gpg-agent dirmngr curl ca-certificates make \
-            binutils file squashfs-tools \
-            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 \
-            fonts-liberation fonts-noto-color-emoji
-          add-apt-repository -y ppa:deadsnakes/ppa
-          apt-get install -y --no-install-recommends \
-            python3.12 python3.12-venv python3.12-dev
+      - name: Install system dependencies + Python 3.12
+        # Shared with local container reproduction — see the script header.
+        run: bash packaging/appimage/container-setup.sh
 
       - name: Sync version
         env:
@@ -332,6 +323,14 @@ jobs:
 
       - name: Build AppImage
         run: make appimage PYTHON=python3.12 ENV_PYTHON=python3.12
+
+      - name: Smoke test AppImage
+        # Verify the binary actually launches (ELF, bundled libs, datas).
+        # EXTRACT_AND_RUN avoids needing FUSE inside the container;
+        # --help exits at argparse, before any Qt/display init.
+        run: |
+          chmod +x DayZQt-*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 ./DayZQt-*.AppImage --help | head -5
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
