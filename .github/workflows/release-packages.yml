@@ -294,6 +294,7 @@ jobs:
 
       - name: Install system dependencies + Python 3.12 (deadsnakes PPA)
         run: |
+          export DEBIAN_FRONTEND=noninteractive
           apt-get update
           apt-get install -y --no-install-recommends \
             software-properties-common gnupg gpg-agent dirmngr curl ca-certificates \
