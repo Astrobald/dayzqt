@@ -5,7 +5,7 @@
 # Maintainer: DayZQt Team
 _pkgname=dayzqt
 pkgname=dayzqt-git
-pkgver=0.1.0b13
+pkgver=0.1.0b14
 pkgrel=1
 pkgdesc='An open-source launcher for DayZ with server browser and mod management'
 arch=('any')
