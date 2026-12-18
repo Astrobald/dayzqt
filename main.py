@@ -137,6 +137,22 @@ def _bootstrap(argv: list[str] | None = None) -> _Bootstrap:
 
     args, unknown_args = _parse_args(argv)
 
+    # Ensure SSL certificate verification works inside the AppImage: the
+    # embedded Python may not find the system CA bundle on some host
+    # distributions, causing ``SSLCertVerificationError`` on HTTPS requests
+    # (e.g. Steam store connectivity check). Point SSL_CERT_FILE /
+    # REQUESTS_CA_BUNDLE at the system bundle when available, before any
+    # network session is created.
+    if not os.environ.get("SSL_CERT_FILE") and not os.environ.get("REQUESTS_CA_BUNDLE"):
+        for ca_bundle in (
+            "/etc/ssl/certs/ca-certificates.crt",  # Debian/Ubuntu
+            "/etc/pki/tls/certs/ca-bundle.crt",  # RHEL/Fedora
+        ):
+            if os.path.exists(ca_bundle):
+                os.environ["SSL_CERT_FILE"] = ca_bundle
+                os.environ["REQUESTS_CA_BUNDLE"] = ca_bundle
+                break
+
     # Determine log level from CLI flags (default: WARNING for production)
     log_level_override = _get_cli_log_level(args)
     # Early log level: use CLI override if provided, else default WARNING
