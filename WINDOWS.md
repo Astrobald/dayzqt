@@ -34,7 +34,7 @@ python.exe -m main
 
 ### ✅ Fully Supported
 - **GUI Interface**: PyQt6 works natively on Windows
-- **Process Naming**: Windows process appears as "dayz-launcher" 
+- **Process Naming**: console title set to "dayzqt" via `SetConsoleTitleW()` (Task Manager still shows the interpreter)
 - **Steam Integration**: Basic Steam URL handling
 - **Configuration**: SQLite database and JSON config files
 - **Network Operations**: Server browsing and mod management
@@ -51,9 +51,9 @@ The launcher automatically detects Steam installation on Windows using:
 3. **PATH Fallback**: Uses `steam` command if in PATH
 
 #### Process Management
-- Uses `os.startfile()` for Steam URLs (cleaner than subprocess)
-- Falls back to `cmd /c start` if needed
-- Process naming via `SetConsoleTitleW()` Windows API
+- Steam URLs open through the OS protocol handler via the `webbrowser` module (`webbrowser.open`), with a web-page fallback when the handler fails
+- Workshop downloads invoke the Steam client directly (`<steam> +workshop_download_item ...`) through `subprocess.Popen`
+- Process naming via `SetConsoleTitleW()` Windows API: it renames the console title only, the executable name shown in Task Manager is unchanged
 
 #### File Paths
 - Automatic path separator handling (`\` vs `/`)
@@ -96,7 +96,7 @@ python --version
 
 # Add to PATH if needed
 # Or use full path:
-C:\Python311\python.exe -m main
+C:\Python312\python.exe -m main
 ```
 
 #### "Steam not found"
@@ -128,16 +128,17 @@ The codebase uses `sys.platform.startswith()` checks:
 
 ### Windows APIs Used
 - `winreg`: Registry access for Steam detection
-- `ctypes.WinDLL`: Process naming
-- `os.startfile()`: URL handling
-- `subprocess` with `tasklist`: Process checking
+- `ctypes.windll.kernel32`: Process naming (`SetConsoleTitleW`)
+- `webbrowser`: URL handling (protocol handler + web fallback)
+- `psutil.process_iter`: Steam client running check in the service; `subprocess` with `tasklist` in the finder diagnostic
 
 ### File Structure
 ```
 core/utils/process_name.py          # Cross-platform process naming
 core/services/steam/               # Steam integration
 ├── steam_executable_finder.py     # Windows registry/path detection
-└── steam_integration_service.py    # Windows URL handling
+└── steam_integration_service.py    # Steam client launch, library and DayZ paths
+core/services/infra/external_link_service.py  # Steam protocol URLs and web fallbacks
 scripts/compatibility/test_windows_compatibility.py  # Windows testing
 ```
 

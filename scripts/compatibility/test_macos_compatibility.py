@@ -5,6 +5,7 @@ This script checks if all macOS-specific functionality works correctly
 when running on macOS systems.
 """
 
+import asyncio
 import importlib.util
 import logging
 import os
@@ -32,10 +33,16 @@ def test_platform_detection() -> bool:
     except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
         logger.error("\u2717 Process name setting failed: %s", e)
 
+    if not sys.platform.startswith("darwin"):
+        logger.error(
+            "Platform mismatch: this script must run on macOS (detected %s)",
+            sys.platform,
+        )
+        return False
     return True
 
 
-def test_steam_integration() -> bool:
+async def test_steam_integration() -> bool:
     """Test Steam integration on macOS."""
     logger.info("=== Testing Steam Integration ===")
 
@@ -46,7 +53,7 @@ def test_steam_integration() -> bool:
 
         finder = SteamExecutableFinderMacOS()
 
-        steam_exe = finder.find_steam_executable()
+        steam_exe = await finder.find_steam_executable()
         if steam_exe:
             logger.info("\u2713 Steam executable found: %s", steam_exe)
         else:
@@ -54,7 +61,7 @@ def test_steam_integration() -> bool:
                 "\u26a0 Steam executable not found (may be normal if Steam not installed)"
             )
 
-        is_running = finder.is_steam_running()
+        is_running = await finder.is_steam_running()
         logger.info("\u2713 Steam running check: %s", is_running)
 
         return True
@@ -153,7 +160,7 @@ def test_macos_specific() -> bool:
         return False
 
 
-def main() -> int:
+async def main() -> int:
     """Run all compatibility tests."""
     logger.info("Starting macOS Compatibility Tests")
     logger.info("=" * 50)
@@ -170,7 +177,10 @@ def main() -> int:
     results: list[tuple[str, bool]] = []
     for test_name, test_func in tests:
         try:
-            result = test_func()
+            if asyncio.iscoroutinefunction(test_func):
+                result = await test_func()
+            else:
+                result = test_func()
             results.append((test_name, result))
         except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
             logger.error("Test %s crashed: %s", test_name, e)
@@ -199,4 +209,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(asyncio.run(main()))

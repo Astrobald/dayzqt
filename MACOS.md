@@ -32,7 +32,7 @@ python scripts/compatibility/test_macos_compatibility.py
 
 ### ✅ Fully Supported
 - **GUI Interface**: PyQt6 works natively on macOS
-- **Process Naming**: macOS process appears as "dayz-launcher" 
+- **Process Naming**: sets `__CF_PROCESS_IDENTIFIER=dayzqt`; inside an `.app` bundle the bundle process is renamed via Foundation, outside a bundle the executable name is unchanged
 - **Steam Integration**: Enhanced Steam detection in Applications folder
 - **Configuration**: SQLite database and JSON config files
 - **Network Operations**: Server browsing and mod management
@@ -75,16 +75,14 @@ This tests:
 
 ### 🚀 New in this implementation:
 - **Bundle Detection**: Automatically finds Steam.app in Applications
-- **Process Checking**: Uses `ps` command to detect Steam processes
-- **Framework Integration**: Attempts to use Foundation/AppKit when available
+- **Process Checking**: Uses `pgrep` to detect Steam processes
+- **Framework Integration**: Attempts to use Foundation when available
 - **Environment Variables**: Sets `__CF_PROCESS_IDENTIFIER` for system integration
 
 ### 🔧 Framework Support
 
 The launcher tries to use macOS frameworks when available:
-- **Foundation**: For bundle and process identification
-- **AppKit**: For application-level integration
-- **Core Foundation**: For macOS system integration
+- **Foundation**: For bundle and process identification (`NSBundle.mainBundle()`, `setProcessName_`)
 
 ## Limitations
 
@@ -111,7 +109,7 @@ python3 --version
 # Add to PATH if needed
 export PATH="/usr/local/bin:$PATH"
 # Or use full path:
-/usr/bin/python3 -m main
+python3.12 -m main   # /usr/bin/python3 is older than the required 3.12
 ```
 
 #### "Steam not found"
@@ -141,8 +139,8 @@ pip install -r requirements.txt
 # Install Xcode Command Line Tools
 xcode-select --install
 
-# Install system dependencies
-brew install pyobjc
+# Install macOS framework bindings (Foundation comes from PyObjC)
+pip install pyobjc-framework   # or: pip install -e .[macos]
 ```
 
 ## Development Notes
@@ -155,7 +153,7 @@ The codebase uses `sys.platform.startswith()` checks:
 
 ### macOS APIs Used
 - `os.path.expanduser()`: User home directory
-- `subprocess.run(["ps", ...])`: Process checking
+- `pgrep` (async subprocess): Steam process checking
 - `Foundation.NSBundle.mainBundle()`: App bundle detection
 - `os.environ["__CF_PROCESS_IDENTIFIER"]`: Process identification
 
