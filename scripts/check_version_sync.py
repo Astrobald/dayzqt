@@ -5,6 +5,7 @@ Source of truth: pyproject.toml [project.version]. Compared against:
 - packaging/arch/PKGBUILD (pkgver=)
 - packaging/fedora/dayzqt.spec (Version:)
 - packaging/debian/changelog (first entry, version part before the Debian revision)
+- packaging/appimage/io.github.astrobald.dayzqt.appdata.xml (release version)
 
 Exit status 0 when all agree, 1 otherwise. Used by CI and runnable locally
 via `python scripts/check_version_sync.py`.
@@ -54,12 +55,23 @@ def changelog_version() -> str:
     return match.group(1).rsplit("-", 1)[0]
 
 
+def appdata_version() -> str:
+    match = re.search(
+        r'<release version="([^"]+)"',
+        (
+            ROOT / "packaging" / "appimage" / "io.github.astrobald.dayzqt.appdata.xml"
+        ).read_text(encoding="utf-8"),
+    )
+    return match.group(1) if match else ""
+
+
 def main() -> int:
     expected = pyproject_version()
     found = {
         "packaging/arch/PKGBUILD": pkgbuild_version(),
         "packaging/fedora/dayzqt.spec": spec_version(),
         "packaging/debian/changelog": changelog_version(),
+        "packaging/appimage/io.github.astrobald.dayzqt.appdata.xml": appdata_version(),
     }
 
     ok = True

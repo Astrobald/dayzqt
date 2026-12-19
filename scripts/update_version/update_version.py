@@ -7,6 +7,7 @@ This script reads the version from pyproject.toml and updates:
 - packaging/arch/.SRCINFO (regenerated via makepkg --printsrcinfo)
 - packaging/debian/changelog (via dch)
 - packaging/fedora/dayzqt.spec (Version:)
+- packaging/appimage/io.github.astrobald.dayzqt.appdata.xml (release version)
 """
 
 import re
@@ -158,6 +159,31 @@ def update_rpm_spec(new_version: str) -> None:
         print("[i]  dayzqt.spec already up to date")
 
 
+def update_appstream_metainfo(new_version: str) -> None:
+    """Update the release version in the AppImage AppStream metainfo."""
+    metainfo_path = (
+        REPO_ROOT / "packaging" / "appimage" / "io.github.astrobald.dayzqt.appdata.xml"
+    )
+
+    if not metainfo_path.exists():
+        print("\u26a0\ufe0f  appdata.xml not found, skipping")
+        return
+
+    content = metainfo_path.read_text(encoding="utf-8")
+    new_content = re.sub(
+        r'(<release version=")[^"]+(")',
+        f"\\g<1>{new_version}\\g<2>",
+        content,
+        count=1,
+    )
+
+    if new_content != content:
+        metainfo_path.write_text(new_content, encoding="utf-8")
+        print(f"\u2705 Updated appdata.xml release version to {new_version}")
+    else:
+        print("[i]  appdata.xml already up to date")
+
+
 def main() -> int:
     """Main entry point."""
     try:
@@ -168,6 +194,7 @@ def main() -> int:
         update_srcinfo()
         update_debian_changelog(version)
         update_rpm_spec(version)
+        update_appstream_metainfo(version)
 
         print("\n\u2705 Version synchronization complete!")
         return 0
