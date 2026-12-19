@@ -35,6 +35,7 @@ command -v "$ENV_PYTHON" >/dev/null 2>&1 || {
 
 # ---- 1. Fresh venv + editable install ---------------------------------------
 echo "==> Creating virtual environment and installing package..."
+rm -rf .venv-appimage
 "$ENV_PYTHON" -m venv .venv-appimage
 # shellcheck disable=SC1091
 source .venv-appimage/bin/activate
@@ -66,6 +67,34 @@ if [ ! -x "$DIST_DIR/dayzqt" ]; then
     echo "Error: PyInstaller bundle missing $DIST_DIR/dayzqt" >&2
     exit 1
 fi
+
+# ---- Bundle completeness guard ---------------------------------------------
+# Every NEEDED soname of every bundled binary must ship inside the bundle
+# (except glibc core). A build host that happens to provide the library
+# system-wide would otherwise mask an incomplete AppImage until runtime.
+echo "==> Checking bundle library completeness..."
+CORE_LIBS="libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 libutil.so.1 libanl.so.1 ld-linux-x86-64.so.2 ld-linux.so.2 ld64.so.2"
+# Graphics stack conventionally provided by the target desktop system, not
+# bundled (GLVND driver dispatch, Wayland client libs, libxcb core).
+SYSTEM_GFX="libEGL.so.1 libGL.so.1 libGLX.so.0 libGLdispatch.so.0 libdrm.so.2 libwayland-client.so.0 libwayland-cursor.so.0 libwayland-egl.so.1 libxcb.so.1 libxcb-glx.so.0 libX11-xcb.so.1"
+fail=0
+while IFS= read -r -d '' f; do
+    needed=$(LC_ALL=C readelf -d "$f" 2>/dev/null | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p')
+    [ -z "$needed" ] && continue
+    for soname in $needed; do
+        case " $CORE_LIBS $SYSTEM_GFX " in *" $soname "*) continue ;; esac
+        case "$soname" in libnss_*|libresolv.so.2|libBrokenLocale.so.1) continue ;; esac
+        if [ -z "$(find "$DIST_DIR" -name "$soname" -print -quit)" ]; then
+            echo "Missing bundled library: $soname (needed by $f)" >&2
+            fail=1
+        fi
+    done
+done < <(find "$DIST_DIR" -type f \( -name '*.so*' -o -name dayzqt \) -print0)
+if [ "$fail" -ne 0 ]; then
+    echo "Error: PyInstaller bundle incomplete, see missing libraries above" >&2
+    exit 1
+fi
+echo "==> Bundle library check OK"
 
 # ---- 3. Download linuxdeploy ------------------------------------
 echo "==> Downloading linuxdeploy..."
