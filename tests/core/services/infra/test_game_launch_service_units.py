@@ -2280,6 +2280,31 @@ async def test_wait_for_dayz_process_times_out() -> None:
 
 
 @pytest.mark.asyncio
+async def test_wait_for_dayz_process_steam_exit_aborts_early() -> None:
+    """Steam exiting while DayZ is missing aborts before appearance timeout."""
+    svc = _service()
+    ex = svc._executor
+    ex._dayz_process_running = MagicMock(return_value=False)  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.steam_service = MagicMock()
+    ex.steam_service.is_steam_running = AsyncMock(return_value=False)
+    ex.GAME_APPEARANCE_TIMEOUT = 120
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    ex.STEAM_EXIT_GRACE = 0.001  # type: ignore[assignment]
+    status_mock = MagicMock()
+    ex._status = status_mock  # type: ignore[method-assign]
+    import time as _time
+
+    started = _time.monotonic()
+    assert await ex._wait_for_dayz_process() is False
+    elapsed = _time.monotonic() - started
+    assert elapsed < 5
+    ex._launch_dayz.assert_not_called()
+    status_texts = [call.args[0] for call in status_mock.call_args_list if call.args]
+    assert any("Cancelling game launch" in text for text in status_texts)
+
+
+@pytest.mark.asyncio
 async def test_wait_for_dayz_process_cancelled_aborts_without_launch() -> None:
     """Cancellation aborts the wait promptly; no launch is re-issued."""
     svc = _service()

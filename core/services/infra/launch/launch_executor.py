@@ -56,6 +56,7 @@ class LaunchExecutor:
     LAUNCH_TIMEOUT = TimeoutConfig.SUBPROCESS_TIMEOUT_LONG
     GAME_APPEARANCE_TIMEOUT = TimeoutConfig.GAME_APPEARANCE_TIMEOUT
     GAME_MONITOR_INTERVAL = TimeoutConfig.GAME_MONITOR_INTERVAL
+    STEAM_EXIT_GRACE = TimeoutConfig.STEAM_EXIT_GRACE
     GAME_APPEARANCE_POLL_INTERVAL = TimeoutConfig.GAME_APPEARANCE_POLL_INTERVAL
     # If the DayZ process exits within this many seconds of appearing, it is
     # treated as a probable crash and its logs are analyzed. DayZ normally
@@ -537,16 +538,63 @@ class LaunchExecutor:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.GAME_APPEARANCE_TIMEOUT
         self._status(_("Waiting for DayZ to start..."))
+        steam_exit_since: float | None = None
         while loop.time() < deadline:
             if self._launch_cancelled.is_set():
                 return False
             if await asyncio.to_thread(self._dayz_process_running):
                 return True
+            # Closing the Steam account chooser (or a client crash) stops
+            # the launch: abort well before the appearance timeout instead
+            # of letting the user wait for the fixed window.
+            steam_service = getattr(self, "steam_service", None)
+            if steam_service is not None:
+                steam_alive = await steam_service.is_steam_running()
+                if steam_alive:
+                    was_cancelling = steam_exit_since is not None
+                    steam_exit_since = None
+                    if was_cancelling:
+                        self._status(_("Waiting for DayZ to start..."))
+                else:
+                    now = loop.time()
+                    if steam_exit_since is None:
+                        steam_exit_since = now
+                        self._status(
+                            _("Cancelling game launch in {seconds} seconds...").format(
+                                seconds=self.STEAM_EXIT_GRACE
+                            )
+                        )
+                        logger.warning(
+                            "Steam process not detected while waiting for DayZ; "
+                            "aborting after %ss grace",
+                            self.STEAM_EXIT_GRACE,
+                        )
+                    elif now - steam_exit_since >= self.STEAM_EXIT_GRACE:
+                        logger.warning(
+                            "Steam exited while waiting for DayZ; cancelling launch wait"
+                        )
+                        return False
+                    else:
+                        remaining_int = self.STEAM_EXIT_GRACE - int(
+                            now - steam_exit_since
+                        )
+                        if remaining_int > 0:
+                            self._status(
+                                _(
+                                    "Cancelling game launch in {seconds} seconds..."
+                                ).format(seconds=remaining_int)
+                            )
+            wait_for: float = float(self.GAME_MONITOR_INTERVAL)
+            if steam_exit_since is not None:
+                remaining_float = self.STEAM_EXIT_GRACE - (
+                    loop.time() - steam_exit_since
+                )
+                if remaining_float <= 0:
+                    remaining_float = 0.0
+                wait_for = min(1.0, remaining_float)
             # Wake immediately on cancellation instead of sleeping out
             # the whole polling interval.
-            await asyncio.to_thread(
-                self._launch_cancelled.wait, self.GAME_MONITOR_INTERVAL
-            )
+            await asyncio.to_thread(self._launch_cancelled.wait, wait_for)
         return False
 
     @staticmethod
