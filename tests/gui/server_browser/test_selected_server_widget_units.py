@@ -404,6 +404,7 @@ def test_open_url_external_linux(widget: SelectedServerWidget) -> None:
     popen.assert_called_once()
     cmd = popen.call_args.args[0]
     assert cmd[:2] == ["xdg-open", "https://www.battlemetrics.com/servers/dayz/1"]
+    assert isinstance(popen.call_args.kwargs.get("env"), dict)
 
 
 def test_open_url_external_non_linux(widget: SelectedServerWidget) -> None:

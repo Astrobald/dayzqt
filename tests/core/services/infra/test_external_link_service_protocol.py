@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
 from core.services.infra.external_link_service import ExternalLinkService
 
 MODULE = "core.services.infra.external_link_service"
@@ -193,6 +195,24 @@ class TestOpenUrlDispatch:
         with patch(f"{MODULE}.webbrowser.open") as wb:
             svc.open_url("https://example.com/page")
         wb.assert_called_once_with("https://example.com/page")
+
+    def test_generic_web_url_restores_appimage_env(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import os
+
+        svc = _service()
+        monkeypatch.setenv("APPDIR", "/tmp/.mount_DayZQtXYZ")
+        monkeypatch.setenv(
+            "LD_LIBRARY_PATH",
+            "/tmp/.mount_DayZQtXYZ/usr/share/dayzqt/_internal:/opt/gpu/lib",
+        )
+        with patch(f"{MODULE}.webbrowser.open") as wb:
+            svc.open_url("https://example.com/page")
+        wb.assert_called_once_with("https://example.com/page")
+        assert os.environ["LD_LIBRARY_PATH"] == (
+            "/tmp/.mount_DayZQtXYZ/usr/share/dayzqt/_internal:/opt/gpu/lib"
+        )
 
     def test_open_steam_workshop_item_delegates(self) -> None:
         svc = _service()

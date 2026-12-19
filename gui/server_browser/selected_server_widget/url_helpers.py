@@ -22,6 +22,7 @@ from core.interfaces.infrastructure_interfaces import (
     IExternalLinkService,
     IPreferencesController,
 )
+from core.services.steam.steam_integration_service import build_clean_steam_env
 from core.utils.safe_logging import get_safe_logger
 from gui.common.background_worker import Worker
 from gui.server_browser.input_validator import InputValidator
@@ -213,6 +214,7 @@ class URLHelpers:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
+                env=build_clean_steam_env(),
             )
         else:
             webbrowser.open(url)

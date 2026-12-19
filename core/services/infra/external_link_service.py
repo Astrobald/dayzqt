@@ -27,6 +27,10 @@ import requests
 
 from core.interfaces.infrastructure_interfaces import IExternalLinkService
 from core.interfaces.steam_interfaces import ISteamExecutableFinder
+from core.services.steam.steam_integration_service import (
+    build_clean_steam_env,
+    filter_appimage_ld_paths,
+)
 from core.utils.exceptions import EXPECTED_ERRORS
 from core.utils.safe_logging import get_safe_logger
 
@@ -139,6 +143,7 @@ class ExternalLinkService(IExternalLinkService):
                 argv,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                env=build_clean_steam_env(),
             )
             logger.info(
                 f"Triggered Workshop download for mod {mod_id} "
@@ -176,6 +181,7 @@ class ExternalLinkService(IExternalLinkService):
                         ["xdg-open", url],
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
+                        env=build_clean_steam_env(),
                     )
                     logger.info(f"Successfully passed URL {url} to xdg-open.")
                     return
@@ -185,7 +191,8 @@ class ExternalLinkService(IExternalLinkService):
                         logger.info(
                             f"Falling back to web browser with fallback URL: {fallback_web_url}"
                         )
-                        webbrowser.open(fallback_web_url)
+                        ExternalLinkService._open_web_browser(fallback_web_url)
+
                     else:
                         logger.error("No fallback URL provided, operation failed.")
                     return  # Exit after fallback attempt
@@ -201,13 +208,13 @@ class ExternalLinkService(IExternalLinkService):
                     logger.info(
                         f"Falling back to web browser with URL: {fallback_web_url}"
                     )
-                    webbrowser.open(fallback_web_url)
+                    ExternalLinkService._open_web_browser(fallback_web_url)
 
         except (OSError, RuntimeError, ValueError) as e:
             logger.error(f"Failed to open Steam URL via OS handler: {e}.")
             if fallback_web_url:
                 logger.info(f"Falling back to web browser with URL: {fallback_web_url}")
-                webbrowser.open(fallback_web_url)
+                ExternalLinkService._open_web_browser(fallback_web_url)
 
     def open_steam_workshop_item(self, item_id: str) -> None:
         """Open a Steam Workshop item, attempting to use the Steam client directly.
@@ -223,6 +230,27 @@ class ExternalLinkService(IExternalLinkService):
         self._execute_steam_protocol_command(
             steam_url, web_url, f"Attempting to open Steam Workshop item {item_id}"
         )
+
+    @staticmethod
+    def _open_web_browser(url: str) -> None:
+        """Open ``url`` with the default web browser under a clean environment.
+
+        ``webbrowser`` spawns helper processes that inherit the launcher's
+        environment; inside an AppImage that environment carries the bundle's
+        ``LD_LIBRARY_PATH``, which breaks ``/bin/sh`` wrappers before the
+        browser is reached. The AppImage-internal entries are removed for the
+        duration of the call and restored afterwards.
+        """
+        had_ld = "LD_LIBRARY_PATH" in os.environ
+        original_ld = os.environ.get("LD_LIBRARY_PATH")
+        filter_appimage_ld_paths(os.environ)
+        try:
+            webbrowser.open(url)
+        finally:
+            if had_ld:
+                os.environ["LD_LIBRARY_PATH"] = original_ld or ""
+            else:
+                os.environ.pop("LD_LIBRARY_PATH", None)
 
     def open_url(self, url: str) -> None:
         """Open a generic URL. It specifically handles Steam protocol URLs for.
@@ -299,7 +327,7 @@ class ExternalLinkService(IExternalLinkService):
                 )
             else:
                 logger.info(f"Opening generic URL in web browser: {url}")
-                webbrowser.open(url)
+                ExternalLinkService._open_web_browser(url)
 
     def _open_steam_mod_download(self, mod_id: str) -> None:
         """Open Steam to trigger the download/subscription of a specific mod.

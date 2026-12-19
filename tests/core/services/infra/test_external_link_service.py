@@ -63,6 +63,7 @@ def test_open_steam_workshop_item_platform_behavior(
             ["xdg-open", f"steam://url/CommunityFilePage/{ITEM_ID}"],
             stdout=ANY,
             stderr=ANY,
+            env=ANY,
         )
         mock_webbrowser_open.assert_not_called()
     elif expected_behavior == "use_steam_protocol":
