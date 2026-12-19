@@ -143,7 +143,13 @@ def _bootstrap(argv: list[str] | None = None) -> _Bootstrap:
     # (e.g. Steam store connectivity check). Point SSL_CERT_FILE /
     # REQUESTS_CA_BUNDLE at the system bundle when available, before any
     # network session is created.
-    if not os.environ.get("SSL_CERT_FILE") and not os.environ.get("REQUESTS_CA_BUNDLE"):
+    user_ca_env = (
+        os.environ.get("SSL_CERT_FILE")
+        or os.environ.get("SSL_CERT_DIR")
+        or os.environ.get("REQUESTS_CA_BUNDLE")
+        or os.environ.get("CURL_CA_BUNDLE")
+    )
+    if not user_ca_env:
         for ca_bundle in (
             "/etc/ssl/certs/ca-certificates.crt",  # Debian/Ubuntu
             "/etc/pki/tls/certs/ca-bundle.crt",  # RHEL/Fedora
