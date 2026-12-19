@@ -1,6 +1,7 @@
 # pyright: reportUnusedFunction=false
 # Pytest fixtures and hook implementations are invoked by the framework,
 # never by name, so they always look unused to static analysis.
+import logging
 from collections.abc import Iterator
 from typing import Any
 
@@ -46,6 +47,26 @@ def _reset_i18n_state() -> Iterator[None]:
         setup_i18n(SOURCE_LANGUAGE)
     except (ImportError, AttributeError, RuntimeError):
         pass
+
+
+@pytest.fixture(autouse=True)
+def _mute_root_logger_after_test() -> Iterator[None]:
+    """Keep the root logger quiet between tests.
+
+    Some GUI tests call ``gui:setup_logging`` or ``main_qt`` which install a
+    ``SafeStreamHandler`` on the root logger writing to stdout. That pollutes
+    the pytest output with applicative INFO/DEBUG records (e.g. server
+    refresh logs) for every subsequent test. After each test, strip such
+    handlers and reset the level to WARNING so the CI log stays readable.
+    ``caplog`` manages its own handler and tears it down independently, so
+    this cleanup does not interfere with log capture assertions.
+    """
+    root_logger = logging.getLogger()
+    yield
+    for handler in root_logger.handlers[:]:
+        if isinstance(handler, logging.StreamHandler):
+            root_logger.removeHandler(handler)
+    root_logger.setLevel(logging.WARNING)
 
 
 @pytest.fixture(autouse=True)

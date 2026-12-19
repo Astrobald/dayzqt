@@ -165,6 +165,13 @@ def pytest_sessionstart(session: Session) -> None:
     global _ROOT_LOGGING_SNAPSHOT
     root_logger = logging.getLogger()
     _ROOT_LOGGING_SNAPSHOT = (root_logger.level, list(root_logger.handlers))
+
+    # Mute application logging during the test session: some GUI tests call
+    # setup_logging() which installs a SafeStreamHandler on the root logger
+    # writing to stdout, polluting the pytest output with INFO/DEBUG records.
+    for handler in root_logger.handlers[:]:
+        root_logger.removeHandler(handler)
+    root_logger.setLevel(logging.WARNING)
     if "linux" in sys.platform:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
         os.environ["QT_QPA_PLATFORMTHEME"] = ""
