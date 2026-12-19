@@ -1,6 +1,6 @@
 pkgbase = dayzqt-git
 	pkgdesc = An open-source launcher for DayZ with server browser and mod management
-	pkgver = 0.1.0b14
+	pkgver = 0.1.0b15
 	pkgrel = 1
 	url = https://github.com/Astrobald/dayzqt
 	arch = any
