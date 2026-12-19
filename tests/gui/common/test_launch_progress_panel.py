@@ -184,6 +184,13 @@ class TestUpdateProgress:
         assert panel.progress_bar.value() == 50
         assert "Downloading mods" in panel.progress_bar.format()
 
+    def test_update_status_cancelling_countdown_emits_action(self, panel: Any) -> None:
+        received: list[str] = []
+        panel.action_button_status.connect(received.append)
+        panel.update_status("Cancelling game launch in 4 seconds...")
+
+        assert received == ["Cancelling game launch in 4 seconds..."]
+
     def test_update_status_empty_message_skipped(self, panel: Any) -> None:
         panel.update_status("", 50)
         assert panel.progress_bar.value() == 0

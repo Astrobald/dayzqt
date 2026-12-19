@@ -191,6 +191,7 @@ class ServerModsPanel(QWidget):
 
         self.progress_panel.launch_ready.connect(self._on_launch_ready)
         self.progress_panel.launch_error.connect(self._on_launch_error)
+        self.progress_panel.action_button_status.connect(self._on_action_button_status)
         self.progress_panel.game_launched.connect(self._on_game_launched)
         self.progress_panel.downloads_started.connect(self._on_downloads_started)
 
@@ -445,6 +446,12 @@ class ServerModsPanel(QWidget):
         self._awaiting_process = False
 
         self._refresh_mods_after_terminal()
+
+    @Slot(str)
+    def _on_action_button_status(self, message: str) -> None:
+        """Replace the action button label during a Steam-exit cancellation."""
+        self.action_button.setText(message)
+        self.action_button.setEnabled(False)
 
     @Slot()
     def _on_game_launched(self) -> None:

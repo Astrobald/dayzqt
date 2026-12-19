@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import platform
+import re
 import sys
 import time
 from typing import TYPE_CHECKING, Any
@@ -71,6 +72,7 @@ class LaunchProgressPanel(QWidget):
     launch_error = pyqtSignal(str)  # Preparation or launch failed
     game_launched = pyqtSignal()  # Final game launch succeeded
     downloads_started = pyqtSignal()  # First mod download activity this run
+    action_button_status = pyqtSignal(str)  # Status text meant for action button
 
     def __init__(
         self,
@@ -327,6 +329,12 @@ class LaunchProgressPanel(QWidget):
         stripped = message.strip()
         if not stripped:
             return
+        cancel_template = _("Cancelling game launch in {seconds} seconds...")
+        cancel_pattern = re.compile(
+            re.escape(cancel_template).replace(re.escape("{seconds}"), r"\d+")
+        )
+        if cancel_pattern.fullmatch(stripped):
+            self.action_button_status.emit(stripped)
         if percentage is None:
             self._set_progress_text(stripped)
         else:

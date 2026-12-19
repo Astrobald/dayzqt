@@ -279,6 +279,16 @@ class TestServerChangesDuringLaunch:
         assert panel._state == LaunchFlowState.PLAY
         assert panel.action_button.isEnabled()
 
+    def test_action_button_status_replaces_connecting(
+        self, panel: ServerModsPanel
+    ) -> None:
+        self._reach_connect_state(panel)
+        message = "Cancelling game launch in 15 seconds..."
+        panel.progress_panel.action_button_status.emit(message)
+
+        assert panel.action_button.text() == message
+        assert not panel.action_button.isEnabled()
+
     def test_connect_flag_cleared_on_game_launched(
         self, panel: ServerModsPanel
     ) -> None:
