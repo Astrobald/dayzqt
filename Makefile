@@ -502,7 +502,7 @@ deb: check-python-version
 		echo "Error: Debian build dependencies are missing (listed above)."; \
 		echo "On Debian/Ubuntu: sudo apt install build-essential devscripts debhelper"; \
 		echo "On other distributions: build inside a Debian chroot or container"; \
-		echo "(see PACKAGING.md — sbuild or podman/docker options)."; \
+		echo "(see packaging/PACKAGING.md — sbuild or podman/docker options)."; \
 		exit 1; \
 	fi; \
 	\

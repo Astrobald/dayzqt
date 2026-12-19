@@ -43,7 +43,7 @@ It is a hard runtime dependency, not an optional extra.
 - Qubes OS maintains its own fork (`QubesOS/qubes-python-qasync`) for its
   templates — further evidence the upstream package is gone for good.
 
-### Solution implemented in `dayzqt.spec`
+### Solution implemented in `packaging/fedora/dayzqt.spec`
 
 - Removed `Requires: python3-qasync`.
 - `%install` now runs:
@@ -67,7 +67,7 @@ passes.
 - Ubuntu noble (24.04 LTS): `0.24.0-2`
 - Debian stable: `0.27.1-4`, testing/unstable: `0.28.0-3`
 
-`debian/control` keeps `python3-qasync (>= 0.27.0)` — satisfiable on
+`packaging/debian/control` keeps `python3-qasync (>= 0.27.0)` — satisfiable on
 current releases. On older releases (e.g. Ubuntu 22.04 has no package)
 the `.deb` simply cannot be installed there; that is accepted since the
 package targets current distro releases.
@@ -84,7 +84,7 @@ concern the same dependency surface:
   the `sip.pyi` stub.
 - **`python3-cryptography` floor**: `pyproject.toml` requires `>=48.0.0`
   but Ubuntu resolute ships `46.0.5`. The code only uses long-stable APIs
-  (`Fernet`, `PBKDF2HMAC`, `hashes`), so `debian/control` was relaxed to
+  (`Fernet`, `PBKDF2HMAC`, `hashes`), so `packaging/debian/control` was relaxed to
   `>= 41.0.0`. The pyproject floor remains for pip installs.
 
 ## Verification
@@ -107,7 +107,7 @@ are installable on current distro releases, not merely buildable.
 Options, in increasing order of effort:
 
 1. Keep bundling the pinned wheel in RPM/DEB (current approach for
-   Fedora; portable to Debian `debian/rules` if ever needed).
+   Fedora; portable to Debian `packaging/debian/rules` if ever needed).
 2. Contribute `python-qasync` back to Fedora (proper long-term fix,
    requires a Fedora packager).
 3. Migrate to PySide6 + `PySide6.QtAsyncio` — removes qasync entirely
