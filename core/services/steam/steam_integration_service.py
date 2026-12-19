@@ -19,6 +19,7 @@ import shlex
 import subprocess
 import sys
 import time
+from collections.abc import MutableMapping
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -91,6 +92,50 @@ class ModScanMetrics:
             "mods_found": self.mods_found,
             "errors": dict(self.errors),
         }
+
+
+def _strip_loader_env_vars(env: dict[str, str]) -> None:
+    """Remove inherited loader variables from ``env`` in place."""
+    for key in list(env):
+        if key in LOADER_ENV_VARS or key.startswith(LOADER_ENV_VAR_PREFIXES):
+            del env[key]
+
+
+def filter_appimage_ld_paths(env: MutableMapping[str, str]) -> None:
+    """Drop AppImage-internal ``LD_LIBRARY_PATH`` entries from ``env``.
+
+    An AppImage runtime points ``LD_LIBRARY_PATH`` at its own bundled
+    libraries (e.g. ``<appdir>/usr/share/dayzqt/_internal``). Forwarding them
+    into helper processes breaks shell wrappers (foreign libreadline makes
+    ``/bin/sh`` fail with ``undefined symbol``) before the command is
+    delivered. Genuine GPU/driver setups outside the AppImage are kept.
+    """
+    appdir = os.environ.get("APPDIR") or ""
+    ld_path = env.get("LD_LIBRARY_PATH")
+    if not ld_path:
+        return
+    kept: list[str] = []
+    for entry in ld_path.split(os.pathsep):
+        entry = entry.strip()
+        if not entry:
+            continue
+        if appdir and (entry == appdir or entry.startswith(appdir + os.sep)):
+            continue
+        if "/tmp/.mount_" in entry:
+            continue
+        kept.append(entry)
+    if kept:
+        env["LD_LIBRARY_PATH"] = os.pathsep.join(kept)
+    else:
+        env.pop("LD_LIBRARY_PATH", None)
+
+
+def build_clean_steam_env() -> dict[str, str]:
+    """Return a Steam subprocess environment without AppImage-internal paths."""
+    env = os.environ.copy()
+    _strip_loader_env_vars(env)
+    filter_appimage_ld_paths(env)
+    return env
 
 
 class SteamIntegrationService(ISteamIntegrationService):
@@ -460,6 +505,11 @@ class SteamIntegrationService(ISteamIntegrationService):
         if not sys.platform.startswith("linux"):
             return env
 
+        # An AppImage runtime points LD_LIBRARY_PATH at its own bundled
+        # libraries; forwarding them into Steam breaks the SteamRT capsule.
+        # Keep genuine GPU/driver setups outside the AppImage.
+        filter_appimage_ld_paths(env)
+
         backend = self._preferences_controller.get(
             "steam_display_backend", DefaultConfig.STEAM_DISPLAY_BACKEND
         )
@@ -479,6 +529,16 @@ class SteamIntegrationService(ISteamIntegrationService):
             env[GDK_BACKEND] = "x11"
 
         return env
+
+    def build_steam_subprocess_env(self) -> dict[str, str]:
+        """Return a Steam subprocess environment without AppImage-internal paths.
+
+        Steam helper commands (e.g. ``steam -applaunch``) are spawned from the
+        launcher's own environment; inside an AppImage that environment carries
+        the bundle's ``LD_LIBRARY_PATH``, which breaks the Steam wrapper before
+        it can forward the command to a running client.
+        """
+        return build_clean_steam_env()
 
     def _build_flatpak_command(
         self, env: dict[str, str], extra_env_keys: list[str] | None = None
@@ -547,6 +607,7 @@ class SteamIntegrationService(ISteamIntegrationService):
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 timeout=TimeoutConfig.SUBPROCESS_TIMEOUT_MEDIUM,
+                env=self.build_steam_subprocess_env(),
             )
         except (OSError, subprocess.SubprocessError) as e:
             logger.error(f"Failed to issue Steam shutdown command: {e}")

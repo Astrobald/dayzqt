@@ -196,6 +196,7 @@ class TestDayZQt:
         # Verify
         mock_steam_integration_service.find_steam_executable.assert_called_once()
         mock_popen.assert_called_once()
+        mock_steam_integration_service.build_steam_subprocess_env.assert_called_once()
 
         # Verify command args
         args = mock_popen.call_args[0][0]

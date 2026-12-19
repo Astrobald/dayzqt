@@ -275,6 +275,7 @@ class DayZQt(IDayZQt):
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
+                env=self.steam_integration_service.build_steam_subprocess_env(),
             )
 
             # Verify the process was created successfully

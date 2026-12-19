@@ -265,6 +265,60 @@ def test_build_env_strips_inherited_loader_vars(
     assert env["LD_LIBRARY_PATH"] == "/opt/gpu/lib"
 
 
+def test_build_env_filters_appimage_internal_ld(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """AppImage-internal LD_LIBRARY_PATH entries are dropped; GPU paths kept."""
+    monkeypatch.setenv("APPDIR", "/tmp/.mount_DayZQtXYZ")
+    monkeypatch.setenv(
+        "LD_LIBRARY_PATH",
+        "/tmp/.mount_DayZQtXYZ/usr/share/dayzqt/_internal:/opt/gpu/lib",
+    )
+    env = _service({"steam_display_backend": "auto"})._build_base_steam_environment()
+    assert env["LD_LIBRARY_PATH"] == "/opt/gpu/lib"
+
+
+def test_build_env_filters_squashfs_mount_ld(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Squashfs runtime mounts are dropped even without APPDIR."""
+    monkeypatch.delenv("APPDIR", raising=False)
+    monkeypatch.setenv(
+        "LD_LIBRARY_PATH", "/tmp/.mount_DayZQtAbC/_internal:/opt/gpu/lib"
+    )
+    env = _service({"steam_display_backend": "auto"})._build_base_steam_environment()
+    assert env["LD_LIBRARY_PATH"] == "/opt/gpu/lib"
+
+
+def test_build_env_removes_all_appimage_ld(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An all-AppImage LD_LIBRARY_PATH is removed entirely."""
+    monkeypatch.setenv("APPDIR", "/tmp/.mount_DayZQtXYZ")
+    monkeypatch.setenv(
+        "LD_LIBRARY_PATH", "/tmp/.mount_DayZQtXYZ/usr/share/dayzqt/_internal"
+    )
+    env = _service({"steam_display_backend": "auto"})._build_base_steam_environment()
+    assert "LD_LIBRARY_PATH" not in env
+
+
+def test_build_steam_subprocess_env_clean(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Helper env strips loader vars and AppImage paths; GPU paths preserved."""
+    monkeypatch.setenv("LD_PRELOAD", "/tmp/evil.so")
+    monkeypatch.setenv("NODE_OPTIONS", "--require=/tmp/evil.js")
+    monkeypatch.setenv("APPDIR", "/tmp/.mount_DayZQtXYZ")
+    monkeypatch.setenv(
+        "LD_LIBRARY_PATH",
+        "/tmp/.mount_DayZQtXYZ/usr/share/dayzqt/_internal:/opt/gpu/lib",
+    )
+    env = _service().build_steam_subprocess_env()
+    assert "LD_PRELOAD" not in env
+    assert "NODE_OPTIONS" not in env
+    assert env["LD_LIBRARY_PATH"] == "/opt/gpu/lib"
+
+
 # _build_flatpak_command
 
 

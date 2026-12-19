@@ -169,6 +169,10 @@ class ISteamIntegrationService(ABC):
         """
 
     @abstractmethod
+    def build_steam_subprocess_env(self) -> dict[str, str]:
+        """Return a Steam subprocess environment without AppImage-internal paths."""
+
+    @abstractmethod
     async def ensure_steam_running(
         self,
         timeout: int = 60,

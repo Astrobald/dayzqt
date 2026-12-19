@@ -428,6 +428,7 @@ async def test_shutdown_steam_client_stops_steam(
     assert await service.shutdown_steam_client(timeout=5) is True
     args, _kwargs = mock_run.call_args
     assert args[0] == ["/usr/bin/steam", "-shutdown"]
+    assert isinstance(_kwargs.get("env"), dict)
 
 
 @pytest.mark.asyncio
