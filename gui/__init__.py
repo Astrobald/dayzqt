@@ -438,6 +438,18 @@ def main_qt(
             # Get AsyncRuntime via ApplicationContext
             async_runtime_service = ctx.get("async_runtime")
 
+            def _retrigger_visible_page_geolocation(window: Any) -> None:
+                """Re-run geolocation for the visible page after a DB reload."""
+                try:
+                    tab = window.tab_coordinator.get_server_browser_tab()
+                    controller = getattr(tab, "controller", None)
+                    if controller is not None and hasattr(
+                        controller, "_start_geolocation_for_page"
+                    ):
+                        controller._start_geolocation_for_page()
+                except Exception as e:  # pylint: disable=broad-exception-caught
+                    logger.debug("Could not retrigger page geolocation: %s", e)
+
             async def download_maxmind() -> None:
                 """Download MaxMind database with progress."""
 
@@ -458,8 +470,20 @@ def main_qt(
                     # Reload geolocation service to use new database; a
                     # service not yet created will load it at init anyway.
                     geo_service = ctx.get_initialized("geolocation_service")
+                    if geo_service is None:
+                        # The service may already exist as a singleton without
+                        # having been resolved through the context factory.
+                        try:
+                            from core.services.geolocation.geolocation_service.main import (
+                                GeolocationService,
+                            )
+
+                            geo_service = GeolocationService.get_instance()
+                        except Exception:  # pylint: disable=broad-exception-caught
+                            geo_service = None
                     if geo_service is not None:
                         geo_service.reload_database()
+                        _retrigger_visible_page_geolocation(win)
                 else:
                     logger.error("MaxMind download failed: %s", result)
 

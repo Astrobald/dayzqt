@@ -89,11 +89,19 @@ class LookupSection:
                         (coords[0], coords[1], active_country),
                         time.time(),
                     )
+                active_backend = self.parent._active_lookup
+                if hasattr(active_backend, "_missing_reported"):
+                    active_backend._missing_reported = False
                 return active_country
         except EXPECTED_ERRORS as e:
             logger.error(f"MaxMind lookup error for IP {mask_ip(ip)}: {e}")
 
-        logger.warning(f"All lookup methods failed for IP: {mask_ip(ip)}")
+        active_backend = self.parent._active_lookup
+        missing_reported = getattr(active_backend, "_missing_reported", False)
+        if missing_reported:
+            logger.trace(f"All lookup methods failed for IP: {mask_ip(ip)}")
+        else:
+            logger.warning(f"All lookup methods failed for IP: {mask_ip(ip)}")
         return None
 
     async def estimate_countries_batch_async(

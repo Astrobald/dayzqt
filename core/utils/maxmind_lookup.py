@@ -67,6 +67,7 @@ class MaxMindLookup:
             self._loaded: bool = False
             self._lookup_count: int = 0
             self._cache_hits: int = 0
+            self._missing_reported: bool = False
 
             MaxMindLookup._initialized = True
             self.logger.info(
@@ -117,6 +118,7 @@ class MaxMindLookup:
                 return
             self._reader = maxminddb.open_database(str(self.data_file))
             self._loaded = True
+            self._missing_reported = False
             self.logger.info(f"MaxMind database loaded from: {self.data_file}")
 
         except (OSError, AttributeError) as e:
@@ -172,9 +174,15 @@ class MaxMindLookup:
             reader = self._reader
 
         if reader is None:
-            self.logger.warning(
-                f"No MaxMind database available for lookup: {ip_address}"
-            )
+            if not self._missing_reported:
+                self.logger.warning(
+                    f"No MaxMind database available for lookup: {ip_address}"
+                )
+                self._missing_reported = True
+            else:
+                self.logger.trace(
+                    f"No MaxMind database available for lookup: {ip_address}"
+                )
             return None
 
         try:
