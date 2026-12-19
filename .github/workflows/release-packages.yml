@@ -330,7 +330,14 @@ jobs:
         # --help exits at argparse, before any Qt/display init.
         run: |
           chmod +x DayZQt-*.AppImage
-          APPIMAGE_EXTRACT_AND_RUN=1 ./DayZQt-*.AppImage --help | head -5
+          # Redirect instead of piping into head: a pipe masks the AppImage exit
+          # status (and SIGPIPE kills it), so a broken binary could not fail here.
+          if ! APPIMAGE_EXTRACT_AND_RUN=1 ./DayZQt-*.AppImage --help > /tmp/appimage-smoke.log 2>&1; then
+            echo "AppImage smoke test failed:" >&2
+            head -5 /tmp/appimage-smoke.log >&2
+            exit 1
+          fi
+          head -5 /tmp/appimage-smoke.log
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -346,10 +353,10 @@ jobs:
       always() && needs.resolve.result == 'success' &&
       needs.resolve.outputs.tag != '' &&
       (github.event_name == 'release' || inputs.publish == true) &&
-      ( !contains(inputs.jobs, 'arch') || needs.arch.result == 'success' ) &&
-      ( !contains(inputs.jobs, 'debian') || needs.debian.result == 'success' ) &&
-      ( !contains(inputs.jobs, 'fedora') || needs.fedora.result == 'success' ) &&
-      ( !contains(inputs.jobs, 'appimage') || needs.appimage.result == 'success' )
+      ( !(github.event_name == 'release' || inputs.jobs == 'all' || contains(inputs.jobs, 'arch')) || needs.arch.result == 'success' ) &&
+      ( !(github.event_name == 'release' || inputs.jobs == 'all' || contains(inputs.jobs, 'debian')) || needs.debian.result == 'success' ) &&
+      ( !(github.event_name == 'release' || inputs.jobs == 'all' || contains(inputs.jobs, 'fedora')) || needs.fedora.result == 'success' ) &&
+      ( !(github.event_name == 'release' || inputs.jobs == 'all' || contains(inputs.jobs, 'appimage')) || needs.appimage.result == 'success' )
     runs-on: ubuntu-latest
     steps:
       - name: Download all build artifacts
