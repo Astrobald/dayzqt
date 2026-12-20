@@ -160,7 +160,7 @@ def update_rpm_spec(new_version: str) -> None:
 
 
 def update_appstream_metainfo(new_version: str) -> None:
-    """Update the release version in the AppImage AppStream metainfo."""
+    """Update the release version and date in the AppImage AppStream metainfo."""
     metainfo_path = (
         REPO_ROOT / "packaging" / "appimage" / "io.github.astrobald.dayzqt.appdata.xml"
     )
@@ -170,10 +170,17 @@ def update_appstream_metainfo(new_version: str) -> None:
         return
 
     content = metainfo_path.read_text(encoding="utf-8")
+    today = datetime.now().strftime("%Y-%m-%d")
     new_content = re.sub(
         r'(<release version=")[^"]+(")',
         f"\\g<1>{new_version}\\g<2>",
         content,
+        count=1,
+    )
+    new_content = re.sub(
+        r'(<release version="[^"]+" date=")[^"]+(")',
+        f"\\g<1>{today}\\g<2>",
+        new_content,
         count=1,
     )
 
