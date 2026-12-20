@@ -2,7 +2,9 @@ Source: dayzqt
 Section: utils
 Priority: optional
 Maintainer: Astrobald <Astrobald@users.noreply.github.com>
+Rules-Requires-Root: no
 Build-Depends: debhelper-compat (= 13),
+               dh-python,
                python3-all,
                python3-setuptools,
                python3-wheel,
@@ -16,18 +18,18 @@ Package: dayzqt
 Architecture: all
 Depends: python3 (>= 3.12),
          python3-cryptography (>= 41.0.0),
-         python3-keyring (>= 25.0.0),
-         python3-requests (>= 2.32.0),
-         python3-urllib3 (>= 2.2.3),
+         python3-keyring (>= 24.0.0),
+         python3-requests (>= 2.31.0),
+         python3-urllib3 (>= 2.0.7),
          python3-charset-normalizer (>= 3.3.2),
          python3-pyqt6 (>= 6.5.0),
          python3-pyqt6.sip,
-         python3-qasync (>= 0.27.0),
+         python3-qasync (>= 0.24.0),
          python3-vdf,
-         python3-psutil,
+         python3-psutil (>= 5.9.0),
          python3-aiohttp (>= 3.8.0),
          python3-aiofiles (>= 23.0.0),
-         python3-maxminddb (>= 2.6.0),
+         python3-maxminddb (>= 2.5.0),
          ${misc:Depends},
          ${python3:Depends}
 Description: Open-source launcher for DayZ with server browser and mod management

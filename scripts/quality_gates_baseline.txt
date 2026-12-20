@@ -146,4 +146,17 @@
 ./tests/gui/test_theme_manager_extended.py
 ./tests/security/test_safe_logging.py
 ./tests/test_dayzqt.py
+./core/cli/commands/servers.py
+./core/composition_root.py
+./core/controllers/mod_management_facade/mod_operations_section.py
+./core/interfaces/infrastructure_interfaces.py
+./core/services/mods/acf/services/file_service.py
+./gui/__init__.py
+./gui/common/console_widget.py
+./gui/common/launch_coordinator.py
+./gui/main/main_window_components/menu_bar.py
+./gui/main/main_window_operations/acf_removal_state.py
+./gui/main/main_window_operations/acf_repair_state.py
+./tests/core/cli/test_cli.py
+./tests/core/cli/test_cli_extra.py
 total

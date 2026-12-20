@@ -1,7 +1,12 @@
 #!/usr/bin/make -f
 
 %:
-	dh $@ --buildsystem=pybuild
+	dh $@ --with python3 --buildsystem=pybuild
+
+# Prevent dh_python3 from injecting strict PyPI version pins from pyproject.toml
+# that conflict with Ubuntu 24.04 / Debian archive package versions.
+override_dh_python3:
+	dh_python3 --no-guessing-deps
 
 # The upstream suite needs pytest-qt and a display; it cannot run during
 # a headless package build.

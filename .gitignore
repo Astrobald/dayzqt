@@ -21,6 +21,8 @@ dist/
 *.pkg.tar.gz
 *.orig.tar.gz
 *.AppImage
+*.rpm
+*.deb
 
 # Virtual environments
 *.venv/

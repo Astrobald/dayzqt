@@ -32,7 +32,7 @@ RSYNC_EXCLUDES := --exclude=.git --exclude=.idea --exclude=.vscode \
 # baseline as files are split (entries that drop under 500 lines are reported).
 LINE_LIMIT_BASELINE := scripts/quality_gates_baseline.txt
 
-.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates lock pkgbuild srcinfo pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps appimage appimage-clean
+.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates lock pkgbuild srcinfo pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps appimage appimage-clean ci-local ci-local-appimage ci-local-rpm ci-local-deb ci-local-pkg ci-local-all requirements
 
 help:
 	@echo "dayzqt Makefile"
@@ -66,6 +66,12 @@ help:
 	@echo "  make deb                  Build DEB package for Debian/Ubuntu"
 	@echo "  make appimage             Build AppImage for Linux (portable, no distro install)"
 	@echo "  make appimage-clean       Remove AppImage build artifacts (AppDir, venv, tools)"
+	@echo "  make ci-local             Build the AppImage locally via CI-local script"
+	@echo "  make ci-local-appimage    Build the AppImage via CI-local script"
+	@echo "  make ci-local-rpm         Build the Fedora RPM via CI-local script"
+	@echo "  make ci-local-deb         Build the Debian DEB via CI-local script"
+	@echo "  make ci-local-pkg         Build the Arch PKG via CI-local script"
+	@echo "  make ci-local-all         Build all four formats via CI-local script (with recap)"
 	@echo "  make rebuild-env          Clean and rebuild the entire development environment"
 	@echo "  make icons-update         Generate application icons from the source image"
 	@echo "  make update-version       Synchronize version numbers across packaging files and About"
@@ -457,7 +463,7 @@ rpm: check-python-version
 	\
 	echo "Setting up RPM build environment..."; \
 	rm -rf "$${RPM_BUILD_DIR}"; \
-	mkdir -p "$${RPM_BUILD_DIR}"/{SOURCES,SPECS,BUILD,RPMS,SRPMS,SOURCES}; \
+	mkdir -p "$${RPM_BUILD_DIR}"/{SOURCES,SPECS,BUILD,RPMS,SRPMS}; \
 	cp packaging/fedora/dayzqt.spec "$${RPM_BUILD_DIR}/SPECS/"; \
 	mv "$${ARCHIVE_NAME}" "$${RPM_BUILD_DIR}/SOURCES/"; \
 	\
@@ -551,3 +557,24 @@ appimage-clean:
 	@echo "Cleaning AppImage build artifacts..."
 	rm -rf AppDir/ dist/dayzqt/ build/ .venv-appimage/ .linuxdeploy-tools/ *.egg-info/
 	@echo "AppImage artifacts cleaned."
+
+# Build packages locally via CI-local script (bubblewrap + user namespaces,
+# no Docker/Podman). Each target extracts the release tag, syncs the version,
+# builds in an isolated /var/build, and copies only the final artefact to the
+# project root.
+ci-local: ci-local-appimage
+
+ci-local-appimage:
+	./scripts/ci-local/ci-local.sh --appimage
+
+ci-local-rpm:
+	./scripts/ci-local/ci-local.sh --rpm
+
+ci-local-deb:
+	./scripts/ci-local/ci-local.sh --deb
+
+ci-local-pkg:
+	./scripts/ci-local/ci-local.sh --pkg
+
+ci-local-all:
+	./scripts/ci-local/ci-local.sh --all
