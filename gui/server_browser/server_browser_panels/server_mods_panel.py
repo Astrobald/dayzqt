@@ -106,6 +106,7 @@ class ServerModsPanel(QWidget):
         self._awaiting_process = False
         self._cancel_after_download = False
         self._downloads_started = False
+        self._status_button_label: str | None = None
         self._process_check_in_flight = False
         self._launch_grace_until: float = 0.0
         self._LAUNCH_GRACE_SECONDS: float = 15.0
@@ -192,6 +193,9 @@ class ServerModsPanel(QWidget):
         self.progress_panel.launch_ready.connect(self._on_launch_ready)
         self.progress_panel.launch_error.connect(self._on_launch_error)
         self.progress_panel.action_button_status.connect(self._on_action_button_status)
+        self.progress_panel.action_button_status_done.connect(
+            self._on_action_button_status_done
+        )
         self.progress_panel.game_launched.connect(self._on_game_launched)
         self.progress_panel.downloads_started.connect(self._on_downloads_started)
 
@@ -391,6 +395,7 @@ class ServerModsPanel(QWidget):
     def _start_connect_flow(self) -> None:
         """Request the final game launch (connect to server)."""
         self.progress_panel.log_connect_requested()
+        self._status_button_label = None
         self.action_button.setEnabled(False)
         self.action_button.setText(_("\U0001f680 Connecting..."))
         self._launch_in_progress = False
@@ -450,8 +455,17 @@ class ServerModsPanel(QWidget):
     @Slot(str)
     def _on_action_button_status(self, message: str) -> None:
         """Replace the action button label during a Steam-exit cancellation."""
+        if self._status_button_label is None:
+            self._status_button_label = self.action_button.text()
         self.action_button.setText(message)
         self.action_button.setEnabled(False)
+
+    @Slot()
+    def _on_action_button_status_done(self) -> None:
+        """Restore the action button label once the countdown ends."""
+        if self._status_button_label is not None:
+            self.action_button.setText(self._status_button_label)
+            self._status_button_label = None
 
     @Slot()
     def _on_game_launched(self) -> None:
@@ -474,6 +488,7 @@ class ServerModsPanel(QWidget):
     def _set_state(self, state: LaunchFlowState, warning_hint: str = "") -> None:
         """Apply text/tooltip/enabled state to the action button."""
         self._state = state
+        self._status_button_label = None
         if state != LaunchFlowState.PREPARING:
             self._awaiting_process = False
             self._cancel_after_download = False

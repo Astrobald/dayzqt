@@ -73,6 +73,7 @@ class LaunchProgressPanel(QWidget):
     game_launched = pyqtSignal()  # Final game launch succeeded
     downloads_started = pyqtSignal()  # First mod download activity this run
     action_button_status = pyqtSignal(str)  # Status text meant for action button
+    action_button_status_done = pyqtSignal()  # Countdown over; restore button
 
     def __init__(
         self,
@@ -87,6 +88,7 @@ class LaunchProgressPanel(QWidget):
         self.server_address: str = ""
         self._tracker = ModDownloadTracker()
         self._downloads_started = False
+        self._action_status_countdown = False
         self._phase_start: float = time.perf_counter()
         self._last_log_message: str | None = None
         self._steam_integration_service = steam_integration_service
@@ -197,6 +199,7 @@ class LaunchProgressPanel(QWidget):
         self.server_address = server_address
         self._tracker.reset()
         self._downloads_started = False
+        self._action_status_countdown = False
         self._phase_start = time.perf_counter()
 
         self._update_header()
@@ -334,7 +337,11 @@ class LaunchProgressPanel(QWidget):
             re.escape(cancel_template).replace(re.escape("{seconds}"), r"\d+")
         )
         if cancel_pattern.fullmatch(stripped):
+            self._action_status_countdown = True
             self.action_button_status.emit(stripped)
+        elif self._action_status_countdown:
+            self._action_status_countdown = False
+            self.action_button_status_done.emit()
         if percentage is None:
             self._set_progress_text(stripped)
         else:

@@ -191,6 +191,23 @@ class TestUpdateProgress:
 
         assert received == ["Cancelling game launch in 4 seconds..."]
 
+    def test_update_status_after_countdown_emits_done_once(self, panel: Any) -> None:
+        done: list[bool] = []
+        panel.action_button_status_done.connect(lambda: done.append(True))
+        panel.update_status("Cancelling game launch in 4 seconds...")
+        panel.update_status("Cancelling game launch in 3 seconds...")
+        panel.update_status("Waiting for DayZ to start...")
+        panel.update_status("Still waiting...")
+
+        assert done == [True]
+
+    def test_update_status_done_not_emitted_without_countdown(self, panel: Any) -> None:
+        done: list[bool] = []
+        panel.action_button_status_done.connect(lambda: done.append(True))
+        panel.update_status("Waiting for DayZ to start...")
+
+        assert done == []
+
     def test_update_status_empty_message_skipped(self, panel: Any) -> None:
         panel.update_status("", 50)
         assert panel.progress_bar.value() == 0
