@@ -104,9 +104,10 @@ self.threadpool = threadpool
   Revisit this pin together with the quality one when upstream fixes
   land.
 - **`pyproject.toml`**: `PyQt6>=6.5.0,<6.12` — the cap applies to every
-  install path (pip, requirements.txt, requirements-dev.txt), not just
+  install path (pip, requirements files), not just
   CI, so `mypy --strict` cannot regress on a machine that resolved
-  6.12.x. `requirements.txt` carries the same bound.
+  6.12.x. `requirements-dev.txt` and `requirements-appimage.txt` pin
+  6.11.x explicitly.
 - **Local env**: `.venv` and `requirements-dev.txt` are on 6.11.x,
   matching CI.
 

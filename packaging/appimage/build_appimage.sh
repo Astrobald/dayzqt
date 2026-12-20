@@ -41,10 +41,14 @@ rm -rf .venv-appimage
 source .venv-appimage/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e ".[qt]"
-# Pin the runtime dependencies to the same versions shipped by the
-# deb/rpm packages (requirements.txt is generated from pyproject.toml).
-python -m pip install -r requirements.txt
-python -m pip install pyinstaller
+# Pin the runtime dependencies (core + Qt extra) to the versions resolved
+# by `make requirements` (requirements-appimage.txt, generated from
+# pyproject.toml), matching the floors shipped by the deb/rpm packages.
+python -m pip install -r requirements-appimage.txt
+# PyInstaller is pinned like the runtime deps: it produces the shipped
+# binary, so bump the version deliberately at release time.
+python -m pip install "pyinstaller==6.22.3"
+python -m PyInstaller --version
 # Some wheels (e.g. PyQt6 .abi3.so) install without execute bits, which
 # makes PyInstaller's ldd-based binary detection emit warnings. Fix the
 # permissions for the next analysis run.
@@ -101,15 +105,20 @@ echo "==> Downloading linuxdeploy..."
 mkdir -p .linuxdeploy-tools
 cd .linuxdeploy-tools
 
-# Tracks the moving 'continuous' release of linuxdeploy; bump by
-# replacing the URL with a pinned release tag if reproducibility
-# ever matters here.
+# Tracks the moving 'continuous' release of linuxdeploy; the sha256 below
+# acts as the version pin — bump both deliberately when refreshing.
 LINUXDEPLOY_URL="https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage"
+LINUXDEPLOY_SHA256="36afdc02a991409fc418c110ecc23b1d0e89b792b437551d64a165c585efb0a1"
 
 if [ ! -x linuxdeploy-x86_64.AppImage ]; then
     curl -L --fail --retry 3 --connect-timeout 30 -o linuxdeploy-x86_64.AppImage "$LINUXDEPLOY_URL"
     chmod +x linuxdeploy-x86_64.AppImage
 fi
+
+echo "$LINUXDEPLOY_SHA256  linuxdeploy-x86_64.AppImage" | sha256sum -c -
+# APPIMAGE_EXTRACT_AND_RUN is required here too: without FUSE (containers,
+# user namespaces) the AppImage cannot mount itself even for --version.
+APPIMAGE_EXTRACT_AND_RUN=1 ./linuxdeploy-x86_64.AppImage --version
 
 cd "$PROJECT_DIR"
 
