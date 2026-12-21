@@ -15,6 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from core.utils.mod_id_rules import is_ascii_digit_mod_id
 from core.utils.safe_logging import get_safe_logger
 
 if TYPE_CHECKING:
@@ -138,6 +139,13 @@ class CleanupSection:
         steam_library_paths_list = (
             list(steam_library_paths) if steam_library_paths else []
         )
+
+        for mod_id in mod_ids:
+            if not is_ascii_digit_mod_id(mod_id):
+                logger.warning(
+                    "Skipping mod with unsafe ID for folder cleanup: %r", mod_id
+                )
+        mod_ids = {mod_id for mod_id in mod_ids if is_ascii_digit_mod_id(mod_id)}
 
         mod_sizes: dict[str, int] = {}
         for mod_id in mod_ids:

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, ClassVar, Protocol, cast
 
 from core.interfaces.steam_interfaces import ISteamIntegration
+from core.utils.mod_id_rules import is_ascii_digit_mod_id
 from core.utils.safe_logging import get_safe_logger
 from core.utils.vdf_parser import load as vdf_load
 
@@ -192,6 +193,9 @@ class ACFSyncService:
 
         # Only update timestamps for mods that are ALREADY in the ACF file
         for mod_id in workshop_items:
+            if not is_ascii_digit_mod_id(mod_id):
+                logger.debug("Skipping ACF mod entry with unsafe ID: %r", mod_id)
+                continue
             mod_path = workshop_content_path / mod_id
             if not mod_path.exists():
                 continue

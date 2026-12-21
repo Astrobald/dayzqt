@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from core.constants.acf_constants import ACF_DEFAULT_APP_ID
+from core.utils.mod_id_rules import is_ascii_digit_mod_id
 from core.utils.safe_logging import get_safe_logger
 from core.utils.vdf_parser import dump_steam_acf_format
 from core.utils.vdf_parser import load as vdf_load
@@ -410,6 +411,9 @@ class ACFFileService:
             removed_count = 0
 
             for mod_id in list(workshop_items.keys()):
+                if not is_ascii_digit_mod_id(mod_id):
+                    logger.debug("Skipping ACF mod entry with unsafe ID: %r", mod_id)
+                    continue
                 mod_path = workshop_path / mod_id
                 if not mod_path.exists():
                     del workshop_items[mod_id]

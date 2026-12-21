@@ -641,3 +641,22 @@ class TestCleanupOrphanFolders:
         workshop_client.unsubscribe_mods.assert_awaited_once_with(
             ["1559212036"], callback
         )
+
+
+class TestCleanupModFoldersUnsafeIds:
+    """Regression tests: unsafe mod IDs are skipped during cleanup."""
+
+    @pytest.mark.asyncio
+    async def test_cleanup_mod_folders_skips_unsafe_mod_ids(
+        self,
+        mod_business_logic_service: ModBusinessLogicService,
+        mock_acf_manager: MagicMock,
+    ) -> None:
+        """Unsafe mod IDs never reach folder deletion or ACF removal."""
+        results: dict[str, Any] = {}
+        await mod_business_logic_service._cleanup.cleanup_mod_folders(
+            {"/etc/passwd", "../evil", "111"}, mock_acf_manager, results
+        )
+        mock_acf_manager.delete_mod_folder_with_retry.assert_not_called()
+        call = mock_acf_manager.remove_mods_from_acf_only.call_args
+        assert call[0][0] == ["111"]

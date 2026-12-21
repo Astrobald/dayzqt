@@ -27,6 +27,7 @@ from typing import Any, Protocol, cast
 
 from core.interfaces.steam_interfaces import ISteamIntegration
 from core.utils.exceptions import EXPECTED_ERRORS
+from core.utils.mod_id_rules import is_ascii_digit_mod_id
 from core.utils.safe_logging import get_safe_logger
 from core.utils.vdf_parser import load as vdf_load
 
@@ -407,9 +408,7 @@ class ACFUnsubscribeService:
             workshop content directory once appended to it.
 
         """
-        if not mod_id or not str(mod_id).isdigit():
-            return False
-        return not (Path(mod_id).is_absolute() or ".." in mod_id)
+        return is_ascii_digit_mod_id(mod_id)
 
     def _find_and_delete_mod(self, library_paths: list[Path], mod_id: str) -> bool:
         """Find mod folder in any library and delete it.

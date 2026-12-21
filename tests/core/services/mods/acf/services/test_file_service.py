@@ -858,3 +858,53 @@ class TestVerifyEdgeCases:
 
         result = file_service._verify_temp_file(temp_file, acf_path, "221100")
         assert result is False
+
+
+class TestCleanAcfUnsafeModId:
+    """Regression tests: unsafe mod IDs are kept in clean_acf_file."""
+
+    @pytest.fixture
+    def mock_backup_service(self) -> MagicMock:
+        """Create mock backup service."""
+        return MagicMock()
+
+    @pytest.fixture
+    def steam_integration(self) -> MagicMock:
+        """Create mock Steam integration."""
+        return MagicMock()
+
+    def test_clean_acf_keeps_unsafe_mod_id_entries(
+        self,
+        mock_backup_service: MagicMock,
+        steam_integration: MagicMock,
+        tmp_path: Path,
+        mocker: MockerFixture,
+    ) -> None:
+        """A hostile mod ID must not be treated as an existing orphan folder."""
+        lib = tmp_path / "steam"
+        acf_dir = lib / "steamapps" / "workshop"
+        acf_dir.mkdir(parents=True, exist_ok=True)
+        acf_file = acf_dir / "appworkshop_221100.acf"
+        workshop_path = acf_dir / "content" / "221100"
+        workshop_path.mkdir(parents=True, exist_ok=True)
+        acf_content = (
+            '"AppWorkshop" {\n"WorkshopItemsInstalled" {\n"../../evil" "1"\n}\n}\n'
+        )
+        acf_file.write_text(acf_content, encoding="utf-8")
+
+        steam_integration.get_steam_library_paths.return_value = [lib]
+        mocker.patch.object(ACFFileService, "_verify_temp_file", return_value=True)
+        mocker.patch.object(ACFFileService, "_verify_final_file", return_value=True)
+        mocker.patch(
+            "core.services.mods.acf.services.file_service.dump_steam_acf_format"
+        )
+
+        service = ACFFileService(
+            backup_service=mock_backup_service,
+            steam_integration=steam_integration,
+        )
+        service.clean_acf_file()
+
+        mock_backup_service.create_backup.assert_not_called()
+        content = acf_file.read_text(encoding="utf-8")
+        assert "../../evil" in content

@@ -634,3 +634,66 @@ class TestACFSyncService:
             result = ACFSyncService._get_timestamp_from_acf_file(mod_path, "111")
 
         assert result is None
+
+
+class TestACFSyncUnsafeModId:
+    """Regression tests: unsafe mod IDs are skipped during sync."""
+
+    @pytest.fixture
+    def mock_steam_integration(self) -> MagicMock:
+        """Create mock Steam integration."""
+        return make_service_mock()
+
+    @pytest.fixture
+    def mock_file_service(self) -> MagicMock:
+        """Create mock file service."""
+        return make_service_mock()
+
+    @pytest.fixture
+    def mock_queue_service(self) -> MagicMock:
+        """Create mock queue service."""
+        return make_service_mock()
+
+    @pytest.fixture
+    def sync_service(
+        self,
+        mock_steam_integration: MagicMock,
+        mock_file_service: MagicMock,
+        mock_queue_service: MagicMock,
+    ) -> ACFSyncService:
+        """Create sync service with mock dependencies."""
+        ACFSyncService.invalidate_timestamp_cache()
+        return ACFSyncService(
+            game_app_id="221100",
+            steam_integration=mock_steam_integration,
+            file_service=mock_file_service,
+            queue_service=mock_queue_service,
+        )
+
+    def test_sync_single_library_skips_unsafe_mod_id(
+        self,
+        sync_service: ACFSyncService,
+        mock_file_service: MagicMock,
+        tmp_path: Path,
+    ) -> None:
+        """A hostile mod ID must not resolve to a folder outside content."""
+        library_path = tmp_path / "steam"
+        acf_path = library_path / "steamapps" / "workshop" / "appworkshop_221100.acf"
+        acf_path.parent.mkdir(parents=True)
+        outside = library_path / "steamapps" / "workshop" / "evil"
+        outside.mkdir(parents=True)
+        (outside / "manifest.vdf").write_text('"manifest" {"timeupdated" "1234567890"}')
+        acf_path.write_text('"test" "data"')
+
+        with patch(
+            "core.services.mods.acf.services.sync_service.vdf_load",
+            return_value={
+                "AppWorkshop": {
+                    "WorkshopItemsInstalled": {"../../evil": {"timeupdated": "0"}},
+                    "WorkshopItemDetails": {"../../evil": {"timeupdated": "0"}},
+                }
+            },
+        ):
+            sync_service._sync_single_library(library_path)
+
+        mock_file_service.safe_update_acf.assert_not_called()
