@@ -363,10 +363,10 @@ class ServerFilterApplier:
 
     def merge_pinned_favorites(
         self,
-        sorted_servers: list[dict[str, Any]],
-        filtered: list[dict[str, Any]],
+        sorted_servers: Sequence[Any],
+        filtered: Sequence[Any],
         filters: dict[str, Any],
-    ) -> list[dict[str, Any]]:
+    ) -> list[Any]:
         """Pin favorite servers at the top of a filtered result.
 
         The SQLite-backed filter path works on the full server cache and
@@ -379,7 +379,7 @@ class ServerFilterApplier:
         is_favorite = controller.server_manager_service.is_favorite
         favorites = [s for s in sorted_servers if is_favorite(s)]
         if not favorites:
-            return filtered
+            return list(filtered)
 
         fav_keys = {self.favorite_dedup_key(s) for s in favorites}
         # Keep only favorites matching the active filters, preserving their

@@ -568,10 +568,10 @@ class LaunchProgressPanel(QWidget):
     ) -> None:
         """Log the full Steam launch command."""
         app_id = getattr(self._steam_integration_service, "app_id", "221100")
-        mod_ids = sorted(self._mod_names.keys())
         mod_param = ""
-        if mod_ids:
-            mod_param = f" -mod=@{';@'.join(mod_ids)}"
+        mod_string = (launch_params or {}).get("mod_string")
+        if mod_string:
+            mod_param = f" {mod_string}"
         connect_param = ""
         if server_address:
             connect_param = f" -connect={server_address}"

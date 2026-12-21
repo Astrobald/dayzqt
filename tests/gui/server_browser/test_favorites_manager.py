@@ -38,6 +38,7 @@ def mock_controller() -> MagicMock:
     """Create a mock controller for testing."""
     controller = MagicMock()
     controller._all_servers = []
+    controller._full_servers = []
     controller._favorites_bulk_update = False
     controller._mod_list_api_service = MagicMock()
     controller.server_source = MagicMock()
@@ -748,6 +749,17 @@ class TestHandleAdded:
         assert len(mock_controller._all_servers) == 1
         assert mock_controller._all_servers[0]["_from_favorites"] is True
 
+    def test_new_server_added_to_full_servers(
+        self, favorites_manager: FavoritesManager, mock_controller: MagicMock
+    ) -> None:
+        """A new favorite is also added to the full servers snapshot."""
+        server = {"id": "server1", "ip": "1.1.1.1", "port": 2302}
+        mock_controller._all_servers = []
+        mock_controller._full_servers = []
+        favorites_manager.handle_added("server1", server)
+        assert len(mock_controller._full_servers) == 1
+        assert mock_controller._full_servers[0]["_from_favorites"] is True
+
     def test_filters_and_ui_applied(
         self, favorites_manager: FavoritesManager, mock_controller: MagicMock
     ) -> None:
@@ -794,9 +806,13 @@ class TestHandleRemoved:
         }
         server2 = {"id": "server2", "ip": "2.2.2.2", "port": 2303}
         mock_controller._all_servers = [server1, server2]
+        mock_controller._full_servers = [server1, server2]
         favorites_manager.handle_removed("server1")
         assert len(mock_controller._all_servers) == 1
         assert mock_controller._all_servers[0]["id"] == "server2"
+
+        assert len(mock_controller._full_servers) == 1
+        assert mock_controller._full_servers[0]["id"] == "server2"
 
     def test_other_server_unmarked_not_removed(
         self, favorites_manager: FavoritesManager, mock_controller: MagicMock

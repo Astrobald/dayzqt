@@ -714,15 +714,15 @@ class TestShowLaunchSummary:
         assert "Options:" not in log
 
     def test_steam_launch_command_logged(self, panel: Any) -> None:
-        panel._mod_names = {"mod1": "Mod1", "mod2": "Mod2"}
-        panel.show_launch_summary(
-            "Server", "1.2.3.4:27015", 2, 2, 0, 0, {"ui_options": {}}
-        )
+        launch_params: dict[str, Any] = {
+            "ui_options": {},
+            "mod_string": "-mod=@abc123;@def456",
+        }
+        panel.show_launch_summary("Server", "1.2.3.4:27015", 2, 2, 0, 0, launch_params)
         log = panel.log_text.toPlainText()
         assert "steam -applaunch 221100" in log
         assert "-connect=1.2.3.4:27015" in log
-        assert "@mod1" in log
-        assert "@mod2" in log
+        assert "-mod=@abc123;@def456" in log
 
     def test_steam_launch_command_no_mods_no_address(self, panel: Any) -> None:
         panel.show_launch_summary("Server", "", 3, 3, 0, 0, {"ui_options": {}})

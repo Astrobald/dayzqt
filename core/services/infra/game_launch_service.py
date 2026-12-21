@@ -602,8 +602,9 @@ class GameLaunchService(BaseAsyncService):
         Compares ip/port and mod sets: a server whose mods changed since
         preparation must not be launched with the stale ``-mod=`` string.
         Missing mod information cannot be verified and does not block,
-        but an explicitly empty server list against prepared mods (or
-        the reverse) is a mismatch.
+        and neither can missing ip/port information; an explicitly
+        empty server list against prepared mods (or the reverse) is a
+        mismatch.
         """
         params_ip = launch_params.get("ip") or launch_params.get("server_ip")
         params_port = launch_params.get("port") or launch_params.get("server_port")

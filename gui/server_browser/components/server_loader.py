@@ -727,6 +727,11 @@ class ServerLoader:
                                 first_page, dict(controller._current_filters)
                             )
                         )
+                        first_page = controller._filter_applier.merge_pinned_favorites(
+                            sorted_servers,
+                            first_page,
+                            dict(controller._current_filters),
+                        )
                         fav_count = sum(
                             1
                             for s in first_page

@@ -306,6 +306,11 @@ class FavoritesManager:
             server_copy = Server(server)
             server_copy.from_favorites = True
             self._controller._all_servers.append(server_copy)
+            if not any(
+                self._matches_server_id(s, server_id)
+                for s in self._controller._full_servers
+            ):
+                self._controller._full_servers.append(server_copy)
             # The appended server has no api_rank and breaks the sorted
             # order — flag the list dirty so apply_filters re-sorts.
             self._controller._needs_sort = True
@@ -324,6 +329,11 @@ class FavoritesManager:
         self._controller._all_servers = [
             s
             for s in self._controller._all_servers
+            if not (s.get("_from_favorites") and self._matches_server_id(s, server_id))
+        ]
+        self._controller._full_servers = [
+            s
+            for s in self._controller._full_servers
             if not (s.get("_from_favorites") and self._matches_server_id(s, server_id))
         ]
 
