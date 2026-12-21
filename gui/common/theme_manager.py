@@ -958,6 +958,8 @@ class ThemeManager(IThemeManager):
         if proc is not None:
             with contextlib.suppress(OSError, subprocess.SubprocessError):
                 proc.terminate()
+            with contextlib.suppress(OSError, subprocess.SubprocessError):
+                proc.wait(timeout=1.0)
         app: QCoreApplication | None = QApplication.instance()
         style_hints = app.styleHints() if isinstance(app, QApplication) else None
         if style_hints is not None:

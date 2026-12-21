@@ -25,6 +25,7 @@ from core.interfaces.infrastructure_interfaces import IAsyncRuntime
 from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.mod_management_interface import IModManagementController
 from core.utils.safe_logging import get_safe_logger
+from gui.common.background_tasks import background_tasks
 from gui.common.dialog_factory import DialogFactory
 from gui.common.gui_bridge_service import GUIBridgeService
 from gui.common.gui_thread_safe import gui_thread_safe, marshal_to_gui_thread
@@ -249,6 +250,9 @@ class ModOperationsHandler:
                     self._mod_lock_service.release_operation_lock("force_update")
 
             task = safe_create_task(run_force_update())
+            if task is not None:
+                background_tasks.add(task)
+                task.add_done_callback(background_tasks.discard)
             if task is None:
                 self._mod_lock_service.release_operation_lock("force_update")
                 self._append_log(

@@ -10,6 +10,7 @@ import asyncio
 from typing import Any
 
 from core.utils.safe_logging import get_safe_logger
+from gui.common.background_tasks import background_tasks
 
 logger = get_safe_logger(__name__)
 
@@ -47,6 +48,8 @@ class ShutdownHandler:
             # the synchronous shutdown instead of aborting closeEvent.
             coro.close()
             return False
+        background_tasks.add(task)
+        task.add_done_callback(background_tasks.discard)
         task.add_done_callback(self.on_task_done)
         return True
 

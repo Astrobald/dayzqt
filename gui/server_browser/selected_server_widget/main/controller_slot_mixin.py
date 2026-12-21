@@ -8,6 +8,7 @@ from PyQt6.QtCore import pyqtSlot as Slot
 
 from core.utils.async_helpers import safe_create_task
 from core.utils.safe_logging import get_safe_logger
+from gui.common.background_tasks import background_tasks
 
 from .base_mixin import SelectedServerWidgetBase
 
@@ -57,6 +58,9 @@ class ControllerSlotMixin(SelectedServerWidgetBase):
     def _on_controller_launch_steam_requested(self) -> None:
         """Handle controller Steam launch request signal."""
         task = safe_create_task(self.launch_manager.launch_steam())
+        if task is not None:
+            background_tasks.add(task)
+            task.add_done_callback(background_tasks.discard)
         if task is None:
             logger.error("Failed to launch Steam (no running event loop)")
 

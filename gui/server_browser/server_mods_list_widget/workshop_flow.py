@@ -17,6 +17,7 @@ from core.async_runtime import AsyncRuntime
 from core.i18n import _
 from core.utils.async_helpers import safe_create_task
 from core.utils.safe_logging import get_safe_logger
+from gui.common.background_tasks import background_tasks
 
 if TYPE_CHECKING:
     from gui.server_browser.server_mods_list_widget.mod_operations import (
@@ -76,6 +77,9 @@ class WorkshopFlowMixin:
             ).exec()
             if reply == QMessageBox.StandardButton.Yes:
                 task = safe_create_task(self._async_launch_and_open(mod_id))
+                if task is not None:
+                    background_tasks.add(task)
+                    task.add_done_callback(background_tasks.discard)
                 if task is None:
                     logger.error("Failed to launch Steam (no running event loop)")
                     self._show_message_box(

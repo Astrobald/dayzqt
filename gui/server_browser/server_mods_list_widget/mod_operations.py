@@ -21,6 +21,7 @@ from core.types.mod_progress import ModDownloadPhase, ModProgress
 from core.utils.async_helpers import safe_create_task
 from core.utils.cancellation import CancellationToken
 from core.utils.safe_logging import get_safe_logger
+from gui.common.background_tasks import background_tasks
 from gui.common.background_worker import Worker
 from gui.common.gui_thread_safe import single_shot
 from gui.server_browser.server_mods_list_widget.helpers import (
@@ -148,6 +149,8 @@ class ModOperations:
             self._release_lock(lock_name)
             return
 
+        background_tasks.add(task)
+        task.add_done_callback(background_tasks.discard)
         task.add_done_callback(
             lambda finished: self._handle_task_exception(finished, parent, lock_name)
         )

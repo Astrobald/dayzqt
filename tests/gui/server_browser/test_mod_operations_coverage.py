@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox
 from core.services.mods.mod_lock_service import ModLockService
 from core.types.mod_operation_result import ModOperationResult
 from core.types.mod_progress import ModDownloadPhase, ModProgress
+from gui.common.background_tasks import background_tasks
 from gui.server_browser.server_mods_list_widget.main import ServerModsListWidget
 from gui.server_browser.server_mods_list_widget.mod_operations import (
     ModOperations,
@@ -980,7 +981,9 @@ class TestSupervisedTask:
                 ops._supervised_task(coro, "install")
         finally:
             coro.close()
-        task.add_done_callback.assert_called_once()
+        task.add_done_callback.assert_called()
+        callback_targets = [c.args[0] for c in task.add_done_callback.call_args_list]
+        assert background_tasks.discard in callback_targets
 
 
 class TestProgressCallbackReraise:

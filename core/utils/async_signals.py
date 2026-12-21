@@ -15,6 +15,10 @@ logger = get_safe_logger(__name__)
 # (AsyncRuntime) so this module never imports upward into services.
 _background_scheduler: Callable[[Callable[[], Any]], None] | None = None
 
+# Strong references to scheduled slot tasks so they are not garbage
+# collected before completion.
+_slot_tasks: set[asyncio.Task[Any]] = set()
+
 
 def set_background_scheduler(
     scheduler: Callable[[Callable[[], Any]], None] | None,
@@ -108,7 +112,9 @@ class AsyncSignal:
             loop = None
 
         if loop is not None and loop.is_running():
-            loop.create_task(_run_slot_coro(coro))
+            task = loop.create_task(_run_slot_coro(coro))
+            _slot_tasks.add(task)
+            task.add_done_callback(_slot_tasks.discard)
             return
 
         scheduler = _background_scheduler
