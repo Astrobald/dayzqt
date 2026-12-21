@@ -24,7 +24,7 @@ RSYNC_EXCLUDES := --exclude=.git --exclude=.idea --exclude=.vscode \
 	--exclude='dayzqt_diagnostic_*' --exclude='*.prof' --exclude='*.pyc' \
 	--exclude='*.db*' --exclude='*.sqlite*' --exclude='.coverage*' \
 	--exclude='*.egg' --exclude='*.swp' --exclude='*~' \
-	--exclude=pyrightconfig.json --exclude=.qoderignore \
+	--exclude=.qoderignore \
 	--exclude=.DS_Store --exclude=Thumbs.db --exclude=AppDir
 
 # Baseline for the >500-lines ratchet in `make quality-gates`: files listed
@@ -32,7 +32,7 @@ RSYNC_EXCLUDES := --exclude=.git --exclude=.idea --exclude=.vscode \
 # baseline as files are split (entries that drop under 500 lines are reported).
 LINE_LIMIT_BASELINE := scripts/quality_gates_baseline.txt
 
-.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean format lint ruff ruff-fix type-check pylint pylint-lite quality quality-gates lock pkgbuild srcinfo pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps appimage appimage-clean ci-local ci-local-appimage ci-local-rpm ci-local-deb ci-local-pkg ci-local-all requirements
+.PHONY: help install dev-install run test coverage coverage-ci i18n i18n-status i18n-translate i18n-apply clean quality quality-gates pkgbuild srcinfo pkg pkg-local rebuild-env icons-update rpm deb update-version update-maps appimage appimage-clean ci-local ci-local-appimage ci-local-rpm ci-local-deb ci-local-pkg ci-local-all requirements
 
 help:
 	@echo "dayzqt Makefile"
@@ -49,13 +49,6 @@ help:
 	@echo "  make i18n-translate       Export untranslated/fuzzy strings to i18n-work/*.json"
 	@echo "  make i18n-apply           Apply filled i18n-work/*.json back to .po catalogs"
 	@echo "  make clean                Clean all build artifacts, caches, and virtual environment"
-	@echo "  make format               Format code with black"
-	@echo "  make lint                 Lint code with flake8"
-	@echo "  make ruff                 Lint code with ruff (fast, complementary to flake8/pylint)"
-	@echo "  make ruff-fix             Run ruff with --fix (auto-applies safe fixes)"
-	@echo "  make type-check           Type check with mypy"
-	@echo "  make pylint               Lint code with pylint for quality checks"
-	@echo "  make pylint-lite          Lint code with pylint for quality checks (lighter)"
 	@echo "  make quality              Run all quality checks (black, flake8, mypy, pylint)"
 	@echo "  make quality-gates        Run quality gates (file length ratchet, resolve() audit)"
 	@echo "  make pkgbuild             Generate PKGBUILD template for Arch Linux"
@@ -89,10 +82,6 @@ install: check-python-version
 
 dev-install: check-python-version
 	$(PIP) install -e .[dev]
-	@if [ ! -f pyrightconfig.json ] && [ -f pyrightconfig.json.example ]; then \
-		cp pyrightconfig.json.example pyrightconfig.json; \
-		echo "Created pyrightconfig.json from pyrightconfig.json.example"; \
-	fi
 
 run: check-python-version
 	$(PYTHON) main.py
@@ -171,29 +160,6 @@ clean:
 	rm -rf .dayzqt_cache/ htmlcov/ coverage.xml .coverage
 	@ls -t *.pkg.tar.zst 2>/dev/null | tail -n +3 | xargs -r rm -f
 	rm -rf node_modules/ package-lock.json
-
-format: check-python-version
-	$(ENV_PYTHON) -m black core/ gui/ tests/ main.py
-
-lint: check-python-version
-	$(ENV_PYTHON) -m flake8 core/ gui/ tests/ main.py
-
-ruff: check-python-version
-	@echo "🦀 Running ruff (fast linter, complementary to flake8 + pylint)..."
-	$(ENV_PYTHON) -m ruff check .
-
-ruff-fix: check-python-version
-	@echo "🦀 Running ruff with --fix (auto-applies safe fixes)..."
-	$(ENV_PYTHON) -m ruff check --fix .
-
-type-check: check-python-version
-	$(ENV_PYTHON) -m mypy --config-file pyproject.toml --ignore-missing-imports . --exclude '(gui/vendor/.*|\.venv/.*|build/.*|dist/.*|scripts/.*|User_Source_Code/.*|dzgui/.*|conftest\.py)'
-
-pylint-lite: check-python-version
-	$(ENV_PYTHON) -m pylint core/ gui/ main.py --disable=all --enable=C,W --disable=W0212,W0201,W2301,W0603,C0301,C0302,R0801,R0902,R0903,R0913,R0914,R0915,R0401,R0912,R1705,C0103,C0115,C0116,C0303,W0107,W0621,W0404,C0413,C0415,W0611,W0612,W0613,W1309,W1514,W0718,W1510,R1711 --output-format=colorized --fail-under=7.8 --jobs=0 --min-similarity-lines=5
-
-pylint: check-python-version
-	$(ENV_PYTHON) -m pylint core/ gui/ main.py --disable=all --enable=C,W --disable=W0212,W0201,W2301,W0603,C0301,C0302,R0801,R0902,R0903,R0913,R0914,R0915,R0401,R0912,R1705,C0103,C0115,C0116,C0303,W0107,W0621,W0404,C0413,C0415,W0611,W0612,W0613,W1309,W1514,W0718,W1510,R1711 --output-format=colorized --fail-under=7.8 --jobs=0 --min-similarity-lines=5
 
 quality: check-python-version
 	@echo "🎯 Running all quality checks..."
@@ -381,7 +347,7 @@ pkg-local: check-python-version
 	\
 	echo "--- Local build completed successfully! ---"
 
-rebuild-env: clean
+rebuild-env: clean check-python-version
 	@echo "--- Rebuilding environment ---"
 	@echo "Creating new virtual environment..."
 	@rm -rf .venv/
@@ -389,10 +355,6 @@ rebuild-env: clean
 
 	@echo "Installing project in editable mode with dev dependencies..."
 	@.venv/bin/pip install -e .[dev]
-	@if [ ! -f pyrightconfig.json ] && [ -f pyrightconfig.json.example ]; then \
-		cp pyrightconfig.json.example pyrightconfig.json; \
-		echo "Created pyrightconfig.json from pyrightconfig.json.example"; \
-	fi
 
 	@if [ -f "package.json" ]; then \
 		if ! command -v npm > /dev/null 2>&1; then \

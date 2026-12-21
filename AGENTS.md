@@ -122,7 +122,7 @@ launcher for DayZ with server browser and mod management, built on PyQt6 + async
 
 ## Audit Skills
 
-Repository skills live in `.skills/<name>/SKILL.md` — they are not
+Repository skills live in `.agents/skills/<name>/SKILL.md` — they are not
 auto-discovered, so read the skill file first, then follow its protocol.
 Orchestrators live in `.tools/audit/<name>_audit.sh`.
 
@@ -161,4 +161,3 @@ Orchestrators live in `.tools/audit/<name>_audit.sh`.
 - [ ] Coverage >= 90%
 - [ ] Documentation updated
 - [ ] No hardcoded secrets or credentials
-

@@ -232,10 +232,11 @@ extend-exclude = [
 [tool.black]
 target-version = ["py312"]
 
-# Mirror of pyrightconfig.json for environments where that file is absent
-# (e.g. CI checkout); local devs keep using pyrightconfig.json which
-# additionally points at the local .venv.
+# Single source of truth for pyright settings (pyrightconfig.json would
+# take precedence over this section, so none is shipped).
 [tool.pyright]
+venvPath = "."
+venv = ".venv"
 typeCheckingMode = "basic"
 reportMissingTypeStubs = "none"
 reportUnknownMemberType = "none"
