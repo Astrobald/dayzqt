@@ -393,3 +393,20 @@ class TestBMResolveByAddress:
         assert first == second == "38541816"
         assert mock_get.call_count == 1
         assert service._battlemetrics_id_cache["addr:37.187.250.89:27016"] == "38541816"
+
+
+def test_close_shuts_down_io_executor(mock_finder: MagicMock) -> None:
+    """close() shuts down the lazily created I/O executor."""
+    svc = ExternalLinkService(steam_executable_finder=mock_finder)
+    executor = MagicMock()
+    svc._io_executor = executor
+    svc.close()
+    executor.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+    assert svc._io_executor is None
+
+
+def test_close_without_io_executor(mock_finder: MagicMock) -> None:
+    """close() is a no-op when the I/O executor was never created."""
+    svc = ExternalLinkService(steam_executable_finder=mock_finder)
+    svc.close()
+    assert svc._io_executor is None

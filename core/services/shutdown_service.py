@@ -11,6 +11,7 @@ Responsibilities:
 """
 
 import asyncio
+import inspect
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -169,7 +170,13 @@ class ShutdownService(IShutdownService):
             if callable(wait_for_done):
                 wait_for_done(3000)
             elif callable(shutdown):
-                shutdown(wait=True)
+                # Bound the wait: ThreadPoolExecutor supports
+                # cancel_futures (Python 3.9+), so pending tasks
+                # are cancelled instead of blocking shutdown.
+                if "cancel_futures" in inspect.signature(shutdown).parameters:
+                    shutdown(wait=False, cancel_futures=True)
+                else:
+                    shutdown(wait=False)
             logger.info("Thread pool shutdown completed")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error during thread pool shutdown: {e}")
@@ -203,6 +210,20 @@ class ShutdownService(IShutdownService):
             logger.info("Cleaned up geolocation service on application close.")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error cleaning up geolocation service: {e}")
+
+        # Clean up the external link service's lazy I/O executor, if created.
+        try:
+            if self._ctx is not None:
+                external_links = self._ctx.get_initialized("external_link_service")
+                if external_links is not None and callable(
+                    getattr(external_links, "close", None)
+                ):
+                    external_links.close()
+                    logger.info(
+                        "Cleaned up external link service on application close."
+                    )
+        except EXPECTED_ERRORS as e:
+            logger.warning(f"Error cleaning up external link service: {e}")
 
         # Clean up SQLite cache services
         try:

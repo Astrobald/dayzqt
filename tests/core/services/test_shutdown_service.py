@@ -227,12 +227,17 @@ class TestShutdownService:
         mock_thread_pool.activeThreadCount.return_value = 3
         del mock_thread_pool.clear
         del mock_thread_pool.waitForDone
-        mock_thread_pool.shutdown = MagicMock()
+        calls: list[dict[str, Any]] = []
+
+        def fake_shutdown(*, wait: bool, cancel_futures: bool) -> None:
+            calls.append({"wait": wait, "cancel_futures": cancel_futures})
+
+        mock_thread_pool.shutdown = fake_shutdown
 
         svc = ShutdownService(None, thread_pool=mock_thread_pool)
         svc._shutdown_thread_pool()
 
-        mock_thread_pool.shutdown.assert_called_once_with(wait=True)
+        assert calls == [{"wait": False, "cancel_futures": True}]
 
     @patch("PyQt6.QtCore.QThreadPool")
     def test_shutdown_thread_pool_none(

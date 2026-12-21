@@ -16,6 +16,7 @@ Note:
 """
 
 import asyncio
+import inspect
 import os
 import platform
 import shlex
@@ -74,6 +75,16 @@ class ExternalLinkService(IExternalLinkService):
             )
         return self._io_executor
 
+    def close(self) -> None:
+        """Shut down the lazy I/O executor if it was created.
+
+        Pending work is cancelled so the call returns without
+        waiting for in-flight tasks.
+        """
+        if self._io_executor is not None:
+            self._io_executor.shutdown(wait=False, cancel_futures=True)
+            self._io_executor = None
+
     def _get_steam_command(self) -> str | None:
         """Resolve the Steam client launch command, caching the result.
 
@@ -89,11 +100,12 @@ class ExternalLinkService(IExternalLinkService):
         if self._steam_command_resolved:
             return self._steam_command
         try:
-            future = self._get_io_executor().submit(
-                asyncio.run,
-                self._steam_executable_finder.find_steam_executable(),
-            )
-            self._steam_command = future.result(timeout=15)
+            finder_result = self._steam_executable_finder.find_steam_executable()
+            if inspect.isawaitable(finder_result):
+                future = self._get_io_executor().submit(asyncio.run, finder_result)
+                self._steam_command = future.result(timeout=15)
+            else:
+                self._steam_command = finder_result
             self._steam_command_resolved = True
         except (
             OSError,
@@ -479,11 +491,18 @@ class ExternalLinkService(IExternalLinkService):
                         server_id = server.get("id")
                         if server_id:
                             return str(server_id)
-                # A single server at this IP is unambiguous.
+                # A single server at this IP is unambiguous, but only
+                # when it also satisfies the requested ports.
                 if len(ip_matches) == 1:
-                    server_id = ip_matches[0].get("id")
-                    if server_id:
-                        return str(server_id)
+                    single_attrs = ip_matches[0].get("attributes", {})
+                    single_ports = {
+                        single_attrs.get("port"),
+                        single_attrs.get("portQuery"),
+                    }
+                    if not wanted_ports or (single_ports & wanted_ports):
+                        server_id = ip_matches[0].get("id")
+                        if server_id:
+                            return str(server_id)
 
             # Name-search fallback: best-effort first result.
             if term == server_name:

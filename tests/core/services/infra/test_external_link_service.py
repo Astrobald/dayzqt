@@ -1,4 +1,4 @@
-from unittest.mock import ANY, MagicMock
+from unittest.mock import ANY, AsyncMock, MagicMock
 
 import pytest
 from pytest_mock import MockerFixture
@@ -129,3 +129,19 @@ def test_open_url_handles_generic_web_url(
     service.open_url(generic_url)
 
     mock_webbrowser_open.assert_called_once_with(generic_url)
+
+
+def test_get_steam_command_with_sync_finder(
+    mock_steam_executable_finder: MagicMock,
+) -> None:
+    """A synchronous finder result is used without asyncio.run."""
+    service = ExternalLinkService(steam_executable_finder=mock_steam_executable_finder)
+    assert service._get_steam_command() == "/usr/bin/steam"
+
+
+def test_get_steam_command_with_async_finder() -> None:
+    """An awaitable finder result is awaited on the I/O executor."""
+    mock = MagicMock()
+    mock.find_steam_executable = AsyncMock(return_value="/usr/bin/steam")
+    service = ExternalLinkService(steam_executable_finder=mock)
+    assert service._get_steam_command() == "/usr/bin/steam"
