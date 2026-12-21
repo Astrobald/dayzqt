@@ -491,8 +491,11 @@ class IModBusinessLogicService:
         """Invalidate the required mods cache."""
         self._cache_service.invalidate_required_mods_cache()
 
-    async def estimate_mod_download_size(self, mod_ids: list[str]) -> int:
-        """Estimate the total download size for the given mod IDs."""
+    async def estimate_mod_download_size(self, mod_ids: list[str]) -> int | None:
+        """Estimate the total download size for the given mod IDs.
+
+        Returns None when the estimate cannot be computed.
+        """
         raise NotImplementedError
 
     async def check_disk_space(

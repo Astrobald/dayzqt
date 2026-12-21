@@ -325,7 +325,7 @@ async def test_estimate_mod_download_size_error() -> None:
     provider = MagicMock()
     provider.get_workshop_mod_details = AsyncMock(side_effect=OSError("x"))
     service = _make_service(provider=provider)
-    assert await service.estimate_mod_download_size(["1"]) == 0
+    assert await service.estimate_mod_download_size(["1"]) is None
 
 
 # _calculate_folder_size

@@ -1076,16 +1076,16 @@ def test_delete_mod_folder_acf_edit_not_blocked_by_event_loop(tmp_path: Any) -> 
     acf_manager.remove_mods_from_acf_only.assert_called_once_with(["12345678"])
 
 
-def test_delete_mod_folder_missing_folder_returns_early(tmp_path: Any) -> None:
-    """A folder that does not exist still reports it, without touching the ACF."""
+def test_delete_mod_folder_missing_folder_still_removes_acf(tmp_path: Any) -> None:
+    """A missing folder still removes the ACF entry so disk and ACF converge."""
     acf_manager = MagicMock()
     acf_manager.remove_mods_from_acf_only = MagicMock(return_value=True)
     f = _facade_with_acf(acf_manager, [tmp_path])
 
     result = asyncio.run(f.delete_mod_folder("12345678"))
 
-    assert result == (False, False)
-    acf_manager.remove_mods_from_acf_only.assert_not_called()
+    assert result == (True, False)
+    acf_manager.remove_mods_from_acf_only.assert_called_once_with(["12345678"])
 
 
 @pytest.mark.asyncio

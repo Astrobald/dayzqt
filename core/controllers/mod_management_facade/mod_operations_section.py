@@ -230,13 +230,14 @@ class ModOperationsSection:
                         f"in {library_path}"
                     )
 
+            if failed:
+                return False, False
             if not found:
+                # The folder may already be gone; the ACF entry is
+                # still removed so disk and ACF converge.
                 logger.warning(
                     f"Mod folder not found in any library for mod_id: {mod_id}"
                 )
-                return False, False
-            if failed:
-                return False, False
 
             remove_ok = False
             if parent._acf_manager:
@@ -250,7 +251,7 @@ class ModOperationsSection:
                 logger.info(f"Removed mod {mod_id} from ACF file: {remove_ok}")
 
             parent._cache_section.invalidate_mod_caches(mod_ids=[mod_id])
-            return remove_ok, True
+            return remove_ok, found
 
         except (OSError, RuntimeError, AttributeError):
             return False, False
@@ -308,6 +309,9 @@ class ModOperationsSection:
                     mods_to_download
                 )
             )
+            if estimated_size is None:
+                logger.warning("Could not estimate download size; aborting batch")
+                return -1, 0
             disk_check = await parent._mod_business_logic.check_disk_space(
                 estimated_size
             )
@@ -404,6 +408,9 @@ class ModOperationsSection:
         estimated_size = await parent._mod_business_logic.estimate_mod_download_size(
             mods_to_download
         )
+        if estimated_size is None:
+            logger.warning("Could not estimate download size; aborting batch")
+            return ModOperationResult(error_code=-1)
         disk_check = await parent._mod_business_logic.check_disk_space(estimated_size)
         if not disk_check.get("has_sufficient_space", False):
             logger.warning(
@@ -468,6 +475,9 @@ class ModOperationsSection:
         estimated_size = await parent._mod_business_logic.estimate_mod_download_size(
             mod_ids
         )
+        if estimated_size is None:
+            logger.warning("Could not estimate download size; aborting batch")
+            return ModOperationResult(error_code=-1)
         disk_check = await parent._mod_business_logic.check_disk_space(estimated_size)
         if not disk_check.get("has_sufficient_space", False):
             logger.warning(
@@ -493,8 +503,8 @@ class ModOperationsSection:
             _remove_ok, deleted = await parent.delete_mod_folder(mod_id)
             if not deleted:
                 logger.warning(
-                    f"Could not delete mod {mod_id} during repair, "
-                    "re-download will still be attempted"
+                    f"Could not delete mod {mod_id} during repair; "
+                    "re-download is only attempted for outdated mods"
                 )
                 if progress_callback is not None:
                     try:

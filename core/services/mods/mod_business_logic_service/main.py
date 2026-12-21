@@ -389,8 +389,12 @@ class ModBusinessLogicService(IModBusinessLogicService):
             return None
         return steam_path / "steamapps" / "workshop" / "content" / self._game_app_id
 
-    async def estimate_mod_download_size(self, mod_ids: list[str]) -> int:
-        """Estimate the total download size for a list of mods."""
+    async def estimate_mod_download_size(self, mod_ids: list[str]) -> int | None:
+        """Estimate the total download size for a list of mods.
+
+        Returns None when the estimate cannot be computed, for
+        example when the mod metadata lookup fails.
+        """
         total_size = 0
 
         try:
@@ -422,6 +426,7 @@ class ModBusinessLogicService(IModBusinessLogicService):
 
         except (OSError, RuntimeError, ConnectionError) as e:
             logger.error(f"Error estimating download size: {e}")
+            return None
 
         return total_size
 
