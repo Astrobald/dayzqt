@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 18:02+0100\n"
+"POT-Creation-Date: 2026-12-22 15:49+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -38,7 +38,25 @@ msgstr "« {name} » ajouté aux favoris."
 msgid "Could not add '{name}' to favorites."
 msgstr "Impossible d'ajouter « {name} » aux favoris."
 
-#: core/cli/main.py:279
+#: core/cli/main.py:114
+msgid "DayZQt - DayZ Server Browser and Mod Manager (CLI)"
+msgstr ""
+
+#: core/cli/main.py:116
+msgid ""
+"Global options (--json, -v/--verbose) must be placed before the "
+"subcommand."
+msgstr ""
+
+#: core/cli/main.py:128
+msgid "Emit machine-readable JSON output"
+msgstr ""
+
+#: core/cli/main.py:134
+msgid "Enable debug logging"
+msgstr ""
+
+#: core/cli/main.py:290
 #, python-brace-format
 msgid "error: {error}"
 msgstr "erreur : {error}"
@@ -46,6 +64,18 @@ msgstr "erreur : {error}"
 #: core/cli/render.py:115
 msgid "(no results)"
 msgstr "(aucun résultat)"
+
+#: core/cli/commands/cache.py:20
+msgid "Clear or invalidate caches"
+msgstr ""
+
+#: core/cli/commands/cache.py:23
+msgid "Clear caches"
+msgstr ""
+
+#: core/cli/commands/cache.py:28
+msgid "Cache domain to invalidate (repeatable)"
+msgstr ""
 
 #: core/cli/commands/cache.py:42
 #, python-brace-format
@@ -64,6 +94,50 @@ msgstr "échec de l'invalidation du domaine de cache '{domain}'"
 #: core/cli/commands/cache.py:64
 msgid "cache cleared"
 msgstr "cache vidé"
+
+#: core/cli/commands/completion.py:278
+msgid "Generate shell completion script"
+msgstr ""
+
+#: core/cli/commands/completion.py:283
+msgid "Shell type: bash, zsh or fish"
+msgstr ""
+
+#: core/cli/commands/config.py:22
+msgid "Read or write preferences"
+msgstr ""
+
+#: core/cli/commands/config.py:25
+msgid "List all preferences"
+msgstr ""
+
+#: core/cli/commands/config.py:29
+msgid "Only show keys starting with this prefix (case-insensitive)"
+msgstr ""
+
+#: core/cli/commands/config.py:34
+msgid "Only show keys that differ from the default values"
+msgstr ""
+
+#: core/cli/commands/config.py:40
+msgid "Output format (default: json)"
+msgstr ""
+
+#: core/cli/commands/config.py:43
+msgid "Get a preference value"
+msgstr ""
+
+#: core/cli/commands/config.py:46
+msgid "Set a preference value"
+msgstr ""
+
+#: core/cli/commands/config.py:53
+msgid "Value type (default: auto)"
+msgstr ""
+
+#: core/cli/commands/config.py:56
+msgid "Remove a preference"
+msgstr ""
 
 #: core/cli/commands/config.py:62
 #, python-brace-format
@@ -95,6 +169,42 @@ msgstr "{key} = {value}"
 msgid "{key} removed"
 msgstr "{key} supprimé"
 
+#: core/cli/commands/doctor.py:251
+msgid "Run environment diagnostic checks"
+msgstr ""
+
+#: core/cli/commands/doctor.py:257 core/cli/commands/servers.py:217
+msgid "Output format (default: table)"
+msgstr ""
+
+#: core/cli/commands/favorites.py:16
+msgid "Manage favorite servers"
+msgstr ""
+
+#: core/cli/commands/favorites.py:19
+msgid "List favorite servers"
+msgstr ""
+
+#: core/cli/commands/favorites.py:21
+msgid "Add a favorite server"
+msgstr ""
+
+#: core/cli/commands/favorites.py:22
+msgid "Server IP address"
+msgstr ""
+
+#: core/cli/commands/favorites.py:23
+msgid "Server port"
+msgstr ""
+
+#: core/cli/commands/favorites.py:24
+msgid "Optional display name"
+msgstr ""
+
+#: core/cli/commands/favorites.py:26
+msgid "Remove a favorite by id"
+msgstr ""
+
 #: core/cli/commands/favorites.py:44
 msgid "added"
 msgstr "ajouté"
@@ -120,17 +230,41 @@ msgstr "échec de la suppression de {server_id}"
 msgid "removed {server_id}"
 msgstr "{server_id} supprimé"
 
+#: core/cli/commands/launch.py:20
+msgid "Server id, ip:port or rank in the default 'servers list' view"
+msgstr ""
+
+#: core/cli/commands/launch.py:25 core/cli/commands/servers.py:260
+msgid "Force mod validation before launch"
+msgstr ""
+
+#: core/cli/commands/launch.py:30 core/cli/commands/servers.py:265
+msgid "Add the server to favorites without asking"
+msgstr ""
+
+#: core/cli/commands/launch.py:36 core/cli/commands/servers.py:271
+msgid "Assume yes to prompts (add the server to favorites without asking)"
+msgstr ""
+
+#: core/cli/commands/launch.py:42
+msgid "Launch the game on a server"
+msgstr ""
+
+#: core/cli/commands/launch.py:44
+msgid "Alias for 'launch'"
+msgstr ""
+
 #: core/cli/commands/launch.py:102
 msgid "Querying server mods via A2S..."
 msgstr "Requête des mods du serveur via A2S..."
 
-#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:803
+#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:809
 msgid "warning: could not query server mods; launching without a mod list"
 msgstr ""
 "attention : impossible d'interroger les mods du serveur ; lancement sans "
 "liste de mods"
 
-#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:798
+#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:804
 #, python-brace-format
 msgid "Server requires {count} mod(s)"
 msgstr "Le serveur nécessite {count} mod(s)"
@@ -152,6 +286,38 @@ msgid ""
 msgstr ""
 "serveur introuvable : {server} (utilisez un id de serveur, une ip:port ou"
 " un rang — voir 'servers list')"
+
+#: core/cli/commands/mods.py:29
+msgid "Manage workshop mods"
+msgstr ""
+
+#: core/cli/commands/mods.py:32
+msgid "List installed mods"
+msgstr ""
+
+#: core/cli/commands/mods.py:34
+msgid "Show details for a mod"
+msgstr ""
+
+#: core/cli/commands/mods.py:37
+msgid "Subscribe to a mod"
+msgstr ""
+
+#: core/cli/commands/mods.py:40
+msgid "Unsubscribe from mods"
+msgstr ""
+
+#: core/cli/commands/mods.py:43
+msgid "Update required mods"
+msgstr ""
+
+#: core/cli/commands/mods.py:44
+msgid "Remove unused mods"
+msgstr ""
+
+#: core/cli/commands/mods.py:46
+msgid "List dependencies of a mod"
+msgstr ""
 
 #: core/cli/commands/mods.py:79
 #, python-brace-format
@@ -175,20 +341,114 @@ msgstr "mis à jour={updated} échecs={failed}"
 msgid "cleaned"
 msgstr "nettoyé"
 
-#: core/cli/commands/servers.py:485
+#: core/cli/commands/servers.py:100
+msgid "Browse servers"
+msgstr ""
+
+#: core/cli/commands/servers.py:105
+msgid "List servers (first page)"
+msgstr ""
+
+#: core/cli/commands/servers.py:113
+msgid "Page number (1-based, default: 1)"
+msgstr ""
+
+#: core/cli/commands/servers.py:118 core/cli/commands/servers.py:248
+msgid "Bypass the cache and fetch fresh data"
+msgstr ""
+
+#: core/cli/commands/servers.py:125
+msgid "Server filter (repeatable)"
+msgstr ""
+
+#: core/cli/commands/servers.py:146
+msgid ""
+"Sort order matched by position to --sort-by (repeatable). Choices: asc, "
+"desc. Default: desc for every key"
+msgstr ""
+
+#: core/cli/commands/servers.py:164
+msgid "Filter by map name"
+msgstr ""
+
+#: core/cli/commands/servers.py:169
+msgid "Filter by country code"
+msgstr ""
+
+#: core/cli/commands/servers.py:175
+msgid "Filter servers with at least N players"
+msgstr ""
+
+#: core/cli/commands/servers.py:181
+msgid "Filter servers with at most N players"
+msgstr ""
+
+#: core/cli/commands/servers.py:186
+msgid "Search in server name"
+msgstr ""
+
+#: core/cli/commands/servers.py:191
+msgid "Show only favorite servers"
+msgstr ""
+
+#: core/cli/commands/servers.py:196
+msgid "Show only modded servers"
+msgstr ""
+
+#: core/cli/commands/servers.py:201
+msgid "Show only vanilla (non-modded) servers"
+msgstr ""
+
+#: core/cli/commands/servers.py:206
+msgid "Show only servers with at least one player"
+msgstr ""
+
+#: core/cli/commands/servers.py:211
+msgid "Show only empty servers (zero players)"
+msgstr ""
+
+#: core/cli/commands/servers.py:224
+msgid "Write output to a file instead of stdout (pagination info goes to stderr)"
+msgstr ""
+
+#: core/cli/commands/servers.py:232
+msgid "Omit pagination info and column headers (scriptable output)"
+msgstr ""
+
+#: core/cli/commands/servers.py:235
+msgid "Show a server by id"
+msgstr ""
+
+#: core/cli/commands/servers.py:238
+msgid "Query server info via A2S"
+msgstr ""
+
+#: core/cli/commands/servers.py:243
+msgid "Show server list statistics"
+msgstr ""
+
+#: core/cli/commands/servers.py:252
+msgid "Launch the game on a server (ip:port or id)"
+msgstr ""
+
+#: core/cli/commands/servers.py:255
+msgid "Server id, ip:port or rank in 'servers list'"
+msgstr ""
+
+#: core/cli/commands/servers.py:491
 #, python-brace-format
 msgid "--limit must be >= 1, got {limit}"
 msgstr "--limit doit être >= 1, reçu {limit}"
 
-#: core/cli/commands/servers.py:490
+#: core/cli/commands/servers.py:496
 msgid "--modded and --vanilla are mutually exclusive"
 msgstr "--modded et --vanilla sont mutuellement exclusifs"
 
-#: core/cli/commands/servers.py:494
+#: core/cli/commands/servers.py:500
 msgid "--online-only and --empty are mutually exclusive"
 msgstr "--online-only et --empty sont mutuellement exclusifs"
 
-#: core/cli/commands/servers.py:573
+#: core/cli/commands/servers.py:579
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
@@ -197,60 +457,100 @@ msgstr ""
 "Page {current_page} sur {total_pages} — {shown_count} serveurs sur "
 "{total_count}"
 
-#: core/cli/commands/servers.py:612
+#: core/cli/commands/servers.py:618
 #, python-brace-format
 msgid "could not open output file '{path}': {error}"
 msgstr "impossible d'ouvrir le fichier de sortie '{path}' : {error}"
 
-#: core/cli/commands/servers.py:645
+#: core/cli/commands/servers.py:651
 #, python-brace-format
 msgid "server not found: {server_id}"
 msgstr "serveur introuvable : {server_id}"
 
-#: core/cli/commands/servers.py:695
+#: core/cli/commands/servers.py:701
 #, python-brace-format
 msgid "Total servers: {total}"
 msgstr "Total des serveurs : {total}"
 
-#: core/cli/commands/servers.py:696
+#: core/cli/commands/servers.py:702
 #, python-brace-format
 msgid "Players online: {players}"
 msgstr "Joueurs en ligne : {players}"
 
-#: core/cli/commands/servers.py:697
+#: core/cli/commands/servers.py:703
 #, python-brace-format
 msgid "Empty servers: {empty}"
 msgstr "Serveurs vides : {empty}"
 
-#: core/cli/commands/servers.py:698
+#: core/cli/commands/servers.py:704
 #, python-brace-format
 msgid "Modded: {modded}"
 msgstr "Moddés : {modded}"
 
-#: core/cli/commands/servers.py:699
+#: core/cli/commands/servers.py:705
 #, python-brace-format
 msgid "Vanilla: {vanilla}"
 msgstr "Vanilla : {vanilla}"
 
-#: core/cli/commands/servers.py:701
+#: core/cli/commands/servers.py:707
 msgid "Top 5 countries:"
 msgstr "Top 5 des pays :"
 
-#: core/cli/commands/servers.py:747
+#: core/cli/commands/servers.py:753
 #, python-brace-format
 msgid "server not found: {server_ref}"
 msgstr "serveur introuvable : {server_ref}"
 
-#: core/cli/commands/servers.py:754
+#: core/cli/commands/servers.py:760
 msgid "launcher controller not available"
 msgstr "contrôleur de lancement indisponible"
 
-#: core/cli/commands/servers.py:808
+#: core/cli/commands/servers.py:814
 msgid "launching without mod list"
 msgstr "lancement sans liste de mods"
 
-#: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:291
-#: gui/common/launch_progress_panel.py:755
+#: core/cli/commands/services.py:15
+msgid "Inspect registered services"
+msgstr ""
+
+#: core/cli/commands/services.py:19
+msgid "Only show services already instantiated"
+msgstr ""
+
+#: core/cli/commands/steam.py:19
+msgid "Inspect Steam integration"
+msgstr ""
+
+#: core/cli/commands/steam.py:22
+msgid "Check whether Steam is running"
+msgstr ""
+
+#: core/cli/commands/steam.py:25
+msgid "Verify DayZ ownership for a Steam ID"
+msgstr ""
+
+#: core/cli/commands/steam.py:28
+msgid "Steam ID (default: preference)"
+msgstr ""
+
+#: core/cli/commands/steam.py:32
+msgid "Read or write Steam launch options"
+msgstr ""
+
+#: core/cli/commands/steam.py:35
+msgid "Read launch options"
+msgstr ""
+
+#: core/cli/commands/steam.py:36
+msgid "Write launch options"
+msgstr ""
+
+#: core/cli/commands/steam.py:37
+msgid "Launch options string"
+msgstr ""
+
+#: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:296
+#: gui/common/launch_progress_panel.py:770
 msgid "running"
 msgstr "en cours"
 
@@ -282,15 +582,15 @@ msgstr ""
 #: gui/main/main_window_operations/acf_removal_state.py:523
 #: gui/main/main_window_operations/acf_repair_handler.py:112
 #: gui/main/main_window_operations/acf_repair_state.py:582
-#: gui/main/settings/cache_settings_page.py:382
+#: gui/main/settings/cache_settings_page.py:381
 #: gui/server_browser/server_mods_list_widget/main.py:683
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:482
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:498
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:526
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:485
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:501
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:529
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:308
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:468
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:108
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:112
 msgid "Error"
 msgstr "Erreur"
 
@@ -304,11 +604,11 @@ msgstr "Échec de la demande de désabonnement (données invalides) : {}"
 msgid "Failed to request unsubscription: {}"
 msgstr "Échec de la demande de désabonnement : {}"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:488
+#: core/controllers/mod_management_facade/mod_operations_section.py:498
 msgid "Deleting local files"
 msgstr "Suppression des fichiers locaux"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:506
+#: core/controllers/mod_management_facade/mod_operations_section.py:516
 msgid "Delete failed"
 msgstr "Échec de la suppression"
 
@@ -357,8 +657,8 @@ msgstr "Jeu lancé"
 #: core/services/infra/game_launch_service.py:441
 #: core/services/infra/game_launch_service.py:489
 #: core/services/infra/game_launch_service.py:527
-#: core/services/infra/game_launch_service.py:721
-#: core/services/infra/game_launch_service.py:812
+#: core/services/infra/game_launch_service.py:722
+#: core/services/infra/game_launch_service.py:813
 #: core/services/infra/launch/launch_executor.py:199
 #: core/services/infra/launch/launch_executor.py:200
 #: core/services/infra/launch/launch_executor.py:231
@@ -369,14 +669,14 @@ msgstr "Jeu lancé"
 #: core/services/infra/launch/launch_executor.py:277
 #: gui/common/launch_coordinator.py:148 gui/common/launch_coordinator.py:169
 #: gui/common/launch_coordinator.py:220 gui/common/launch_coordinator.py:226
-#: gui/common/launch_progress_panel.py:702
+#: gui/common/launch_progress_panel.py:717
 #: gui/server_browser/selected_server_components/launch.py:142
 msgid "Launch stopped by user."
 msgstr "Lancement arrêté par l'utilisateur."
 
 #: core/services/infra/game_launch_service.py:442
 #: core/services/infra/game_launch_service.py:490
-#: gui/common/launch_progress_panel.py:728
+#: gui/common/launch_progress_panel.py:743
 msgid "❌ Launch failed"
 msgstr "❌ Échec du lancement"
 
@@ -384,7 +684,7 @@ msgstr "❌ Échec du lancement"
 #: core/services/infra/game_launch_service.py:497
 #: core/services/infra/launch/launch_executor.py:241
 #: core/services/infra/launch/launch_executor.py:280
-#: gui/common/launch_coordinator.py:479
+#: gui/common/launch_coordinator.py:481
 msgid "Launch failed"
 msgstr "Échec du lancement"
 
@@ -409,100 +709,100 @@ msgstr "Commande de lancement prête"
 msgid "Launch parameters ready"
 msgstr "Paramètres de lancement prêts"
 
-#: core/services/infra/game_launch_service.py:653
+#: core/services/infra/game_launch_service.py:654
 msgid "Revalidating prerequisites..."
 msgstr "Revalidation des prérequis..."
 
-#: core/services/infra/game_launch_service.py:660
+#: core/services/infra/game_launch_service.py:661
 msgid "Workshop path no longer available"
 msgstr "Chemin du Workshop indisponible"
 
-#: core/services/infra/game_launch_service.py:677
+#: core/services/infra/game_launch_service.py:678
 #, python-brace-format
 msgid "Mods missing since preparation: {}"
 msgstr "Mods manquants depuis la préparation : {}"
 
-#: core/services/infra/game_launch_service.py:692
+#: core/services/infra/game_launch_service.py:693
 #, python-brace-format
 msgid "{} mods became outdated since preparation (threshold: {})"
 msgstr "{} mods sont devenus obsolètes depuis la préparation (seuil : {})"
 
-#: core/services/infra/game_launch_service.py:702
+#: core/services/infra/game_launch_service.py:703
 msgid "Revalidation passed"
 msgstr "Revalidation réussie"
 
-#: core/services/infra/game_launch_service.py:706
+#: core/services/infra/game_launch_service.py:707
 #, python-brace-format
 msgid "Revalidation failed: {}"
 msgstr "Échec de la revalidation : {}"
 
-#: core/services/infra/game_launch_service.py:726
+#: core/services/infra/game_launch_service.py:727
 msgid "Server IP/port not available"
 msgstr "IP/port du serveur indisponible"
 
-#: core/services/infra/game_launch_service.py:733
+#: core/services/infra/game_launch_service.py:734
 msgid "Force verification: Fetching fresh mod data from Steam Workshop..."
 msgstr ""
 "Vérification forcée : récupération de données de mods fraîches depuis "
 "Steam Workshop..."
 
-#: core/services/infra/game_launch_service.py:738
+#: core/services/infra/game_launch_service.py:739
 msgid "Checking for mod updates..."
 msgstr "Vérification des mises à jour des mods..."
 
-#: core/services/infra/game_launch_service.py:740
+#: core/services/infra/game_launch_service.py:741
 msgid "Checking mod versions..."
 msgstr "Vérification des versions des mods..."
 
-#: core/services/infra/game_launch_service.py:751
+#: core/services/infra/game_launch_service.py:752
 msgid "No mods required for this server"
 msgstr "Aucun mod requis pour ce serveur"
 
-#: core/services/infra/game_launch_service.py:752
+#: core/services/infra/game_launch_service.py:753
 #: core/services/infra/launch/launch_downloader.py:50
 #: gui/server_browser/server_mods_list_widget/main.py:339
 msgid "No mods required"
 msgstr "Aucun mod requis"
 
-#: core/services/infra/game_launch_service.py:761
+#: core/services/infra/game_launch_service.py:762
 #, python-brace-format
 msgid "Warning: {}"
 msgstr "Avertissement : {}"
 
-#: core/services/infra/game_launch_service.py:770
+#: core/services/infra/game_launch_service.py:771
 #: core/services/infra/launch/launch_downloader.py:67
 #: core/services/infra/launch/launch_downloader.py:70
 msgid "Workshop path not available"
 msgstr "Chemin du Workshop indisponible"
 
-#: core/services/infra/game_launch_service.py:791
+#: core/services/infra/game_launch_service.py:792
 #, python-brace-format
 msgid "Mod validation failed: {}"
 msgstr "Échec de la validation du mod : {}"
 
-#: core/services/infra/game_launch_service.py:800
+#: core/services/infra/game_launch_service.py:801
 #, python-brace-format
 msgid "Downloading {} mods..."
 msgstr "Téléchargement de {} mods..."
 
-#: core/services/infra/game_launch_service.py:824
+#: core/services/infra/game_launch_service.py:825
 msgid "All mods are up-to-date."
 msgstr "Tous les mods sont à jour."
 
-#: core/services/infra/game_launch_service.py:828
+#: core/services/infra/game_launch_service.py:829
 #, python-brace-format
 msgid "Mods ready - {} total"
 msgstr "Mods prêts - {} au total"
 
-#: core/services/infra/game_launch_service.py:866
+#: core/services/infra/game_launch_service.py:867
 msgid "Ownership check skipped: no Steam ID configured"
 msgstr "Vérification de propriété ignorée : aucun Steam ID configuré"
 
-#: core/services/infra/game_launch_service.py:870
+#: core/services/infra/game_launch_service.py:871
 msgid "Verifying DayZ ownership..."
 msgstr "Vérification de la possession de DayZ..."
 
-#: core/services/infra/game_launch_service.py:878
+#: core/services/infra/game_launch_service.py:879
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "Vous devez posséder DayZ sur Steam pour lancer le jeu."
 
@@ -657,10 +957,13 @@ msgid "Failed to write Steam Launch Options"
 msgstr "Échec de l'écriture des options de lancement Steam"
 
 #: core/services/infra/launch/launch_executor.py:540
+#: core/services/infra/launch/launch_executor.py:557
 msgid "Waiting for DayZ to start..."
 msgstr "En attente du démarrage de DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:560
+#: core/services/infra/launch/launch_executor.py:563
+#: core/services/infra/launch/launch_executor.py:584
+#: gui/common/launch_progress_panel.py:335
 #, python-brace-format
 msgid "Cancelling game launch in {seconds} seconds..."
 msgstr "Annulation du lancement du jeu dans {seconds} secondes..."
@@ -953,28 +1256,28 @@ msgstr ""
 "Certains services n'ont pas pu s'initialiser ({}). Certaines "
 "fonctionnalités pourraient ne pas fonctionner correctement."
 
-#: gui/common/async_dialog.py:40
+#: gui/common/async_dialog.py:43
 msgid "Cancel"
 msgstr "Annuler"
 
-#: gui/common/async_dialog.py:100
+#: gui/common/async_dialog.py:103
 #, python-brace-format
 msgid "{} ({}s remaining)"
 msgstr "{} ({} s restantes)"
 
-#: gui/common/async_dialog.py:145
+#: gui/common/async_dialog.py:148
 msgid "Waiting for Steam"
 msgstr "En attente de Steam"
 
-#: gui/common/async_dialog.py:146
+#: gui/common/async_dialog.py:149
 msgid "Waiting for Steam to start..."
 msgstr "En attente du démarrage de Steam..."
 
-#: gui/common/async_dialog.py:214
+#: gui/common/async_dialog.py:218
 msgid "Timeout"
 msgstr "Délai dépassé"
 
-#: gui/common/async_dialog.py:215
+#: gui/common/async_dialog.py:219
 msgid "Steam did not start in time."
 msgstr "Steam n'a pas démarré à temps."
 
@@ -1115,12 +1418,12 @@ msgid "Select directory"
 msgstr "Sélectionner un dossier"
 
 #: gui/common/launch_coordinator.py:86 gui/common/launch_coordinator.py:94
-#: gui/common/launch_coordinator.py:95 gui/common/mod_info_manager.py:632
+#: gui/common/launch_coordinator.py:95 gui/common/mod_info_manager.py:634
 #: gui/main/cleanup_unused_mods_dialog.py:502
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:383
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:388
 #: gui/server_browser/server_display_formatter.py:36
 #: gui/server_browser/server_display_formatter.py:161
 #: gui/server_browser/server_display_formatter.py:254
@@ -1135,8 +1438,8 @@ msgstr "Sélectionner un dossier"
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: gui/common/launch_coordinator.py:137 gui/common/launch_coordinator.py:503
-#: gui/common/launch_coordinator.py:512
+#: gui/common/launch_coordinator.py:137 gui/common/launch_coordinator.py:505
+#: gui/common/launch_coordinator.py:514
 msgid "Launch could not be started."
 msgstr "Impossible de démarrer le lancement."
 
@@ -1157,61 +1460,61 @@ msgstr "Échec de la préparation du lancement"
 msgid "Launch preparation failed: {}"
 msgstr "Échec de la préparation du lancement : {}"
 
-#: gui/common/launch_coordinator.py:403
+#: gui/common/launch_coordinator.py:405
 msgid "Launch parameters not available."
 msgstr "Paramètres de lancement indisponibles."
 
-#: gui/common/launch_coordinator.py:487
+#: gui/common/launch_coordinator.py:489
 #, python-brace-format
 msgid "Launch failed: {}"
 msgstr "Échec du lancement : {}"
 
-#: gui/common/launch_progress_panel.py:110
+#: gui/common/launch_progress_panel.py:114
 msgid "🚀 Launching..."
 msgstr "🚀 Lancement..."
 
-#: gui/common/launch_progress_panel.py:126
-#: gui/common/launch_progress_panel.py:203
+#: gui/common/launch_progress_panel.py:130
+#: gui/common/launch_progress_panel.py:208
 msgid "🔄 Initializing launch process..."
 msgstr "🔄 Initialisation du processus de lancement..."
 
-#: gui/common/launch_progress_panel.py:206
+#: gui/common/launch_progress_panel.py:211
 msgid "🚀 Launch process started..."
 msgstr "🚀 Processus de lancement démarré..."
 
-#: gui/common/launch_progress_panel.py:208
+#: gui/common/launch_progress_panel.py:213
 #, python-brace-format
 msgid "🏷️ Server: {}"
 msgstr "🏷️ Serveur : {}"
 
-#: gui/common/launch_progress_panel.py:210
+#: gui/common/launch_progress_panel.py:215
 #, python-brace-format
 msgid "🌐 Target: {}"
 msgstr "🌐 Cible : {}"
 
-#: gui/common/launch_progress_panel.py:212
+#: gui/common/launch_progress_panel.py:217
 #, python-brace-format
 msgid "🖥️ {} · Python {}"
 msgstr "🖥️ {} · Python {}"
 
-#: gui/common/launch_progress_panel.py:219
+#: gui/common/launch_progress_panel.py:224
 msgid "server"
 msgstr "serveur"
 
-#: gui/common/launch_progress_panel.py:220
+#: gui/common/launch_progress_panel.py:225
 #, python-brace-format
 msgid "🚀 {}"
 msgstr "🚀 {}"
 
-#: gui/common/launch_progress_panel.py:250
+#: gui/common/launch_progress_panel.py:255
 msgid "⚠️ Steam check could not be scheduled (backend busy)."
 msgstr "⚠️ La vérification Steam n'a pas pu être planifiée (backend occupé)."
 
-#: gui/common/launch_progress_panel.py:260
+#: gui/common/launch_progress_panel.py:265
 msgid "⚠️ Steam check could not be submitted to runtime."
 msgstr "⚠️ La vérification Steam n'a pas pu être soumise au runtime."
 
-#: gui/common/launch_progress_panel.py:275
+#: gui/common/launch_progress_panel.py:280
 msgid ""
 "⚠️ Steam check could not be started. Launch may fail if Steam is not "
 "running."
@@ -1219,63 +1522,63 @@ msgstr ""
 "⚠️ La vérification Steam n'a pas pu démarrer. Le lancement peut échouer "
 "si Steam n'est pas en cours d'exécution."
 
-#: gui/common/launch_progress_panel.py:292
-#: gui/common/launch_progress_panel.py:756
+#: gui/common/launch_progress_panel.py:297
+#: gui/common/launch_progress_panel.py:771
 msgid "connected"
 msgstr "connecté"
 
-#: gui/common/launch_progress_panel.py:292
-#: gui/common/launch_progress_panel.py:756
+#: gui/common/launch_progress_panel.py:297
+#: gui/common/launch_progress_panel.py:771
 msgid "not connected"
 msgstr "non connecté"
 
-#: gui/common/launch_progress_panel.py:294
-#: gui/common/launch_progress_panel.py:758
+#: gui/common/launch_progress_panel.py:299
+#: gui/common/launch_progress_panel.py:773
 #, python-brace-format
 msgid "🔌 Steam client status: {}, {}"
 msgstr "🔌 Statut du client Steam : {}, {}"
 
-#: gui/common/launch_progress_panel.py:298
-#: gui/common/launch_progress_panel.py:762
+#: gui/common/launch_progress_panel.py:303
+#: gui/common/launch_progress_panel.py:777
 msgid "✅ Steam client is active, ready to launch."
 msgstr "✅ Client Steam actif, prêt à lancer."
 
-#: gui/common/launch_progress_panel.py:300
-#: gui/common/launch_progress_panel.py:746
+#: gui/common/launch_progress_panel.py:305
+#: gui/common/launch_progress_panel.py:761
 msgid "⏳ Steam client not running, launching..."
 msgstr "⏳ Client Steam non démarré, lancement..."
 
-#: gui/common/launch_progress_panel.py:305
+#: gui/common/launch_progress_panel.py:310
 msgid "✅ Steam client started successfully."
 msgstr "✅ Client Steam démarré avec succès."
 
-#: gui/common/launch_progress_panel.py:308
+#: gui/common/launch_progress_panel.py:313
 msgid "⚠️ Steam client could not be started."
 msgstr "⚠️ Impossible de démarrer le client Steam."
 
-#: gui/common/launch_progress_panel.py:312
-#: gui/common/launch_progress_panel.py:769
+#: gui/common/launch_progress_panel.py:317
+#: gui/common/launch_progress_panel.py:784
 #, python-brace-format
 msgid "⚠️ Could not check Steam status: {}"
 msgstr "⚠️ Impossible de vérifier l'état de Steam : {}"
 
-#: gui/common/launch_progress_panel.py:338
+#: gui/common/launch_progress_panel.py:353
 #, python-brace-format
 msgid "{} {} · {}%"
 msgstr "{} {} · {} %"
 
-#: gui/common/launch_progress_panel.py:375
+#: gui/common/launch_progress_panel.py:390
 #, python-brace-format
 msgid "📥 {} to install: {}"
 msgstr "📥 {} à installer : {}"
 
-#: gui/common/launch_progress_panel.py:384
+#: gui/common/launch_progress_panel.py:399
 #, python-brace-format
 msgid "🔄 {} to update: {}"
 msgstr "🔄 {} à mettre à jour : {}"
 
-#: gui/common/launch_progress_panel.py:394
-#: gui/common/launch_progress_panel.py:661
+#: gui/common/launch_progress_panel.py:409
+#: gui/common/launch_progress_panel.py:676
 #: gui/common/mod_download_tracker.py:106 gui/common/mod_info_manager.py:277
 #: gui/server_browser/server_mods_list_widget/main.py:656
 #: gui/server_browser/server_mods_list_widget/mod_table.py:383
@@ -1286,175 +1589,175 @@ msgstr "🔄 {} à mettre à jour : {}"
 msgid "Mod {}"
 msgstr "Mod {}"
 
-#: gui/common/launch_progress_panel.py:457
+#: gui/common/launch_progress_panel.py:472
 msgid "📦 Vanilla (no mods required)"
 msgstr "📦 Vanilla (aucun mod requis)"
 
-#: gui/common/launch_progress_panel.py:461
+#: gui/common/launch_progress_panel.py:476
 #, python-format
 msgid "📦 %d mod"
 msgid_plural "📦 %d mods"
 msgstr[0] "📦 %d mod"
 msgstr[1] "📦 %d mods"
 
-#: gui/common/launch_progress_panel.py:464
+#: gui/common/launch_progress_panel.py:479
 #, python-brace-format
 msgid "on {}"
 msgstr "sur {}"
 
-#: gui/common/launch_progress_panel.py:466
+#: gui/common/launch_progress_panel.py:481
 #, python-brace-format
 msgid "✅ {} up to date"
 msgstr "✅ {} à jour"
 
-#: gui/common/launch_progress_panel.py:468
+#: gui/common/launch_progress_panel.py:483
 #, python-brace-format
 msgid "✅ {} installed"
 msgstr "✅ {} installé"
 
-#: gui/common/launch_progress_panel.py:471
+#: gui/common/launch_progress_panel.py:486
 #, python-brace-format
 msgid "🔄 {} downloaded ({})"
 msgstr "🔄 {} téléchargé ({})"
 
-#: gui/common/launch_progress_panel.py:477
+#: gui/common/launch_progress_panel.py:492
 #, python-brace-format
 msgid "⬇️ {} new"
 msgstr "⬇️ {} nouveau"
 
-#: gui/common/launch_progress_panel.py:501
+#: gui/common/launch_progress_panel.py:516
 #, python-brace-format
 msgid "⚙️ Options: {}"
 msgstr "⚙️ Options : {}"
 
-#: gui/common/launch_progress_panel.py:507
+#: gui/common/launch_progress_panel.py:522
 #, python-brace-format
 msgid "👤 Player: {}"
 msgstr "👤 Joueur : {}"
 
-#: gui/common/launch_progress_panel.py:524
+#: gui/common/launch_progress_panel.py:539
 #, python-brace-format
 msgid "⚡ Performance: {}"
 msgstr "⚡ Performance : {}"
 
-#: gui/common/launch_progress_panel.py:530
+#: gui/common/launch_progress_panel.py:545
 #, python-brace-format
 msgid "🔧 Extra params: {}"
 msgstr "🔧 Paramètres supplémentaires : {}"
 
-#: gui/common/launch_progress_panel.py:537
+#: gui/common/launch_progress_panel.py:552
 #, python-brace-format
 msgid "🎵 PipeWire low latency: {} samples"
 msgstr "🎵 Faible latence PipeWire : {} échantillons"
 
-#: gui/common/launch_progress_panel.py:548
+#: gui/common/launch_progress_panel.py:563
 #, python-brace-format
 msgid "🌐 Steam Launch Options: {}"
 msgstr "🌐 Options de lancement Steam : {}"
 
-#: gui/common/launch_progress_panel.py:576
+#: gui/common/launch_progress_panel.py:591
 #, python-brace-format
 msgid "🔧 steam -applaunch {}{}{}{}"
 msgstr "🔧 steam -applaunch {}{}{}{}"
 
-#: gui/common/launch_progress_panel.py:595
+#: gui/common/launch_progress_panel.py:610
 #, python-format
 msgid "📊 Downloaded: %d mod"
 msgid_plural "📊 Downloaded: %d mods"
 msgstr[0] "📊 Téléchargé : %d mod"
 msgstr[1] "📊 Téléchargé : %d mods"
 
-#: gui/common/launch_progress_panel.py:613
+#: gui/common/launch_progress_panel.py:628
 #, python-format
 msgid "❌ %d mod with errors"
 msgid_plural "❌ %d mods with errors"
 msgstr[0] "❌ %d mod en erreur"
 msgstr[1] "❌ %d mods en erreur"
 
-#: gui/common/launch_progress_panel.py:622
+#: gui/common/launch_progress_panel.py:637
 #, python-format
 msgid "⚠️ %d mod with warnings"
 msgid_plural "⚠️ %d mods with warnings"
 msgstr[0] "⚠️ %d mod avec avertissements"
 msgstr[1] "⚠️ %d mods avec avertissements"
 
-#: gui/common/launch_progress_panel.py:640
+#: gui/common/launch_progress_panel.py:655
 #, python-brace-format
 msgid "📋 Mod summary: {} completed, {} in progress, {} pending"
 msgstr "📋 Résumé des mods : {} terminés, {} en cours, {} en attente"
 
-#: gui/common/launch_progress_panel.py:648
+#: gui/common/launch_progress_panel.py:663
 msgid "✅ Ready to connect"
 msgstr "✅ Prêt à se connecter"
 
-#: gui/common/launch_progress_panel.py:650
+#: gui/common/launch_progress_panel.py:665
 #, python-brace-format
 msgid "✅ Preparation completed in {}. Ready to connect!"
 msgstr "✅ Préparation terminée en {}. Prêt à se connecter !"
 
-#: gui/common/launch_progress_panel.py:673
-#: gui/common/launch_progress_panel.py:679
-#: gui/common/launch_progress_panel.py:685
+#: gui/common/launch_progress_panel.py:688
+#: gui/common/launch_progress_panel.py:694
+#: gui/common/launch_progress_panel.py:700
 #, python-brace-format
 msgid " ... (+{} more)"
 msgstr " ... (+{} autres)"
 
-#: gui/common/launch_progress_panel.py:674
+#: gui/common/launch_progress_panel.py:689
 #, python-brace-format
 msgid "✅ Installed: {}"
 msgstr "✅ Installés : {}"
 
-#: gui/common/launch_progress_panel.py:680
+#: gui/common/launch_progress_panel.py:695
 #, python-brace-format
 msgid "⬇️ In progress: {}"
 msgstr "⬇️ En cours : {}"
 
-#: gui/common/launch_progress_panel.py:686
+#: gui/common/launch_progress_panel.py:701
 #, python-brace-format
 msgid "⏳ Pending: {}"
 msgstr "⏳ En attente : {}"
 
-#: gui/common/launch_progress_panel.py:691
+#: gui/common/launch_progress_panel.py:706
 msgid "🎮 Game launched"
 msgstr "🎮 Jeu lancé"
 
-#: gui/common/launch_progress_panel.py:692
+#: gui/common/launch_progress_panel.py:707
 msgid "✅ Game launched successfully."
 msgstr "✅ Jeu lancé avec succès."
 
-#: gui/common/launch_progress_panel.py:709
+#: gui/common/launch_progress_panel.py:724
 msgid "❌ Launch Failed"
 msgstr "❌ Échec du lancement"
 
-#: gui/common/launch_progress_panel.py:717
+#: gui/common/launch_progress_panel.py:732
 msgid "❌ Prerequisites failed"
 msgstr "❌ Échec des prérequis"
 
-#: gui/common/launch_progress_panel.py:721
+#: gui/common/launch_progress_panel.py:736
 msgid "❌ Mod preparation failed"
 msgstr "❌ Échec de la préparation des mods"
 
-#: gui/common/launch_progress_panel.py:726
+#: gui/common/launch_progress_panel.py:741
 msgid "❌ Game launch failed"
 msgstr "❌ Échec du lancement du jeu"
 
-#: gui/common/launch_progress_panel.py:755
+#: gui/common/launch_progress_panel.py:770
 msgid "not running"
 msgstr "non démarré"
 
-#: gui/common/launch_progress_panel.py:764
+#: gui/common/launch_progress_panel.py:779
 msgid "⚠️ Steam client could not be started"
 msgstr "⚠️ Impossible de démarrer le client Steam"
 
-#: gui/common/launch_progress_panel.py:775
+#: gui/common/launch_progress_panel.py:790
 msgid "🚀 Launching game and connecting to server..."
 msgstr "🚀 Lancement du jeu et connexion au serveur..."
 
-#: gui/common/launch_progress_panel.py:783
+#: gui/common/launch_progress_panel.py:798
 msgid "⚠️ Steam status check could not be scheduled."
 msgstr "⚠️ La vérification du statut Steam n'a pas pu être planifiée."
 
-#: gui/common/launch_progress_panel.py:791
+#: gui/common/launch_progress_panel.py:806
 msgid ""
 "⚠️ Steam status check could not be submitted. Launch may proceed without "
 "Steam verification."
@@ -1462,7 +1765,7 @@ msgstr ""
 "⚠️ La vérification du statut Steam n'a pas pu être soumise. Le lancement "
 "peut continuer sans vérification Steam."
 
-#: gui/common/launch_progress_panel.py:806
+#: gui/common/launch_progress_panel.py:821
 msgid "⚠️ Steam status check could not be started."
 msgstr "⚠️ La vérification du statut Steam n'a pas pu démarrer."
 
@@ -1510,11 +1813,11 @@ msgstr "📥 {} {}/{} · {} %{}"
 msgid "📥 {} · {}%"
 msgstr "📥 {} · {} %"
 
-#: gui/common/mod_info_manager.py:597
+#: gui/common/mod_info_manager.py:599
 msgid "✗ Not Installed"
 msgstr "✗ Non installé"
 
-#: gui/common/mod_info_manager.py:599
+#: gui/common/mod_info_manager.py:601
 msgid ""
 "Status: Not Installed\n"
 "This mod is not installed locally"
@@ -1522,11 +1825,11 @@ msgstr ""
 "Statut : Non installé\n"
 "Ce mod n'est pas installé localement"
 
-#: gui/common/mod_info_manager.py:604
+#: gui/common/mod_info_manager.py:606
 msgid "🔄 Update"
 msgstr "🔄 Mise à jour"
 
-#: gui/common/mod_info_manager.py:606
+#: gui/common/mod_info_manager.py:608
 msgid ""
 "Status: Needs Update\n"
 "Your local version is outdated"
@@ -1534,11 +1837,11 @@ msgstr ""
 "Statut : Mise à jour requise\n"
 "Votre version locale est obsolète"
 
-#: gui/common/mod_info_manager.py:611
+#: gui/common/mod_info_manager.py:613
 msgid "⚠️ Warning"
 msgstr "⚠️ Avertissement"
 
-#: gui/common/mod_info_manager.py:614
+#: gui/common/mod_info_manager.py:616
 msgid ""
 "Status: Installed (Version Warning)\n"
 "This mod was recently updated on Steam Workshop.\n"
@@ -1550,11 +1853,11 @@ msgstr ""
 "Votre version peut ne pas être compatible avec ce serveur.\n"
 "Le serveur utilise peut-être encore une version plus ancienne."
 
-#: gui/common/mod_info_manager.py:623
+#: gui/common/mod_info_manager.py:625
 msgid "✓ Installed"
 msgstr "✓ Installé"
 
-#: gui/common/mod_info_manager.py:625
+#: gui/common/mod_info_manager.py:627
 msgid ""
 "Status: Installed\n"
 "Your local version is up to date"
@@ -2083,7 +2386,7 @@ msgid "APIs"
 msgstr "API"
 
 #: gui/main/settings_window.py:368 gui/main/settings_window.py:464
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:83
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:87
 msgid "Steam"
 msgstr "Steam"
 
@@ -2360,8 +2663,8 @@ msgstr ""
 "• À utiliser avec précaution : la progression non sauvegardée sera perdue"
 
 #: gui/main/main_window_components/menu_bar.py:300
-#: gui/main/main_window_operations/mod_operations_handler.py:128
-#: gui/main/main_window_operations/mod_operations_handler.py:155
+#: gui/main/main_window_operations/mod_operations_handler.py:129
+#: gui/main/main_window_operations/mod_operations_handler.py:156
 msgid "Force Update Local Mods"
 msgstr "Forcer la mise à jour des mods locaux"
 
@@ -2865,22 +3168,22 @@ msgstr "'{}' n'est pas un ID de mod valide. Saisissez {} à {} chiffres."
 #: gui/main/main_window_operations/acf_management_handler.py:179
 #: gui/main/main_window_operations/acf_management_handler.py:191
 #: gui/main/main_window_operations/acf_repair_handler.py:141
-#: gui/main/main_window_operations/mod_operations_handler.py:142
-#: gui/main/main_window_operations/mod_operations_handler.py:164
-#: gui/main/main_window_operations/mod_operations_handler.py:279
-#: gui/main/main_window_operations/mod_operations_handler.py:316
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:92
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:370
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:468
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:660
+#: gui/main/main_window_operations/mod_operations_handler.py:143
+#: gui/main/main_window_operations/mod_operations_handler.py:165
+#: gui/main/main_window_operations/mod_operations_handler.py:283
+#: gui/main/main_window_operations/mod_operations_handler.py:320
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:93
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:373
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:471
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:663
 msgid "Operation in Progress"
 msgstr "Opération en cours"
 
 #: gui/main/main_window_operations/acf_management_handler.py:181
 #: gui/main/main_window_operations/acf_management_handler.py:193
 #: gui/main/main_window_operations/acf_repair_handler.py:143
-#: gui/main/main_window_operations/mod_operations_handler.py:144
-#: gui/main/main_window_operations/mod_operations_handler.py:281
+#: gui/main/main_window_operations/mod_operations_handler.py:145
+#: gui/main/main_window_operations/mod_operations_handler.py:285
 msgid ""
 "Another mod operation is currently running. Please wait for it to "
 "complete."
@@ -3196,74 +3499,74 @@ msgstr "🔍 Vérification des fichiers Steam démarrée pour DayZ"
 msgid "❌ Failed to start Steam file verification: {}"
 msgstr "❌ Échec du démarrage de la vérification des fichiers Steam : {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:119
+#: gui/main/main_window_operations/mod_operations_handler.py:120
 msgid "Checking all installed mods..."
 msgstr "Vérification de tous les mods installés..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:156
+#: gui/main/main_window_operations/mod_operations_handler.py:157
 msgid "Check ALL installed mods against Steam Workshop?"
 msgstr "Vérifier TOUS les mods installés sur Steam Workshop ?"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:165
+#: gui/main/main_window_operations/mod_operations_handler.py:166
 msgid "Force update mods operation is already running."
 msgstr "L'opération de mise à jour forcée des mods est déjà en cours."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:180
+#: gui/main/main_window_operations/mod_operations_handler.py:181
 #, python-brace-format
 msgid "❌ Failed to start force update mods: {}"
 msgstr "❌ Échec du démarrage de la mise à jour forcée des mods : {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:190
+#: gui/main/main_window_operations/mod_operations_handler.py:191
 msgid "❌ Force update service is not available."
 msgstr "❌ Le service de mise à jour forcée n'est pas disponible."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:216
+#: gui/main/main_window_operations/mod_operations_handler.py:217
 msgid "Force-updating all mods..."
 msgstr "Mise à jour forcée de tous les mods..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:219
+#: gui/main/main_window_operations/mod_operations_handler.py:220
 msgid "🔄 Starting force update of all mods..."
 msgstr "🔄 Démarrage de la mise à jour forcée de tous les mods..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:228
+#: gui/main/main_window_operations/mod_operations_handler.py:229
 #, python-brace-format
 msgid "✅ Force update completed: {} mod checked"
 msgid_plural "✅ Force update completed: {} mods checked"
 msgstr[0] "✅ Mise à jour forcée terminée : {} mod vérifié"
 msgstr[1] "✅ Mise à jour forcée terminée : {} mods vérifiés"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:236
+#: gui/main/main_window_operations/mod_operations_handler.py:237
 #, python-brace-format
 msgid "⚠️ Force update completed: {} successful, {} failed"
 msgstr "⚠️ Mise à jour forcée terminée : {} réussis, {} échoués"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:255
+#: gui/main/main_window_operations/mod_operations_handler.py:259
 msgid "❌ Failed to start force update: no event loop"
 msgstr "❌ Échec du démarrage de la mise à jour forcée : aucune boucle d'événements"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:262
+#: gui/main/main_window_operations/mod_operations_handler.py:266
 #, python-brace-format
 msgid "❌ Failed to initiate force update mods: {}"
 msgstr "❌ Échec de l'initiation de la mise à jour forcée des mods : {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:317
+#: gui/main/main_window_operations/mod_operations_handler.py:321
 msgid "Clean unused mods operation is already running."
 msgstr "L'opération de nettoyage des mods inutilisés est déjà en cours."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:327
+#: gui/main/main_window_operations/mod_operations_handler.py:331
 msgid "Scanning installed mods and favorites..."
 msgstr "Analyse des mods installés et des favoris..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:358
+#: gui/main/main_window_operations/mod_operations_handler.py:362
 #, python-brace-format
 msgid "❌ Failed to open cleanup dialog: {}"
 msgstr "❌ Échec de l'ouverture de la boîte de dialogue de nettoyage : {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:456
+#: gui/main/main_window_operations/mod_operations_handler.py:460
 msgid "Cleaning up unused mods..."
 msgstr "Nettoyage des mods inutilisés..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:464
+#: gui/main/main_window_operations/mod_operations_handler.py:468
 msgid ""
 "Steam could not be closed. Close it manually, then run Clean Unused Mods "
 "again."
@@ -3271,21 +3574,21 @@ msgstr ""
 "Impossible de fermer Steam. Fermez-le manuellement, puis relancez "
 "Nettoyer les mods inutilisés."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:496
+#: gui/main/main_window_operations/mod_operations_handler.py:500
 #, python-brace-format
 msgid "❌ Failed to show cleanup dialog: {}"
 msgstr "❌ Échec de l'affichage de la boîte de dialogue de nettoyage : {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:505
+#: gui/main/main_window_operations/mod_operations_handler.py:509
 #, python-brace-format
 msgid "❌ Failed to get unused mods: {}"
 msgstr "❌ Échec de la récupération des mods inutilisés : {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:526
+#: gui/main/main_window_operations/mod_operations_handler.py:530
 msgid "Favorite Servers Unreachable"
 msgstr "Serveurs favoris injoignables"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:528
+#: gui/main/main_window_operations/mod_operations_handler.py:532
 #, python-brace-format
 msgid ""
 "Cleanup has been cancelled because the mod list of {} favorite server(s) "
@@ -3311,11 +3614,11 @@ msgstr ""
 "Fermez vos serveurs favoris ou assurez-vous qu'ils sont en ligne, puis "
 "réessayez."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:545
+#: gui/main/main_window_operations/mod_operations_handler.py:549
 msgid "Maximum Retries Reached"
 msgstr "Nombre maximal de tentatives atteint"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:547
+#: gui/main/main_window_operations/mod_operations_handler.py:551
 msgid ""
 "You have reached the maximum number of retry attempts. Please try again "
 "later."
@@ -3675,7 +3978,7 @@ msgstr ""
 " à partir du répertoire de cache."
 
 #: gui/main/settings/cache_settings_page.py:185
-#: gui/main/settings/cache_settings_page.py:343
+#: gui/main/settings/cache_settings_page.py:342
 msgid "Clear Cache"
 msgstr "Vider le cache"
 
@@ -3687,7 +3990,7 @@ msgstr ""
 "<b>Vider le cache</b><br><br>Supprimer toutes les données de serveurs en "
 "cache. Le prochain lancement reconstruira le cache."
 
-#: gui/main/settings/cache_settings_page.py:345
+#: gui/main/settings/cache_settings_page.py:344
 msgid ""
 "Delete all cached server data?\n"
 "The next server list load will rebuild the cache from scratch."
@@ -3696,11 +3999,11 @@ msgstr ""
 "Le prochain chargement de la liste des serveurs reconstruira le cache à "
 "partir de zéro."
 
-#: gui/main/settings/cache_settings_page.py:359
+#: gui/main/settings/cache_settings_page.py:358
 msgid "Clear Cache Failed"
 msgstr "Échec du vidage du cache"
 
-#: gui/main/settings/cache_settings_page.py:360
+#: gui/main/settings/cache_settings_page.py:359
 msgid "The cache could not be cleared. Please try again."
 msgstr "Le cache n'a pas pu être vidé. Veuillez réessayer."
 
@@ -4101,17 +4404,17 @@ msgstr ""
 "Linux)<br><br><i>Séparez les paramètres par des espaces. N'ajoutez pas de"
 " paramètres déjà gérés par les cases à cocher ci-dessus.</i>"
 
-#: gui/main/settings/general_settings_page.py:661
+#: gui/main/settings/general_settings_page.py:660
 msgid "Player name must be 32 characters or less"
 msgstr "Le nom du joueur doit faire 32 caractères ou moins"
 
-#: gui/main/settings/general_settings_page.py:666
+#: gui/main/settings/general_settings_page.py:665
 msgid "Additional launch parameters must be 256 characters or less"
 msgstr ""
 "Les paramètres de lancement supplémentaires doivent faire 256 caractères "
 "ou moins"
 
-#: gui/main/settings/general_settings_page.py:690
+#: gui/main/settings/general_settings_page.py:689
 #, python-brace-format
 msgid "Launch parameters contain potentially dangerous characters: {}"
 msgstr ""
@@ -4227,8 +4530,8 @@ msgid "Use Local Geolocation (DB-IP Country Lite)"
 msgstr "Utiliser la géolocalisation locale (DB-IP Country Lite)"
 
 #: gui/main/settings/geolocation_settings_page.py:194
-#: gui/main/settings/geolocation_settings_page.py:509
-#: gui/main/settings/geolocation_settings_page.py:582
+#: gui/main/settings/geolocation_settings_page.py:508
+#: gui/main/settings/geolocation_settings_page.py:581
 #, python-format
 msgid ""
 "<b>Use Local Geolocation (DB-IP Country Lite)</b><br><br>Fast offline "
@@ -4278,9 +4581,9 @@ msgid "Use Offline Geolocation Cache"
 msgstr "Utiliser le cache de géolocalisation hors ligne"
 
 #: gui/main/settings/geolocation_settings_page.py:247
-#: gui/main/settings/geolocation_settings_page.py:565
-#: gui/main/settings/geolocation_settings_page.py:657
-#: gui/main/settings/geolocation_settings_page.py:674
+#: gui/main/settings/geolocation_settings_page.py:564
+#: gui/main/settings/geolocation_settings_page.py:656
+#: gui/main/settings/geolocation_settings_page.py:673
 msgid ""
 "<b>Use Offline Geolocation Cache</b><br><br>Stores server IP-to-country "
 "mappings locally to improve performance and reduce API calls.<br>This "
@@ -4308,21 +4611,21 @@ msgstr ""
 msgid "Invalid Coordinates"
 msgstr "Coordonnées invalides"
 
-#: gui/main/settings/geolocation_settings_page.py:423
+#: gui/main/settings/geolocation_settings_page.py:422
 msgid "Coordinates must be numeric values."
 msgstr "Les coordonnées doivent être des valeurs numériques."
 
-#: gui/main/settings/geolocation_settings_page.py:428
+#: gui/main/settings/geolocation_settings_page.py:427
 #, python-brace-format
 msgid "Latitude {} is invalid. Must be between -90 and 90."
 msgstr "La latitude {} est invalide. Elle doit être comprise entre -90 et 90."
 
-#: gui/main/settings/geolocation_settings_page.py:434
+#: gui/main/settings/geolocation_settings_page.py:433
 #, python-brace-format
 msgid "Longitude {} is invalid. Must be between -180 and 180."
 msgstr "La longitude {} est invalide. Elle doit être comprise entre -180 et 180."
 
-#: gui/main/settings/geolocation_settings_page.py:491
+#: gui/main/settings/geolocation_settings_page.py:490
 msgid ""
 "<b>Use Local Geolocation (DB-IP Country Lite)</b><br><br><b>Disabled:</b>"
 " BattleMetrics API provides its own server geolocation "
@@ -4335,7 +4638,7 @@ msgstr ""
 "n'est pas nécessaire quand BattleMetrics API est utilisé comme source de "
 "serveurs.</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:499
+#: gui/main/settings/geolocation_settings_page.py:498
 msgid ""
 "<b>Use Online Geolocation (ip-api.com)</b><br><br><b>Disabled:</b> "
 "BattleMetrics API provides its own server geolocation "
@@ -4348,8 +4651,8 @@ msgstr ""
 "n'est pas nécessaire quand BattleMetrics API est utilisé comme source de "
 "serveurs.</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:532
-#: gui/main/settings/geolocation_settings_page.py:624
+#: gui/main/settings/geolocation_settings_page.py:531
+#: gui/main/settings/geolocation_settings_page.py:623
 msgid ""
 "<b>Use Online Geolocation (ip-api.com)</b><br><br>Use ip-api.com for "
 "online geolocation lookup:<br><br><b>Benefits:</b><br>• <b>High "
@@ -4372,7 +4675,7 @@ msgstr ""
 "envoyées à un tiers<br><br><i>Activée, les options de géolocalisation "
 "locale seront désactivées.</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:556
+#: gui/main/settings/geolocation_settings_page.py:555
 msgid ""
 "<b>Use Local Geolocation (DB-IP Country Lite)</b><br><br><b>Disabled:</b>"
 " Online Geolocation (ip-api.com) is enabled.<br><br><i>Disable 'Use "
@@ -4383,7 +4686,7 @@ msgstr ""
 "api.com) est activée.<br><br><i>Désactivez 'Utiliser la géolocalisation "
 "en ligne (ip-api.com)' pour utiliser la géolocalisation locale.</i>"
 
-#: gui/main/settings/geolocation_settings_page.py:614
+#: gui/main/settings/geolocation_settings_page.py:613
 msgid ""
 "<b>Use Online Geolocation (ip-api.com)</b><br><br><b>Disabled:</b> Local "
 "Geolocation is enabled.<br><br><i>Disable 'Use Local Geolocation' to use "
@@ -6106,7 +6409,7 @@ msgstr "{}x nuit"
 msgid "Time accel"
 msgstr "Accélération du temps"
 
-#: gui/server_browser/components/favorites_manager.py:551
+#: gui/server_browser/components/favorites_manager.py:561
 #, python-brace-format
 msgid "Error refreshing favorites: {}"
 msgstr "Erreur lors de l'actualisation des favoris : {}"
@@ -6125,16 +6428,16 @@ msgstr "Géolocalisation terminée."
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "Le filtrage des serveurs a échoué ; affichage de la liste non filtrée."
 
-#: gui/server_browser/components/server_loader.py:829
+#: gui/server_browser/components/server_loader.py:834
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "Erreur lors de l'actualisation des serveurs : {}"
 
-#: gui/server_browser/components/server_loader.py:874
+#: gui/server_browser/components/server_loader.py:879
 msgid "Critical error loading servers."
 msgstr "Erreur critique lors du chargement des serveurs."
 
-#: gui/server_browser/components/server_loader.py:894
+#: gui/server_browser/components/server_loader.py:899
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -6142,14 +6445,14 @@ msgstr ""
 "Connexion réseau indisponible. Les données en cache sont affichées "
 "(lecture seule). Les connexions et téléchargements ne fonctionneront pas."
 
-#: gui/server_browser/components/server_loader.py:903
+#: gui/server_browser/components/server_loader.py:908
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr ""
 "Connexion réseau indisponible. Les données en cache sont affichées "
 "(lecture seule)."
 
-#: gui/server_browser/components/server_loader.py:911
-#: gui/server_browser/components/server_loader.py:921
+#: gui/server_browser/components/server_loader.py:916
+#: gui/server_browser/components/server_loader.py:926
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
@@ -6157,15 +6460,15 @@ msgstr ""
 "Connexion réseau indisponible et aucun cache disponible. Impossible "
 "d'afficher les serveurs."
 
-#: gui/server_browser/components/server_loader.py:927
+#: gui/server_browser/components/server_loader.py:932
 msgid "No cache available"
 msgstr "Aucun cache disponible"
 
-#: gui/server_browser/components/server_loader.py:933
+#: gui/server_browser/components/server_loader.py:938
 msgid "Server List Load Failed"
 msgstr "Échec du chargement de la liste des serveurs"
 
-#: gui/server_browser/components/server_loader.py:935
+#: gui/server_browser/components/server_loader.py:940
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -6175,12 +6478,12 @@ msgstr ""
 "Veuillez vérifier votre connexion et vos paramètres de sources de "
 "serveurs."
 
-#: gui/server_browser/components/server_loader.py:949
+#: gui/server_browser/components/server_loader.py:954
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "Échec du chargement des serveurs : {}"
 
-#: gui/server_browser/components/server_loader.py:957
+#: gui/server_browser/components/server_loader.py:962
 msgid "Failed to load servers and the fallback cache."
 msgstr "Échec du chargement des serveurs et du cache de secours."
 
@@ -6546,7 +6849,7 @@ msgstr "Veuillez réessayer."
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:185
 #: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:395
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:529
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:532
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
 #, python-brace-format
 msgid "Error: {}"
@@ -6626,11 +6929,11 @@ msgstr "Affichage actuel de {} serveurs sur {}"
 msgid "Currently showing {} servers"
 msgstr "Affichage actuel de {} serveurs"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:150
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:151
 msgid "Show launch progress"
 msgstr "Afficher la progression du lancement"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:153
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:154
 msgid ""
 "<div><b>Show launch progress</b><br><br>Check this box to display the "
 "detailed progress panel<br>during game launch (mod downloads, "
@@ -6643,7 +6946,7 @@ msgstr ""
 "etc.).<br><br><i>Décoché par défaut pour un lancement plus "
 "rapide.</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:291
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:296
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
@@ -6652,11 +6955,11 @@ msgstr ""
 "avertissements de version.<br>Le serveur utilise peut-être encore une "
 "version plus ancienne."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:337
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:342
 msgid "Cancel preparation"
 msgstr "Annuler la préparation"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:339
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:344
 msgid ""
 "Steam does not allow interrupting a workshop download\n"
 "once it has started.\n"
@@ -6671,20 +6974,20 @@ msgstr ""
 "La préparation du lancement sera annulée dès que le mod en cours de "
 "téléchargement sera terminé. Le jeu ne sera pas lancé."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:345
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:350
 msgid "Do not show this message again"
 msgstr "Ne plus afficher ce message"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:394
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:400
 msgid "🚀 Connecting..."
 msgstr "🚀 Connexion..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:487
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:499
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:509
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:521
 msgid "🎮 Play DayZ"
 msgstr "🎮 Jouer à DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:490
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:512
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
@@ -6692,7 +6995,7 @@ msgstr ""
 "<div><b>🎮 Jouer à DayZ</b><br><br><i>Sélectionnez d'abord un serveur dans"
 " la liste</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:501
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:523
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -6704,11 +7007,11 @@ msgstr ""
 "à jour les mods requis du serveur (le cas échéant)<br>• Lance DayZ et se "
 "connecte au serveur"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:516
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:538
 msgid "⏳ Cancelling after current download…"
 msgstr "⏳ Annulation après le téléchargement en cours…"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:519
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:541
 msgid ""
 "<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
 "stops as soon as the mod currently downloading from Steam has "
@@ -6718,11 +7021,11 @@ msgstr ""
 "préparation s'arrêtera dès que le mod en cours de téléchargement depuis "
 "Steam sera terminé.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:532
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:554
 msgid "⏳ Preparing launch..."
 msgstr "⏳ Préparation du lancement..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:535
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:557
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
@@ -6730,11 +7033,11 @@ msgstr ""
 "<div><b>⏳ Préparation du lancement...</b><br><br>Vérification des "
 "prérequis et téléchargement des mods.<br>Veuillez patienter.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:545
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:567
 msgid "❌ Cancel preparation"
 msgstr "❌ Annuler la préparation"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:548
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:570
 msgid ""
 "<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
 "and downloading mods.<br>The launch will not start.</div>"
@@ -6743,17 +7046,17 @@ msgstr ""
 "prérequis et les téléchargements de mods.<br>Le jeu ne sera pas "
 "lancé.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:558
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:580
 msgid "🛑 Stop DayZ"
 msgstr "🛑 Arrêter DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:561
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:583
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr ""
 "<div><b>🛑 Arrêter DayZ</b><br><br>Termine le processus DayZ en "
 "cours.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:591
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:613
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
@@ -6910,49 +7213,49 @@ msgstr "Ce mod n'est pas installé localement"
 msgid "An error occurred: {}"
 msgstr "Une erreur s'est produite : {}"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:93
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:94
 msgid "An install/update operation is already running for this widget."
 msgstr "Une opération d'installation/mise à jour est déjà en cours pour ce widget."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:113
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:423
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:712
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:114
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:426
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:715
 msgid "Mod management controller is not available."
 msgstr "Le contrôleur de gestion des mods est indisponible."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:147
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:148
 msgid "Failed to start operation (no event loop)"
 msgstr "Échec du démarrage de l'opération (aucune boucle d'événements)"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:248
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:251
 #, python-brace-format
 msgid "Preparing to install/update mod {}..."
 msgstr "Préparation de l'installation/mise à jour du mod {}..."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:320
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:327
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:360
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:323
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:330
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:363
 msgid "Repair Mods"
 msgstr "Réparer les mods"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:321
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:324
 msgid "Unable to determine mods to repair."
 msgstr "Impossible de déterminer les mods à réparer."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:328
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:331
 msgid "No server mods to repair or install."
 msgstr "Aucun mod de serveur à réparer ou installer."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:334
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:337
 msgid "The following recently updated mods will be repaired:"
 msgstr "Les mods récemment mis à jour suivants seront réparés :"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:339
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:342
 #, python-brace-format
 msgid "• {} (updated {})"
 msgstr "• {} (mis à jour {})"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:346
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:349
 msgid ""
 "Their local files and Steam ACF entries will be deleted, then re-"
 "downloaded from the Workshop."
@@ -6960,90 +7263,90 @@ msgstr ""
 "Leurs fichiers locaux et entrées Steam ACF seront supprimés, puis "
 "téléchargés à nouveau depuis le Workshop."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:353
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:356
 msgid "The following missing mods will be installed:"
 msgstr "Les mods manquants suivants seront installés :"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:356
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:359
 #, python-brace-format
 msgid "• {}"
 msgstr "• {}"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:371
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:374
 msgid "A repair operation is already running for this widget."
 msgstr "Une opération de réparation est déjà en cours pour ce widget."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:401
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:404
 #, python-brace-format
 msgid "Preparing to repair {} mod..."
 msgid_plural "Preparing to repair {} mods..."
 msgstr[0] "Préparation de la réparation de {} mod..."
 msgstr[1] "Préparation de la réparation de {} mods..."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:456
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:459
 msgid "Delete Mod"
 msgstr "Supprimer le mod"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:457
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:460
 #, python-brace-format
 msgid "Are you sure you want to delete mod {}?"
 msgstr "Êtes-vous sûr de vouloir supprimer le mod {} ?"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:459
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:462
 msgid "The mod files will be permanently deleted."
 msgstr "Les fichiers de mods seront définitivement supprimés."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:469
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:472
 msgid "A delete operation is already running for this widget."
 msgstr "Une opération de suppression est déjà en cours pour ce widget."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:484
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:487
 #, python-brace-format
 msgid "Mod management controller not available for deleting mod {}."
 msgstr "Contrôleur de gestion des mods indisponible pour supprimer le mod {}."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:499
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:527
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:502
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:530
 #, python-brace-format
 msgid "Failed to delete mod {}."
 msgstr "Échec de la suppression du mod {}."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:501
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:504
 msgid "The mod folder may not exist or may be protected."
 msgstr "Le dossier du mod n'existe peut-être pas ou est peut-être protégé."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:607
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:635
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:610
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:638
 msgid "Installing"
 msgstr "Installation"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:608
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:611
 msgid "An install operation"
 msgstr "Une opération d'installation"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:618
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:635
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:621
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:638
 msgid "Updating"
 msgstr "Mise à jour"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:619
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:622
 msgid "An update operation"
 msgstr "Une opération de mise à jour"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:633
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:636
 msgid "Installing & Updating"
 msgstr "Installation et mise à jour"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:640
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:643
 msgid "An install/update operation"
 msgstr "Une opération d'installation/mise à jour"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:661
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:664
 #, python-brace-format
 msgid "{} is already running for this widget."
 msgstr "{} est déjà en cours pour ce widget."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:689
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:692
 #, python-brace-format
 msgid "{} {} mod..."
 msgid_plural "{} {} mods..."
@@ -7294,11 +7597,11 @@ msgstr "<div>Supprimer le mod {}</div>"
 msgid "Delete mod {}"
 msgstr "Supprimer le mod {}"
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:73
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:74
 msgid "Steam not detected"
 msgstr "Steam non détecté"
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:74
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:75
 msgid ""
 "Steam is not running.\n"
 "Do you want to launch Steam?"
@@ -7306,20 +7609,20 @@ msgstr ""
 "Steam n'est pas en cours d'exécution.\n"
 "Voulez-vous lancer Steam ?"
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:84
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:88
 msgid "Unable to launch Steam."
 msgstr "Impossible de lancer Steam."
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:94
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:98
 msgid "Workshop"
 msgstr "Workshop"
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:95
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:99
 #, python-brace-format
 msgid "Unable to open the Workshop page for mod {}."
 msgstr "Impossible d'ouvrir la page Workshop du mod {}."
 
-#: gui/server_browser/server_mods_list_widget/workshop_flow.py:109
+#: gui/server_browser/server_mods_list_widget/workshop_flow.py:113
 #, python-brace-format
 msgid ""
 "Unable to open the Workshop page for mod {}.\n"
@@ -7327,6 +7630,72 @@ msgid ""
 msgstr ""
 "Impossible d'ouvrir la page Workshop du mod {}.\n"
 "{}"
+
+#: main.py:47
+msgid "DayZQt - DayZ Server Browser and Mod Manager"
+msgstr ""
+
+#: main.py:49
+#, python-format
+msgid ""
+"\n"
+"Examples:\n"
+"  %(prog)s                    # Start with default log level (WARNING)\n"
+"  %(prog)s --verbose          # Start with DEBUG level logs\n"
+"  %(prog)s --trace            # Start with TRACE level (very verbose)\n"
+"  %(prog)s --quiet            # Start with WARNING level only\n"
+"  %(prog)s --force-wayland    # Force Wayland backend on Linux\n"
+"  %(prog)s --force-x11        # Force X11 backend on Linux\n"
+"        "
+msgstr ""
+
+#: main.py:63
+msgid "Enable TRACE level logging (very verbose, for deep debugging)"
+msgstr ""
+
+#: main.py:68
+msgid "Enable DEBUG level logging (detailed)"
+msgstr ""
+
+#: main.py:73
+msgid "Enable WARNING level logging only (default)"
+msgstr ""
+
+#: main.py:78
+msgid "Enable ERROR level logging only (minimal)"
+msgstr ""
+
+#: main.py:84
+msgid "Force X11 (xcb) backend on Linux (overrides auto-detection)"
+msgstr ""
+
+#: main.py:89
+msgid "Force Wayland backend on Linux (overrides auto-detection)"
+msgstr ""
+
+#: main.py:94
+msgid "Disable Wayland (same as --force-x11)"
+msgstr ""
+
+#: main.py:101
+msgid ""
+"Save logs to a file at the effective log level (useful for debugging or "
+"archiving)"
+msgstr ""
+
+#: main.py:109
+msgid "Frontend to use: qt, gtk, js or cli (default: qt)"
+msgstr ""
+
+#: main.py:205
+#, python-brace-format
+msgid "Error: cannot open log file {}: {}"
+msgstr ""
+
+#: main.py:219
+#, python-brace-format
+msgid "Logging to file: {} (max {}MB, {} backups)"
+msgstr ""
 
 #~ msgid "Raccourcis clavier"
 #~ msgstr "Raccourcis clavier"
