@@ -339,7 +339,7 @@ class AsyncUDPProtocol(asyncio.DatagramProtocol):
         _pending_lock: Lock for thread-safe access to shared data.
 
     Class Attributes:
-        FRAGMENT_CLEANUP_INTERVAL: Cleanup interval in seconds (30.0).
+        FRAGMENT_CLEANUP_INTERVAL: Cleanup interval in seconds (10.0).
 
     """
 

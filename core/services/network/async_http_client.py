@@ -46,28 +46,25 @@ class RateLimiter:
 
     async def acquire(self) -> None:
         """Acquire permission to make a request."""
-        async with self._lock:
-            now = time.time()
-            elapsed = now - self.last_update
-            # Add tokens based on elapsed time
-            self.tokens = float(
-                min(
-                    self.burst,
-                    self.tokens + elapsed * (self.requests_per_minute / 60.0),
+        rate = self.requests_per_minute / 60.0
+        while True:
+            async with self._lock:
+                now = time.time()
+                elapsed = now - self.last_update
+                # Add tokens based on elapsed time
+                self.tokens = float(
+                    min(
+                        self.burst,
+                        self.tokens + elapsed * rate,
+                    )
                 )
-            )
-            self.last_update = now
-
-            if self.tokens < 1:
-                # Calculate wait time needed for 1 token
-                wait_time = (1 - self.tokens) / (self.requests_per_minute / 60.0)
-                logger.debug(f"Rate limiting: waiting {wait_time:.2f}s")
-                await asyncio.sleep(wait_time)
-                # The wait refilled the bucket to exactly 1 token.
-                self.tokens = 1
-                self.last_update = time.time()
-
-            self.tokens -= 1
+                self.last_update = now
+                if self.tokens >= 1:
+                    self.tokens -= 1
+                    return
+            wait_time = max(0.0, (1.0 - self.tokens) / rate)
+            logger.debug(f"Rate limiting: waiting {wait_time:.2f}s")
+            await asyncio.sleep(wait_time)
 
 
 @dataclass

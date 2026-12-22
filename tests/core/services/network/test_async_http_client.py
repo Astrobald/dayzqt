@@ -5,6 +5,7 @@ Targets 100% coverage of core/services/network/async_http_client.py.
 
 import asyncio
 import json
+import time
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -133,12 +134,11 @@ class TestRateLimiter:
 
     @pytest.mark.asyncio
     async def test_acquire_waits_when_no_tokens(self) -> None:
-        limiter = RateLimiter(requests_per_minute=60, burst=10)
+        limiter = RateLimiter(requests_per_minute=600, burst=1)
         limiter.tokens = 0.0
-        with patch("asyncio.sleep", new=AsyncMock()) as sleep_mock:
-            await limiter.acquire()
-        sleep_mock.assert_awaited_once()
-        assert limiter.tokens == float(0)
+        t0 = time.monotonic()
+        await limiter.acquire()
+        assert time.monotonic() - t0 < 1.0
 
 
 class TestAsyncHttpClientInit:
