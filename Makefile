@@ -131,6 +131,8 @@ i18n: check-python-version
 		echo "WARNING: $$fuzzy fuzzy translation(s) not reviewed; they fall back to English in the .mo."; \
 		echo "  Review them or run 'make i18n-translate' / 'make i18n-apply'."; \
 	fi
+	@echo "Removing obsolete entries..."
+	@$(ENV_PYTHON) scripts/i18n/prune_obsolete.py
 	@echo "Compiling .mo catalogs..."
 	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
 		msgfmt -o "$${po%.po}.mo" "$$po" || exit 1; \
@@ -145,6 +147,8 @@ i18n-translate:
 
 i18n-apply:
 	$(ENV_PYTHON) scripts/i18n/i18n_exchange.py import --dir i18n-work $(if $(I18N_LANG),--lang $(I18N_LANG),)
+	@echo "Removing obsolete entries..."
+	@$(ENV_PYTHON) scripts/i18n/prune_obsolete.py
 	@echo "Compiling .mo catalogs..."
 	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
 		msgfmt -o "$${po%.po}.mo" "$$po" || exit 1; \
