@@ -124,7 +124,16 @@ launcher for DayZ with server browser and mod management, built on PyQt6 + async
 
 Repository skills live in `.agents/skills/<name>/SKILL.md` — they are not
 auto-discovered, so read the skill file first, then follow its protocol.
-Orchestrators live in `.tools/audit/<name>_audit.sh`.
+`.agents/` is the single source of truth for agent tooling:
+
+- `.agents/agents/<name>.md` — subagent definitions, one per audit skill.
+  Each instructs the agent to read its SKILL.md and execute the protocol
+  on the scopes given by the orchestrator.
+- `.agents/workflows/<name>.md` — orchestrator prompts (`/<name>`),
+  including `audit-all` for the full suite. Each loads the matching
+  SKILL.md and passes the requested scopes.
+- Tool-specific configuration directories are symlinks to `.agents/` —
+  never duplicate content.
 
 - `architecture-audit` — report-only structural review (layers, DI,
   contracts); never modifies code
