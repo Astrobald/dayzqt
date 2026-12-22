@@ -91,6 +91,24 @@ fi
 %{_datadir}/icons/hicolor/
 
 %changelog
+* Tue Dec 15 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b11-1
+- New upstream release
+
+* Wed Dec 16 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b12-1
+- New upstream release
+
+* Thu Dec 17 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b13-1
+- New upstream release
+
+* Fri Dec 18 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b14-1
+- New upstream release
+
+* Sat Dec 19 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b15-1
+- New upstream release
+
+* Sun Dec 20 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b16-1
+- New upstream release
+
 * Mon Dec 14 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b10-1
 - New upstream release
 * Sat Dec 12 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b9-1
