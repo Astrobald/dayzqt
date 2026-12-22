@@ -115,14 +115,14 @@ class ServerInfo:
         """Initialize optional lists and sync the map field with map_name."""
         if self.tags is None:
             self.tags = []
-        if self.map_name != self.map and not self.map:
+        if self.map_name and self.map != self.map_name:
             self.map = self.map_name
 
     @property
     def modded(self) -> bool:
         """True if the server has mods (from A2S mods list or keywords)."""
-        if self.mods is not None:
-            return len(self.mods) > 0
+        if self.mods is not None and len(self.mods) > 0:
+            return True
         return bool(self.keywords and "mod" in self.keywords.lower().split(","))
 
 

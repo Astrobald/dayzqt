@@ -40,6 +40,7 @@ class CacheError(Exception):
     ):
         """Initialize CacheError with message and optional context."""
         super().__init__(message)
+        self.message: str = message
         self.operation: str | None = operation
         self.details: Any | None = details
         self.error_code: str | None = error_code

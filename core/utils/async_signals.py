@@ -47,8 +47,7 @@ async def _run_slot_coro(coro: Any) -> None:
 class AsyncSignal:
     """Asynchronous signal/slot system.
 
-    Provides a lightweight signal/slot pattern for async event handling,
-    built on BaseAsyncService for consistent async patterns.
+    Provides a lightweight signal/slot pattern for async event handling.
 
     Coroutine-returning slots are scheduled on the running event loop when
     one exists (e.g. the AsyncRuntime sidecar loop), or submitted to the

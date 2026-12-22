@@ -24,7 +24,7 @@ def server_identity_id(server: dict[str, Any]) -> str:
     form. Returns ``""`` when neither is usable.
     """
     server_id = server.get("id")
-    if server_id is not None:
+    if server_id:
         return str(server_id)
     return (
         IFavoritesStore.canonical_server_id(server.get("ip"), server.get("port")) or ""

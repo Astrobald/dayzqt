@@ -51,7 +51,7 @@ def get_mods_needing(mods: list[dict[str, Any]], status_value: str) -> list[str]
     return [
         str(mod.get("mod_id"))
         for mod in mods
-        if mod.get("status") == status_value and mod.get("mod_id") is not None
+        if mod.get("status") == status_value and mod.get("mod_id")
     ]
 
 

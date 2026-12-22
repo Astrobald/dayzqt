@@ -730,7 +730,6 @@ class AppConfig:
         """Validate configuration dictionary for consistency and correctness.
 
         Performs comprehensive validation of configuration values including:
-        - Required keys presence
         - Data type validation
         - Path validation (absolute, no traversal, correct type)
         - Value constraints

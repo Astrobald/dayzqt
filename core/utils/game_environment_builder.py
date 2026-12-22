@@ -108,7 +108,7 @@ class GameEnvironmentBuilder:
         return builder
 
     def apply_preset(self, preset: str) -> "GameEnvironmentBuilder":
-        """Apply an audio preset (e.g., "alsa", "pulse", "pipewire").
+        """Apply an audio preset (e.g., "alsa", "pulseaudio", "pipewire").
 
         Args:
             preset: Audio preset identifier

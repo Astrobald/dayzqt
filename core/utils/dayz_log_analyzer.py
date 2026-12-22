@@ -369,20 +369,19 @@ class DayzLogAnalyzer:
 
         for logs_dir in logs_dirs:
             try:
-                entries = sorted(
-                    (
-                        p
-                        for p in logs_dir.iterdir()
-                        if p.is_file() and p.suffix.lower() in _LOG_SUFFIXES
-                    ),
-                    key=_safe_mtime,
-                    reverse=True,
-                )[:_MAX_LOG_FILES]
+                eligible = [
+                    p
+                    for p in logs_dir.iterdir()
+                    if p.is_file() and p.suffix.lower() in _LOG_SUFFIXES
+                ]
+                entries = sorted(eligible, key=_safe_mtime, reverse=True)[
+                    :_MAX_LOG_FILES
+                ]
             except OSError as exc:
                 logger.debug("Could not list logs directory %s: %s", logs_dir, exc)
                 continue
 
-            files_considered += len(entries)
+            files_considered += len(eligible)
             for log_path in entries:
                 try:
                     mtime = log_path.stat().st_mtime

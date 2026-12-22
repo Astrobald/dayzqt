@@ -39,7 +39,7 @@ class ModOperationResult:
     ) -> ModOperationResult:
         """Build a result from the requested and the actually-succeeded sets."""
         requested_set: set[str] = {str(m) for m in requested}
-        succeeded_set: set[str] = {str(m) for m in succeeded}
+        succeeded_set: set[str] = {str(m) for m in succeeded} & requested_set
         failed: set[str] = requested_set - succeeded_set
         return cls(
             success_count=len(succeeded_set),
@@ -80,6 +80,8 @@ class InstalledModsTracker:
 
     def add(self, mod_id: str) -> None:
         """Record a single successfully installed mod (idempotent)."""
+        if not isinstance(mod_id, str):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise TypeError(f"mod_id must be str, got {type(mod_id).__name__}")
         if mod_id not in self._mods:
             self._mods.append(mod_id)
 

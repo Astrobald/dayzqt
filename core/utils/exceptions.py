@@ -7,7 +7,6 @@ Classes:
     DayZQtError:         Base exception for all application errors.
     ServerFetchError:    Raised when server list fetching fails.
     ModOperationError:   Raised when mod operations fail.
-    CacheError:          Raised when cache operations fails (alias, see ``cache_exceptions``).
     ConfigError:         Raised when configuration validation or loading fails.
     GeolocationError:   Raised when geolocation operations fail.
 

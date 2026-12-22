@@ -112,7 +112,7 @@ def safe_create_task(
         error_msg_lower = error_msg.lower()
         if "no running event loop" in error_msg_lower:
             logger.debug(
-                f"No running event loop, task will be created when loop starts: {error_msg}"
+                f"No running event loop; coroutine closed, task not created: {error_msg}"
             )
         elif "event loop is closed" in error_msg_lower:
             logger.debug(f"Event loop is closed, skipping task creation: {error_msg}")
