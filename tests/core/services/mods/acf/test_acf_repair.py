@@ -166,3 +166,15 @@ def test_get_mods_on_disk_ignores_unsafe_mod_ids(tmp_path: Path) -> None:
     )
 
     assert present == set()
+
+
+def test_get_mods_on_disk_accepts_short_digit_ids(tmp_path: Path) -> None:
+    """All-digit IDs are accepted regardless of length."""
+    _make_mod_folder(tmp_path, "123456")
+    manager = _make_manager(tmp_path)
+
+    present = manager.get_mods_on_disk(
+        ["123456", "12345678"], steam_library_paths=[tmp_path]
+    )
+
+    assert present == {"123456"}

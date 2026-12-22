@@ -885,6 +885,17 @@ class TestHybridModMetadataProvider:
         # clear_mod_cache invalidates entries through the api_provider
         self.mock_api.clear_mod_cache.assert_called_once_with(["123"])
 
+    def test_clear_mod_cache_invalidates_mods_cache_service(self) -> None:
+        """clear_mod_cache invalidates mod cache entries via delete_mod_data."""
+        mock_svc = Mock()
+        self.hybrid.mods_cache_service = mock_svc
+        self.hybrid.clear_mod_cache(["123", "456"])
+
+        assert mock_svc.delete_mod_data.call_count == 2
+        mock_svc.delete_mod_data.assert_any_call("123")
+        mock_svc.delete_mod_data.assert_any_call("456")
+        mock_svc.delete.assert_not_called()
+
     def test_clear_mod_cache_no_clear_mod_cache_method(self) -> None:
         """Test clear_mod_cache handles api_provider without clear_mod_cache."""
         del self.mock_api.clear_mod_cache

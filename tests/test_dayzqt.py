@@ -617,3 +617,27 @@ class TestDayZQtPassword:
         assert masked[0] == "-connect=1.2.3.4:2302?password=***"
         assert masked[1] == "-name=Player"
         assert masked[2] == "-mod=@123"
+
+
+class TestBuildLaunchParams:
+    """Tests for DayZQt._build_launch_params."""
+
+    def test_exthreads_none_is_ignored(self) -> None:
+        """exthreads=None must not emit -exThreads=None."""
+        params = DayZQt._build_launch_params(
+            "127.0.0.1:2302",
+            "",
+            "Player",
+            performance_options={"exthreads": None},
+        )
+        assert not any(param.startswith("-exThreads") for param in params)
+
+    def test_exthreads_value_is_used(self) -> None:
+        """A valid exthreads value emits -exThreads=N."""
+        params = DayZQt._build_launch_params(
+            "127.0.0.1:2302",
+            "",
+            "Player",
+            performance_options={"exthreads": 4},
+        )
+        assert "-exThreads=4" in params

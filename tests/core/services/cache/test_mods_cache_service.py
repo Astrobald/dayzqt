@@ -73,6 +73,23 @@ class TestModsCacheService:
         assert service.db_path == temp_cache_dir / "mods.db"
         assert service.db_path.exists()
 
+    def test_get_cache_age_not_found(self, mods_cache: ModsCacheService) -> None:
+        """get_cache_age returns None for a missing key."""
+        assert mods_cache.get_cache_age("missing") is None
+
+    def test_get_cache_age_found(self, mods_cache: ModsCacheService) -> None:
+        """get_cache_age returns a non-negative age for an existing entry."""
+        with sqlite3.connect(mods_cache.db_path) as conn:
+            conn.execute(
+                "INSERT INTO mods (workshop_id, created_at) VALUES (?, ?)",
+                ("123", time.time() / 86400.0 + 2440587.5),
+            )
+
+        age = mods_cache.get_cache_age("123")
+
+        assert age is not None
+        assert age >= 0
+
     def test_database_schema(self, mods_cache: ModsCacheService) -> None:
         """Test database table creation."""
         with sqlite3.connect(mods_cache.db_path) as conn:
