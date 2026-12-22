@@ -642,8 +642,6 @@ class EnvironmentSettingsPage(BaseSettingsPage):
 
     def reset_to_defaults(self, preferences_controller: IPreferencesController) -> None:
         """Reset all settings to their default values."""
-        _ = preferences_controller
-
         self.audio_vars_edit.clear()
         self.audio_preset_combo.setCurrentIndex(0)
         self.enable_pulse_latency_checkbox.setChecked(False)

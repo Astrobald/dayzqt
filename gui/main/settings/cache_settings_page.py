@@ -300,7 +300,6 @@ class CacheSettingsPage(BaseSettingsPage):
             preferences_controller: Controller for writing configuration values.
 
         """
-        _ = preferences_controller
         # Server cache defaults
         self.server_cache_checkbox.setChecked(DefaultConfig.SERVER_CACHE_ENABLED)
         self.server_cache_ttl_spin.setValue(DefaultConfig.SERVER_CACHE_TTL // 60)

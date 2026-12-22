@@ -472,8 +472,6 @@ class SteamSettingsPage(BaseSettingsPage):
                 values (unused: reset is UI-only).
 
         """
-        _ = preferences_controller
-
         self.steam_id_edit.clear()
         self.steam_path_edit.setText(str(DefaultConfig.STEAM_PATH))
         self.steamapps_path_edit.setText(str(DefaultConfig.STEAMAPPS_PATH))

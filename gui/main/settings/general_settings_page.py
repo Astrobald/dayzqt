@@ -616,7 +616,6 @@ class GeneralSettingsPage(BaseSettingsPage):
             preferences_controller: Controller for writing configuration values.
 
         """
-        _ = preferences_controller
         self.player_name_edit.setText(DefaultConfig.PLAYER_NAME)
         self.extra_params_edit.setText(DefaultConfig.EXTRA_LAUNCH_PARAMS)
         self.log_level_combo.setCurrentText(DefaultConfig.LOG_LEVEL)

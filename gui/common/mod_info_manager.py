@@ -179,7 +179,7 @@ class ModInfoManager:
                     self._stale_check_timestamps.move_to_end(mod_id)
                     self._note_stale_check_result(mod_id, mod_details, local_timestamps)
             while len(self._stale_check_timestamps) > self._stale_check_maxsize:
-                evicted, _ = self._stale_check_timestamps.popitem(last=False)
+                evicted, _value = self._stale_check_timestamps.popitem(last=False)
                 self._stale_check_backoff.pop(evicted, None)
             stale_mods = [
                 m
@@ -205,7 +205,7 @@ class ModInfoManager:
                         mod_id, fresh_details, local_timestamps
                     )
                 while len(self._stale_check_timestamps) > self._stale_check_maxsize:
-                    evicted, _ = self._stale_check_timestamps.popitem(last=False)
+                    evicted, _value = self._stale_check_timestamps.popitem(last=False)
                     self._stale_check_backoff.pop(evicted, None)
 
         mods_needing_update = await self._get_mods_needing_update(

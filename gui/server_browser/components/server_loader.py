@@ -241,7 +241,7 @@ class ServerLoader:
             logger.error("ThreadPool not available, running synchronously")
             try:
 
-                def mock_progress(_: int) -> None:
+                def mock_progress(_progress: int) -> None:
                     pass
 
                 result = self._fetch_worker(force_refresh, mock_progress)

@@ -388,7 +388,6 @@ class GeolocationSettingsPage(BaseSettingsPage):
             preferences_controller: Controller for writing configuration values.
 
         """
-        _ = preferences_controller
         # User location defaults
         self.user_latitude_edit.setText(DefaultConfig.USER_LATITUDE)
         self.user_longitude_edit.setText(DefaultConfig.USER_LONGITUDE)
@@ -443,7 +442,7 @@ class GeolocationSettingsPage(BaseSettingsPage):
             _text: The new text value (unused, but required for signal connection).
 
         """
-        is_valid, _ = self._validate_coordinates()
+        is_valid, _reason = self._validate_coordinates()
 
         # Visual feedback for invalid coordinates
         if not is_valid:

@@ -245,7 +245,7 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
             self._enable_buttons_after_update()
 
     def _update_server_worker(
-        self, server: dict[str, Any], display_rank: int | None, **_: Any
+        self, server: dict[str, Any], display_rank: int | None, **_kwargs: Any
     ) -> dict[str, Any]:
         """Update server data in background worker."""
         try:

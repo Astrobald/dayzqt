@@ -282,8 +282,6 @@ class ApiSettingsPage(BaseSettingsPage):
                 values (unused: reset is UI-only).
 
         """
-        _ = preferences_controller
-
         self.battlemetrics_api_enabled_checkbox.setChecked(
             DefaultConfig.BATTLEMETRICS_API_ENABLED
         )

@@ -471,9 +471,6 @@ class NetworkSettingsPage(BaseSettingsPage):
         self, preferences_controller: "IPreferencesController"
     ) -> None:
         """Reset all settings to their default values."""
-        # Use preferences_controller parameter to avoid unused parameter warning
-        _ = preferences_controller
-
         # Reset Server Source Selection
         default_index = self.individual_source_combo.findData(
             DefaultConfig.SERVER_SOURCE

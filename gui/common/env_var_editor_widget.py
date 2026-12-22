@@ -561,7 +561,7 @@ class EnvVarEditorWidget(QWidget):
 
         # Use parse_launch_options for robust parsing
         try:
-            env_vars, _ = parse_launch_options(text)
+            env_vars, _error = parse_launch_options(text)
             self._set_vars_dict(env_vars)
         except Exception as e:
             logger.warning("Failed to parse launch options: %s", e)

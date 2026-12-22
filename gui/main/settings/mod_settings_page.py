@@ -254,9 +254,6 @@ class ModSettingsPage(BaseSettingsPage):
             preferences_controller: Controller for writing configuration values.
 
         """
-        # Use preferences_controller parameter to avoid unused parameter warning
-        _ = preferences_controller
-
         self.mod_cache_checkbox.setChecked(DefaultConfig.MOD_CACHE_ENABLED)
         self.cache_ttl_combo.setCurrentIndex(1)  # Reset to 2 hours (default)
         self.app_id_checkbox.setChecked(DefaultConfig.GAME_APP_ID_EDITABLE)

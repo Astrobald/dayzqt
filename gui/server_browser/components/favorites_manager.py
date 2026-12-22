@@ -740,7 +740,7 @@ class FavoritesManager:
                     f"Server {server_id} found via stable identifier at "
                     f"{stable_match.get('ip')}:{stable_match.get('port')}"
                 )
-                updated_fav, _ = self._update_with_fresh_data(
+                updated_fav, _result = self._update_with_fresh_data(
                     fav_server, stable_match, server_id
                 )
                 new_id = IFavoritesStore.canonical_server_id(
