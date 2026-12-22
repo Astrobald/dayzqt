@@ -215,7 +215,8 @@ def _resolve_service_call(service: Any, *names: str) -> Any:
                 return await awaitable
 
             return AsyncRuntime().submit_coroutine(_await_result).result(timeout=5)
-        except Exception:
+        except Exception as e:
+            logger.warning("Diagnostic await failed: %s", e)
             close = getattr(result, "close", None)
             if callable(close):
                 close()

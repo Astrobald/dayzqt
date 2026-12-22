@@ -317,6 +317,8 @@ class LaunchCoordinator:
         )
 
         self.launch_params = launch_params
+        if launch_params is None:
+            return
 
         # Get mod information from launch_params
         mod_info = launch_params.get("mod_info", {})

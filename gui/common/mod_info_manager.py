@@ -328,7 +328,9 @@ class ModInfoManager:
             status_data = status_info.get(mod_id)
             if status_data:
                 mod_info = await self.create_mod_info(mod_id, details, status_data)
-                mod_info_list.append(mod_info)
+            else:
+                mod_info = await self.create_mod_info(mod_id, details)
+            mod_info_list.append(mod_info)
 
         return mod_info_list
 
@@ -461,7 +463,7 @@ class ModInfoManager:
             local_ts = int(local_timestamps.get(mod_id, 0) or 0)
         except (TypeError, ValueError):
             fresh_ts, local_ts = 0, 0
-        if fresh_ts > local_ts > 0:
+        if fresh_ts > local_ts:
             self._stale_check_backoff.pop(mod_id, None)
         else:
             self._stale_check_backoff[mod_id] = (

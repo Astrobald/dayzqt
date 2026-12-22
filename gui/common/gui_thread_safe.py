@@ -196,7 +196,6 @@ def marshal_to_gui_thread(func: Callable[[], None]) -> None:
             return
     except (AttributeError, RuntimeError, OSError, ValueError, TypeError) as e:
         logger.error("Error in marshal_to_gui_thread: %s", e)
-        func()
         return
 
     future: concurrent.futures.Future[Any] = concurrent.futures.Future()

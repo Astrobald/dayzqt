@@ -57,6 +57,13 @@ class TestInit:
         """launch_params starts as None."""
         assert coordinator.launch_params is None
 
+    def test_on_launch_ready_none_payload_does_not_raise(
+        self, coordinator: LaunchCoordinator
+    ) -> None:
+        """A None launch payload is tolerated instead of crashing the slot."""
+        coordinator._on_launch_ready(None)
+        assert coordinator.launch_params is None
+
     def test_state_initialization(self, coordinator: LaunchCoordinator) -> None:
         """State attributes are initialized correctly."""
         assert coordinator._total_mods == 0

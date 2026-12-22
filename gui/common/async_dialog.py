@@ -17,7 +17,10 @@ from PyQt6.QtWidgets import QProgressDialog, QWidget
 
 from core.async_runtime import AsyncRuntime
 from core.i18n import _
+from core.utils.safe_logging import get_safe_logger
 from gui.common.theme_manager import IThemeManager
+
+logger = get_safe_logger(__name__)
 
 
 class AsyncOperationDialog(QProgressDialog):
@@ -186,8 +189,9 @@ class SteamRunnerDialog(AsyncOperationDialog):
                 return False
             try:
                 return bool(future.result())
-            except Exception:  # pylint: disable=broad-exception-caught
+            except Exception as e:  # pylint: disable=broad-exception-caught
                 # A failed Steam probe must not kill the dialog timer.
+                logger.warning("Steam probe failed: %s", e)
                 return False
         except (
             RuntimeError,
