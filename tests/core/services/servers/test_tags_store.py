@@ -1627,7 +1627,7 @@ class TestHybridFavoritesManagerExtended:
     def test_remove_favorite_one_store_succeeds(
         self, hybrid_manager: HybridFavoritesManager
     ) -> None:
-        """Emits favorite_removed when at least one store had the server."""
+        """Returns False and does not emit when only one store could be updated."""
         with (
             patch.object(
                 hybrid_manager.tags_store, "_remove_tag_no_backup", return_value=True
@@ -1637,11 +1637,15 @@ class TestHybridFavoritesManagerExtended:
                 "_remove_favorite_no_backup",
                 return_value=False,
             ),
+            patch.object(hybrid_manager.tags_store, "has_tag", return_value=True),
+            patch.object(
+                hybrid_manager.fallback_store, "has_favorite", return_value=True
+            ),
             patch.object(hybrid_manager.signals, "favorite_removed") as mock_removed,
         ):
             result = hybrid_manager.remove_favorite("1.1.1.1:2302")
-            assert result is True
-            mock_removed.emit.assert_called_once_with("1.1.1.1:2302")
+            assert result is False
+            mock_removed.emit.assert_not_called()
 
     def test_remove_favorite_both_succeed(
         self, hybrid_manager: HybridFavoritesManager

@@ -125,7 +125,9 @@ class RecentVisitsStore(IRecentVisitsStore):
             return None
         if now - float(visited_at) > _RETENTION_SECONDS:
             return None
-        visits = _bounded_int(entry.get("visits", 1), 0, 1_000_000) or 1
+        visits = _bounded_int(entry.get("visits", 1), 0, 1_000_000)
+        if visits is None:
+            visits = 1
         snapshots: list[dict[str, Any]] = []
         raw_snapshots = entry.get("snapshots")
         if isinstance(raw_snapshots, list):

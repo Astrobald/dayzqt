@@ -44,7 +44,10 @@ class A2SQueryLockManager(IA2SQueryLockManager):
         max_dialog_cache_size: int = DEFAULT_CACHE_SIZE,
         cache_cleanup_threshold: int = CACHE_CLEANUP_THRESHOLD,
     ) -> "A2SQueryLockManager":
-        """Return the shared singleton instance of the lock manager."""
+        """Return the shared singleton instance of the lock manager.
+
+        Constructor arguments are ignored once the singleton exists.
+        """
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._initialized = False

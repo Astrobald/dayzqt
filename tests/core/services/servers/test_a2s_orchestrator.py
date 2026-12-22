@@ -180,6 +180,16 @@ class TestA2SProtocolHandler:
         payload = udp_client.send_and_recv.call_args[0][1]
         assert payload == A2S_RULES_REQUEST + b"\x01\x02\x03\x04"
 
+    def test_send_rules_challenge_request_payload(self, udp_client: AsyncMock) -> None:
+        udp_client.send_and_recv.return_value = b"\x41\x01\x02\x03\x04"
+        handler = A2SProtocolHandler(udp_client)
+        result = asyncio.run(
+            handler.send_challenge_request(("1.2.3.4", 27015), A2S_RULES_REQUEST)
+        )
+        assert result is not None
+        payload = udp_client.send_and_recv.call_args[0][1]
+        assert payload == A2S_RULES_REQUEST + CHALLENGE_REQUEST_SUFFIX
+
     def test_send_rules_request_none(self, udp_client: AsyncMock) -> None:
         udp_client.send_and_recv.return_value = None
         handler = A2SProtocolHandler(udp_client)
@@ -1395,7 +1405,7 @@ class TestQueryModsAttemptDirect:
     async def test_empty_response_returns_empty(
         self, orchestrator: A2SQueryOrchestrator
     ) -> None:
-        assert await self._attempt(orchestrator, b"") == []
+        assert await self._attempt(orchestrator, b"") is None
 
     @pytest.mark.asyncio
     async def test_challenge_response_returns_none(

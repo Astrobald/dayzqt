@@ -65,11 +65,11 @@ class A2SProtocolHandler:
     ) -> bytes | None:
         r"""Send a challenge request and return the challenge token.
 
-        Sends the A2S stream header + request marker + ``\xff\xff\xff\xff``
-        suffix, which is the standard A2S convention to solicit a challenge
-        token from the server. The server responds with ``0x41`` (Source) or
-        ``0x41`` (GoldSrc) followed by the 4-byte little-endian challenge
-        integer.
+        Sends the request marker + ``\xff\xff\xff\xff`` suffix; the
+        A2S stream header is prepended by AsyncUDPClient. This is the
+        standard A2S convention to solicit a challenge token from the
+        server. The server responds with ``0x41`` (Source) or ``0x41``
+        (GoldSrc) followed by the 4-byte little-endian challenge integer.
 
         Args:
             address: Server (ip, port) tuple.
@@ -81,7 +81,8 @@ class A2SProtocolHandler:
             Challenge token (bytes, 4 bytes) if successful, None otherwise.
 
         """
-        # Build payload: A2S stream header + request marker + challenge suffix
+        # Build payload: request marker + challenge suffix (the A2S
+        # stream header is prepended by AsyncUDPClient).
         # For RULES, the challenge must be solicited with the same
         # request marker (e.g. b'\x56\xff\xff\xff\xff') — some servers bind
         # the challenge token to the query type and reject tokens obtained

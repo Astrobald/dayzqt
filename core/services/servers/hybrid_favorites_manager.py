@@ -234,7 +234,7 @@ class HybridFavoritesManager(IFavoritesStore):
         )
         fallback_removed = self.fallback_store._remove_favorite_no_backup(server_id)
 
-        if not tag_removed and not fallback_removed:
+        if not (tag_removed and fallback_removed):
             if existed:
                 logger.warning(
                     f"Favorite {server_id} exists but could not be removed "

@@ -288,7 +288,7 @@ class ModListApiService(IModListApiService):
                         )
                     result = await resp.json()
                 self._dzsa_cache = result
-                self._dzsa_cache_time = now
+                self._dzsa_cache_time = time.time()
                 logger.info(
                     "DZSA server list cached (TTL: %ds)",
                     self.DZSA_CACHE_TTL,

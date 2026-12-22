@@ -407,11 +407,12 @@ class A2SQueryOrchestrator(BaseAsyncService):
 
         if not binary_rules:
             logger.debug(
-                "A2S rules query failed for %s:%d, marking as non-modded server",
+                "A2S rules query returned an empty payload for %s:%d; "
+                "treat as ambiguous (retry in caller)",
                 ip,
                 query_port,
             )
-            return []  # non-modded server → return empty list, no retry
+            return None  # ambiguous → retry in caller
 
         # 3. Parse rules response
         try:

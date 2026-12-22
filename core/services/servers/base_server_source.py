@@ -115,12 +115,16 @@ class BaseServerSource:
             cached_servers = self.cache_service.get_domain(
                 self.cache_domain, self.cache_key
             )
-            if cached_servers and not force_refresh:
-                self.logger.info(
-                    f"Cache hit for '{self.cache_key}'. Yielding {len(cached_servers)} servers."
-                )
-                self._rebuild_indexes(cached_servers)
-                return list(cached_servers)
+            if cached_servers:
+                cache_age = self.cache_service.get_cache_age(self.cache_key)
+                use_fresh_cache = cache_age is not None and cache_age < cache_ttl_fresh
+                if not force_refresh or use_fresh_cache:
+                    self.logger.info(
+                        f"Cache hit for '{self.cache_key}'. Yielding {len(cached_servers)} servers."
+                        + (f" (fresh: {cache_age}s)" if use_fresh_cache else "")
+                    )
+                    self._rebuild_indexes(cached_servers)
+                    return list(cached_servers)
 
         return None
 
@@ -138,7 +142,6 @@ class BaseServerSource:
             try:
                 self.servers_cache.set_servers(self.cache_key, all_servers)
                 self.logger.info(f"Cached {len(all_servers)} servers via ServersCache")
-                return
             except (OSError, RuntimeError, ValueError) as e:
                 self.logger.error(f"ServersCache write error: {e}")
 

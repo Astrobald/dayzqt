@@ -127,6 +127,7 @@ class TestBaseServerSourceCacheRead:
         source.cache_service.get_domain.return_value = [
             {"id": "a", "ip": "1.1.1.1", "port": 2302}
         ]
+        source.cache_service.get_cache_age.return_value = 0
 
         result = source._get_cached_servers(
             use_cache=True, force_refresh=False, has_filters=False
@@ -139,16 +140,31 @@ class TestBaseServerSourceCacheRead:
         source = DummySource(servers_cache=None, cache_service=Mock())
         cached = [{"id": "a"}]
         source.cache_service.get_domain.return_value = cached
+        source.cache_service.get_cache_age.return_value = 0
 
         result = source._get_cached_servers(
             use_cache=True, force_refresh=False, has_filters=False
         )
         assert result == cached
 
+    def test_regular_cache_stale_with_force_refresh_returns_none(
+        self,
+    ) -> None:
+        """With force_refresh, an aged fallback entry is skipped."""
+        source = DummySource(servers_cache=None, cache_service=Mock())
+        source.cache_service.get_domain.return_value = [{"id": "a"}]
+        source.cache_service.get_cache_age.return_value = 9999
+
+        result = source._get_cached_servers(
+            use_cache=True, force_refresh=True, has_filters=False
+        )
+        assert result is None
+
     def test_regular_cache_ignored_when_force_refresh(self) -> None:
         """Even a cached result is skipped on force_refresh."""
         source = DummySource(servers_cache=None, cache_service=Mock())
         source.cache_service.get_domain.return_value = [{"id": "a"}]
+        source.cache_service.get_cache_age.return_value = 0
 
         result = source._get_cached_servers(
             use_cache=True, force_refresh=True, has_filters=False
