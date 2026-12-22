@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 15:49+0100\n"
+"POT-Creation-Date: 2026-12-22 17:52+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -40,21 +40,21 @@ msgstr "„{name}“ konnte nicht zu Favoriten hinzugefügt werden."
 
 #: core/cli/main.py:114
 msgid "DayZQt - DayZ Server Browser and Mod Manager (CLI)"
-msgstr ""
+msgstr "DayZQt - Tag Server, Browser und Mod-Manager von DayZ (CLI)"
 
 #: core/cli/main.py:116
 msgid ""
 "Global options (--json, -v/--verbose) must be placed before the "
 "subcommand."
-msgstr ""
+msgstr "Globale Optionen (--json, -v/--verbose) müssen vor dem Unterbefehl stehen."
 
 #: core/cli/main.py:128
 msgid "Emit machine-readable JSON output"
-msgstr ""
+msgstr "Maschinenlesbare JSON-Ausgabe ausgeben"
 
 #: core/cli/main.py:134
 msgid "Enable debug logging"
-msgstr ""
+msgstr "Debug-Logging aktivieren"
 
 #: core/cli/main.py:290
 #, python-brace-format
@@ -67,15 +67,15 @@ msgstr "(keine Ergebnisse)"
 
 #: core/cli/commands/cache.py:20
 msgid "Clear or invalidate caches"
-msgstr ""
+msgstr "Caches leeren oder ungültig machen"
 
 #: core/cli/commands/cache.py:23
 msgid "Clear caches"
-msgstr ""
+msgstr "Caches leeren"
 
 #: core/cli/commands/cache.py:28
 msgid "Cache domain to invalidate (repeatable)"
-msgstr ""
+msgstr "Cache-Domain zu invalidieren (wiederholbar)"
 
 #: core/cli/commands/cache.py:42
 #, python-brace-format
@@ -97,47 +97,47 @@ msgstr "Cache geleert"
 
 #: core/cli/commands/completion.py:278
 msgid "Generate shell completion script"
-msgstr ""
+msgstr "Shell-Vervollständigungs-Skript generieren"
 
 #: core/cli/commands/completion.py:283
 msgid "Shell type: bash, zsh or fish"
-msgstr ""
+msgstr "Shell-Typ: bash, zsh oder fish"
 
 #: core/cli/commands/config.py:22
 msgid "Read or write preferences"
-msgstr ""
+msgstr "Einstellungen lesen oder schreiben"
 
 #: core/cli/commands/config.py:25
 msgid "List all preferences"
-msgstr ""
+msgstr "Alle Einstellungen auflisten"
 
 #: core/cli/commands/config.py:29
 msgid "Only show keys starting with this prefix (case-insensitive)"
-msgstr ""
+msgstr "Nur Schlüssel anzeigen, die mit diesem Präfix beginnen (case-insensitiv)"
 
 #: core/cli/commands/config.py:34
 msgid "Only show keys that differ from the default values"
-msgstr ""
+msgstr "Nur Schlüssel anzeigen, die sich von den Standardwerten unterscheiden"
 
 #: core/cli/commands/config.py:40
 msgid "Output format (default: json)"
-msgstr ""
+msgstr "Ausgabeformat (Standard: json)"
 
 #: core/cli/commands/config.py:43
 msgid "Get a preference value"
-msgstr ""
+msgstr "Wert einer Einstellung abrufen"
 
 #: core/cli/commands/config.py:46
 msgid "Set a preference value"
-msgstr ""
+msgstr "Wert einer Einstellung festlegen"
 
 #: core/cli/commands/config.py:53
 msgid "Value type (default: auto)"
-msgstr ""
+msgstr "Werttyp (Standard: auto)"
 
 #: core/cli/commands/config.py:56
 msgid "Remove a preference"
-msgstr ""
+msgstr "Einstellung entfernen"
 
 #: core/cli/commands/config.py:62
 #, python-brace-format
@@ -171,39 +171,39 @@ msgstr "{key} entfernt"
 
 #: core/cli/commands/doctor.py:251
 msgid "Run environment diagnostic checks"
-msgstr ""
+msgstr "Umgebungs-Diagnoseprüfungen ausführen"
 
 #: core/cli/commands/doctor.py:257 core/cli/commands/servers.py:217
 msgid "Output format (default: table)"
-msgstr ""
+msgstr "Ausgabeformat (Standard: tabelen)"
 
 #: core/cli/commands/favorites.py:16
 msgid "Manage favorite servers"
-msgstr ""
+msgstr "Favoriten-Server verwalten"
 
 #: core/cli/commands/favorites.py:19
 msgid "List favorite servers"
-msgstr ""
+msgstr "Favoriten-Server auflisten"
 
 #: core/cli/commands/favorites.py:21
 msgid "Add a favorite server"
-msgstr ""
+msgstr "Einen Favoritenserver hinzufügen"
 
 #: core/cli/commands/favorites.py:22
 msgid "Server IP address"
-msgstr ""
+msgstr "IP-Adresse des Servers"
 
 #: core/cli/commands/favorites.py:23
 msgid "Server port"
-msgstr ""
+msgstr "Port des Servers"
 
 #: core/cli/commands/favorites.py:24
 msgid "Optional display name"
-msgstr ""
+msgstr "Optionaler Anzeigename"
 
 #: core/cli/commands/favorites.py:26
 msgid "Remove a favorite by id"
-msgstr ""
+msgstr "Nach ID einen Favoriten entfernen"
 
 #: core/cli/commands/favorites.py:44
 msgid "added"
@@ -232,27 +232,27 @@ msgstr "{server_id} entfernt"
 
 #: core/cli/commands/launch.py:20
 msgid "Server id, ip:port or rank in the default 'servers list' view"
-msgstr ""
+msgstr "Server-ID, ip:port oder Rang in der Standardansicht 'servers list'"
 
 #: core/cli/commands/launch.py:25 core/cli/commands/servers.py:260
 msgid "Force mod validation before launch"
-msgstr ""
+msgstr "Modusvalidierung vor dem Start erzwingen"
 
 #: core/cli/commands/launch.py:30 core/cli/commands/servers.py:265
 msgid "Add the server to favorites without asking"
-msgstr ""
+msgstr "Server ohne Rückfrage zu Favoriten hinzufügen"
 
 #: core/cli/commands/launch.py:36 core/cli/commands/servers.py:271
 msgid "Assume yes to prompts (add the server to favorites without asking)"
-msgstr ""
+msgstr "Bei Nachfragen Ja annehmen (Server ohne Rückfrage zu Favoriten hinzufügen)"
 
 #: core/cli/commands/launch.py:42
 msgid "Launch the game on a server"
-msgstr ""
+msgstr "Das Spiel auf einem Server starten"
 
 #: core/cli/commands/launch.py:44
 msgid "Alias for 'launch'"
-msgstr ""
+msgstr "Alias für 'launch'"
 
 #: core/cli/commands/launch.py:102
 msgid "Querying server mods via A2S..."
@@ -287,35 +287,35 @@ msgstr ""
 
 #: core/cli/commands/mods.py:29
 msgid "Manage workshop mods"
-msgstr ""
+msgstr "Workshop-Mods verwalten"
 
 #: core/cli/commands/mods.py:32
 msgid "List installed mods"
-msgstr ""
+msgstr "Installierte Mods auflisten"
 
 #: core/cli/commands/mods.py:34
 msgid "Show details for a mod"
-msgstr ""
+msgstr "Details eines Mods anzeigen"
 
 #: core/cli/commands/mods.py:37
 msgid "Subscribe to a mod"
-msgstr ""
+msgstr "Bei einem Mod abonnieren"
 
 #: core/cli/commands/mods.py:40
 msgid "Unsubscribe from mods"
-msgstr ""
+msgstr "Von Mods abmelden"
 
 #: core/cli/commands/mods.py:43
 msgid "Update required mods"
-msgstr ""
+msgstr "Benötigte Mods aktualisieren"
 
 #: core/cli/commands/mods.py:44
 msgid "Remove unused mods"
-msgstr ""
+msgstr "Unbenutzte Mods entfernen"
 
 #: core/cli/commands/mods.py:46
 msgid "List dependencies of a mod"
-msgstr ""
+msgstr "Abhängigkeiten eines Mods auflisten"
 
 #: core/cli/commands/mods.py:79
 #, python-brace-format
@@ -341,97 +341,103 @@ msgstr "bereinigt"
 
 #: core/cli/commands/servers.py:100
 msgid "Browse servers"
-msgstr ""
+msgstr "Server durchsuchen"
 
 #: core/cli/commands/servers.py:105
 msgid "List servers (first page)"
-msgstr ""
+msgstr "Server auflisten (erste Seite)"
 
 #: core/cli/commands/servers.py:113
 msgid "Page number (1-based, default: 1)"
-msgstr ""
+msgstr "Seitenzahl (1-basiert, Standard: 1)"
 
 #: core/cli/commands/servers.py:118 core/cli/commands/servers.py:248
 msgid "Bypass the cache and fetch fresh data"
-msgstr ""
+msgstr "Cache umgehen und aktuelle Daten abrufen"
 
 #: core/cli/commands/servers.py:125
 msgid "Server filter (repeatable)"
-msgstr ""
+msgstr "Serverfilter (wiederholbar)"
 
 #: core/cli/commands/servers.py:146
 msgid ""
 "Sort order matched by position to --sort-by (repeatable). Choices: asc, "
 "desc. Default: desc for every key"
 msgstr ""
+"Sortierreihenfolge, die der Position für --sort-by entspricht "
+"(wiederholbar). Auswahl: asc, desc. Standard: desc für jeden Schlüssel"
 
 #: core/cli/commands/servers.py:164
 msgid "Filter by map name"
-msgstr ""
+msgstr "Nach Kartennamen filtern"
 
 #: core/cli/commands/servers.py:169
 msgid "Filter by country code"
-msgstr ""
+msgstr "Nach Ländercode filtern"
 
 #: core/cli/commands/servers.py:175
 msgid "Filter servers with at least N players"
-msgstr ""
+msgstr "Server mit mindestens N Spielern filtern"
 
 #: core/cli/commands/servers.py:181
 msgid "Filter servers with at most N players"
-msgstr ""
+msgstr "Server mit höchstens N Spielern filtern"
 
 #: core/cli/commands/servers.py:186
 msgid "Search in server name"
-msgstr ""
+msgstr "Im Namen des Servers suchen"
 
 #: core/cli/commands/servers.py:191
 msgid "Show only favorite servers"
-msgstr ""
+msgstr "Nur Favoritenserver anzeigen"
 
 #: core/cli/commands/servers.py:196
 msgid "Show only modded servers"
-msgstr ""
+msgstr "Nur Server mit Mods anzeigen"
 
 #: core/cli/commands/servers.py:201
 msgid "Show only vanilla (non-modded) servers"
-msgstr ""
+msgstr "Nur Server ohne Mods anzeigen"
 
 #: core/cli/commands/servers.py:206
 msgid "Show only servers with at least one player"
-msgstr ""
+msgstr "Nur Server mit mindestens einem Spieler anzeigen"
 
 #: core/cli/commands/servers.py:211
 msgid "Show only empty servers (zero players)"
-msgstr ""
+msgstr "Nur Server ohne Spieler anzeigen (null Spieler)"
 
 #: core/cli/commands/servers.py:224
 msgid "Write output to a file instead of stdout (pagination info goes to stderr)"
 msgstr ""
+"Ausgabe in eine Datei statt stdout schreiben (Paginierungsinformationen "
+"gehen nach stderr)"
 
 #: core/cli/commands/servers.py:232
 msgid "Omit pagination info and column headers (scriptable output)"
 msgstr ""
+"Paginierungsinformationen und Spaltenüberschriften auslassen "
+"(skriptfähige Ausgabe)"
 
 #: core/cli/commands/servers.py:235
 msgid "Show a server by id"
-msgstr ""
+msgstr "Server nach ID anzeigen"
 
 #: core/cli/commands/servers.py:238
 msgid "Query server info via A2S"
-msgstr ""
+msgstr "Serverinformationen über A2S abfragen"
 
 #: core/cli/commands/servers.py:243
 msgid "Show server list statistics"
-msgstr ""
+msgstr "Serverlisten-Statistiken anzeigen"
 
 #: core/cli/commands/servers.py:252
 msgid "Launch the game on a server (ip:port or id)"
-msgstr ""
+msgstr "Das Spiel auf einem Server starten (ip:port oder ID)"
 
 #: core/cli/commands/servers.py:255
 msgid "Server id, ip:port or rank in 'servers list'"
-msgstr ""
+msgstr "Server-ID, ip:port oder Rang in der Ansicht 'servers list'"
 
 #: core/cli/commands/servers.py:491
 #, python-brace-format
@@ -509,43 +515,43 @@ msgstr "Start ohne Mod-Liste"
 
 #: core/cli/commands/services.py:15
 msgid "Inspect registered services"
-msgstr ""
+msgstr "Registrierte Dienste inspizieren"
 
 #: core/cli/commands/services.py:19
 msgid "Only show services already instantiated"
-msgstr ""
+msgstr "Nur bereits instanziierte Dienste anzeigen"
 
 #: core/cli/commands/steam.py:19
 msgid "Inspect Steam integration"
-msgstr ""
+msgstr "Steam-Integration inspizieren"
 
 #: core/cli/commands/steam.py:22
 msgid "Check whether Steam is running"
-msgstr ""
+msgstr "Prüfen, ob Steam läuft"
 
 #: core/cli/commands/steam.py:25
 msgid "Verify DayZ ownership for a Steam ID"
-msgstr ""
+msgstr "Tag von DayZ für eine Steam-ID prüfen"
 
 #: core/cli/commands/steam.py:28
 msgid "Steam ID (default: preference)"
-msgstr ""
+msgstr "Steam-ID (Standard: Präferenz)"
 
 #: core/cli/commands/steam.py:32
 msgid "Read or write Steam launch options"
-msgstr ""
+msgstr "Steam-Launchoptionen lesen oder schreiben"
 
 #: core/cli/commands/steam.py:35
 msgid "Read launch options"
-msgstr ""
+msgstr "Launchoptionen lesen"
 
 #: core/cli/commands/steam.py:36
 msgid "Write launch options"
-msgstr ""
+msgstr "Launchoptionen schreiben"
 
 #: core/cli/commands/steam.py:37
 msgid "Launch options string"
-msgstr ""
+msgstr "Launchoptions-String"
 
 #: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:296
 #: gui/common/launch_progress_panel.py:770
@@ -7602,7 +7608,7 @@ msgstr ""
 
 #: main.py:47
 msgid "DayZQt - DayZ Server Browser and Mod Manager"
-msgstr ""
+msgstr "DayZQt - Tag Server, Browser und Mod-Manager von DayZ"
 
 #: main.py:49
 #, python-format
@@ -7617,54 +7623,70 @@ msgid ""
 "  %(prog)s --force-x11        # Force X11 backend on Linux\n"
 "        "
 msgstr ""
+"\n"
+"Examples:\n"
+"  %(prog)s                    # Mit dem Standard-Loglevel starten "
+"(WARNING)\n"
+"  %(prog)s --verbose          # Mit DEBUG-Logs starten\n"
+"  %(prog)s --trace            # Mit TRACE (sehr ausführlich) starten\n"
+"  %(prog)s --quiet            # Nur mit WARNING starten\n"
+"  %(prog)s --force-wayland    # Wayland-Backend unter Linux erzwingen\n"
+"  %(prog)s --force-x11        # X11-Backend unter Linux erzwingen\n"
+"        "
 
 #: main.py:63
 msgid "Enable TRACE level logging (very verbose, for deep debugging)"
-msgstr ""
+msgstr "TRACE-Logging aktivieren (sehr ausführlich, für tiefe Fehleranalyse)"
 
 #: main.py:68
 msgid "Enable DEBUG level logging (detailed)"
-msgstr ""
+msgstr "DEBUG-Logging aktivieren (detailliert)"
 
 #: main.py:73
 msgid "Enable WARNING level logging only (default)"
-msgstr ""
+msgstr "Nur WARNING-Logging aktivieren (Standard)"
 
 #: main.py:78
 msgid "Enable ERROR level logging only (minimal)"
-msgstr ""
+msgstr "Nur ERROR-Logging aktivieren (minimal)"
 
 #: main.py:84
 msgid "Force X11 (xcb) backend on Linux (overrides auto-detection)"
 msgstr ""
+"X11 (xcb) Backend unter Linux erzwingen (überschreibt die automatische "
+"Erkennung)"
 
 #: main.py:89
 msgid "Force Wayland backend on Linux (overrides auto-detection)"
 msgstr ""
+"Wayland Backend unter Linux erzwingen (überschreibt die automatische "
+"Erkennung)"
 
 #: main.py:94
 msgid "Disable Wayland (same as --force-x11)"
-msgstr ""
+msgstr "Wayland deaktivieren (dasselbe wie --force-x11)"
 
 #: main.py:101
 msgid ""
 "Save logs to a file at the effective log level (useful for debugging or "
 "archiving)"
 msgstr ""
+"Logs in einer Datei auf der effektiven Logebene speichern (nützlich für "
+"Debugging oder Archivierung)"
 
 #: main.py:109
 msgid "Frontend to use: qt, gtk, js or cli (default: qt)"
-msgstr ""
+msgstr "Frontend zu verwenden: qt, gtk, js oder cli (Standard: qt)"
 
 #: main.py:205
 #, python-brace-format
 msgid "Error: cannot open log file {}: {}"
-msgstr ""
+msgstr "Fehler: Datei {} konnte nicht geöffnet werden: {}"
 
 #: main.py:219
 #, python-brace-format
 msgid "Logging to file: {} (max {}MB, {} backups)"
-msgstr ""
+msgstr "In Datei protokollieren: {} (max. {}MB, {} Sicherungen)"
 
 #~ msgid "Raccourcis clavier"
 #~ msgstr "Tastenkürzel"

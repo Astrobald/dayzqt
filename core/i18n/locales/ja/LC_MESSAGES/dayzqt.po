@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 15:49+0100\n"
+"POT-Creation-Date: 2026-12-22 17:52+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -40,21 +40,21 @@ msgstr "「{name}」をお気に入りに追加できませんでした。"
 
 #: core/cli/main.py:114
 msgid "DayZQt - DayZ Server Browser and Mod Manager (CLI)"
-msgstr ""
+msgstr "DayZQt - DayZ サーバーブラウザとModマネージャー (CLI)"
 
 #: core/cli/main.py:116
 msgid ""
 "Global options (--json, -v/--verbose) must be placed before the "
 "subcommand."
-msgstr ""
+msgstr "グローバルオプション (--json, -v/--verbose) はサブコマンドの前に配置する必要があります。"
 
 #: core/cli/main.py:128
 msgid "Emit machine-readable JSON output"
-msgstr ""
+msgstr "機械可読な JSON 出力を生成"
 
 #: core/cli/main.py:134
 msgid "Enable debug logging"
-msgstr ""
+msgstr "デバッグログを有効にする"
 
 #: core/cli/main.py:290
 #, python-brace-format
@@ -67,15 +67,15 @@ msgstr "(結果なし)"
 
 #: core/cli/commands/cache.py:20
 msgid "Clear or invalidate caches"
-msgstr ""
+msgstr "キャッシュをクリアまたは無効化"
 
 #: core/cli/commands/cache.py:23
 msgid "Clear caches"
-msgstr ""
+msgstr "キャッシュをクリア"
 
 #: core/cli/commands/cache.py:28
 msgid "Cache domain to invalidate (repeatable)"
-msgstr ""
+msgstr "無効化するキャッシュドメイン (繰り返し可能)"
 
 #: core/cli/commands/cache.py:42
 #, python-brace-format
@@ -97,47 +97,47 @@ msgstr "キャッシュをクリアしました"
 
 #: core/cli/commands/completion.py:278
 msgid "Generate shell completion script"
-msgstr ""
+msgstr "シェル補完スクリプトを生成"
 
 #: core/cli/commands/completion.py:283
 msgid "Shell type: bash, zsh or fish"
-msgstr ""
+msgstr "シェルのタイプ: bash, zsh, fish"
 
 #: core/cli/commands/config.py:22
 msgid "Read or write preferences"
-msgstr ""
+msgstr "設定を読み取るまたは書き込む"
 
 #: core/cli/commands/config.py:25
 msgid "List all preferences"
-msgstr ""
+msgstr "すべての設定を一覧表示"
 
 #: core/cli/commands/config.py:29
 msgid "Only show keys starting with this prefix (case-insensitive)"
-msgstr ""
+msgstr "このプレフィックスで始まるキーのみ表示 (大文字小文字を区別しない)"
 
 #: core/cli/commands/config.py:34
 msgid "Only show keys that differ from the default values"
-msgstr ""
+msgstr "デフォルト値と異なるキーのみ表示"
 
 #: core/cli/commands/config.py:40
 msgid "Output format (default: json)"
-msgstr ""
+msgstr "出力形式 (デフォルト: json)"
 
 #: core/cli/commands/config.py:43
 msgid "Get a preference value"
-msgstr ""
+msgstr "設定の値を取得"
 
 #: core/cli/commands/config.py:46
 msgid "Set a preference value"
-msgstr ""
+msgstr "設定の値を設定"
 
 #: core/cli/commands/config.py:53
 msgid "Value type (default: auto)"
-msgstr ""
+msgstr "値の型 (デフォルト: auto)"
 
 #: core/cli/commands/config.py:56
 msgid "Remove a preference"
-msgstr ""
+msgstr "設定を削除"
 
 #: core/cli/commands/config.py:62
 #, python-brace-format
@@ -171,39 +171,39 @@ msgstr "{key} を削除しました"
 
 #: core/cli/commands/doctor.py:251
 msgid "Run environment diagnostic checks"
-msgstr ""
+msgstr "環境の診断チェックを実行"
 
 #: core/cli/commands/doctor.py:257 core/cli/commands/servers.py:217
 msgid "Output format (default: table)"
-msgstr ""
+msgstr "出力形式 (デフォルト: 表)"
 
 #: core/cli/commands/favorites.py:16
 msgid "Manage favorite servers"
-msgstr ""
+msgstr "お気に入りのサーバーを管理"
 
 #: core/cli/commands/favorites.py:19
 msgid "List favorite servers"
-msgstr ""
+msgstr "お気に入りのサーバーを一覧表示"
 
 #: core/cli/commands/favorites.py:21
 msgid "Add a favorite server"
-msgstr ""
+msgstr "お気に入りのサーバーを追加"
 
 #: core/cli/commands/favorites.py:22
 msgid "Server IP address"
-msgstr ""
+msgstr "サーバーの IP アドレス"
 
 #: core/cli/commands/favorites.py:23
 msgid "Server port"
-msgstr ""
+msgstr "サーバーのポート"
 
 #: core/cli/commands/favorites.py:24
 msgid "Optional display name"
-msgstr ""
+msgstr "表示名（任意）"
 
 #: core/cli/commands/favorites.py:26
 msgid "Remove a favorite by id"
-msgstr ""
+msgstr "IDでお気に入りを削除"
 
 #: core/cli/commands/favorites.py:44
 msgid "added"
@@ -232,27 +232,27 @@ msgstr "{server_id} を削除しました"
 
 #: core/cli/commands/launch.py:20
 msgid "Server id, ip:port or rank in the default 'servers list' view"
-msgstr ""
+msgstr "サーバーID、ip:port または 'servers list' ビューの順位"
 
 #: core/cli/commands/launch.py:25 core/cli/commands/servers.py:260
 msgid "Force mod validation before launch"
-msgstr ""
+msgstr "起動前にModの検証を強制"
 
 #: core/cli/commands/launch.py:30 core/cli/commands/servers.py:265
 msgid "Add the server to favorites without asking"
-msgstr ""
+msgstr "確認なしでサーバーをお気に入りに追加"
 
 #: core/cli/commands/launch.py:36 core/cli/commands/servers.py:271
 msgid "Assume yes to prompts (add the server to favorites without asking)"
-msgstr ""
+msgstr "確認なしでサーバーをお気に入りに追加する旨を尋ねられたらはい"
 
 #: core/cli/commands/launch.py:42
 msgid "Launch the game on a server"
-msgstr ""
+msgstr "サーバーでゲームを起動"
 
 #: core/cli/commands/launch.py:44
 msgid "Alias for 'launch'"
-msgstr ""
+msgstr "'launch' のエイリアス"
 
 #: core/cli/commands/launch.py:102
 msgid "Querying server mods via A2S..."
@@ -287,35 +287,35 @@ msgstr ""
 
 #: core/cli/commands/mods.py:29
 msgid "Manage workshop mods"
-msgstr ""
+msgstr "ワークショップのModを管理"
 
 #: core/cli/commands/mods.py:32
 msgid "List installed mods"
-msgstr ""
+msgstr "インストール済みのModを一覧表示"
 
 #: core/cli/commands/mods.py:34
 msgid "Show details for a mod"
-msgstr ""
+msgstr "Modの詳細を表示"
 
 #: core/cli/commands/mods.py:37
 msgid "Subscribe to a mod"
-msgstr ""
+msgstr "Modを購読"
 
 #: core/cli/commands/mods.py:40
 msgid "Unsubscribe from mods"
-msgstr ""
+msgstr "Modの購読を解除"
 
 #: core/cli/commands/mods.py:43
 msgid "Update required mods"
-msgstr ""
+msgstr "必要なModを更新"
 
 #: core/cli/commands/mods.py:44
 msgid "Remove unused mods"
-msgstr ""
+msgstr "未使用のModを削除"
 
 #: core/cli/commands/mods.py:46
 msgid "List dependencies of a mod"
-msgstr ""
+msgstr "Modの依存関係を一覧表示"
 
 #: core/cli/commands/mods.py:79
 #, python-brace-format
@@ -341,97 +341,97 @@ msgstr "クリーンアップしました"
 
 #: core/cli/commands/servers.py:100
 msgid "Browse servers"
-msgstr ""
+msgstr "サーバーを閲覧"
 
 #: core/cli/commands/servers.py:105
 msgid "List servers (first page)"
-msgstr ""
+msgstr "サーバーを一覧表示 (1ページ目)"
 
 #: core/cli/commands/servers.py:113
 msgid "Page number (1-based, default: 1)"
-msgstr ""
+msgstr "ページ番号 (1始まり、デフォルト: 1)"
 
 #: core/cli/commands/servers.py:118 core/cli/commands/servers.py:248
 msgid "Bypass the cache and fetch fresh data"
-msgstr ""
+msgstr "キャッシュを回避し最新データを取得"
 
 #: core/cli/commands/servers.py:125
 msgid "Server filter (repeatable)"
-msgstr ""
+msgstr "サーバーフィルタ (繰り返し可能)"
 
 #: core/cli/commands/servers.py:146
 msgid ""
 "Sort order matched by position to --sort-by (repeatable). Choices: asc, "
 "desc. Default: desc for every key"
-msgstr ""
+msgstr "--sort-byに対応する位置でのソート順（繰り返し可能）。選択: asc, desc。デフォルト: すべてのキーのdesc"
 
 #: core/cli/commands/servers.py:164
 msgid "Filter by map name"
-msgstr ""
+msgstr "地図名でフィルタ"
 
 #: core/cli/commands/servers.py:169
 msgid "Filter by country code"
-msgstr ""
+msgstr "国コードでフィルタ"
 
 #: core/cli/commands/servers.py:175
 msgid "Filter servers with at least N players"
-msgstr ""
+msgstr "少なくともN人のプレイヤーを持つサーバーをフィルタ"
 
 #: core/cli/commands/servers.py:181
 msgid "Filter servers with at most N players"
-msgstr ""
+msgstr "最大 N 人のプレイヤーのサーバーをフィルタ"
 
 #: core/cli/commands/servers.py:186
 msgid "Search in server name"
-msgstr ""
+msgstr "サーバー名で検索"
 
 #: core/cli/commands/servers.py:191
 msgid "Show only favorite servers"
-msgstr ""
+msgstr "お気に入りのサーバーのみ表示"
 
 #: core/cli/commands/servers.py:196
 msgid "Show only modded servers"
-msgstr ""
+msgstr "Modを含むサーバーのみ表示"
 
 #: core/cli/commands/servers.py:201
 msgid "Show only vanilla (non-modded) servers"
-msgstr ""
+msgstr "Modを含まないサーバーのみ表示"
 
 #: core/cli/commands/servers.py:206
 msgid "Show only servers with at least one player"
-msgstr ""
+msgstr "少なくとも1人のプレイヤーを含むサーバーのみ表示"
 
 #: core/cli/commands/servers.py:211
 msgid "Show only empty servers (zero players)"
-msgstr ""
+msgstr "プレイヤーが0人のサーバーのみ表示"
 
 #: core/cli/commands/servers.py:224
 msgid "Write output to a file instead of stdout (pagination info goes to stderr)"
-msgstr ""
+msgstr "stdoutの代わりにファイルを出力 (ページネーション情報は stderr へ)"
 
 #: core/cli/commands/servers.py:232
 msgid "Omit pagination info and column headers (scriptable output)"
-msgstr ""
+msgstr "ページネーション情報と列見出しを省略 (スクリプト可能出力)"
 
 #: core/cli/commands/servers.py:235
 msgid "Show a server by id"
-msgstr ""
+msgstr "IDでサーバーを表示"
 
 #: core/cli/commands/servers.py:238
 msgid "Query server info via A2S"
-msgstr ""
+msgstr "A2S経由でサーバー情報を照会"
 
 #: core/cli/commands/servers.py:243
 msgid "Show server list statistics"
-msgstr ""
+msgstr "サーバーリストの統計を表示"
 
 #: core/cli/commands/servers.py:252
 msgid "Launch the game on a server (ip:port or id)"
-msgstr ""
+msgstr "サーバーでゲームを起動 (ip:port または ID)"
 
 #: core/cli/commands/servers.py:255
 msgid "Server id, ip:port or rank in 'servers list'"
-msgstr ""
+msgstr "'servers list' ビューの順位 (サーバーID、ip:port)"
 
 #: core/cli/commands/servers.py:491
 #, python-brace-format
@@ -507,43 +507,43 @@ msgstr "MODリストなしで起動します"
 
 #: core/cli/commands/services.py:15
 msgid "Inspect registered services"
-msgstr ""
+msgstr "登録されたサービスを確認"
 
 #: core/cli/commands/services.py:19
 msgid "Only show services already instantiated"
-msgstr ""
+msgstr "インスタンス化済みのサービスのみ表示"
 
 #: core/cli/commands/steam.py:19
 msgid "Inspect Steam integration"
-msgstr ""
+msgstr "Steam統合を確認"
 
 #: core/cli/commands/steam.py:22
 msgid "Check whether Steam is running"
-msgstr ""
+msgstr "Steamが起動中か確認"
 
 #: core/cli/commands/steam.py:25
 msgid "Verify DayZ ownership for a Steam ID"
-msgstr ""
+msgstr "Steam IDのDayZ所有権を確認"
 
 #: core/cli/commands/steam.py:28
 msgid "Steam ID (default: preference)"
-msgstr ""
+msgstr "Steam ID (デフォルト: 設定)"
 
 #: core/cli/commands/steam.py:32
 msgid "Read or write Steam launch options"
-msgstr ""
+msgstr "Steam起動オプションを読み取るまたは書き込む"
 
 #: core/cli/commands/steam.py:35
 msgid "Read launch options"
-msgstr ""
+msgstr "起動オプションを読み取る"
 
 #: core/cli/commands/steam.py:36
 msgid "Write launch options"
-msgstr ""
+msgstr "起動オプションを書き込む"
 
 #: core/cli/commands/steam.py:37
 msgid "Launch options string"
-msgstr ""
+msgstr "起動オプションの文字列"
 
 #: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:296
 #: gui/common/launch_progress_panel.py:770
@@ -7188,7 +7188,7 @@ msgstr ""
 
 #: main.py:47
 msgid "DayZQt - DayZ Server Browser and Mod Manager"
-msgstr ""
+msgstr "DayZQt - DayZ サーバーブラウザとModマネージャー"
 
 #: main.py:49
 #, python-format
@@ -7203,54 +7203,63 @@ msgid ""
 "  %(prog)s --force-x11        # Force X11 backend on Linux\n"
 "        "
 msgstr ""
+"\n"
+"Examples:\n"
+"  %(prog)s                    # デフォルトのログレベルで開始 (WARNING)\n"
+"  %(prog)s --verbose          # DEBUGレベルログで開始\n"
+"  %(prog)s --trace            # TRACE (非常に詳細) で開始\n"
+"  %(prog)s --quiet            # WARNINGレベルのみで開始\n"
+"  %(prog)s --force-wayland    # LinuxでWaylandバックエンドを強制\n"
+"  %(prog)s --force-x11        # LinuxでX11バックエンドを強制\n"
+"        "
 
 #: main.py:63
 msgid "Enable TRACE level logging (very verbose, for deep debugging)"
-msgstr ""
+msgstr "TRACEログを有効にする (非常に詳細、深いデバッグ用)"
 
 #: main.py:68
 msgid "Enable DEBUG level logging (detailed)"
-msgstr ""
+msgstr "DEBUGログを有効にする (詳細)"
 
 #: main.py:73
 msgid "Enable WARNING level logging only (default)"
-msgstr ""
+msgstr "WARNINGログのみ有効にする (デフォルト)"
 
 #: main.py:78
 msgid "Enable ERROR level logging only (minimal)"
-msgstr ""
+msgstr "ERRORログのみ有効にする (最小)"
 
 #: main.py:84
 msgid "Force X11 (xcb) backend on Linux (overrides auto-detection)"
-msgstr ""
+msgstr "LinuxでX11 (xcb)バックエンドを強制 (自動検出を上書き)"
 
 #: main.py:89
 msgid "Force Wayland backend on Linux (overrides auto-detection)"
-msgstr ""
+msgstr "LinuxでWaylandバックエンドを強制 (自動検出を上書き)"
 
 #: main.py:94
 msgid "Disable Wayland (same as --force-x11)"
-msgstr ""
+msgstr "Waylandを無効化 (--force-x11と同じ)"
 
 #: main.py:101
 msgid ""
 "Save logs to a file at the effective log level (useful for debugging or "
 "archiving)"
-msgstr ""
+msgstr "有効なログレベルでログをファイルに保存 (デバッグやアーカイブに便利)"
 
 #: main.py:109
 msgid "Frontend to use: qt, gtk, js or cli (default: qt)"
-msgstr ""
+msgstr "使用するフロントエンド: qt, gtk, js, cli (デフォルト: qt)"
 
 #: main.py:205
 #, python-brace-format
 msgid "Error: cannot open log file {}: {}"
-msgstr ""
+msgstr "エラー: ログファイル {} を開けませんでした: {}"
 
 #: main.py:219
 #, python-brace-format
 msgid "Logging to file: {} (max {}MB, {} backups)"
-msgstr ""
+msgstr "ファイルをへログ: {} (最大 {}MB、{} バックアップ)"
 
 #~ msgid "Raccourcis clavier"
 #~ msgstr "キーボードショートカット"

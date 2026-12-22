@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 15:49+0100\n"
+"POT-Creation-Date: 2026-12-22 17:52+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -40,21 +40,21 @@ msgstr "无法将“{name}”添加到收藏。"
 
 #: core/cli/main.py:114
 msgid "DayZQt - DayZ Server Browser and Mod Manager (CLI)"
-msgstr ""
+msgstr "DayZQt - DayZ 服务器浏览器和模组管理器 (CLI)"
 
 #: core/cli/main.py:116
 msgid ""
 "Global options (--json, -v/--verbose) must be placed before the "
 "subcommand."
-msgstr ""
+msgstr "全局选项 (--json, -v/--verbose) 必须位于子命令之前。"
 
 #: core/cli/main.py:128
 msgid "Emit machine-readable JSON output"
-msgstr ""
+msgstr "输出机器可读的 JSON"
 
 #: core/cli/main.py:134
 msgid "Enable debug logging"
-msgstr ""
+msgstr "启用调试日志"
 
 #: core/cli/main.py:290
 #, python-brace-format
@@ -67,15 +67,15 @@ msgstr "（无结果）"
 
 #: core/cli/commands/cache.py:20
 msgid "Clear or invalidate caches"
-msgstr ""
+msgstr "清除或使缓存失效"
 
 #: core/cli/commands/cache.py:23
 msgid "Clear caches"
-msgstr ""
+msgstr "清除缓存"
 
 #: core/cli/commands/cache.py:28
 msgid "Cache domain to invalidate (repeatable)"
-msgstr ""
+msgstr "要失效的缓存域（可重复）"
 
 #: core/cli/commands/cache.py:42
 #, python-brace-format
@@ -97,47 +97,47 @@ msgstr "缓存已清除"
 
 #: core/cli/commands/completion.py:278
 msgid "Generate shell completion script"
-msgstr ""
+msgstr "生成 shell 补全脚本"
 
 #: core/cli/commands/completion.py:283
 msgid "Shell type: bash, zsh or fish"
-msgstr ""
+msgstr "Shell 类型：bash、zsh 或 fish"
 
 #: core/cli/commands/config.py:22
 msgid "Read or write preferences"
-msgstr ""
+msgstr "读取或写入设置"
 
 #: core/cli/commands/config.py:25
 msgid "List all preferences"
-msgstr ""
+msgstr "列出所有设置"
 
 #: core/cli/commands/config.py:29
 msgid "Only show keys starting with this prefix (case-insensitive)"
-msgstr ""
+msgstr "仅显示以此前缀开头的键（不区分大小写）"
 
 #: core/cli/commands/config.py:34
 msgid "Only show keys that differ from the default values"
-msgstr ""
+msgstr "仅显示与默认值不同的键"
 
 #: core/cli/commands/config.py:40
 msgid "Output format (default: json)"
-msgstr ""
+msgstr "输出格式（默认：json）"
 
 #: core/cli/commands/config.py:43
 msgid "Get a preference value"
-msgstr ""
+msgstr "获取设置的值"
 
 #: core/cli/commands/config.py:46
 msgid "Set a preference value"
-msgstr ""
+msgstr "设置设置的值"
 
 #: core/cli/commands/config.py:53
 msgid "Value type (default: auto)"
-msgstr ""
+msgstr "值类型（默认：auto）"
 
 #: core/cli/commands/config.py:56
 msgid "Remove a preference"
-msgstr ""
+msgstr "删除设置"
 
 #: core/cli/commands/config.py:62
 #, python-brace-format
@@ -171,39 +171,39 @@ msgstr "已移除 {key}"
 
 #: core/cli/commands/doctor.py:251
 msgid "Run environment diagnostic checks"
-msgstr ""
+msgstr "运行环境诊断检查"
 
 #: core/cli/commands/doctor.py:257 core/cli/commands/servers.py:217
 msgid "Output format (default: table)"
-msgstr ""
+msgstr "输出格式（默认：表格）"
 
 #: core/cli/commands/favorites.py:16
 msgid "Manage favorite servers"
-msgstr ""
+msgstr "管理收藏服务器"
 
 #: core/cli/commands/favorites.py:19
 msgid "List favorite servers"
-msgstr ""
+msgstr "列出收藏服务器"
 
 #: core/cli/commands/favorites.py:21
 msgid "Add a favorite server"
-msgstr ""
+msgstr "添加收藏服务器"
 
 #: core/cli/commands/favorites.py:22
 msgid "Server IP address"
-msgstr ""
+msgstr "服务器 IP 地址"
 
 #: core/cli/commands/favorites.py:23
 msgid "Server port"
-msgstr ""
+msgstr "服务器端口"
 
 #: core/cli/commands/favorites.py:24
 msgid "Optional display name"
-msgstr ""
+msgstr "可选显示名称"
 
 #: core/cli/commands/favorites.py:26
 msgid "Remove a favorite by id"
-msgstr ""
+msgstr "按 ID 移除收藏"
 
 #: core/cli/commands/favorites.py:44
 msgid "added"
@@ -232,27 +232,27 @@ msgstr "已移除 {server_id}"
 
 #: core/cli/commands/launch.py:20
 msgid "Server id, ip:port or rank in the default 'servers list' view"
-msgstr ""
+msgstr "服务器 ID、ip:port 或 'servers list' 视图中的顺序"
 
 #: core/cli/commands/launch.py:25 core/cli/commands/servers.py:260
 msgid "Force mod validation before launch"
-msgstr ""
+msgstr "在启动前强制验证模组"
 
 #: core/cli/commands/launch.py:30 core/cli/commands/servers.py:265
 msgid "Add the server to favorites without asking"
-msgstr ""
+msgstr "无需确认直接将服务器加入收藏"
 
 #: core/cli/commands/launch.py:36 core/cli/commands/servers.py:271
 msgid "Assume yes to prompts (add the server to favorites without asking)"
-msgstr ""
+msgstr "在提示时默认同意（无需确认直接将服务器加入收藏）"
 
 #: core/cli/commands/launch.py:42
 msgid "Launch the game on a server"
-msgstr ""
+msgstr "在服务器上启动游戏"
 
 #: core/cli/commands/launch.py:44
 msgid "Alias for 'launch'"
-msgstr ""
+msgstr "'launch' 的别名"
 
 #: core/cli/commands/launch.py:102
 msgid "Querying server mods via A2S..."
@@ -283,35 +283,35 @@ msgstr "未找到服务器：{server}（请使用服务器 ID、ip:port 或排�
 
 #: core/cli/commands/mods.py:29
 msgid "Manage workshop mods"
-msgstr ""
+msgstr "管理工作坊模组"
 
 #: core/cli/commands/mods.py:32
 msgid "List installed mods"
-msgstr ""
+msgstr "列出已安装的模组"
 
 #: core/cli/commands/mods.py:34
 msgid "Show details for a mod"
-msgstr ""
+msgstr "显示模组的详细信息"
 
 #: core/cli/commands/mods.py:37
 msgid "Subscribe to a mod"
-msgstr ""
+msgstr "订阅模组"
 
 #: core/cli/commands/mods.py:40
 msgid "Unsubscribe from mods"
-msgstr ""
+msgstr "取消订阅模组"
 
 #: core/cli/commands/mods.py:43
 msgid "Update required mods"
-msgstr ""
+msgstr "更新必需的模组"
 
 #: core/cli/commands/mods.py:44
 msgid "Remove unused mods"
-msgstr ""
+msgstr "删除未使用的模组"
 
 #: core/cli/commands/mods.py:46
 msgid "List dependencies of a mod"
-msgstr ""
+msgstr "列出模组的依赖"
 
 #: core/cli/commands/mods.py:79
 #, python-brace-format
@@ -337,97 +337,97 @@ msgstr "已清理"
 
 #: core/cli/commands/servers.py:100
 msgid "Browse servers"
-msgstr ""
+msgstr "浏览服务器"
 
 #: core/cli/commands/servers.py:105
 msgid "List servers (first page)"
-msgstr ""
+msgstr "列出服务器（第一页）"
 
 #: core/cli/commands/servers.py:113
 msgid "Page number (1-based, default: 1)"
-msgstr ""
+msgstr "页码（从1开始，默认：1）"
 
 #: core/cli/commands/servers.py:118 core/cli/commands/servers.py:248
 msgid "Bypass the cache and fetch fresh data"
-msgstr ""
+msgstr "绕过缓存并获取最新数据"
 
 #: core/cli/commands/servers.py:125
 msgid "Server filter (repeatable)"
-msgstr ""
+msgstr "服务器过滤器（可重复）"
 
 #: core/cli/commands/servers.py:146
 msgid ""
 "Sort order matched by position to --sort-by (repeatable). Choices: asc, "
 "desc. Default: desc for every key"
-msgstr ""
+msgstr "与 --sort-by 匹配的位置的排序顺序（可重复）。可选：asc, desc。默认：每个键均为 desc"
 
 #: core/cli/commands/servers.py:164
 msgid "Filter by map name"
-msgstr ""
+msgstr "按地图名称筛选"
 
 #: core/cli/commands/servers.py:169
 msgid "Filter by country code"
-msgstr ""
+msgstr "按国家代码筛选"
 
 #: core/cli/commands/servers.py:175
 msgid "Filter servers with at least N players"
-msgstr ""
+msgstr "筛选至少有 N 个玩家的服务器"
 
 #: core/cli/commands/servers.py:181
 msgid "Filter servers with at most N players"
-msgstr ""
+msgstr "筛选最多有 N 个玩家的服务器"
 
 #: core/cli/commands/servers.py:186
 msgid "Search in server name"
-msgstr ""
+msgstr "在服务器名称中搜索"
 
 #: core/cli/commands/servers.py:191
 msgid "Show only favorite servers"
-msgstr ""
+msgstr "仅显示收藏服务器"
 
 #: core/cli/commands/servers.py:196
 msgid "Show only modded servers"
-msgstr ""
+msgstr "仅显示带模组的服务器"
 
 #: core/cli/commands/servers.py:201
 msgid "Show only vanilla (non-modded) servers"
-msgstr ""
+msgstr "仅显示非带模组的服务器"
 
 #: core/cli/commands/servers.py:206
 msgid "Show only servers with at least one player"
-msgstr ""
+msgstr "仅显示至少有 1 个玩家的服务器"
 
 #: core/cli/commands/servers.py:211
 msgid "Show only empty servers (zero players)"
-msgstr ""
+msgstr "仅显示空服务器（零玩家）"
 
 #: core/cli/commands/servers.py:224
 msgid "Write output to a file instead of stdout (pagination info goes to stderr)"
-msgstr ""
+msgstr "将输出写入文件而不是 stdout（分页信息输出到 stderr）"
 
 #: core/cli/commands/servers.py:232
 msgid "Omit pagination info and column headers (scriptable output)"
-msgstr ""
+msgstr "省略分页信息和列标题（可脚本化输出）"
 
 #: core/cli/commands/servers.py:235
 msgid "Show a server by id"
-msgstr ""
+msgstr "按 ID 显示服务器"
 
 #: core/cli/commands/servers.py:238
 msgid "Query server info via A2S"
-msgstr ""
+msgstr "通过 A2S 查询服务器信息"
 
 #: core/cli/commands/servers.py:243
 msgid "Show server list statistics"
-msgstr ""
+msgstr "显示服务器列表统计"
 
 #: core/cli/commands/servers.py:252
 msgid "Launch the game on a server (ip:port or id)"
-msgstr ""
+msgstr "在服务器上启动游戏（ip:port 或 ID）"
 
 #: core/cli/commands/servers.py:255
 msgid "Server id, ip:port or rank in 'servers list'"
-msgstr ""
+msgstr "'servers list' 视图中的顺序（服务器 ID、ip:port）"
 
 #: core/cli/commands/servers.py:491
 #, python-brace-format
@@ -505,43 +505,43 @@ msgstr "不带模组列表启动"
 
 #: core/cli/commands/services.py:15
 msgid "Inspect registered services"
-msgstr ""
+msgstr "检查已注册的服务"
 
 #: core/cli/commands/services.py:19
 msgid "Only show services already instantiated"
-msgstr ""
+msgstr "仅显示已实例化的服务"
 
 #: core/cli/commands/steam.py:19
 msgid "Inspect Steam integration"
-msgstr ""
+msgstr "检查 Steam 集成"
 
 #: core/cli/commands/steam.py:22
 msgid "Check whether Steam is running"
-msgstr ""
+msgstr "检查 Steam 是否在运行"
 
 #: core/cli/commands/steam.py:25
 msgid "Verify DayZ ownership for a Steam ID"
-msgstr ""
+msgstr "验证 Steam ID 的 DayZ 所有权"
 
 #: core/cli/commands/steam.py:28
 msgid "Steam ID (default: preference)"
-msgstr ""
+msgstr "Steam ID（默认：偏好设置）"
 
 #: core/cli/commands/steam.py:32
 msgid "Read or write Steam launch options"
-msgstr ""
+msgstr "读取或写入 Steam 启动选项"
 
 #: core/cli/commands/steam.py:35
 msgid "Read launch options"
-msgstr ""
+msgstr "读取启动选项"
 
 #: core/cli/commands/steam.py:36
 msgid "Write launch options"
-msgstr ""
+msgstr "写入启动选项"
 
 #: core/cli/commands/steam.py:37
 msgid "Launch options string"
-msgstr ""
+msgstr "启动选项字符串"
 
 #: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:296
 #: gui/common/launch_progress_panel.py:770
@@ -7072,7 +7072,7 @@ msgstr ""
 
 #: main.py:47
 msgid "DayZQt - DayZ Server Browser and Mod Manager"
-msgstr ""
+msgstr "DayZQt - DayZ 服务器浏览器和模组管理器"
 
 #: main.py:49
 #, python-format
@@ -7087,54 +7087,63 @@ msgid ""
 "  %(prog)s --force-x11        # Force X11 backend on Linux\n"
 "        "
 msgstr ""
+"\n"
+"Examples:\n"
+"  %(prog)s                    # 使用默认日志级别开始 (WARNING)\n"
+"  %(prog)s --verbose          # 使用 DEBUG 级别日志开始\n"
+"  %(prog)s --trace            # 使用 TRACE 级别 (非常详细)\n"
+"  %(prog)s --quiet            # 仅使用 WARNING 级别\n"
+"  %(prog)s --force-wayland    # 强制 Linux 上的 Wayland 后端\n"
+"  %(prog)s --force-x11        # 强制 Linux 上的 X11 后端\n"
+"        "
 
 #: main.py:63
 msgid "Enable TRACE level logging (very verbose, for deep debugging)"
-msgstr ""
+msgstr "启用 TRACE 日志（非常详细，用于深入调试）"
 
 #: main.py:68
 msgid "Enable DEBUG level logging (detailed)"
-msgstr ""
+msgstr "启用 DEBUG 日志（详细）"
 
 #: main.py:73
 msgid "Enable WARNING level logging only (default)"
-msgstr ""
+msgstr "仅启用 WARNING 日志（默认）"
 
 #: main.py:78
 msgid "Enable ERROR level logging only (minimal)"
-msgstr ""
+msgstr "仅启用 ERROR 日志（最小）"
 
 #: main.py:84
 msgid "Force X11 (xcb) backend on Linux (overrides auto-detection)"
-msgstr ""
+msgstr "在 Linux 上强制使用 X11 (xcb) 后端（覆盖自动检测）"
 
 #: main.py:89
 msgid "Force Wayland backend on Linux (overrides auto-detection)"
-msgstr ""
+msgstr "在 Linux 上强制使用 Wayland 后端（覆盖自动检测）"
 
 #: main.py:94
 msgid "Disable Wayland (same as --force-x11)"
-msgstr ""
+msgstr "禁用 Wayland（与 --force-x11 相同）"
 
 #: main.py:101
 msgid ""
 "Save logs to a file at the effective log level (useful for debugging or "
 "archiving)"
-msgstr ""
+msgstr "将日志保存到生效的日志级别的文件中（有助于调试或归档）"
 
 #: main.py:109
 msgid "Frontend to use: qt, gtk, js or cli (default: qt)"
-msgstr ""
+msgstr "要使用的前端：qt、gtk、js 或 cli（默认：qt）"
 
 #: main.py:205
 #, python-brace-format
 msgid "Error: cannot open log file {}: {}"
-msgstr ""
+msgstr "错误：无法打开日志文件 {}：{}"
 
 #: main.py:219
 #, python-brace-format
 msgid "Logging to file: {} (max {}MB, {} backups)"
-msgstr ""
+msgstr "写入文件日志：{}（最大 {}MB，{} 次备份）"
 
 #~ msgid "Raccourcis clavier"
 #~ msgstr "键盘快捷键"
