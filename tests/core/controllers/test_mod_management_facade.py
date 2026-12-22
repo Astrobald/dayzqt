@@ -80,6 +80,10 @@ class FakeCache(ICacheService):
     ) -> None:
         pass
 
+    def get_cache_age(self, cache_key: str) -> int | None:
+        """Stub matching the ICacheService interface."""
+        return None
+
 
 class FakeFuture:
     """Minimal Future stand-in for async_runtime.submit_coroutine."""

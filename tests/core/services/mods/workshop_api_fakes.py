@@ -76,6 +76,10 @@ class FakeCache(ICacheService):
     ) -> None:
         self._d[f"{domain}:{key}"] = value
 
+    def get_cache_age(self, cache_key: str) -> int | None:
+        """Stub matching the ICacheService interface."""
+        return None
+
 
 class FakeResponse:
     """Minimal stand-in for an HTTP response object."""

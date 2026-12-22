@@ -100,6 +100,10 @@ class _FakeCacheService(ICacheService):
         if domain_cache is not None:
             domain_cache._cache.pop(local_key, None)
 
+    def get_cache_age(self, cache_key: str) -> int | None:
+        """Stub matching the ICacheService interface."""
+        return None
+
 
 class TestHybridModMetadataProvider:
     """Test the HybridModMetadataProvider implementation."""

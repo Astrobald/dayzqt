@@ -17,6 +17,7 @@ import pytest
 
 from core.services.cache.servers_read_service import ServersReadService
 from core.services.cache.servers_write_service import ServersWriteService
+from core.utils.cache_exceptions import CacheSerializationError
 
 SAMPLE_SERVERS: list[dict[str, Any]] = [
     {"id": "s1", "name": "Server 1", "players": 15},
@@ -130,11 +131,15 @@ class TestServersReadService:
             assert result == SAMPLE_SERVERS
             write_service.shutdown()
 
-    def test_get_domain_stats_returns_empty(
+    def test_get_domain_stats_returns_cache_stats(
         self, read_service: ServersReadService
     ) -> None:
-        """get_domain_stats returns empty dict."""
-        assert read_service.get_domain_stats("servers") == {}
+        """get_domain_stats returns the servers domain statistics."""
+        stats = read_service.get_domain_stats("servers")
+        assert "total_entries" in stats
+        assert "expired_entries" in stats
+        assert "cache_type" in stats
+        assert stats["cache_type"] == "servers"
 
 
 class TestServersWriteService:
@@ -158,6 +163,20 @@ class TestServersWriteService:
         unserializable = [{"id": "test", "data": {1, 2, 3}}]
         result = write_service.set_servers("bad_key", unserializable)
         assert result is False
+
+    def test_set_servers_auto_save_false_buffers(
+        self, write_service: ServersWriteService, read_service: ServersReadService
+    ) -> None:
+        """auto_save=False buffers the write until flush_pending."""
+        result = write_service.set_servers(
+            "deferred_key", SAMPLE_SERVERS, auto_save=False
+        )
+        assert result is True
+        assert read_service.get_servers("deferred_key") is None
+
+        flushed = write_service.flush_pending()
+        assert flushed == 1
+        assert read_service.get_servers("deferred_key") == SAMPLE_SERVERS
 
     def test_delete_servers_existing(
         self,
@@ -332,6 +351,17 @@ class TestServersReadServiceRemaining:
         self, read_service: ServersReadService
     ) -> None:
         assert read_service.filter_servers_sql("nope", {}) is None
+
+    def test_filter_servers_sql_corrupt_payload_returns_none(
+        self, read_service: ServersReadService
+    ) -> None:
+        """A cache payload that fails to decompress is treated as absent."""
+        with patch.object(
+            read_service,
+            "get_servers",
+            side_effect=CacheSerializationError("corrupt payload", "_decompress_data"),
+        ):
+            assert read_service.filter_servers_sql("k", {}) is None
 
     def test_filter_servers_sql_empty_filters_returns_all(
         self, read_service: ServersReadService, temp_cache_dir: Path

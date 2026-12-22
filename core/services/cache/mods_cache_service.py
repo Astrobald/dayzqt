@@ -244,6 +244,42 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
 
         return data
 
+    def get_cache_age(self, cache_key: str) -> int | None:
+        """Get the age of cached mod data in seconds.
+
+        Args:
+            cache_key: The cache key (workshop ID).
+
+        Returns:
+            Age in seconds if found, None otherwise.
+        """
+        with self._lock:
+            conn = None
+            try:
+                conn = sqlite3.connect(self.db_path, timeout=self.timeout)
+                cursor = conn.execute(
+                    """
+                    SELECT created_at
+                    FROM mods
+                    WHERE workshop_id = ?
+                    """,
+                    (cache_key,),
+                )
+                result = cursor.fetchone()
+
+                if result:
+                    created_at_julian = result[0]
+                    current_julian = time.time() / 86400.0 + 2440587.5
+                    age_seconds = int((current_julian - created_at_julian) * 86400)
+                    return age_seconds
+                return None
+            except (OSError, sqlite3.Error) as e:
+                self.logger.error(f"Failed to get cache age: {e}")
+                return None
+            finally:
+                if conn is not None:
+                    conn.close()
+
     def get_mod_data(self, workshop_id: str) -> dict[str, Any] | None:
         """Get mod data for workshop ID with TTL and checksum validation.
 
@@ -271,7 +307,19 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
                 if result:
                     compressed_data, original_size, _, stored_checksum = result
 
-                    # Update access time
+                    # Decompress and validate data structure
+                    decompressed_data = ModsCacheService._decompress_data(
+                        compressed_data, original_size
+                    )
+
+                    # Validate cache structure and extract mod data
+                    if not isinstance(decompressed_data, dict):
+                        self.logger.warning(
+                            f"Invalid cache structure for {workshop_id}"
+                        )
+                        return None
+
+                    # Update access time only after the data is usable
                     try:
                         conn.execute(
                             """
@@ -285,18 +333,6 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
                     except sqlite3.Error:
                         # Ignore update errors, still return the data
                         pass
-
-                    # Decompress and validate data structure
-                    decompressed_data = ModsCacheService._decompress_data(
-                        compressed_data, original_size
-                    )
-
-                    # Validate cache structure and extract mod data
-                    if not isinstance(decompressed_data, dict):
-                        self.logger.warning(
-                            f"Invalid cache structure for {workshop_id}"
-                        )
-                        return None
 
                     # Check cache version
                     cache_version = decompressed_data.get("cache_version")
@@ -542,6 +578,13 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
                 )
                 oldest, newest = cursor.fetchone()
 
+                def _julian_to_timestamp(
+                    julian_date: float | None,
+                ) -> float | None:
+                    if julian_date:
+                        return (julian_date - 2440587.5) * 86400.0
+                    return None
+
                 return {
                     "total_entries": total_entries,
                     "valid_entries": valid_entries,
@@ -550,8 +593,8 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
                     "total_compressed_size": total_compressed_size,
                     "compression_ratio_percent": compression_ratio_percent,
                     "database_size_bytes": database_size_bytes,
-                    "oldest_entry": oldest,
-                    "newest_entry": newest,
+                    "oldest_entry": _julian_to_timestamp(oldest),
+                    "newest_entry": _julian_to_timestamp(newest),
                     "process_rss_bytes": get_process_rss_bytes(),
                 }
 

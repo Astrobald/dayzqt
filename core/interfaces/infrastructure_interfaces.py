@@ -142,6 +142,17 @@ class ICacheService(ABC):
 
         """
 
+    @abstractmethod
+    def get_cache_age(self, cache_key: str) -> int | None:
+        """Get the age of a cached item in seconds.
+
+        Args:
+            cache_key: The cache key
+
+        Returns:
+            Age in seconds if found, None otherwise.
+        """
+
     def get_domain_stats(self, domain: str) -> dict[str, Any]:
         """Get statistics for a specific cache domain.
 

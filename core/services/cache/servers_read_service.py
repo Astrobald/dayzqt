@@ -82,6 +82,7 @@ class ServersReadService(ServersCacheBase):
 
                     if result:
                         compressed_data, original_size = result
+                        servers = self._decompress_data(compressed_data, original_size)
 
                         try:
                             conn.execute(
@@ -95,8 +96,6 @@ class ServersReadService(ServersCacheBase):
                             conn.commit()
                         except sqlite3.Error:
                             pass
-
-                        servers = self._decompress_data(compressed_data, original_size)
                         return servers
                     else:
                         return None
@@ -180,12 +179,11 @@ class ServersReadService(ServersCacheBase):
         mods, favorites), remain the caller's responsibility and are
         applied on the returned subset.
         """
-        servers = self.get_servers(cache_key, include_expired=include_expired)
-        if servers is None:
-            return None
-
         conn: sqlite3.Connection | None = None
         try:
+            servers = self.get_servers(cache_key, include_expired=include_expired)
+            if servers is None:
+                return None
             conn = sqlite3.connect(":memory:")
             conn.execute("""
                 CREATE TABLE servers (
@@ -296,7 +294,7 @@ class ServersReadService(ServersCacheBase):
                 except (json.JSONDecodeError, TypeError):
                     continue
             return result
-        except (sqlite3.Error, ValueError, TypeError, OSError) as e:
+        except (sqlite3.Error, ValueError, TypeError, OSError, CacheError) as e:
             self.logger.error(f"SQLite filter failed: {e}")
             return None
         finally:
@@ -372,14 +370,22 @@ class ServersReadService(ServersCacheBase):
         include_expired: bool = False,
         delete_expired: bool = True,
     ) -> Any | None:
-        """Get from domain - delegates to get_servers for server domains."""
+        """Get from domain - delegates to get_servers for server domains.
+
+        When ``delete_expired`` is true, expired entries are removed
+        from the cache first.
+        """
         if self.is_server_domain(domain):
+            if delete_expired:
+                self.cleanup_expired_entries()
             return self.get_servers(key, include_expired=include_expired)
         return None
 
     def get_domain_stats(self, domain: str) -> dict[str, Any]:
         """Get statistics for a specific cache domain."""
-        return {}
+        if not self.is_server_domain(domain):
+            return {}
+        return self.get_cache_stats()
 
     def get(self, key: str) -> Any | None:
         """Get a cached value by key."""

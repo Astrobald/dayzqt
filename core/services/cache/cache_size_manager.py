@@ -98,6 +98,10 @@ class CacheSizeManager:
 
     def get_cache_size_info(self, cache_type: str, db_path: Path) -> CacheSizeInfo:
         """Get current size information for a cache."""
+        if not db_path.exists():
+            raise CacheConnectionError(
+                f"Cache database not found: {db_path}", "get_cache_size_info"
+            )
         conn = None
         try:
             conn = sqlite3.connect(db_path)
@@ -207,9 +211,8 @@ class CacheSizeManager:
                                 )
                                 sample_expires_at = cursor.fetchone()[0]
 
-                                if (
-                                    sample_expires_at > 2400000.0
-                                ):  # Likely Julian date (float comparison)
+                                if sample_expires_at < 100000000.0:
+                                    # Likely Julian date (float comparison)
                                     # Compare against current Julian time
                                     cursor = conn.execute(
                                         f"DELETE FROM {validated_cache_type} WHERE expires_at < ? AND expires_at IS NOT NULL",

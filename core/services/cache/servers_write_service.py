@@ -9,8 +9,10 @@ import json
 import sqlite3
 import time
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
+from core.services.cache.cache_size_manager import CacheConfig
 from core.services.cache.servers_cache_base import (
     SERVER_LAST_SEEN_FIELD,
     ServersCacheBase,
@@ -33,6 +35,16 @@ class ServersWriteService(ServersCacheBase):
     Inherits shared infrastructure (connection, tables, lifecycle)
     from :class:`ServersCacheBase` and adds mutation methods.
     """
+
+    def __init__(
+        self,
+        cache_dir: Path,
+        size_config: CacheConfig | None = None,
+        country_resolver: Any | None = None,
+    ) -> None:
+        """Initialize the service and its deferred-write buffer."""
+        super().__init__(cache_dir, size_config, country_resolver)
+        self._pending: dict[str, tuple[list[dict[str, Any]], int | None]] = {}
 
     @staticmethod
     def _calculate_dynamic_ttl(servers: Sequence[dict[str, Any]]) -> int:
@@ -67,6 +79,7 @@ class ServersWriteService(ServersCacheBase):
         cache_key: str,
         servers: Sequence[dict[str, Any]],
         ttl_seconds: int | None = None,
+        auto_save: bool = True,
     ) -> bool:
         """Store servers in cache.
 
@@ -74,6 +87,7 @@ class ServersWriteService(ServersCacheBase):
             cache_key: Unique cache key for the server list.
             servers: List of server dictionaries to cache.
             ttl_seconds: Time to live in seconds (None = auto-calculate).
+            auto_save: Whether to save to disk immediately.
 
         Returns:
             True if successful, False otherwise.
@@ -81,6 +95,11 @@ class ServersWriteService(ServersCacheBase):
         """
         if ttl_seconds is None:
             ttl_seconds = ServersWriteService._calculate_dynamic_ttl(servers)
+
+        if not auto_save:
+            with self._lock:
+                self._pending[cache_key] = (list(servers), ttl_seconds)
+            return True
 
         with self._lock:
             try:
@@ -370,12 +389,30 @@ class ServersWriteService(ServersCacheBase):
     ) -> None:
         """Set in domain - delegates to set_servers for server domains."""
         if self.is_server_domain(domain) and isinstance(value, list):
-            self.set_servers(key, value, ttl_seconds=ttl)
+            self.set_servers(key, value, ttl_seconds=ttl, auto_save=auto_save)
 
     def delete(self, key: str) -> None:
         """Delete a cached value by key."""
         if key == "servers":
             self.delete_servers(key)
+
+    def flush_pending(self) -> int:
+        """Persist all buffered deferred sets.
+
+        Returns:
+            Number of keys flushed.
+
+        """
+        with self._lock:
+            pending = dict(self._pending)
+            self._pending.clear()
+        flushed = 0
+        for cache_key, (servers, ttl_seconds) in pending.items():
+            if self.set_servers(
+                cache_key, servers, ttl_seconds=ttl_seconds, auto_save=True
+            ):
+                flushed += 1
+        return flushed
 
     def cleanup_all_domains(self) -> int:
         """Clean up all expired entries across all domains.
