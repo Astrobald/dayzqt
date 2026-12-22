@@ -278,9 +278,20 @@ class ExternalLinkService(IExternalLinkService):
         # Format: steam://url/CommunityFilePage/{mod_id}+workshop_download_item {app_id} {mod_id}
         if "+workshop_download_item" in url:
             parts = url.split("+workshop_download_item")
-            mod_id = parts[0].replace("steam://url/CommunityFilePage/", "").strip()
-            tail = parts[1].strip().split()
-            app_id = tail[0] if tail else ""
+            mod_id = ""
+            app_id = ""
+            if len(parts) > 1 and parts[0].startswith("steam://url/CommunityFilePage/"):
+                candidate_id = (
+                    parts[0].replace("steam://url/CommunityFilePage/", "").strip()
+                )
+                tail = parts[1].strip().split()
+                if candidate_id.isdigit() and tail and tail[0].isdigit():
+                    mod_id = candidate_id
+                    app_id = tail[0]
+            if not mod_id:
+                logger.warning(f"Malformed Steam internal download command: {url}")
+                self.open_url(url)
+                return
             web_url = f"https://steamcommunity.com/sharedfiles/filedetails/?id={mod_id}"
             logger.info(f"Handling Steam internal download command: {url}")
             steam_page_url = f"steam://url/CommunityFilePage/{mod_id}"

@@ -21,7 +21,7 @@ Note:
 
 import asyncio
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 import aiohttp
@@ -93,9 +93,9 @@ class MaxMindDownloadService:
         max_months_back = 12  # Try up to 12 months back
 
         for month_offset in range(max_months_back):
-            target_date = current_date - timedelta(days=month_offset * 30)
-            year = target_date.year
-            month = target_date.month
+            total_month = current_date.year * 12 + current_date.month - 1 - month_offset
+            year = total_month // 12
+            month = total_month % 12 + 1
 
             url = DBIP_BASE_URL.format(year=year, month=month)
             logger.debug(f"Trying URL: {url}")

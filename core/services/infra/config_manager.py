@@ -101,6 +101,7 @@ class ConfigManager(IConfigStore):
         config_exists = self.config_path.exists()
 
         # Load from the current config_path
+        config_loaded = False
         if config_exists:
             try:
                 # Validate config file size before loading
@@ -128,6 +129,7 @@ class ConfigManager(IConfigStore):
                     if has_lowercase_keys:
                         logger.info("Migrating configuration keys to uppercase...")
                         self._migrate_config(config)
+                    config_loaded = True
             except (OSError, ValueError) as e:
                 logger.error(
                     f"Failed to load configuration from {self.config_path}: {e}. Creating a minimal default one."
@@ -136,7 +138,7 @@ class ConfigManager(IConfigStore):
                 self.save_config(config)
 
         # If still no config (file missing or invalid), create minimal default
-        if not config:
+        if not config and not config_loaded:
             logger.warning(
                 "Configuration file not found or invalid. Creating a new minimal one."
             )

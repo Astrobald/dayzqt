@@ -77,23 +77,21 @@ class SyncRateLimiter:
 
     def acquire(self) -> None:
         """Block until a token is available, then consume it."""
-        with self._lock:
-            now = time.monotonic()
-            elapsed = now - self.last_update
-            self.tokens = min(
-                self.burst,
-                self.tokens + elapsed * (self.requests_per_minute / 60.0),
-            )
-            self.last_update = now
-
-            if self.tokens < 1.0:
-                wait = (1.0 - self.tokens) / (self.requests_per_minute / 60.0)
-                time.sleep(wait)
-                # The wait refilled the bucket to exactly 1.0 token.
-                self.tokens = 1.0
-                self.last_update = time.monotonic()
-
-            self.tokens -= 1.0
+        rate = self.requests_per_minute / 60.0
+        while True:
+            with self._lock:
+                now = time.monotonic()
+                elapsed = now - self.last_update
+                self.tokens = min(
+                    self.burst,
+                    self.tokens + elapsed * rate,
+                )
+                self.last_update = now
+                if self.tokens >= 1.0:
+                    self.tokens -= 1.0
+                    return
+            wait = max(0.0, (1.0 - self.tokens) / rate)
+            time.sleep(wait)
 
 
 class RateLimiter:
@@ -122,25 +120,23 @@ class RateLimiter:
 
     async def acquire(self) -> None:
         """Acquire permission to make a request (async token-bucket)."""
-        async with self._lock:
-            now = time.monotonic()
-            elapsed = now - self.last_update
-            self.tokens = float(
-                min(
-                    self.burst,
-                    self.tokens + elapsed * (self.requests_per_minute / 60.0),
+        rate = self.requests_per_minute / 60.0
+        while True:
+            async with self._lock:
+                now = time.monotonic()
+                elapsed = now - self.last_update
+                self.tokens = float(
+                    min(
+                        self.burst,
+                        self.tokens + elapsed * rate,
+                    )
                 )
-            )
-            self.last_update = now
-
-            if self.tokens < 1.0:
-                wait = (1.0 - self.tokens) / (self.requests_per_minute / 60.0)
-                await asyncio.sleep(wait)
-                # The wait refilled the bucket to exactly 1.0 token.
-                self.tokens = 1.0
-                self.last_update = time.monotonic()
-
-            self.tokens -= 1.0
+                self.last_update = now
+                if self.tokens >= 1.0:
+                    self.tokens -= 1.0
+                    return
+            wait = max(0.0, (1.0 - self.tokens) / rate)
+            await asyncio.sleep(wait)
 
 
 class SteamRateLimitService:

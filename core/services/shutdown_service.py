@@ -321,14 +321,7 @@ class ShutdownService(IShutdownService):
                     async_runtime.submit_coroutine(bm_client.close()).result(
                         timeout=5.0
                     )
-                preferences = self._ctx.get_initialized("preferences_controller")
-                enabled = bool(
-                    preferences.get("battlemetrics_api_enabled", False)
-                    if preferences is not None
-                    else False
-                )
-                if enabled:
-                    logger.debug("BattleMetrics API client session closed")
+                logger.debug("BattleMetrics API client session closed")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error shutting down BattleMetrics API client: {e}")
 
@@ -392,14 +385,7 @@ class ShutdownService(IShutdownService):
             typed_close: Callable[[], Awaitable[None]] | None = close
             if typed_close is not None and callable(typed_close):
                 await _await_close_with_timeout(typed_close())
-                preferences = self._ctx.get_initialized("preferences_controller")
-                enabled = bool(
-                    preferences.get("battlemetrics_api_enabled", False)
-                    if preferences is not None
-                    else False
-                )
-                if enabled:
-                    logger.debug("BattleMetrics API client session closed")
+                logger.debug("BattleMetrics API client session closed")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error shutting down BattleMetrics API client: {e}")
 

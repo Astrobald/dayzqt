@@ -323,11 +323,9 @@ class DayZQt(IDayZQt):
         perf_opts = performance_options or {}
         if perf_opts.get("cpu_count", DefaultConfig.PERF_OPTION_CPU_COUNT) > 0:
             params.append(f"-cpuCount={perf_opts['cpu_count']}")
-        if (
-            perf_opts.get("exthreads", DefaultConfig.PERF_OPTION_EXTHREADS)
-            != DefaultConfig.PERF_OPTION_EXTHREADS
-        ):
-            params.append(f"-exThreads={perf_opts['exthreads']}")
+        exthreads = perf_opts.get("exthreads", DefaultConfig.PERF_OPTION_EXTHREADS)
+        if exthreads is not None and exthreads != DefaultConfig.PERF_OPTION_EXTHREADS:
+            params.append(f"-exThreads={exthreads}")
         if perf_opts.get("malloc_system", DefaultConfig.PERF_OPTION_MALLOC_SYSTEM):
             params.append("-malloc=system")
         if perf_opts.get("winxp", DefaultConfig.PERF_OPTION_WINXP):

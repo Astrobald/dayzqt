@@ -499,3 +499,19 @@ def test_cleanup_old_backups_actually_unlinks(tmp_path: Path) -> None:
     names = {p.name for p in remaining}
     assert "config_20240100_000000.json" not in names
     assert "config_20240101_000000.json" not in names
+
+
+def test_load_config_empty_object_is_kept(
+    mocker: Any,
+    mock_path_auto_detector: MagicMock,
+    mock_config_path_instance: MagicMock,
+) -> None:
+    """A config file containing {} is a valid empty config, not a missing one."""
+    mock_config_path_instance.exists.return_value = True
+    mocker.patch("builtins.open", mock_open(read_data="{}"))
+    mock_dump = mocker.patch("json.dump")
+
+    config_manager = ConfigManager(path_auto_detector=mock_path_auto_detector)
+    config_manager.load_config()
+
+    mock_dump.assert_not_called()

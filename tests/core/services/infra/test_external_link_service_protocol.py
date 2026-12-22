@@ -87,6 +87,16 @@ class TestExecuteSteamProtocolCommand:
 class TestOpenUrlDispatch:
     """open_url steam:// URL routing."""
 
+    def test_workshop_download_item_malformed_falls_back_to_open_url(
+        self,
+    ) -> None:
+        svc = _service()
+        with patch.object(svc, "open_url") as mock_open:
+            svc.open_url("steam://url/CommunityFilePage/123+workshop_download_item abc")
+        mock_open.assert_called_once_with(
+            "steam://url/CommunityFilePage/123+workshop_download_item abc"
+        )
+
     def test_workshop_download_item_command(self) -> None:
         svc = _service()
         with patch.object(svc, "_execute_steam_protocol_command") as cmd:
