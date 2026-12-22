@@ -7,15 +7,16 @@ from typing import Any
 
 from core.application_context import ApplicationContext
 from core.cli.render import json_enabled, print_json
+from core.i18n import _
 
 
 def register(subparsers: Any) -> None:
     """Register the ``services`` subcommands."""
-    parser = subparsers.add_parser("services", help="Inspect registered services")
+    parser = subparsers.add_parser("services", help=_("Inspect registered services"))
     parser.add_argument(
         "--initialized",
         action="store_true",
-        help="Only show services already instantiated",
+        help=_("Only show services already instantiated"),
     )
 
 

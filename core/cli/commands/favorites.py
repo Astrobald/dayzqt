@@ -13,17 +13,17 @@ from core.i18n import _
 
 def register(subparsers: Any) -> None:
     """Register the ``favorites`` subcommands."""
-    parser = subparsers.add_parser("favorites", help="Manage favorite servers")
+    parser = subparsers.add_parser("favorites", help=_("Manage favorite servers"))
     fav_sub = parser.add_subparsers(dest="favorites_action", required=True)
 
-    fav_sub.add_parser("list", help="List favorite servers")
+    fav_sub.add_parser("list", help=_("List favorite servers"))
 
-    add_parser = fav_sub.add_parser("add", help="Add a favorite server")
-    add_parser.add_argument("ip", help="Server IP address")
-    add_parser.add_argument("port", type=int, help="Server port")
-    add_parser.add_argument("--name", default=None, help="Optional display name")
+    add_parser = fav_sub.add_parser("add", help=_("Add a favorite server"))
+    add_parser.add_argument("ip", help=_("Server IP address"))
+    add_parser.add_argument("port", type=int, help=_("Server port"))
+    add_parser.add_argument("--name", default=None, help=_("Optional display name"))
 
-    remove_parser = fav_sub.add_parser("remove", help="Remove a favorite by id")
+    remove_parser = fav_sub.add_parser("remove", help=_("Remove a favorite by id"))
     remove_parser.add_argument("server_id")
 
 

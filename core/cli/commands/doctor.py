@@ -10,6 +10,7 @@ from typing import Any
 from core.application_context import ApplicationContext
 from core.cli.async_util import run as run_async
 from core.cli.render import print_json, print_table
+from core.i18n import _
 from core.types.ownership_status import OwnershipStatus
 
 _OK = "\u2705"
@@ -246,12 +247,14 @@ def _status_symbol(result: dict[str, Any]) -> str:
 
 def register(subparsers: Any) -> None:
     """Register the ``doctor`` subcommand."""
-    parser = subparsers.add_parser("doctor", help="Run environment diagnostic checks")
+    parser = subparsers.add_parser(
+        "doctor", help=_("Run environment diagnostic checks")
+    )
     parser.add_argument(
         "--format",
         choices=("table", "json"),
         default="table",
-        help="Output format (default: table)",
+        help=_("Output format (default: table)"),
     )
 
 

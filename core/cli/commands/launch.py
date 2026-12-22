@@ -17,31 +17,31 @@ def _add_launch_args(parser: Any) -> None:
     """Add the shared arguments of the ``launch``/``connect`` commands."""
     parser.add_argument(
         "server",
-        help="Server id, ip:port or rank in the default 'servers list' view",
+        help=_("Server id, ip:port or rank in the default 'servers list' view"),
     )
     parser.add_argument(
         "--force-mod-validation",
         action="store_true",
-        help="Force mod validation before launch",
+        help=_("Force mod validation before launch"),
     )
     parser.add_argument(
         "--add-favorite",
         action="store_true",
-        help="Add the server to favorites without asking",
+        help=_("Add the server to favorites without asking"),
     )
     parser.add_argument(
         "-y",
         "--yes",
         action="store_true",
-        help="Assume yes to prompts (add the server to favorites without asking)",
+        help=_("Assume yes to prompts (add the server to favorites without asking)"),
     )
 
 
 def register(subparsers: Any) -> None:
     """Register the ``launch`` and ``connect`` commands."""
-    parser = subparsers.add_parser("launch", help="Launch the game on a server")
+    parser = subparsers.add_parser("launch", help=_("Launch the game on a server"))
     _add_launch_args(parser)
-    connect_parser = subparsers.add_parser("connect", help="Alias for 'launch'")
+    connect_parser = subparsers.add_parser("connect", help=_("Alias for 'launch'"))
     _add_launch_args(connect_parser)
 
 

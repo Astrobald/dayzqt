@@ -17,15 +17,15 @@ _VALID_DOMAINS = frozenset({"mods", "mod_cache", "all"})
 
 def register(subparsers: Any) -> None:
     """Register the ``cache`` subcommands."""
-    parser = subparsers.add_parser("cache", help="Clear or invalidate caches")
+    parser = subparsers.add_parser("cache", help=_("Clear or invalidate caches"))
     cache_sub = parser.add_subparsers(dest="cache_action", required=True)
 
-    clear_parser = cache_sub.add_parser("clear", help="Clear caches")
+    clear_parser = cache_sub.add_parser("clear", help=_("Clear caches"))
     clear_parser.add_argument(
         "--domain",
         action="append",
         default=None,
-        help="Cache domain to invalidate (repeatable)",
+        help=_("Cache domain to invalidate (repeatable)"),
     )
 
 

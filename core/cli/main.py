@@ -28,7 +28,8 @@ from core.cli.commands import (
     steam,
 )
 from core.cli.context import create_cli_context
-from core.i18n import _
+from core.config.app_config import AppConfig
+from core.i18n import _, setup_i18n
 from core.utils.exceptions import ServerFetchError
 
 _COMMAND_MODULES: list[ModuleType] = [
@@ -110,9 +111,11 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the top-level argument parser."""
     parser = argparse.ArgumentParser(
         prog="dayzqt",
-        description="DayZQt - DayZ Server Browser and Mod Manager (CLI)",
-        epilog="Global options (--json, -v/--verbose) must be placed "
-        "before the subcommand.",
+        description=_("DayZQt - DayZ Server Browser and Mod Manager (CLI)"),
+        epilog=_(
+            "Global options (--json, -v/--verbose) must be placed "
+            "before the subcommand."
+        ),
     )
     parser.add_argument(
         "--version",
@@ -122,13 +125,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Emit machine-readable JSON output",
+        help=_("Emit machine-readable JSON output"),
     )
     parser.add_argument(
         "-v",
         "--verbose",
         action="store_true",
-        help="Enable debug logging",
+        help=_("Enable debug logging"),
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     for module in _COMMAND_MODULES:
@@ -214,6 +217,11 @@ def _restore_sigterm_handler(previous: Any) -> None:
         signal.signal(signal.SIGTERM, previous)
 
 
+def _stored_language_preference() -> str:
+    """Return the stored LANGUAGE preference (empty when absent)."""
+    return AppConfig.get_stored_preference("LANGUAGE")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the CLI.
 
@@ -224,6 +232,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         Process exit code.
 
     """
+    # Load translations before building the parser: parser help and
+    # descriptions use translated msgids.
+    setup_i18n(_stored_language_preference())
     parser = build_parser()
     if argv is None:
         argv = sys.argv[1:]

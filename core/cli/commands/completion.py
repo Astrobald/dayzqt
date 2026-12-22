@@ -6,6 +6,8 @@ import argparse
 import sys
 from typing import Any
 
+from core.i18n import _
+
 
 def _bash_script() -> str:
     return """# DayZQt CLI shell completion (bash)
@@ -273,12 +275,12 @@ _SCRIPTS = {
 def register(subparsers: Any) -> None:
     """Register the ``completion`` subcommand."""
     parser = subparsers.add_parser(
-        "completion", help="Generate shell completion script"
+        "completion", help=_("Generate shell completion script")
     )
     parser.add_argument(
         "shell",
         choices=sorted(_SCRIPTS),
-        help="Shell type: bash, zsh or fish",
+        help=_("Shell type: bash, zsh or fish"),
     )
 
 

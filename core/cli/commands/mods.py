@@ -26,24 +26,24 @@ def _batch_progress() -> Callable[[int, int, str], None]:
 
 def register(subparsers: Any) -> None:
     """Register the ``mods`` subcommands."""
-    parser = subparsers.add_parser("mods", help="Manage workshop mods")
+    parser = subparsers.add_parser("mods", help=_("Manage workshop mods"))
     mods_sub = parser.add_subparsers(dest="mods_action", required=True)
 
-    mods_sub.add_parser("list", help="List installed mods")
+    mods_sub.add_parser("list", help=_("List installed mods"))
 
-    info_parser = mods_sub.add_parser("info", help="Show details for a mod")
+    info_parser = mods_sub.add_parser("info", help=_("Show details for a mod"))
     info_parser.add_argument("mod_id")
 
-    sub_parser = mods_sub.add_parser("subscribe", help="Subscribe to a mod")
+    sub_parser = mods_sub.add_parser("subscribe", help=_("Subscribe to a mod"))
     sub_parser.add_argument("mod_id")
 
-    unsub_parser = mods_sub.add_parser("unsubscribe", help="Unsubscribe from mods")
+    unsub_parser = mods_sub.add_parser("unsubscribe", help=_("Unsubscribe from mods"))
     unsub_parser.add_argument("mod_ids", nargs="+")
 
-    mods_sub.add_parser("update", help="Update required mods")
-    mods_sub.add_parser("clean", help="Remove unused mods")
+    mods_sub.add_parser("update", help=_("Update required mods"))
+    mods_sub.add_parser("clean", help=_("Remove unused mods"))
 
-    deps_parser = mods_sub.add_parser("deps", help="List dependencies of a mod")
+    deps_parser = mods_sub.add_parser("deps", help=_("List dependencies of a mod"))
     deps_parser.add_argument("mod_id")
 
 

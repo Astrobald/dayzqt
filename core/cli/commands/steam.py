@@ -16,25 +16,25 @@ from core.types.ownership_status import OwnershipStatus
 
 def register(subparsers: Any) -> None:
     """Register the ``steam`` subcommands."""
-    parser = subparsers.add_parser("steam", help="Inspect Steam integration")
+    parser = subparsers.add_parser("steam", help=_("Inspect Steam integration"))
     steam_sub = parser.add_subparsers(dest="steam_action", required=True)
 
-    steam_sub.add_parser("status", help="Check whether Steam is running")
+    steam_sub.add_parser("status", help=_("Check whether Steam is running"))
 
     verify_parser = steam_sub.add_parser(
-        "verify-ownership", help="Verify DayZ ownership for a Steam ID"
+        "verify-ownership", help=_("Verify DayZ ownership for a Steam ID")
     )
     verify_parser.add_argument(
-        "steam_id", nargs="?", default=None, help="Steam ID (default: preference)"
+        "steam_id", nargs="?", default=None, help=_("Steam ID (default: preference)")
     )
 
     options_parser = steam_sub.add_parser(
-        "launch-options", help="Read or write Steam launch options"
+        "launch-options", help=_("Read or write Steam launch options")
     )
     options_sub = options_parser.add_subparsers(dest="options_action", required=True)
-    options_sub.add_parser("get", help="Read launch options")
-    set_parser = options_sub.add_parser("set", help="Write launch options")
-    set_parser.add_argument("value", help="Launch options string")
+    options_sub.add_parser("get", help=_("Read launch options"))
+    set_parser = options_sub.add_parser("set", help=_("Write launch options"))
+    set_parser.add_argument("value", help=_("Launch options string"))
 
 
 def _steam_path(ctx: ApplicationContext) -> Path | None:

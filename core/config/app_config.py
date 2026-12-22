@@ -9,6 +9,7 @@ Classes:
     AppConfig: Application configuration and XDG-compliant path management.
 """
 
+import json
 import os
 import re
 import sys
@@ -565,6 +566,31 @@ class AppConfig:
 
         """
         return cls.get_user_config_dir() / "config.json"
+
+    @classmethod
+    def get_stored_preference(cls, key: str) -> str:
+        """Read a single preference from the config file.
+
+        Keys are matched case-insensitively (normalized to uppercase),
+        mirroring the key migration applied by the configuration loader,
+        so a legacy lowercase key is honored before the file is rewritten.
+
+        Args:
+            key: Preference key to look up (e.g. ``"LANGUAGE"``).
+
+        Returns:
+            The stored value as a string, or ``""`` when the file is
+            missing, unreadable, or the key is absent.
+        """
+        try:
+            with open(cls.get_config_path(), encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            return ""
+        if not isinstance(data, dict):
+            return ""
+        normalized = {str(k).upper(): v for k, v in data.items()}
+        return str(normalized.get(key.upper()) or "")
 
     @classmethod
     def get_favorites_path(cls) -> Path:

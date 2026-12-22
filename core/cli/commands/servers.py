@@ -97,12 +97,12 @@ def is_rank_ref(ref: str) -> bool:
 
 def register(subparsers: Any) -> None:
     """Register the ``servers`` subcommands."""
-    parser = subparsers.add_parser("servers", help="Browse servers")
+    parser = subparsers.add_parser("servers", help=_("Browse servers"))
     servers_sub = parser.add_subparsers(dest="servers_action", required=True)
 
     list_parser = servers_sub.add_parser(
         "list",
-        help="List servers (first page)",
+        help=_("List servers (first page)"),
         epilog=f"Filter keys: {_FILTER_KEYS}",
     )
     list_parser.add_argument("--limit", type=_positive_int, default=50)
@@ -110,19 +110,19 @@ def register(subparsers: Any) -> None:
         "--page",
         type=int,
         default=1,
-        help="Page number (1-based, default: 1)",
+        help=_("Page number (1-based, default: 1)"),
     )
     list_parser.add_argument(
         "--refresh",
         action="store_true",
-        help="Bypass the cache and fetch fresh data",
+        help=_("Bypass the cache and fetch fresh data"),
     )
     list_parser.add_argument(
         "--filter",
         action="append",
         default=None,
         metavar="KEY=VALUE",
-        help="Server filter (repeatable)",
+        help=_("Server filter (repeatable)"),
     )
     list_parser.add_argument(
         "--sort-by",
@@ -142,8 +142,10 @@ def register(subparsers: Any) -> None:
         default=None,
         metavar="ORDER",
         help=(
-            "Sort order matched by position to --sort-by (repeatable). "
-            "Choices: asc, desc. Default: desc for every key"
+            _(
+                "Sort order matched by position to --sort-by (repeatable). "
+                "Choices: asc, desc. Default: desc for every key"
+            )
         ),
     )
     list_parser.add_argument(
@@ -159,110 +161,114 @@ def register(subparsers: Any) -> None:
     list_parser.add_argument(
         "--map",
         metavar="MAP",
-        help="Filter by map name",
+        help=_("Filter by map name"),
     )
     list_parser.add_argument(
         "--country",
         metavar="CODE",
-        help="Filter by country code",
+        help=_("Filter by country code"),
     )
     list_parser.add_argument(
         "--min-players",
         type=int,
         metavar="N",
-        help="Filter servers with at least N players",
+        help=_("Filter servers with at least N players"),
     )
     list_parser.add_argument(
         "--max-players",
         type=int,
         metavar="N",
-        help="Filter servers with at most N players",
+        help=_("Filter servers with at most N players"),
     )
     list_parser.add_argument(
         "--search",
         metavar="TEXT",
-        help="Search in server name",
+        help=_("Search in server name"),
     )
     list_parser.add_argument(
         "--favorites-only",
         action="store_true",
-        help="Show only favorite servers",
+        help=_("Show only favorite servers"),
     )
     list_parser.add_argument(
         "--modded",
         action="store_true",
-        help="Show only modded servers",
+        help=_("Show only modded servers"),
     )
     list_parser.add_argument(
         "--vanilla",
         action="store_true",
-        help="Show only vanilla (non-modded) servers",
+        help=_("Show only vanilla (non-modded) servers"),
     )
     list_parser.add_argument(
         "--online-only",
         action="store_true",
-        help="Show only servers with at least one player",
+        help=_("Show only servers with at least one player"),
     )
     list_parser.add_argument(
         "--empty",
         action="store_true",
-        help="Show only empty servers (zero players)",
+        help=_("Show only empty servers (zero players)"),
     )
     list_parser.add_argument(
         "--format",
         choices=("table", "json", "csv"),
         default="table",
-        help="Output format (default: table)",
+        help=_("Output format (default: table)"),
     )
     list_parser.add_argument(
         "--output",
         metavar="PATH",
         help=(
-            "Write output to a file instead of stdout "
-            "(pagination info goes to stderr)"
+            _(
+                "Write output to a file instead of stdout "
+                "(pagination info goes to stderr)"
+            )
         ),
     )
     list_parser.add_argument(
         "--no-header",
         action="store_true",
-        help="Omit pagination info and column headers (scriptable output)",
+        help=_("Omit pagination info and column headers (scriptable output)"),
     )
 
-    info_parser = servers_sub.add_parser("info", help="Show a server by id")
+    info_parser = servers_sub.add_parser("info", help=_("Show a server by id"))
     info_parser.add_argument("server_id")
 
-    a2s_parser = servers_sub.add_parser("a2s", help="Query server info via A2S")
+    a2s_parser = servers_sub.add_parser("a2s", help=_("Query server info via A2S"))
     a2s_parser.add_argument("ip")
     a2s_parser.add_argument("port", type=_port)
 
-    stats_parser = servers_sub.add_parser("stats", help="Show server list statistics")
+    stats_parser = servers_sub.add_parser(
+        "stats", help=_("Show server list statistics")
+    )
     stats_parser.add_argument(
         "--refresh",
         action="store_true",
-        help="Bypass the cache and fetch fresh data",
+        help=_("Bypass the cache and fetch fresh data"),
     )
 
     connect_parser = servers_sub.add_parser(
-        "connect", help="Launch the game on a server (ip:port or id)"
+        "connect", help=_("Launch the game on a server (ip:port or id)")
     )
     connect_parser.add_argument(
-        "server", help="Server id, ip:port or rank in 'servers list'"
+        "server", help=_("Server id, ip:port or rank in 'servers list'")
     )
     connect_parser.add_argument(
         "--force-mod-validation",
         action="store_true",
-        help="Force mod validation before launch",
+        help=_("Force mod validation before launch"),
     )
     connect_parser.add_argument(
         "--add-favorite",
         action="store_true",
-        help="Add the server to favorites without asking",
+        help=_("Add the server to favorites without asking"),
     )
     connect_parser.add_argument(
         "-y",
         "--yes",
         action="store_true",
-        help="Assume yes to prompts (add the server to favorites without asking)",
+        help=_("Assume yes to prompts (add the server to favorites without asking)"),
     )
 
 

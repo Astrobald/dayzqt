@@ -19,41 +19,41 @@ _KNOWN_KEYS = frozenset(DefaultConfig.get_all_defaults())
 
 def register(subparsers: Any) -> None:
     """Register the ``config`` subcommands."""
-    parser = subparsers.add_parser("config", help="Read or write preferences")
+    parser = subparsers.add_parser("config", help=_("Read or write preferences"))
     config_sub = parser.add_subparsers(dest="config_action", required=True)
 
-    list_parser = config_sub.add_parser("list", help="List all preferences")
+    list_parser = config_sub.add_parser("list", help=_("List all preferences"))
     list_parser.add_argument(
         "--filter",
         default=None,
-        help="Only show keys starting with this prefix (case-insensitive)",
+        help=_("Only show keys starting with this prefix (case-insensitive)"),
     )
     list_parser.add_argument(
         "--user-only",
         action="store_true",
-        help="Only show keys that differ from the default values",
+        help=_("Only show keys that differ from the default values"),
     )
     list_parser.add_argument(
         "--format",
         choices=("json", "table", "lines"),
         default="json",
-        help="Output format (default: json)",
+        help=_("Output format (default: json)"),
     )
 
-    get_parser = config_sub.add_parser("get", help="Get a preference value")
+    get_parser = config_sub.add_parser("get", help=_("Get a preference value"))
     get_parser.add_argument("key")
 
-    set_parser = config_sub.add_parser("set", help="Set a preference value")
+    set_parser = config_sub.add_parser("set", help=_("Set a preference value"))
     set_parser.add_argument("key")
     set_parser.add_argument("value")
     set_parser.add_argument(
         "--type",
         choices=["auto", "str", "int", "float", "bool", "json"],
         default="auto",
-        help="Value type (default: auto)",
+        help=_("Value type (default: auto)"),
     )
 
-    unset_parser = config_sub.add_parser("unset", help="Remove a preference")
+    unset_parser = config_sub.add_parser("unset", help=_("Remove a preference"))
     unset_parser.add_argument("key")
 
 

@@ -31,6 +31,8 @@ if sys.version_info[:2] < (3, 12):  # noqa: UP036
     print("Please upgrade your Python installation.")
     sys.exit(1)
 
+from core.config.app_config import AppConfig
+from core.i18n import _, setup_i18n
 from core.utils.global_excepthook import install_global_excepthooks
 from core.utils.process_name import set_process_name
 from core.utils.safe_logging import SanitizingLogFilter, get_safe_logger
@@ -42,9 +44,9 @@ def _parse_args(
 ) -> tuple[argparse.Namespace, list[str]]:
     """Parse CLI arguments, returning unknown args for the frontend."""
     parser = argparse.ArgumentParser(
-        description="DayZQt - DayZ Server Browser and Mod Manager",
+        description=_("DayZQt - DayZ Server Browser and Mod Manager"),
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
+        epilog=_("""
 Examples:
   %(prog)s                    # Start with default log level (WARNING)
   %(prog)s --verbose          # Start with DEBUG level logs
@@ -52,57 +54,59 @@ Examples:
   %(prog)s --quiet            # Start with WARNING level only
   %(prog)s --force-wayland    # Force Wayland backend on Linux
   %(prog)s --force-x11        # Force X11 backend on Linux
-        """,
+        """),
     )
     level_group = parser.add_mutually_exclusive_group()
     level_group.add_argument(
         "--trace",
         action="store_true",
-        help="Enable TRACE level logging (very verbose, for deep debugging)",
+        help=_("Enable TRACE level logging (very verbose, for deep debugging)"),
     )
     level_group.add_argument(
         "--verbose",
         action="store_true",
-        help="Enable DEBUG level logging (detailed)",
+        help=_("Enable DEBUG level logging (detailed)"),
     )
     level_group.add_argument(
         "--quiet",
         action="store_true",
-        help="Enable WARNING level logging only (default)",
+        help=_("Enable WARNING level logging only (default)"),
     )
     level_group.add_argument(
         "--silent",
         action="store_true",
-        help="Enable ERROR level logging only (minimal)",
+        help=_("Enable ERROR level logging only (minimal)"),
     )
     platform_group = parser.add_mutually_exclusive_group()
     platform_group.add_argument(
         "--force-x11",
         action="store_true",
-        help="Force X11 (xcb) backend on Linux (overrides auto-detection)",
+        help=_("Force X11 (xcb) backend on Linux (overrides auto-detection)"),
     )
     platform_group.add_argument(
         "--force-wayland",
         action="store_true",
-        help="Force Wayland backend on Linux (overrides auto-detection)",
+        help=_("Force Wayland backend on Linux (overrides auto-detection)"),
     )
     platform_group.add_argument(
         "--no-wayland",
         action="store_true",
-        help="Disable Wayland (same as --force-x11)",
+        help=_("Disable Wayland (same as --force-x11)"),
     )
     parser.add_argument(
         "--log-file",
         type=str,
         metavar="PATH",
-        help="Save logs to a file at the effective log level "
-        "(useful for debugging or archiving)",
+        help=_(
+            "Save logs to a file at the effective log level "
+            "(useful for debugging or archiving)"
+        ),
     )
     parser.add_argument(
         "--frontend",
         default=None,
         metavar="NAME",
-        help="Frontend to use: qt, gtk, js or cli (default: qt)",
+        help=_("Frontend to use: qt, gtk, js or cli (default: qt)"),
     )
     return parser.parse_known_args(argv)
 
@@ -198,7 +202,8 @@ def _bootstrap(argv: list[str] | None = None) -> _Bootstrap:
             )
         except OSError as exc:
             print(
-                f"Error: cannot open log file {log_file_path}: {exc}", file=sys.stderr
+                _("Error: cannot open log file {}: {}").format(log_file_path, exc),
+                file=sys.stderr,
             )
             sys.exit(1)
         file_handler.setLevel(5)  # TRACE_LEVEL (custom level below DEBUG)
@@ -211,8 +216,11 @@ def _bootstrap(argv: list[str] | None = None) -> _Bootstrap:
         file_handler.addFilter(SanitizingLogFilter())
         logging.getLogger().addHandler(file_handler)
         print(
-            f"Logging to file: {log_file_path} "
-            f"(max {max_bytes // 1024 // 1024}MB, {backup_count} backups)",
+            _("Logging to file: {} (max {}MB, {} backups)").format(
+                log_file_path,
+                max_bytes // 1024 // 1024,
+                backup_count,
+            ),
             file=sys.stderr,
         )
 
@@ -315,6 +323,11 @@ def main(argv: list[str] | None = None) -> int:
         Process exit code.
 
     """
+    # Load translations before argument parsing: parser help and
+    # descriptions use translated msgids. The GUI frontend calls
+    # setup_i18n again with the same resolved preference (idempotent).
+    setup_i18n(AppConfig.get_stored_preference("LANGUAGE"))
+
     state = _bootstrap(argv)
 
     # Set process name for better system identification
