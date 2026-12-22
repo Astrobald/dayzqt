@@ -72,7 +72,7 @@ async def test_compute_summary_non_workshop_ids(dummy_provider: Any) -> None:
 async def test_compute_summary_size_includes_updates(dummy_provider: Any) -> None:
     """file_size of mods needing update counts toward the estimate."""
     dummy_provider._details = {
-        "4": {"file_size": 1073741824},  # 1 GiB -> volume warning
+        "4": {"file_size": 1073741824},  # 1 GiB
         "5": {"file_size": 536870912},  # 512 MiB
     }
     rows = [
@@ -83,6 +83,18 @@ async def test_compute_summary_size_includes_updates(dummy_provider: Any) -> Non
     assert summary.total_download_size_bytes == 1073741824 + 536870912
     assert summary.volume_warning is True
     assert summary.download_size_human != "0 B"
+
+
+@pytest.mark.asyncio
+async def test_compute_summary_volume_warning_requires_strictly_more_than_threshold(
+    dummy_provider: Any,
+) -> None:
+    """Exactly the threshold does not trigger the volume warning."""
+    dummy_provider._details = {"4": {"file_size": 1024 * 1024 * 1024}}
+    rows = [_row("4", ModStatus.NOT_INSTALLED.value)]
+    summary = await compute_server_mods_summary(rows, dummy_provider)
+    assert summary.total_download_size_bytes == LARGE_DOWNLOAD_VOLUME_BYTES
+    assert summary.volume_warning is False
 
 
 @pytest.mark.asyncio

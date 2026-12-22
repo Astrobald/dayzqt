@@ -878,14 +878,11 @@ class TestHybridModMetadataProvider:
         self.mock_api.get_valid_mod_dependencies_async.assert_called_once_with(["123"])
 
     def test_clear_mod_cache(self) -> None:
-        """Test clear_mod_cache clears domain cache entries."""
-        self.cache.set_domain("mods", "123", {"title": "Test"})
-
+        """Test clear_mod_cache delegates invalidation to the api provider."""
         self.mock_api.clear_mod_cache = Mock()
         self.hybrid.clear_mod_cache(["123"])
 
-        # clear_mod_cache uses delete("mods_123") which goes to "api" domain (no colon)
-        # but the api_provider.clear_mod_cache should still be called
+        # clear_mod_cache invalidates entries through the api_provider
         self.mock_api.clear_mod_cache.assert_called_once_with(["123"])
 
     def test_clear_mod_cache_no_clear_mod_cache_method(self) -> None:

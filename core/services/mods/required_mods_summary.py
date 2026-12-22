@@ -101,7 +101,7 @@ async def compute_server_mods_summary(
                 with contextlib.suppress(ValueError, TypeError):
                     total_size += int(details.get("file_size", 0) or 0)
 
-    volume_warning = total_size >= LARGE_DOWNLOAD_VOLUME_BYTES
+    volume_warning = total_size > LARGE_DOWNLOAD_VOLUME_BYTES
     download_size_human = format_download_size(total_size)
 
     return RequiredModsSummary(

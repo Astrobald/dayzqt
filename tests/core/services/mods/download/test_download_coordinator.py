@@ -2992,3 +2992,20 @@ class TestRemainingEdges:
             )
         assert result == []
         coordinator._trigger_downloads = AsyncMock()  # type: ignore[method-assign]
+
+
+@pytest.mark.asyncio
+async def test_skipped_mods_are_not_marked_subscribed(
+    coordinator: DownloadCoordinator,
+) -> None:
+    """Mods reported as skipped were never subscribed; keep them pending."""
+    api_client = MagicMock()
+    api_client.subscribe_mods = AsyncMock(
+        return_value={"subscribed": [], "failed": {}, "skipped": ["A2S"]}
+    )
+    coordinator._workshop_api_client = api_client
+
+    subscribed: set[str] = set()
+    await coordinator._ensure_mods_subscribed(["A2S"], subscribed)
+
+    assert "A2S" not in subscribed

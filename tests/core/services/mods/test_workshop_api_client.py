@@ -83,6 +83,13 @@ def test_validate_mods_empty() -> None:
     assert make_workshop_client().validate_mods([]) == {}
 
 
+def test_validate_mods_invalid_mod_id() -> None:
+    client = make_workshop_client()
+    res = client.validate_mods(["A2S"])
+    assert res["A2S"]["valid"] is False
+    assert res["A2S"]["error_type"] == "invalid_mod_id"
+
+
 def test_validate_mods_not_found() -> None:
     client = make_workshop_client()
     res = client.validate_mods(["12345678"])
@@ -125,14 +132,13 @@ def test_clear_cache_batch_empty() -> None:
 def test_clear_cache_batch_deletes() -> None:
     cache = FakeCache()
     make_workshop_client(cache=cache).clear_cache_batch(["12345678"])
-    assert "mods:mod_12345678" in cache.deleted
-    assert "mods:mod_validation_12345678" in cache.deleted
+    assert cache.deleted == []
 
 
 def test_clear_cache_delegates() -> None:
     cache = FakeCache()
     make_workshop_client(cache=cache).clear_cache(["12345678"])
-    assert "mods:mod_12345678" in cache.deleted
+    assert cache.deleted == []
 
 
 # get_mod_details_async / validate_mods_async (Steam API path, HTTP mocked)
@@ -294,8 +300,8 @@ async def test_get_mod_details_async_force_refresh_clears_cache() -> None:
         patch.object(SteamRateLimitService, "acquire", new_callable=AsyncMock),
     ):
         result = await client.get_mod_details_async(["12345678"], force_refresh=True)
-    assert "mods:mod_12345678" in cache.deleted
-    assert "mods:mod_validation_12345678" in cache.deleted
+    mods_cache.delete_mod_data.assert_any_call("12345678")
+    mods_cache.delete_mod_data.assert_any_call("mod_validation_12345678")
     assert result["12345678"] == cached
     post_mock.assert_not_called()
 
@@ -869,7 +875,7 @@ async def test_validate_mods_async_progress_during_processing() -> None:
 async def test_clear_cache_async_delegates() -> None:
     cache = FakeCache()
     await make_workshop_client(cache=cache).clear_cache_async(["12345678"])
-    assert "mods:mod_12345678" in cache.deleted
+    assert cache.deleted == []
 
 
 @pytest.mark.asyncio
@@ -883,8 +889,7 @@ async def test_clear_cache_batch_async_empty() -> None:
 async def test_clear_cache_batch_async_deletes() -> None:
     cache = FakeCache()
     await make_workshop_client(cache=cache).clear_cache_batch_async(["12345678"])
-    assert "mods:mod_12345678" in cache.deleted
-    assert "mods:mod_validation_12345678" in cache.deleted
+    assert cache.deleted == []
 
 
 # validate_mods_async empty guard

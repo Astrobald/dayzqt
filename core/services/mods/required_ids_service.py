@@ -513,7 +513,12 @@ class ModRequiredIdsService:
                             ]
                             return server_info, filtered_mod_ids
 
-                    except (OSError, RuntimeError, ConnectionError) as fetch_error:
+                    except (
+                        OSError,
+                        RuntimeError,
+                        ConnectionError,
+                        TypeError,
+                    ) as fetch_error:
                         logger.warning(
                             f"Failed to fetch mods for {server_name}: {fetch_error}"
                         )

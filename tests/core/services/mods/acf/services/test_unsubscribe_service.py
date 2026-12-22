@@ -134,6 +134,17 @@ class TestACFUnsubscribeService:
 
         assert result == []
 
+    def test_check_mod_dependencies_null_app_workshop(
+        self,
+        unsubscribe_service: ACFUnsubscribeService,
+    ) -> None:
+        """ACF data with AppWorkshop set to None does not raise."""
+        acf_data: dict[str, Any] = {"AppWorkshop": None}
+
+        result = ACFUnsubscribeService._check_mod_dependencies(["111"], acf_data)
+
+        assert result == []
+
     def test_check_mod_dependencies_found(
         self,
         unsubscribe_service: ACFUnsubscribeService,

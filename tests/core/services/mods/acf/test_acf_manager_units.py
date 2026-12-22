@@ -460,13 +460,13 @@ class TestDeleteModFolderWithRetryBranches:
 
         def mock_exists(self: Any) -> bool:
             if str(self) == str(mod_path):
-                return call_count["n"] >= 2
+                return True
             return original_exists(self)
 
         with (
             patch("pathlib.Path.exists", new=mock_exists),
             patch("shutil.rmtree", side_effect=mock_rmtree),
-            patch("time.monotonic", side_effect=[0.0, 0.1, 0.2]),
+            patch("time.monotonic", side_effect=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5]),
             patch("time.sleep"),
         ):
             result = manager.delete_mod_folder_with_retry(

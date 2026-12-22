@@ -86,16 +86,14 @@ class ModDependencyResolver(IModDependencyResolver):
                 mods_to_query
             )
 
-            # If details_batch is empty, it means the API call failed for this batch
-            # or all mods in the batch were invalid. We should still try to process
-            # any mods that *did* return details.
+            # If details_batch is empty, it means the API call failed for this
+            # batch or all mods in the batch were invalid. Stop the loop so
+            # remaining mods are not silently dropped from resolution.
             if not details_batch and mods_to_query:
                 logger.warning(
-                    f"\u26a0\ufe0f No details returned for batch {mods_to_query}. Skipping these mods for dependency resolution."
+                    f"\u26a0\ufe0f No details returned for batch {mods_to_query}. Stopping dependency resolution."
                 )
-                # Clear to_check to break the loop if no progress can be made
-                to_check.clear()
-                continue
+                break
 
             new_deps_found: set[str] = set()
             for mod_id, details in details_batch.items():

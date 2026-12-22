@@ -90,10 +90,10 @@ class TestValidateDependencyCompatibility:
         assert "222" not in result
 
     @pytest.mark.asyncio
-    async def test_negative_file_size_bitwise_corrected(
+    async def test_negative_file_size_is_invalid(
         self, validator: ModValidatorService, mock_metadata_provider: MagicMock
     ) -> None:
-        """Negative file_size is bitwise-corrected to unsigned 32-bit."""
+        """Negative file_size is invalid."""
         mock_metadata_provider.get_workshop_mod_details = AsyncMock(
             return_value={"222": {"title": "Neg Mod", "file_size": -1}}
         )
@@ -102,7 +102,7 @@ class TestValidateDependencyCompatibility:
             base_mods=set(), all_dependencies={"222"}
         )
 
-        assert "222" in result
+        assert "222" not in result
 
     @pytest.mark.asyncio
     async def test_keyword_in_title_marked_invalid(

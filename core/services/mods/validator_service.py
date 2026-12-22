@@ -82,8 +82,6 @@ class ModValidatorService:
                     file_size = int(file_size)
                 except (ValueError, TypeError):
                     file_size = 0
-                if file_size < 0:
-                    file_size = file_size & 0xFFFFFFFF
                 if file_size <= 0:
                     logger.warning(
                         f"Dependency mod {mod_id} has invalid file size: {file_size}"

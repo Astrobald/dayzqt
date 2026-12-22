@@ -200,7 +200,6 @@ class SteamTriggerMixin:
             return
 
         subscribed.update(report.get("subscribed", []))
-        subscribed.update(report.get("skipped", []))
         failed = report.get("failed") or {}
         if failed:
             logger.warning(

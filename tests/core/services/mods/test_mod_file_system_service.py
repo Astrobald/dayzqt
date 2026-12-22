@@ -129,11 +129,11 @@ def test_published_id_fallback_no_meta(tmp_path: Path) -> None:
     assert ModFileSystemService._get_mod_published_id(mod) == "12345678"
 
 
-def test_published_id_fallback_invalid_value(tmp_path: Path) -> None:
+def test_published_id_small_value_is_accepted(tmp_path: Path) -> None:
     mod = tmp_path / "12345678"
     mod.mkdir()
     (mod / "meta.cpp").write_text("publishedid = 12345", encoding="utf-8")
-    assert ModFileSystemService._get_mod_published_id(mod) == "12345678"
+    assert ModFileSystemService._get_mod_published_id(mod) == "12345"
 
 
 def test_published_id_fallback_no_match(tmp_path: Path) -> None:

@@ -345,9 +345,12 @@ class ACFUnsubscribeService:
 
         """
         dependent_mods: list[str] = []
-        workshop_details = acf_data.get("AppWorkshop", {}).get(
-            "WorkshopItemDetails", {}
-        )
+        app_workshop = acf_data.get("AppWorkshop")
+        if not isinstance(app_workshop, dict):
+            app_workshop = {}
+        workshop_details = app_workshop.get("WorkshopItemDetails", {})
+        if not isinstance(workshop_details, dict):
+            workshop_details = {}
 
         # Check each mod in the ACF file
         for other_mod_id, mod_data in workshop_details.items():

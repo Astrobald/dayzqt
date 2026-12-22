@@ -554,7 +554,7 @@ class HybridModMetadataProvider(IModMetadataProvider):
                         len(pending_ids),
                         attempt + 1,
                     )
-                    if empty_count == len(pending_ids) and len(api_data) > 0:
+                    if empty_count == len(pending_ids):
                         logger.error(
                             "All %d mod responses are invalid (attempt %d)",
                             empty_count,
@@ -668,7 +668,6 @@ class HybridModMetadataProvider(IModMetadataProvider):
         """Clear cache entries for specified mods."""
         with self._sync_lock:
             for mod_id in mod_ids:
-                self.cache.delete(f"mods_{mod_id}")
                 if self.mods_cache_service is not None:
                     with contextlib.suppress(Exception):
                         self.mods_cache_service.delete_mod_data(mod_id)

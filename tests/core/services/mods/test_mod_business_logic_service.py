@@ -755,15 +755,15 @@ async def test_cleanup_unused_mods_all_preserved() -> None:
 
 
 @pytest.mark.asyncio
-async def test_validate_dependency_compatibility_negative_size_masked() -> None:
+async def test_validate_dependency_compatibility_negative_size_invalid() -> None:
     provider = MagicMock()
     provider.get_workshop_mod_details = AsyncMock(
         return_value={"10": {"title": "Neg", "file_size": -5}}
     )
     service = _make_service(provider=provider)
     result = await service._validate_dependency_compatibility(set(), {"10"})
-    # Negative size is masked to a positive value -> mod is valid.
-    assert result == {"10"}
+    # Negative size is invalid.
+    assert result == set()
 
 
 @pytest.mark.asyncio

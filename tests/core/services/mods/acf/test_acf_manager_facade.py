@@ -306,4 +306,4 @@ class TestACFManager:
 
         result = acf_manager.delete_mod_folder_with_retry(mod_path, "12345")
 
-        assert result is True  # Should return True since path doesn't need deletion
+        assert result is False

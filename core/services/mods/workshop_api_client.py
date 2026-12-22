@@ -708,6 +708,11 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                     result["error_message"] = (
                         "Steam API request failed; mod status unknown"
                     )
+                elif not str(mod_id).isdigit():
+                    # The mod ID is not a numeric Workshop ID; it was never
+                    # sent to the API, so it is invalid, not "not found".
+                    result["error_type"] = "invalid_mod_id"
+                    result["error_message"] = f"Invalid mod ID: {mod_id}"
                 else:
                     # If mod is missing from details but we successfully queried the API,
                     # it means the mod doesn't exist or is hidden/removed.
@@ -865,10 +870,7 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         if not mod_ids:
             return
 
-        # Clear all mod entries using individual delete calls (ICacheService interface limitation)
         for mod_id in mod_ids:
-            self.cache_service.delete(f"mods:mod_{mod_id}")
-            self.cache_service.delete(f"mods:mod_validation_{mod_id}")
             # The mod details are served by the mods cache service: it has to
             # be cleared as well, otherwise a forced refresh keeps serving the
             # stale entries.
@@ -919,10 +921,7 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         if not mod_ids:
             return
 
-        # Clear all mod entries using individual delete calls (ICacheService interface limitation)
         for mod_id in mod_ids:
-            self.cache_service.delete(f"mods:mod_{mod_id}")
-            self.cache_service.delete(f"mods:mod_validation_{mod_id}")
             # The mod details are served by the mods cache service: it has to
             # be cleared as well, otherwise a forced refresh keeps serving the
             # stale entries.

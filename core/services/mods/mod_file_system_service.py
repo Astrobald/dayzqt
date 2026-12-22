@@ -177,15 +177,8 @@ class ModFileSystemService(IModFileSystem):
                 content = f.read()
 
             match = re.search(r"publishedid\s*=\s*(\d+)", content, re.IGNORECASE)
-            if match:
-                published_id = match.group(1)
-                if int(published_id) < 1000000:
-                    logger.warning(
-                        f"Invalid publishedid '{published_id}' in meta.cpp for mod {mod_id_fallback}. "
-                        f"Falling back to directory name."
-                    )
-                    return mod_id_fallback
-                return published_id
+            if match and int(match.group(1)) > 0:
+                return match.group(1)
         except (OSError, ValueError, TypeError) as e:
             logger.error(f"Error reading meta.cpp for {mod_path}: {e}")
 
@@ -463,7 +456,7 @@ class ModFileSystemService(IModFileSystem):
 
         from core.services.mods.workshop_api_client import WorkshopAPIClient
 
-        for mod_id in mod_ids:
+        for mod_index, mod_id in enumerate(mod_ids):
             is_valid, error_msg = WorkshopAPIClient.validate_mod_id_format(mod_id)
             if not is_valid:
                 logger.error(
@@ -490,7 +483,7 @@ class ModFileSystemService(IModFileSystem):
             encoded_id = hashlib.md5(published_id.encode()).hexdigest()[:8]
             mod_part = f"@{encoded_id}"
 
-            if logger.isEnabledFor(logging.DEBUG) and mod_ids.index(mod_id) < 3:
+            if logger.isEnabledFor(logging.DEBUG) and mod_index < 3:
                 logger.debug(
                     f"Mod {mod_id}: published_id='{published_id}', encoded_id='{encoded_id}', mod_part='{mod_part}'"
                 )

@@ -36,7 +36,7 @@ from core.interfaces.steam_interfaces import (
     IWorkshopAPIClient,
 )
 from core.types.acf_repair_report import AcfRepairReport
-from core.utils.mod_id_rules import is_valid_mod_id_format
+from core.utils.mod_id_rules import is_ascii_digit_mod_id
 from core.utils.safe_logging import get_safe_logger
 
 from .services import (
@@ -533,7 +533,7 @@ class ACFManager(IACFManager):
 
         """
         present: set[str] = set()
-        valid_ids = [m for m in mod_ids if is_valid_mod_id_format(m)]
+        valid_ids = [m for m in mod_ids if is_ascii_digit_mod_id(m)]
         for library_path in steam_library_paths:
             if len(present) == len(valid_ids):
                 break
@@ -647,8 +647,10 @@ class ACFManager(IACFManager):
                 return False
 
             try:
-                if mod_path.exists():
-                    shutil.rmtree(mod_path)
+                if not mod_path.exists():
+                    logger.debug("Mod folder for %s not found", mod_id)
+                    return False
+                shutil.rmtree(mod_path)
                 logger.debug("Deleted mod folder for %s", mod_id)
                 return True
             except OSError as e:
