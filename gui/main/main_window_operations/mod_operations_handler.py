@@ -252,7 +252,16 @@ class ModOperationsHandler:
             task = safe_create_task(run_force_update())
             if task is not None:
                 background_tasks.add(task)
-                task.add_done_callback(background_tasks.discard)
+
+                def _consume_task_exception(done_task: Any) -> None:
+                    background_tasks.discard(done_task)
+                    if not done_task.cancelled() and done_task.exception() is not None:
+                        logger.error(
+                            "Force update task failed: %s",
+                            done_task.exception(),
+                        )
+
+                task.add_done_callback(_consume_task_exception)
             if task is None:
                 self._mod_lock_service.release_operation_lock("force_update")
                 self._append_log(
@@ -447,8 +456,13 @@ class ModOperationsHandler:
                 logger.info(
                     f"Common mods between installed and required: {len(common_mods)}"
                 )
+
+            def _release_cleanup_lock() -> None:
+                self._mod_lock_service.release_operation_lock("clean_unused")
+
             if not unused_mod_ids:
                 dialog.set_unused_mods(set(), mod_details)
+                dialog.set_lock_release_func(_release_cleanup_lock)
                 return
             dialog.set_unused_mods(unused_mod_ids, mod_details)
             dialog.set_kept_mods(installed.intersection(required), mod_details)
@@ -485,9 +499,7 @@ class ModOperationsHandler:
                         self._status_bar_manager.end_busy()
 
             dialog.set_cleanup_task(cleanup_task)
-            dialog.set_lock_release_func(
-                lambda: self._mod_lock_service.release_operation_lock("clean_unused")
-            )
+            dialog.set_lock_release_func(_release_cleanup_lock)
         except (
             AttributeError,
             RuntimeError,

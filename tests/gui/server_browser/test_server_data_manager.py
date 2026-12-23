@@ -50,8 +50,8 @@ def test_refresh_preserves_geolocated_country_when_api_has_none() -> None:
     assert result["country"] == "FR"
 
 
-def test_refresh_keeps_api_country_when_provided() -> None:
-    """When the API does provide a country, it takes precedence."""
+def test_refresh_preserves_local_country() -> None:
+    """A locally resolved country is preserved over the API value."""
     manager, _ = _make_manager(
         fresh_server={
             "id": "s1",
@@ -73,7 +73,7 @@ def test_refresh_keeps_api_country_when_provided() -> None:
 
     result = manager.refresh_server_data_if_needed(server)
 
-    assert result["country"] == "US"
+    assert result["country"] == "FR"
 
 
 def test_refresh_does_not_add_country_when_missing_everywhere() -> None:
@@ -91,7 +91,7 @@ def test_refresh_does_not_add_country_when_missing_everywhere() -> None:
 
     result = manager.refresh_server_data_if_needed(server)
 
-    assert "country" not in result or result.get("country") in (None, "")
+    assert "country" not in result
 
 
 def test_refresh_skipped_when_fresh_data_present() -> None:

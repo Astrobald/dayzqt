@@ -215,8 +215,14 @@ class ServerDataManager:
                     # overwrite a valid country already resolved for this server.
                     original_country = server.get("country")
                     for key, value in fresh_server.items():
-                        server[key] = value
-                    if not server.get("country") and original_country:
+                        if key != "country":
+                            server[key] = value
+                    if original_country is None:
+                        # No local country: adopt the API value if present.
+                        fresh_country = fresh_server.get("country")
+                        if fresh_country is not None:
+                            server["country"] = fresh_country
+                    else:
                         server["country"] = original_country
                     logger.debug(
                         f"Updated server {server_id} with fresh data from API"

@@ -225,15 +225,18 @@ class TestGetRepairCandidates:
     def test_returns_recent_mods(self, qapp: QApplication) -> None:
         widget = _make_widget(qapp)
         ops = ModOperations(widget)
+        import time as time_module
+
+        now = int(time_module.time())
         widget._current_mods = [
             {
                 "mod_id": "1",
                 "mod_name": "Mod1",
                 "is_installed": True,
-                "time_updated": 1_700_000_000,
+                "time_updated": now - 3600,
             },
         ]
-        widget._mod_timestamp = MagicMock(return_value=1_700_000_000)  # type: ignore[method-assign]
+        widget._mod_timestamp = MagicMock(return_value=now - 3600)  # type: ignore[method-assign]
         widget.mod_info_manager = MagicMock()
         widget.mod_info_manager.RECENT_UPDATE_THRESHOLD = 86400
 
@@ -243,24 +246,27 @@ class TestGetRepairCandidates:
         assert result[0]["mod_id"] == "1"
 
     def test_recent_threshold_not_available(self, qapp: QApplication) -> None:
+        import time as time_module
+
+        old_ts = int(time_module.time()) - (86400 * 100)
         widget = _make_widget(qapp)
         ops = ModOperations(widget)
         widget._current_mods = [
             {
                 "mod_id": "1",
                 "is_installed": True,
-                "time_updated": 1_700_000_000,
+                "time_updated": old_ts,
             },
         ]
-        widget._mod_timestamp = MagicMock(return_value=1_700_000_000)  # type: ignore[method-assign]
+        widget._mod_timestamp = MagicMock(return_value=old_ts)  # type: ignore[method-assign]
         widget.mod_info_manager = MagicMock()
         del widget.mod_info_manager.RECENT_UPDATE_THRESHOLD
 
         result = ops.get_repair_candidates()
 
-        assert len(result) == 1
+        assert result == []
 
-    def test_no_recent_returns_oldest(self, qapp: QApplication) -> None:
+    def test_no_recent_returns_empty(self, qapp: QApplication) -> None:
         import time
 
         widget = _make_widget(qapp)
@@ -275,7 +281,7 @@ class TestGetRepairCandidates:
 
         result = ops.get_repair_candidates()
 
-        assert len(result) == 1
+        assert result == []
 
 
 # --------------------------------------------------------------------------- #

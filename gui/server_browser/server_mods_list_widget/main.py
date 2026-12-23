@@ -55,6 +55,7 @@ from core.utils.mod_state import (
 )
 from core.utils.safe_logging import get_safe_logger
 from core.utils.server_details import details_of
+from gui.common.background_tasks import background_tasks
 from gui.common.gui_thread_safe import marshal_to_gui_thread
 from gui.common.mod_info_manager import ModInfoManager
 from gui.common.progress_bar_style import apply_primary_progress_colors
@@ -435,10 +436,10 @@ class ServerModsListWidget(
             TypeError,
         ):
             logger.exception("Actor task crashed; exiting.")
-            # Re-arm so the next request_refresh starts a fresh actor
-            # instead of leaving queued events undrained forever.
+            # Do not re-raise: the task must complete normally so its
+            # exception is consumed; the next request_refresh starts a
+            # fresh actor instead of leaving queued events undrained.
             self._actor_started = False
-            raise
 
     async def _fetch_workshop_names(self, mod_ids: list[str]) -> dict[str, str]:
         """Fetch real workshop titles for mod IDs to avoid Mod {id} placeholders.
@@ -562,7 +563,10 @@ class ServerModsListWidget(
             except Exception as exc:
                 logger.debug("Failed to compute summary: %s", exc)
 
-        safe_create_task(_do_compute())
+        task = safe_create_task(_do_compute())
+        if task is not None:
+            background_tasks.add(task)
+            task.add_done_callback(background_tasks.discard)
 
     def _publish_summary_message(self, msg: str) -> None:
         """Publish the pre-launch summary text (displayed by the main window)."""

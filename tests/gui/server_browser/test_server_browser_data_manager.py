@@ -406,7 +406,7 @@ class TestRefreshServerDataIfNeeded:
         manager: ServerDataManager,
         mock_launcher_controller: MagicMock,
     ) -> None:
-        """Should use fresh country when fresh data has one."""
+        """A locally resolved country is preserved over the fresh one."""
         server = {"id": "1", "rank": None, "country": "DE"}
         mock_launcher_controller.find_server_by_id.return_value = {
             "id": "1",
@@ -414,7 +414,7 @@ class TestRefreshServerDataIfNeeded:
             "country": "FR",
         }
         result = manager.refresh_server_data_if_needed(server)
-        assert result["country"] == "FR"
+        assert result["country"] == "DE"
 
     def test_refresh_not_found_returns_original(
         self,

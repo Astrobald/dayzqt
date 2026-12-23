@@ -68,7 +68,8 @@ class SelectedServerValidator(ISelectedServerValidator):
             try:
                 ipaddress.ip_address(ip)
             except ValueError:
-                logger.debug(f"Server data IP format may be invalid: {ip}")
+                logger.warning(f"Server data IP format may be invalid: {ip}")
+                return False
 
         return True
 

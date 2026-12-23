@@ -194,25 +194,24 @@ class TestIpFormatValidation:
     def setup_method(self) -> None:
         self.validator = SelectedServerValidator()
 
-    def test_non_numeric_ip_logs_debug(self) -> None:
-        """IP with non-digit chars triggers debug log (line 69)."""
+    def test_non_numeric_ip_is_rejected(self) -> None:
+        """An IP that is not a valid address is rejected."""
         server = {
             "id": "12345",
             "ip": "abc-server",
             "port": 2302,
             "name": "Test Server",
         }
-        # Should still return True (IP format is just logged, not rejected)
-        assert self.validator.validate_server_data(server) is True
+        assert self.validator.validate_server_data(server) is False
 
-    def test_ip_with_letters_valid(self) -> None:
-        """IP containing letters still passes (only debug logged)."""
+    def test_ip_with_letters_is_rejected(self) -> None:
+        """An IP with invalid segments is rejected."""
         server = {
             "id": "12345",
             "ip": "192.168.1.abc",
             "port": 2302,
         }
-        assert self.validator.validate_server_data(server) is True
+        assert self.validator.validate_server_data(server) is False
 
 
 def test_sanitize_error_message_truncates_long_errors() -> None:

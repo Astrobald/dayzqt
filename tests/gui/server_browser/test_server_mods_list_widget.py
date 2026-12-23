@@ -943,7 +943,7 @@ class TestRepairRecentMods:
 
         candidates = widget._get_repair_candidates()
 
-        assert [mod["mod_id"] for mod in candidates] == ["2"]
+        assert candidates == []
 
     def test_repair_candidates_empty_when_nothing_installed(
         self, qapp: QApplication
@@ -2096,15 +2096,15 @@ class TestActorLoop:
         widget.mod_info_manager.invalidate_installed_mods_cache.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_actor_crash_reraises(self, qapp: QApplication) -> None:
-        """Unexpected actor errors are logged and re-raised."""
+    async def test_actor_crash_does_not_reraise(self, qapp: QApplication) -> None:
+        """Unexpected actor errors are logged but not re-raised."""
         widget = ServerModsListWidget(
             MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._event_queue.put_nowait(RefreshEvent.from_list(["m1"], False, "x"))
         cast(Any, widget)._do_refresh = AsyncMock(side_effect=ValueError("boom"))
-        with pytest.raises(ValueError):
-            await widget._run_actor()
+        with contextlib.suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(widget._run_actor(), timeout=0.5)
 
     @pytest.mark.asyncio
     async def test_actor_crash_rearms_actor(self, qapp: QApplication) -> None:
@@ -2115,8 +2115,8 @@ class TestActorLoop:
         widget._actor_started = True
         widget._event_queue.put_nowait(RefreshEvent.from_list(["m1"], False, "x"))
         cast(Any, widget)._do_refresh = AsyncMock(side_effect=ValueError("boom"))
-        with pytest.raises(ValueError):
-            await widget._run_actor()
+        with contextlib.suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(widget._run_actor(), timeout=0.5)
         assert widget._actor_started is False
 
     @pytest.mark.asyncio

@@ -298,7 +298,7 @@ class ModOperations:
         recent = [
             mod for mod in installed if now - parent._mod_timestamp(mod) <= threshold
         ]
-        return recent if recent else installed[:1]
+        return recent
 
     def get_missing_mods(self) -> list[dict[str, Any]]:
         """Return server mods that are not installed locally."""
@@ -492,9 +492,9 @@ class ModOperations:
 
         try:
             _remove_ok, folder_deleted = await mod_controller.delete_mod_folder(mod_id)
-            if not folder_deleted:
+            if not (_remove_ok and folder_deleted):
                 logger.error(
-                    f"Failed to delete mod {mod_id} - controller returned folder_deleted=False"
+                    f"Failed to delete mod {mod_id} - remove_ok={_remove_ok}, folder_deleted={folder_deleted}"
                 )
                 parent._show_message_box(
                     QMessageBox.Icon.Warning,
