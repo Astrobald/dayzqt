@@ -1005,45 +1005,45 @@ msgstr "تعذّر التحقق من تعارض المودات؛ سيتم الإ
 #, python-brace-format
 msgid "{count} mod up to date"
 msgid_plural "{count} mods up to date"
-msgstr[0] "تشيية {} مود محدث"
-msgstr[1] "تشيية {} مود محدث"
-msgstr[2] "تشيية {} مودين محددين"
-msgstr[3] "تشيية {} مودين محددين"
-msgstr[4] "تشيية {} مود محدث"
-msgstr[5] "تشيية {} مود محدث"
+msgstr[0] "تشيية {count} مود محدث"
+msgstr[1] "تشيية {count} مود محدث"
+msgstr[2] "تشيية {count} مودين محددين"
+msgstr[3] "تشيية {count} مودين محددين"
+msgstr[4] "تشيية {count} مود محدث"
+msgstr[5] "تشيية {count} مود محدث"
 
 #: core/services/mods/required_mods_summary.py:133
 #, python-brace-format
 msgid "{count} mod to update"
 msgid_plural "{count} mods to update"
-msgstr[0] "تشيية {} مود للتحديث"
-msgstr[1] "تشيية {} مود للتحدث"
-msgstr[2] "تشيية {} مودين للتحديث"
-msgstr[3] "تشيية {} مودين للتحديث"
-msgstr[4] "تشيية {} مود للتحديث"
-msgstr[5] "تشيية {} مود للتحديث"
+msgstr[0] "تشيية {count} مود للتحديث"
+msgstr[1] "تشيية {count} مود للتحدث"
+msgstr[2] "تشيية {count} مودين للتحديث"
+msgstr[3] "تشيية {count} مودين للتحديث"
+msgstr[4] "تشيية {count} مود للتحديث"
+msgstr[5] "تشيية {count} مود للتحديث"
 
 #: core/services/mods/required_mods_summary.py:141
 #, python-brace-format
 msgid "{count} mod to download"
 msgid_plural "{count} mods to download"
-msgstr[0] "تشيية {} مود للتحميل"
-msgstr[1] "تشيية {} مود للتحميل"
-msgstr[2] "تشيية {} مودين للتحميل"
-msgstr[3] "تشيية {} مودين للتحميل"
-msgstr[4] "تشيية {} مود للتحميل"
-msgstr[5] "تشيية {} مود للتحميل"
+msgstr[0] "تشيية {count} مود للتحميل"
+msgstr[1] "تشيية {count} مود للتحميل"
+msgstr[2] "تشيية {count} مودين للتحميل"
+msgstr[3] "تشيية {count} مودين للتحميل"
+msgstr[4] "تشيية {count} مود للتحميل"
+msgstr[5] "تشيية {count} مود للتحميل"
 
 #: core/services/mods/required_mods_summary.py:149
 #, python-brace-format
 msgid "{count} mod non-installable"
 msgid_plural "{count} mods non-installable"
-msgstr[0] "تشيية {} مود كدمن تثبته"
-msgstr[1] "تشيية {} مود كدمن تثبته"
-msgstr[2] "تشيية {} مودين كدمن تثبته"
-msgstr[3] "تشيية {} مودين كدمن تثبته"
-msgstr[4] "تشيية {} مود كدمن تثبته"
-msgstr[5] "تشيية {} مود كدمن تثبته"
+msgstr[0] "تشيية {count} مود كدمن تثبته"
+msgstr[1] "تشيية {count} مود كدمن تثبته"
+msgstr[2] "تشيية {count} مودين كدمن تثبته"
+msgstr[3] "تشيية {count} مودين كدمن تثبته"
+msgstr[4] "تشيية {count} مود كدمن تثبته"
+msgstr[5] "تشيية {count} مود كدمن تثبته"
 
 #: core/services/mods/required_mods_summary.py:158
 #, python-brace-format
