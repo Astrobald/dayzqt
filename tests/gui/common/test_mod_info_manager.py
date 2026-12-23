@@ -302,6 +302,20 @@ class TestCheckVersionCompatibility:
     def test_recently_updated_with_local_version(self, mock_time: MagicMock) -> None:
         mock_time.time.return_value = 1000
         mod_details: dict[str, Any] = {"mod1": {"time_updated": 500}}
+        local_timestamps = {"mod1": 600}
+        assert (
+            self.manager._check_version_compatibility(
+                "mod1", mod_details, local_timestamps
+            )
+            is True
+        )
+
+    @patch("gui.common.mod_info_manager.time")
+    def test_recently_updated_with_local_version_equal(
+        self, mock_time: MagicMock
+    ) -> None:
+        mock_time.time.return_value = 1000
+        mod_details: dict[str, Any] = {"mod1": {"time_updated": 500}}
         local_timestamps = {"mod1": 500}
         assert (
             self.manager._check_version_compatibility(
