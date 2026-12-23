@@ -478,8 +478,9 @@ class TestGetCountriesBatchAsync:
         # Successful batch is included
         for ip in ips_ok:
             assert result.get(ip) == "JP", f"Expected JP for {ip}"
-        # Failing batch is dropped (logged, not raised)
-        assert "1.1.1.1" not in result
+        # Failing batch is reported as None for each of its IPs (logged,
+        # not raised)
+        assert result.get("1.1.1.1") is None
 
 
 class TestGeolocationServiceRemaining:

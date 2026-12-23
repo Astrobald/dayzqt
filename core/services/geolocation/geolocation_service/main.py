@@ -303,9 +303,10 @@ class GeolocationService(IGeolocationService):
         )
 
         merged: dict[str, str | None] = {}
-        for r in results:
+        for batch, r in zip(batches, results, strict=True):
             if isinstance(r, BaseException):
                 logger.error("ip-api.com batch failed: %s", r)
+                merged.update({ip: None for ip in batch})
                 continue
             merged.update(r)
         return merged
@@ -328,6 +329,7 @@ class GeolocationService(IGeolocationService):
         if not ip_addresses:
             return {}
 
+        wait_time = 0.0
         with cls._ip_api_lock:
             current_time = time.time()
 
@@ -343,10 +345,13 @@ class GeolocationService(IGeolocationService):
                     logger.debug(
                         f"ip-api.com rate limit reached, waiting {wait_time:.1f}s"
                     )
-                    time.sleep(wait_time)
-                    cls._ip_api_request_count = 0
-                    cls._ip_api_window_start = time.time()
+        if wait_time > 0:
+            time.sleep(wait_time)
 
+        with cls._ip_api_lock:
+            if wait_time > 0:
+                cls._ip_api_request_count = 0
+                cls._ip_api_window_start = time.time()
             cls._ip_api_request_count += 1
 
         sent_ips = ip_addresses[:IP_API_BATCH_SIZE]
@@ -388,6 +393,9 @@ class GeolocationService(IGeolocationService):
                             mask_ip(ip),
                             result.get("message", "Unknown error"),
                         )
+
+                for ip in sent_ips:
+                    result_map.setdefault(ip, None)
 
                 logger.info(f"ip-api.com batch lookup: {len(result_map)} IPs processed")
                 return result_map
