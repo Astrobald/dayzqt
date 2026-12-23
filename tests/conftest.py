@@ -1,3 +1,5 @@
+"""Pytest fixtures and hook implementations for the test suite."""
+
 # pyright: reportUnusedFunction=false
 # Pytest fixtures and hook implementations are invoked by the framework,
 # never by name, so they always look unused to static analysis.

@@ -164,17 +164,17 @@ clean:
 quality: check-python-version
 	@echo "🎯 Running all quality checks..."
 	@echo "1/6: Formatting with black..."
-	$(ENV_PYTHON) -m black core/ gui/ tests/ main.py
+	$(ENV_PYTHON) -m black core/ gui/ tests/ scripts/ main.py
 	@echo "2/6: Type checking with mypy..."
-	$(ENV_PYTHON) -m mypy --strict core/ gui/ tests/ main.py
+	$(ENV_PYTHON) -m mypy --strict core/ gui/ tests/ scripts/ main.py
 	@echo "3/6: Linting with flake8..."
-	$(ENV_PYTHON) -m flake8 core/ gui/ tests/ main.py
+	$(ENV_PYTHON) -m flake8 core/ gui/ tests/ scripts/ main.py
 	@echo "4/6: Quality checking with pyright..."
-	$(ENV_PYTHON) -m pyright core/ gui/ tests/ main.py
+	$(ENV_PYTHON) -m pyright core/ gui/ tests/ scripts/ main.py
 	@echo "5/6: Running ruff..."
 	$(ENV_PYTHON) -m ruff check .
 	@echo "6/6: Quality checking with pylint..."
-	$(ENV_PYTHON) -m pylint core/ gui/ main.py --disable=all --enable=C,W --disable=W0212,W0201,W2301,W0603,C0301,C0302,R0801,R0902,R0903,R0913,R0914,R0915,R0401,R0912,R1705,C0103,C0115,C0116,C0303,W0107,W0621,W0404,C0413,C0415,W0611,W0612,W0613,W1309,W1514,W0718,W1510,R1711 --output-format=colorized --fail-under=7.8 --jobs=0 --min-similarity-lines=5
+	$(ENV_PYTHON) -m pylint core/ gui/ tests/ scripts/ main.py --disable=all --enable=C,W --disable=W0212,W0201,W2301,W0603,C0301,C0302,R0801,R0902,R0903,R0913,R0914,R0915,R0401,R0912,R1705,C0103,C0115,C0116,C0303,W0107,W0621,W0404,C0413,C0415,W0611,W0612,W0613,W1309,W1514,W0718,W1510,R1711 --output-format=colorized --fail-under=7.8 --jobs=0 --min-similarity-lines=5
 	@echo "✅ All quality checks completed successfully!"
 
 quality-gates: check-python-version

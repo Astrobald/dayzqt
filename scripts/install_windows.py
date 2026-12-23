@@ -23,10 +23,14 @@ def check_python_version() -> bool:
 
     version = sys.version_info
     if version < (3, 12):
-        logger.error(f"Python 3.12+ required, found {version.major}.{version.minor}")
+        logger.error(
+            "Python 3.12+ required, found %s.%s",
+            version.major,
+            version.minor,
+        )
         return False
 
-    logger.info(f"\u2713 Python {version.major}.{version.minor} is compatible")
+    logger.info("\u2713 Python %s.%s is compatible", version.major, version.minor)
     return True
 
 
@@ -61,24 +65,24 @@ def install_dependencies() -> bool:
 
         # Install dependencies
         for dep in dependencies:
-            logger.info(f"Installing {dep}...")
+            logger.info("Installing %s...", dep)
             result = subprocess.run(
                 [sys.executable, "-m", "pip", "install", dep],
                 check=True,
                 capture_output=True,
                 text=True,
             )
-            if result.returncode == 0:
-                logger.info(f"\u2713 {dep} installed")
+            if not result.returncode:
+                logger.info("\u2713 %s installed", dep)
             else:
-                logger.error(f"\u2717 Failed to install {dep}: {result.stderr}")
+                logger.error("\u2717 Failed to install %s: %s", dep, result.stderr)
                 return False
 
         logger.info("\u2713 All dependencies installed successfully")
         return True
 
     except subprocess.CalledProcessError as e:
-        logger.error(f"\u2717 Dependency installation failed: {e}")
+        logger.error("\u2717 Dependency installation failed: %s", e)
         return False
 
 
@@ -133,10 +137,10 @@ def test_installation() -> bool:
         return True
 
     except ImportError as e:
-        logger.error(f"\u2717 Import test failed: {e}")
+        logger.error("\u2717 Import test failed: %s", e)
         return False
     except Exception as e:
-        logger.error(f"\u2717 Installation test failed: {e}")
+        logger.error("\u2717 Installation test failed: %s", e)
         return False
 
 

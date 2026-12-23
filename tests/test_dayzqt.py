@@ -1,3 +1,5 @@
+"""End-to-end tests for the dayzqt entry point."""
+
 import urllib.parse
 from unittest.mock import AsyncMock, MagicMock
 

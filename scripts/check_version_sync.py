@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def pyproject_version() -> str:
     data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    return data["project"]["version"]
+    version: str = data["project"]["version"]
+    return version
 
 
 def pkgbuild_version() -> str:

@@ -41,11 +41,11 @@ jobs:
       - name: Version sync
         run: python scripts/check_version_sync.py
       - name: Black
-        run: python -m black --check core/ gui/ tests/ main.py
+        run: python -m black --check core/ gui/ tests/ scripts/ main.py
       - name: ruff
         run: python -m ruff check .
       - name: mypy
-        run: python -m mypy --strict core/ gui/ tests/ main.py
+        run: python -m mypy --strict core/ gui/ tests/ scripts/ main.py
 
   test:
     runs-on: ubuntu-latest

@@ -46,7 +46,7 @@ only the stubs are affected".
 
 ## Error inventory (mypy 2.3.1 --strict, PyQt6 6.12.1, Python 3.12)
 
-Measured on the full codebase (`core/ gui/ tests/ main.py`, 626 files):
+Measured on the full codebase (`core/ gui/ tests/ scripts/ main.py`, 626 files):
 
 | Error code | Count | Cause | Actionable in our code? |
 |---|---|---|---|

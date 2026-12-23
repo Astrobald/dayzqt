@@ -44,7 +44,7 @@ from core.interfaces.server_interfaces import (
 )
 from core.services.cache.servers_cache_service import ServersCacheService
 from core.services.infra.secure_config_storage import SecureConfigStorage
-from core.services.map_filter_service import get_map_filter_service
+from core.services.map_filter_service import MapFilterService
 from core.services.servers.battlemetrics_server_source import (
     BattleMetricsServerSource,
 )
@@ -55,6 +55,14 @@ from core.services.servers.steam_api_server_source import (
     SteamAPIServerSource,
 )
 from core.types.server import Server
+
+
+def get_map_filter_service() -> MapFilterService:
+    """Return a fresh MapFilterService instance.
+
+    The script only needs its normalization and official-maps data.
+    """
+    return MapFilterService()
 
 
 class MockSignals(QObject):
@@ -102,8 +110,9 @@ class MockPreferencesController(IPreferencesController):
     def set(self, key: str, value: Any) -> None:
         pass
 
-    def save_config(self) -> None:
+    def save_config(self) -> bool:
         self.config_saved.emit()
+        return True
 
     def get_all(self) -> dict[str, Any]:
         return {}
@@ -304,6 +313,9 @@ def fetch_maps_from_steam(
 
         def save_domain(self, domain: str) -> None:
             pass
+
+        def get_cache_age(self, cache_key: str) -> int | None:
+            return None
 
         def get_domain_stats(self, domain: str) -> dict[str, Any]:
             return {}

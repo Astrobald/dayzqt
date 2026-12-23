@@ -67,7 +67,7 @@ def test_import_does_not_bootstrap() -> None:
         text=True,
         timeout=60,
     )
-    assert result.returncode == 0, result.stderr
+    assert not result.returncode, result.stderr
 
 
 def test_resolve_frontend_explicit_flag() -> None:
@@ -119,7 +119,7 @@ def test_main_dispatches_to_cli(
     cli_module.main = cli_main  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "core.cli.main", cli_module)
 
-    assert main_mod.main(["ignored"]) == 0
+    assert not main_mod.main(["ignored"])
     cli_main.assert_called_once_with(["servers", "list"])
 
 
@@ -141,7 +141,7 @@ def test_main_unknown_frontend_falls_back_to_cli(
     cli_module.main = cli_main  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "core.cli.main", cli_module)
 
-    assert main_mod.main() == 0
+    assert not main_mod.main()
     cli_main.assert_called_once_with([])
 
 
@@ -195,6 +195,6 @@ def test_bootstrap_parses_and_caches(
     state = main_mod._bootstrap(["--verbose", "--frontend", "cli"])
     assert state.args.verbose is True
     assert state.args.frontend == "cli"
-    assert state.unknown_args == []
+    assert not state.unknown_args
     assert state.log_level_override == logging.DEBUG
     assert main_mod._bootstrap([]) is state
