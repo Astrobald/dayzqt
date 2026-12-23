@@ -18,6 +18,11 @@ from PyQt6.QtCore import QObject, QRunnable, QThreadPool, pyqtSignal, pyqtSlot
 from core.async_runtime import AsyncRuntime
 from core.utils.safe_logging import get_safe_logger, log_exception_safely
 from core.utils.signal_manager import SignalManager
+from gui.common.worker_cancellation import (
+    is_cancel_requested,
+    is_cancellable,
+    request_cancel,
+)
 
 logger = get_safe_logger(__name__)
 
@@ -111,15 +116,14 @@ class Worker(QRunnable):
         # Extract timeout (default 300s = 5 minutes)
         self._timeout = kwargs.pop("timeout", 300)
 
-        # Cancellation support: a real, cooperative cancellation token.
-        # Prefer a caller-provided event so external code can cancel the
-        # worker; otherwise create our own. The timeout below acts as a
-        # safety net and sets this same event.
+        # Cancellation support: a caller-provided event or token wins;
+        # otherwise create our own. The timeout below acts as a safety
+        # net and cancels the same object.
         self._cancel_event = kwargs.pop(
             "cancel_event",
             kwargs.pop("cancellation_token", kwargs.pop("cancelled", None)),
         )
-        if not isinstance(self._cancel_event, threading.Event):
+        if not is_cancellable(self._cancel_event):
             self._cancel_event = threading.Event()
         self._timeout_event = self._cancel_event
 
@@ -176,12 +180,12 @@ class Worker(QRunnable):
         forcibly aborted from Python; callers should check the event inside
         long-running loops.
         """
-        self._cancel_event.set()
+        request_cancel(self._cancel_event)
         logger.warning(f"Worker {self._worker_id} cancellation requested")
 
     def is_cancelled(self) -> bool:
         """Return True if cancellation has been requested."""
-        return bool(self._cancel_event.is_set())
+        return is_cancel_requested(self._cancel_event)
 
     @pyqtSlot()
     def run(self) -> None:

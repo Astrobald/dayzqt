@@ -76,3 +76,36 @@ class TestGenericWorker:
         worker.run()
         assert len(captured) == 1
         assert "unexpected" in captured[0]
+
+
+class TestGenericWorkerCancellation:
+    """Cancellation handling for GenericWorker."""
+
+    def test_run_cancelled_before_start_emits_finished(
+        self, qapp: QApplication
+    ) -> None:
+        import threading
+
+        from gui.common.workers import GenericWorker
+
+        cancel_event = threading.Event()
+        cancel_event.set()
+        worker = GenericWorker(lambda: None, cancel_event=cancel_event, name="t")
+        finished: list[Any] = []
+        worker.signals.finished.connect(lambda _r: finished.append(_r))
+        worker.run()
+        assert finished == [None]
+
+    def test_cancelled_during_run_emits_finished(self, qapp: QApplication) -> None:
+        import threading
+
+        cancel_event = threading.Event()
+
+        def fn() -> None:
+            cancel_event.set()
+
+        worker = GenericWorker(fn, cancel_event=cancel_event, name="t")
+        finished: list[Any] = []
+        worker.signals.finished.connect(lambda _r: finished.append(_r))
+        worker.run()
+        assert finished == [None]

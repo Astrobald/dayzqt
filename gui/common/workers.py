@@ -18,6 +18,11 @@ from core.utils.safe_logging import (
     log_exception_safely,
     sanitize_error_message,
 )
+from gui.common.worker_cancellation import (
+    is_cancel_requested,
+    is_cancellable,
+    request_cancel,
+)
 
 # Create a module-level logger
 logger = get_safe_logger(__name__)
@@ -50,13 +55,14 @@ class GenericWorker(QRunnable):
         # Pop the 'name' argument so it's not passed to the target function
         kwargs.pop("name", None)
         self._timeout = kwargs.pop("timeout", 300)
-        # Cooperative cancellation: a caller-provided event wins, otherwise
-        # the worker owns one; the timeout timer sets it as a safety net.
+        # Cooperative cancellation: a caller-provided event or token wins,
+        # otherwise the worker owns one; the timeout timer sets it as a
+        # safety net.
         self._cancel_event = kwargs.pop(
             "cancel_event",
             kwargs.pop("cancellation_token", kwargs.pop("cancelled", None)),
         )
-        if not isinstance(self._cancel_event, threading.Event):
+        if not is_cancellable(self._cancel_event):
             self._cancel_event = threading.Event()
         self._inject_cancel_event(kwargs)
         self.kwargs = kwargs
@@ -77,12 +83,12 @@ class GenericWorker(QRunnable):
 
     def cancel(self) -> None:
         """Request cooperative cancellation of the worker."""
-        self._cancel_event.set()
+        request_cancel(self._cancel_event)
         logger.warning("GenericWorker cancellation requested")
 
     def is_cancelled(self) -> bool:
         """Return True if cancellation has been requested."""
-        return bool(self._cancel_event.is_set())
+        return is_cancel_requested(self._cancel_event)
 
     def run(self) -> None:
         """Execute the function with its arguments and emit the result."""
@@ -90,13 +96,12 @@ class GenericWorker(QRunnable):
         timer.start()
         result: Any = None
         try:
-            if self.is_cancelled():
-                return
-            result = self.fn(*self.args, **self.kwargs)
-            if self.is_cancelled():
-                logger.debug("GenericWorker cancelled, discarding result")
-                return
-            self.signals.result.emit(result)
+            if not self.is_cancelled():
+                result = self.fn(*self.args, **self.kwargs)
+                if not self.is_cancelled():
+                    self.signals.result.emit(result)
+                else:
+                    logger.debug("GenericWorker cancelled, discarding result")
         except (
             Exception
         ) as e:  # pylint: disable=broad-exception-caught  # Worker boundary
