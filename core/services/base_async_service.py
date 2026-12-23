@@ -17,7 +17,7 @@ Note:
 import asyncio
 import threading
 from collections.abc import Callable, Coroutine, Generator
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
 from typing import Any, TypeVar
 
@@ -159,6 +159,7 @@ class BaseAsyncService:
             asyncio.TimeoutError: If execution exceeds timeout.
 
         """
+        future: Future[T] | None = None
         try:
             target_executor = executor or self._thread_pool
 
@@ -173,6 +174,9 @@ class BaseAsyncService:
                 return await asyncio.wait_for(wrapped, timeout=timeout)
             return await wrapped
         except TimeoutError:
+            if future is not None and not future.done():
+                future.cancel()
+                future.add_done_callback(lambda f: f.exception())
             logger.error(
                 "Thread execution timed out for %s after %ss", func.__name__, timeout
             )

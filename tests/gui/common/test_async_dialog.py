@@ -225,3 +225,32 @@ class TestSteamRunnerDialogAsyncProbe:
             pending_future.cancel.assert_called_once_with()
         dialog.deleteLater()
         probe_coro.close()
+
+
+class TestSteamRunnerDialogProbeCleanup:
+    """Regression: a probe coroutine is closed if submission fails."""
+
+    def test_probe_coroutine_closed_when_submit_fails(self, qapp: QApplication) -> None:
+        import asyncio
+
+        coros: list[Any] = []
+
+        async def fake_probe() -> bool:
+            await asyncio.Event().wait()
+            return True
+
+        class BrokenSteamService:
+            def is_steam_running(self) -> Any:
+                coros.append(fake_probe())
+                return coros[-1]
+
+        dialog = SteamRunnerDialog(steam_service=BrokenSteamService())
+        with patch(
+            "gui.common.async_dialog.AsyncRuntime",
+            side_effect=RuntimeError("runtime unavailable"),
+        ):
+            assert dialog.check_success_condition() is False
+
+        assert len(coros) == 1
+        assert coros[0].cr_frame is None
+        dialog.deleteLater()
