@@ -319,7 +319,7 @@ class ValidationService:
             last_log = ValidationService._no_temp_log_times.get(mod_id, 0.0)
             if now - last_log >= 10.0:
                 logger.debug(
-                    f"\u274c No temp folder for mod {mod_id} "
+                    f"\U0001f6ab No temp folder for mod {mod_id} "
                     f"({total_checked} paths checked) - waiting for Steam"
                 )
                 ValidationService._no_temp_log_times[mod_id] = now
