@@ -48,8 +48,8 @@ def is_path_accessible(path: Path) -> bool:
     """
     if not path.exists():
         return False
-    # Check read permission
-    return os.access(path, os.R_OK)
+    # Check read and execute permission (required to traverse a directory)
+    return os.access(path, os.R_OK) and os.access(path, os.X_OK)
 
 
 def validate_parsed_path(path_str: str) -> Path | None:
@@ -69,6 +69,8 @@ def validate_parsed_path(path_str: str) -> Path | None:
 
     # Remove quotes and whitespace
     path_str = path_str.strip('"').strip()
+    if not path_str:
+        return None
 
     # Ensure it's an absolute path
     path = Path(path_str)
