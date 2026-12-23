@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 09:13+0100\n"
+"POT-Creation-Date: 2026-12-23 20:28+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -83,15 +83,23 @@ msgid "unknown cache domain '{domain}' (valid: mods, mod_cache, all)"
 msgstr "未知的缓存域 '{domain}'（有效值：mods、mod_cache、all）"
 
 #: core/cli/commands/cache.py:50
+msgid "cache manager service not available"
+msgstr "ACF 管理器不可用"
+
+#: core/cli/commands/cache.py:53
 msgid "failed to clear timestamp cache"
 msgstr "清除时间戳缓存失败"
 
-#: core/cli/commands/cache.py:57
+#: core/cli/commands/cache.py:58
+msgid "mods cache service not available"
+msgstr "Mod 列表服务不可用"
+
+#: core/cli/commands/cache.py:63
 #, python-brace-format
 msgid "failed to invalidate cache domain '{domain}'"
 msgstr "使缓存域 '{domain}' 失效失败"
 
-#: core/cli/commands/cache.py:64
+#: core/cli/commands/cache.py:70
 msgid "cache cleared"
 msgstr "缓存已清除"
 
@@ -144,27 +152,31 @@ msgstr "删除设置"
 msgid "warning: unknown preference '{key}'"
 msgstr "警告：未知的偏好设置“{key}”"
 
-#: core/cli/commands/config.py:159 core/cli/commands/config.py:183
+#: core/cli/commands/config.py:131
+msgid "preferences controller not available"
+msgstr "启动控制器不可用"
+
+#: core/cli/commands/config.py:162 core/cli/commands/config.py:186
 #, python-brace-format
 msgid "{key} is not set"
 msgstr "{key} 未设置"
 
-#: core/cli/commands/config.py:168
+#: core/cli/commands/config.py:171
 #, python-brace-format
 msgid "invalid value: {error}"
 msgstr "无效值：{error}"
 
-#: core/cli/commands/config.py:174 core/cli/commands/config.py:187
+#: core/cli/commands/config.py:177 core/cli/commands/config.py:190
 #, python-brace-format
 msgid "failed to save {key}"
 msgstr "保存 {key} 失败"
 
-#: core/cli/commands/config.py:178
+#: core/cli/commands/config.py:181
 #, python-brace-format
 msgid "{key} = {value}"
 msgstr "{key} = {value}"
 
-#: core/cli/commands/config.py:191
+#: core/cli/commands/config.py:194
 #, python-brace-format
 msgid "{key} removed"
 msgstr "已移除 {key}"
@@ -205,27 +217,31 @@ msgstr "可选显示名称"
 msgid "Remove a favorite by id"
 msgstr "按 ID 移除收藏"
 
-#: core/cli/commands/favorites.py:44
+#: core/cli/commands/favorites.py:34
+msgid "server manager service not available"
+msgstr "Steam 服务不可用"
+
+#: core/cli/commands/favorites.py:47
 msgid "added"
 msgstr "已添加"
 
-#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:94
-#: core/cli/commands/mods.py:107 core/cli/commands/mods.py:131
-#: core/cli/commands/steam.py:108
+#: core/cli/commands/favorites.py:47 core/cli/commands/mods.py:97
+#: core/cli/commands/mods.py:110 core/cli/commands/mods.py:134
+#: core/cli/commands/steam.py:117
 msgid "failed"
 msgstr "失败"
 
-#: core/cli/commands/favorites.py:50
+#: core/cli/commands/favorites.py:53
 #, python-brace-format
 msgid "favorite not found: {server_id}"
 msgstr "未找到收藏：{server_id}"
 
-#: core/cli/commands/favorites.py:56
+#: core/cli/commands/favorites.py:59
 #, python-brace-format
 msgid "failed to remove {server_id}"
 msgstr "删除 {server_id} 失败"
 
-#: core/cli/commands/favorites.py:60
+#: core/cli/commands/favorites.py:63
 #, python-brace-format
 msgid "removed {server_id}"
 msgstr "已移除 {server_id}"
@@ -258,23 +274,27 @@ msgstr "'launch' 的别名"
 msgid "Querying server mods via A2S..."
 msgstr "正在通过 A2S 查询服务器模组..."
 
-#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:809
+#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:815
 msgid "warning: could not query server mods; launching without a mod list"
 msgstr "警告：无法查询服务器模组；将不带模组列表启动"
 
-#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:804
+#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:810
 #, python-brace-format
 msgid "Server requires {count} mod(s)"
 msgstr "服务器需要 {count} 个模组"
 
-#: core/cli/commands/launch.py:135
+#: core/cli/commands/launch.py:132 core/cli/commands/servers.py:766
+msgid "launcher controller not available"
+msgstr "启动控制器不可用"
+
+#: core/cli/commands/launch.py:139
 #, python-brace-format
 msgid ""
 "no server at rank {rank} or with id {rank} (see 'servers list' for the "
 "current ranking)"
 msgstr "没有排名为 {rank} 或 ID 为 {rank} 的服务器（当前排名见 'servers list'）"
 
-#: core/cli/commands/launch.py:143
+#: core/cli/commands/launch.py:147
 #, python-brace-format
 msgid ""
 "server not found: {server} (use a server id, ip:port or rank — see "
@@ -313,27 +333,35 @@ msgstr "删除未使用的模组"
 msgid "List dependencies of a mod"
 msgstr "列出模组的依赖"
 
-#: core/cli/commands/mods.py:79
+#: core/cli/commands/mods.py:54
+msgid "mod management facade not available"
+msgstr "mod 管理控制器不可用。"
+
+#: core/cli/commands/mods.py:82
 #, python-brace-format
 msgid "mod not found: {mod_id}"
 msgstr "未找到模组：{mod_id}"
 
-#: core/cli/commands/mods.py:94
+#: core/cli/commands/mods.py:97
 msgid "subscribed"
 msgstr "已订阅"
 
-#: core/cli/commands/mods.py:107
+#: core/cli/commands/mods.py:110
 msgid "unsubscribed"
 msgstr "已取消订阅"
 
-#: core/cli/commands/mods.py:120
+#: core/cli/commands/mods.py:123
 #, python-brace-format
 msgid "updated={updated} failed={failed}"
 msgstr "已更新={updated} 失败={failed}"
 
-#: core/cli/commands/mods.py:131
+#: core/cli/commands/mods.py:134
 msgid "cleaned"
 msgstr "已清理"
+
+#: core/cli/commands/mods.py:141
+msgid "mod dependency resolver not available"
+msgstr "模组下载器不可用"
 
 #: core/cli/commands/servers.py:100
 msgid "Browse servers"
@@ -429,20 +457,24 @@ msgstr "在服务器上启动游戏（ip:port 或 ID）"
 msgid "Server id, ip:port or rank in 'servers list'"
 msgstr "'servers list' 视图中的顺序（服务器 ID、ip:port）"
 
-#: core/cli/commands/servers.py:491
+#: core/cli/commands/servers.py:488
+msgid "server source not available"
+msgstr "服务器 IP/端口不可用"
+
+#: core/cli/commands/servers.py:494
 #, python-brace-format
 msgid "--limit must be >= 1, got {limit}"
 msgstr "--limit 必须 >= 1，实际值：{limit}"
 
-#: core/cli/commands/servers.py:496
+#: core/cli/commands/servers.py:499
 msgid "--modded and --vanilla are mutually exclusive"
 msgstr "--modded 与 --vanilla 互斥"
 
-#: core/cli/commands/servers.py:500
+#: core/cli/commands/servers.py:503
 msgid "--online-only and --empty are mutually exclusive"
 msgstr "--online-only 与 --empty 互斥"
 
-#: core/cli/commands/servers.py:579
+#: core/cli/commands/servers.py:582
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
@@ -451,55 +483,55 @@ msgstr ""
 "第 {current_page} 页，共 {total_pages} 页 — 显示 {total_count} 个服务器中的 "
 "{shown_count} 个"
 
-#: core/cli/commands/servers.py:618
+#: core/cli/commands/servers.py:621
 #, python-brace-format
 msgid "could not open output file '{path}': {error}"
 msgstr "无法打开输出文件 '{path}'：{error}"
 
-#: core/cli/commands/servers.py:651
+#: core/cli/commands/servers.py:654
 #, python-brace-format
 msgid "server not found: {server_id}"
 msgstr "未找到服务器：{server_id}"
 
-#: core/cli/commands/servers.py:701
+#: core/cli/commands/servers.py:664
+msgid "A2S query service not available"
+msgstr "Steam 服务不可用"
+
+#: core/cli/commands/servers.py:707
 #, python-brace-format
 msgid "Total servers: {total}"
 msgstr "服务器总数：{total}"
 
-#: core/cli/commands/servers.py:702
+#: core/cli/commands/servers.py:708
 #, python-brace-format
 msgid "Players online: {players}"
 msgstr "在线玩家：{players}"
 
-#: core/cli/commands/servers.py:703
+#: core/cli/commands/servers.py:709
 #, python-brace-format
 msgid "Empty servers: {empty}"
 msgstr "空服务器：{empty}"
 
-#: core/cli/commands/servers.py:704
+#: core/cli/commands/servers.py:710
 #, python-brace-format
 msgid "Modded: {modded}"
 msgstr "Modded：{modded}"
 
-#: core/cli/commands/servers.py:705
+#: core/cli/commands/servers.py:711
 #, python-brace-format
 msgid "Vanilla: {vanilla}"
 msgstr "Vanilla：{vanilla}"
 
-#: core/cli/commands/servers.py:707
+#: core/cli/commands/servers.py:713
 msgid "Top 5 countries:"
 msgstr "国家/地区前 5："
 
-#: core/cli/commands/servers.py:753
+#: core/cli/commands/servers.py:759
 #, python-brace-format
 msgid "server not found: {server_ref}"
 msgstr "未找到服务器：{server_ref}"
 
-#: core/cli/commands/servers.py:760
-msgid "launcher controller not available"
-msgstr "启动控制器不可用"
-
-#: core/cli/commands/servers.py:814
+#: core/cli/commands/servers.py:820
 msgid "launching without mod list"
 msgstr "不带模组列表启动"
 
@@ -543,24 +575,36 @@ msgstr "写入启动选项"
 msgid "Launch options string"
 msgstr "启动选项字符串"
 
-#: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:296
+#: core/cli/commands/steam.py:72
+msgid "steam integration service not available"
+msgstr "Steam 服务不可用"
+
+#: core/cli/commands/steam.py:75 gui/common/launch_progress_panel.py:296
 #: gui/common/launch_progress_panel.py:770
 msgid "running"
 msgstr "运行中"
 
-#: core/cli/commands/steam.py:72
+#: core/cli/commands/steam.py:75
 msgid "stopped"
 msgstr "已停止"
 
-#: core/cli/commands/steam.py:82
+#: core/cli/commands/steam.py:85
 msgid "no Steam ID provided or configured"
 msgstr "未提供或未配置 Steam ID"
 
-#: core/cli/commands/steam.py:99
+#: core/cli/commands/steam.py:89
+msgid "steam ownership verifier not available"
+msgstr "Steam 服务不可用"
+
+#: core/cli/commands/steam.py:102
+msgid "steam launch options service not available"
+msgstr "Steam 服务不可用"
+
+#: core/cli/commands/steam.py:108
 msgid "could not read launch options (Steam path not found?)"
 msgstr "无法读取启动选项（未找到 Steam 路径？）"
 
-#: core/cli/commands/steam.py:108
+#: core/cli/commands/steam.py:117
 msgid "written"
 msgstr "已写入"
 
@@ -576,9 +620,9 @@ msgstr "DayZ 所有权验证失败：ownership_verifier 不可用。"
 #: gui/main/main_window_operations/acf_repair_state.py:582
 #: gui/main/settings/cache_settings_page.py:381
 #: gui/server_browser/server_mods_list_widget/main.py:687
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:485
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:501
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:529
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:489
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:505
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:533
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:308
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:468
@@ -596,11 +640,11 @@ msgstr "请求退订失败（数据无效）：{}"
 msgid "Failed to request unsubscription: {}"
 msgstr "请求退订失败：{}"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:498
+#: core/controllers/mod_management_facade/mod_operations_section.py:506
 msgid "Deleting local files"
 msgstr "删除本地文件"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:516
+#: core/controllers/mod_management_facade/mod_operations_section.py:524
 msgid "Delete failed"
 msgstr "删除失败"
 
@@ -940,7 +984,7 @@ msgid "Failed to write Steam Launch Options"
 msgstr "写入 Steam Launch Options 失败"
 
 #: core/services/infra/launch/launch_executor.py:592
-#: core/services/infra/launch/launch_executor.py:628
+#: core/services/infra/launch/launch_executor.py:641
 msgid "Waiting for DayZ to start..."
 msgstr "正在等待 DayZ 启动……"
 
@@ -948,8 +992,8 @@ msgstr "正在等待 DayZ 启动……"
 msgid "Re-sending launch request to Steam..."
 msgstr "正在向 Steam 重新发送启动请求……"
 
-#: core/services/infra/launch/launch_executor.py:634
-#: core/services/infra/launch/launch_executor.py:655
+#: core/services/infra/launch/launch_executor.py:647
+#: core/services/infra/launch/launch_executor.py:668
 #: gui/common/launch_progress_panel.py:335
 #, python-brace-format
 msgid "Cancelling game launch in {seconds} seconds..."
@@ -1374,7 +1418,7 @@ msgstr "选择目录"
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:388
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:396
 #: gui/server_browser/server_display_formatter.py:36
 #: gui/server_browser/server_display_formatter.py:161
 #: gui/server_browser/server_display_formatter.py:254
@@ -2088,7 +2132,7 @@ msgstr[0] "{} 个模组无法退订：请配置 Steam Web API 密钥。"
 msgid "Steam was closed for the cleanup and restarted."
 msgstr "已为清理关闭 Steam 并重新启动。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:756
+#: gui/main/cleanup_unused_mods_dialog.py:760
 msgid "Done"
 msgstr "完成"
 
@@ -2171,30 +2215,33 @@ msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
 "window</td></tr><tr><td><b>Esc</b></td><td>Exit "
-"fullscreen</td></tr><tr><td><b>Ctrl+Q</b></td><td>Quit "
+"fullscreen</td></tr><tr><td><b>Ctrl+F</b></td><td>Focus server browser "
+"search</td></tr><tr><td><b>Ctrl+R</b></td><td>Refresh server "
+"list</td></tr><tr><td><b>Ctrl+Q</b></td><td>Quit "
 "application</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>Toggle left "
-"panel</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>Toggle mods "
-"list</td></tr><tr><td><b>Double-click</b></td><td>Launch a "
+"panel (server "
+"browser)</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>Toggle mods list "
+"(server browser)</td></tr><tr><td><b>Double-click</b></td><td>Launch a "
 "server</td></tr></table>"
 msgstr "<b>键盘快捷键</b><br><br><table><tr><td><b>F11</b></td><td>切换全屏</td></tr><tr><td><b>Ctrl+M</b></td><td>最小化窗口</td></tr><tr><td><b>Esc</b></td><td>退出全屏</td></tr><tr><td><b>Ctrl+Q</b></td><td>退出应用程序</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>切换左侧面板</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>切换模组列表</td></tr><tr><td><b>双击</b></td><td>启动服务器</td></tr></table>"
 
-#: gui/main/main_window.py:1043
+#: gui/main/main_window.py:1045
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: gui/main/main_window.py:1059 gui/main/main_window_components/menu_bar.py:428
+#: gui/main/main_window.py:1061 gui/main/main_window_components/menu_bar.py:428
 msgid "Save Diagnostic Report"
 msgstr "保存诊断报告"
 
-#: gui/main/main_window.py:1064
+#: gui/main/main_window.py:1066
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON 文件 (*.json);;所有文件 (*)"
 
-#: gui/main/main_window.py:1077
+#: gui/main/main_window.py:1079
 msgid "Diagnostic Report Saved"
 msgstr "诊断报告已保存"
 
-#: gui/main/main_window.py:1078
+#: gui/main/main_window.py:1080
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -2203,67 +2250,67 @@ msgstr ""
 "诊断报告已保存到：\n"
 "{}"
 
-#: gui/main/main_window.py:1085
+#: gui/main/main_window.py:1087
 msgid "Diagnostic Report Failed"
 msgstr "诊断报告失败"
 
-#: gui/main/main_window.py:1086
+#: gui/main/main_window.py:1088
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "生成诊断报告失败。详情请查看日志。"
 
-#: gui/main/main_window.py:1105
+#: gui/main/main_window.py:1107
 msgid "No crash detected for the last launch."
 msgstr "上次启动未检测到崩溃。"
 
-#: gui/main/main_window.py:1117
+#: gui/main/main_window.py:1119
 #, python-brace-format
 msgid "Logs: {}"
 msgstr "日志: {}"
 
-#: gui/main/main_window.py:1119
+#: gui/main/main_window.py:1121
 #, python-brace-format
 msgid ""
 "The last launch crashed, but no known crash signature was found in the "
 "logs.{}"
 msgstr "上次启动崩溃了，但日志中未找到已知的崩溃签名。{}"
 
-#: gui/main/main_window.py:1124
+#: gui/main/main_window.py:1126
 msgid "Access violation"
 msgstr "访问违例"
 
-#: gui/main/main_window.py:1125
+#: gui/main/main_window.py:1127
 msgid "Out of memory"
 msgstr "内存不足"
 
-#: gui/main/main_window.py:1126
+#: gui/main/main_window.py:1128
 msgid "Graphics device lost"
 msgstr "图形设备丢失"
 
-#: gui/main/main_window.py:1127
+#: gui/main/main_window.py:1129
 msgid "Stack overflow"
 msgstr "栈溢出"
 
-#: gui/main/main_window.py:1128
+#: gui/main/main_window.py:1130
 msgid "Missing mod"
 msgstr "缺少模组"
 
-#: gui/main/main_window.py:1129
+#: gui/main/main_window.py:1131
 msgid "Connection timed out"
 msgstr "连接超时"
 
-#: gui/main/main_window.py:1130
+#: gui/main/main_window.py:1132
 msgid "File not found"
 msgstr "文件未找到"
 
-#: gui/main/main_window.py:1131
+#: gui/main/main_window.py:1133
 msgid "Assertion failed"
 msgstr "断言失败"
 
-#: gui/main/main_window.py:1137
+#: gui/main/main_window.py:1139
 msgid "Fix"
 msgstr "修复"
 
-#: gui/main/main_window.py:1144
+#: gui/main/main_window.py:1146
 msgid "Crash Diagnostic"
 msgstr "崩溃诊断"
 
@@ -3045,12 +3092,12 @@ msgstr "“{}”不是有效的模组 ID。请输入 {}-{} 位数字。"
 #: gui/main/main_window_operations/acf_repair_handler.py:141
 #: gui/main/main_window_operations/mod_operations_handler.py:143
 #: gui/main/main_window_operations/mod_operations_handler.py:165
-#: gui/main/main_window_operations/mod_operations_handler.py:292
-#: gui/main/main_window_operations/mod_operations_handler.py:329
+#: gui/main/main_window_operations/mod_operations_handler.py:296
+#: gui/main/main_window_operations/mod_operations_handler.py:333
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:93
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:373
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:471
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:663
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:375
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:475
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:667
 msgid "Operation in Progress"
 msgstr "操作进行中"
 
@@ -3058,7 +3105,7 @@ msgstr "操作进行中"
 #: gui/main/main_window_operations/acf_management_handler.py:193
 #: gui/main/main_window_operations/acf_repair_handler.py:143
 #: gui/main/main_window_operations/mod_operations_handler.py:145
-#: gui/main/main_window_operations/mod_operations_handler.py:294
+#: gui/main/main_window_operations/mod_operations_handler.py:298
 msgid ""
 "Another mod operation is currently running. Please wait for it to "
 "complete."
@@ -3182,9 +3229,9 @@ msgstr "模组“{}”（ID：{}）已从显示中移除，但 ACF 更新可能�
 
 #: gui/main/main_window_operations/acf_removal_state.py:76
 #: gui/main/main_window_operations/acf_repair_state.py:114
-#: gui/main/main_window_operations/cleanup_fetch_state.py:76
-#: gui/main/main_window_operations/cleanup_fetch_state.py:132
-#: gui/main/main_window_operations/cleanup_fetch_state.py:183
+#: gui/main/main_window_operations/cleanup_fetch_state.py:80
+#: gui/main/main_window_operations/cleanup_fetch_state.py:143
+#: gui/main/main_window_operations/cleanup_fetch_state.py:194
 #, python-brace-format
 msgid "AsyncRuntime not available: {}"
 msgstr "AsyncRuntime 不可用：{}"
@@ -3326,13 +3373,13 @@ msgid_plural ""
 "error). Steam may restore their ACF entries on next launch."
 msgstr[0] "模组 {} 无法从 Steam 取消订阅（缺少 API 密钥或发生 API 错误）。Steam 可能会在下次启动时恢复其 ACF 条目。"
 
-#: gui/main/main_window_operations/cleanup_fetch_state.py:117
-#: gui/main/main_window_operations/cleanup_fetch_state.py:144
-#: gui/main/main_window_operations/cleanup_fetch_state.py:197
+#: gui/main/main_window_operations/cleanup_fetch_state.py:128
+#: gui/main/main_window_operations/cleanup_fetch_state.py:155
+#: gui/main/main_window_operations/cleanup_fetch_state.py:208
 msgid "Mod scan cancelled"
 msgstr "模组扫描已取消"
 
-#: gui/main/main_window_operations/cleanup_fetch_state.py:248
+#: gui/main/main_window_operations/cleanup_fetch_state.py:273
 msgid "Invalid fetch result"
 msgstr "获取结果无效"
 
@@ -3385,53 +3432,53 @@ msgstr[0] "✅ 强制更新完成：已检查 {} 个模组"
 msgid "⚠️ Force update completed: {} successful, {} failed"
 msgstr "⚠️ 强制更新完成：{} 个成功，{} 个失败"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:268
+#: gui/main/main_window_operations/mod_operations_handler.py:272
 msgid "❌ Failed to start force update: no event loop"
 msgstr "❌ 启动强制更新失败：无事件循环"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:275
+#: gui/main/main_window_operations/mod_operations_handler.py:279
 #, python-brace-format
 msgid "❌ Failed to initiate force update mods: {}"
 msgstr "❌ 发起强制更新模组失败：{}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:330
+#: gui/main/main_window_operations/mod_operations_handler.py:334
 msgid "Clean unused mods operation is already running."
 msgstr "清理未使用模组操作已在运行。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:340
+#: gui/main/main_window_operations/mod_operations_handler.py:344
 msgid "Scanning installed mods and favorites..."
 msgstr "正在扫描已安装模组和收藏……"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:371
+#: gui/main/main_window_operations/mod_operations_handler.py:375
 #, python-brace-format
 msgid "❌ Failed to open cleanup dialog: {}"
 msgstr "❌ 打开清理对话框失败：{}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:474
+#: gui/main/main_window_operations/mod_operations_handler.py:478
 msgid "Cleaning up unused mods..."
 msgstr "正在清理未使用的模组……"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:482
+#: gui/main/main_window_operations/mod_operations_handler.py:486
 msgid ""
 "Steam could not be closed. Close it manually, then run Clean Unused Mods "
 "again."
 msgstr "无法关闭 Steam。请手动关闭后再次运行“清理未使用的模组”。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:512
+#: gui/main/main_window_operations/mod_operations_handler.py:516
 #, python-brace-format
 msgid "❌ Failed to show cleanup dialog: {}"
 msgstr "❌ 显示清理对话框失败：{}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:521
+#: gui/main/main_window_operations/mod_operations_handler.py:525
 #, python-brace-format
 msgid "❌ Failed to get unused mods: {}"
 msgstr "❌ 获取未使用模组失败：{}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:542
+#: gui/main/main_window_operations/mod_operations_handler.py:546
 msgid "Favorite Servers Unreachable"
 msgstr "无法连接收藏的服务器"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:544
+#: gui/main/main_window_operations/mod_operations_handler.py:548
 #, python-brace-format
 msgid ""
 "Cleanup has been cancelled because the mod list of {} favorite server(s) "
@@ -3453,11 +3500,11 @@ msgstr ""
 "\n"
 "请关闭收藏的服务器，或确保它们在线后重试。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:561
+#: gui/main/main_window_operations/mod_operations_handler.py:565
 msgid "Maximum Retries Reached"
 msgstr "已达最大重试次数"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:563
+#: gui/main/main_window_operations/mod_operations_handler.py:567
 msgid ""
 "You have reached the maximum number of retry attempts. Please try again "
 "later."
@@ -3505,7 +3552,7 @@ msgstr "DayZ 进程已停止。"
 msgid "❌ Failed to stop DayZ process: {}"
 msgstr "❌ 停止 DayZ 进程失败：{}"
 
-#: gui/main/main_window_operations/server_source_handler.py:83
+#: gui/main/main_window_operations/server_source_handler.py:87
 #, python-brace-format
 msgid "🔄 Server source changed to: {}"
 msgstr "🔄 服务器源已切换为：{}"
@@ -5953,41 +6000,41 @@ msgstr "地理定位完成。"
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "服务器筛选失败；正在显示未筛选的列表。"
 
-#: gui/server_browser/components/server_loader.py:834
+#: gui/server_browser/components/server_loader.py:844
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "刷新服务器出错：{}"
 
-#: gui/server_browser/components/server_loader.py:879
+#: gui/server_browser/components/server_loader.py:889
 msgid "Critical error loading servers."
 msgstr "加载服务器时发生严重错误。"
 
-#: gui/server_browser/components/server_loader.py:899
+#: gui/server_browser/components/server_loader.py:909
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
 msgstr "网络连接不可用。正在显示缓存数据（只读）。连接和下载将无法使用。"
 
-#: gui/server_browser/components/server_loader.py:908
+#: gui/server_browser/components/server_loader.py:918
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr "网络连接不可用。正在显示缓存数据（只读）。"
 
-#: gui/server_browser/components/server_loader.py:916
 #: gui/server_browser/components/server_loader.py:926
+#: gui/server_browser/components/server_loader.py:936
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
 msgstr "网络连接不可用且无可用缓存。无法显示服务器。"
 
-#: gui/server_browser/components/server_loader.py:932
+#: gui/server_browser/components/server_loader.py:942
 msgid "No cache available"
 msgstr "无可用缓存"
 
-#: gui/server_browser/components/server_loader.py:938
+#: gui/server_browser/components/server_loader.py:948
 msgid "Server List Load Failed"
 msgstr "服务器列表加载失败"
 
-#: gui/server_browser/components/server_loader.py:940
+#: gui/server_browser/components/server_loader.py:950
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -5995,12 +6042,12 @@ msgstr ""
 "服务器列表无法加载且无可用缓存数据。\n"
 "请检查您的连接和服务器源设置。"
 
-#: gui/server_browser/components/server_loader.py:954
+#: gui/server_browser/components/server_loader.py:964
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "加载服务器失败：{}"
 
-#: gui/server_browser/components/server_loader.py:962
+#: gui/server_browser/components/server_loader.py:972
 msgid "Failed to load servers and the fallback cache."
 msgstr "加载服务器和备用缓存均失败。"
 
@@ -6340,7 +6387,7 @@ msgstr "请重试。"
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:185
 #: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:395
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:532
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:536
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
 #, python-brace-format
 msgid "Error: {}"
@@ -6431,17 +6478,17 @@ msgid ""
 "launch.</i></div>"
 msgstr "<div><b>显示启动进度</b><br><br>勾选此框以在游戏启动期间显示<br>详细的进度面板（模组下载、前置条件检查等）。<br><br><i>默认不勾选，以获得更快的启动。</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:296
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:300
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
 msgstr "<b>⚠️ 版本警告：</b><br>部分模组存在版本警告。<br>服务器可能仍在运行旧版本。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:342
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:350
 msgid "Cancel preparation"
 msgstr "取消准备"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:344
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:352
 msgid ""
 "Steam does not allow interrupting a workshop download\n"
 "once it has started.\n"
@@ -6454,26 +6501,27 @@ msgstr ""
 "\n"
 "当前模组下载完成后，启动准备将被取消。游戏不会启动。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:350
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:358
 msgid "Do not show this message again"
 msgstr "不再显示此消息"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:400
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:408
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:546
 msgid "🚀 Connecting..."
 msgstr "🚀 正在连接……"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:509
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:521
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:517
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:529
 msgid "🎮 Play DayZ"
 msgstr "🎮 游玩 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:512
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:520
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 游玩 DayZ</b><br><br><i>请先从列表中选择服务器</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:523
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:531
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -6483,46 +6531,50 @@ msgstr ""
 "<div style=\"text-align: left;\"><b>🎮 玩 DayZ</b><br><br><b>功能说明：</b><br>•"
 " 检查 Steam 和 DayZ 的前提条件<br>• 安装/更新服务器所需模组（如有）<br>• 启动 DayZ 并连接到服务器"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:538
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:547
+msgid "<div><b>Connecting...</b></div>"
+msgstr "<div><b>连接...</b></div>"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:551
 msgid "⏳ Cancelling after current download…"
 msgstr "⏳ 当前下载完成后取消…"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:541
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:554
 msgid ""
 "<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
 "stops as soon as the mod currently downloading from Steam has "
 "finished.</div>"
 msgstr "<div><b>⏳ 当前下载完成后取消…</b><br><br>Steam 当前下载的模组完成后，准备工作将停止。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:554
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:567
 msgid "⏳ Preparing launch..."
 msgstr "⏳ 正在准备启动..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:557
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:570
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
 msgstr "<div><b>⏳ 正在准备启动...</b><br><br>正在验证先决条件并下载模组。<br>请稍候。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:567
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:580
 msgid "❌ Cancel preparation"
 msgstr "❌ 取消准备"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:570
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:583
 msgid ""
 "<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
 "and downloading mods.<br>The launch will not start.</div>"
 msgstr "<div><b>❌ 取消准备</b><br><br>取消检查先决条件和下载模组。<br>游戏不会启动。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:580
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:593
 msgid "🛑 Stop DayZ"
 msgstr "🛑 停止 DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:583
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:596
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 停止 DayZ</b><br><br>终止正在运行的 DayZ 进程。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:613
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:626
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
@@ -6673,132 +6725,132 @@ msgid "An install/update operation is already running for this widget."
 msgstr "此组件已在运行安装/更新操作。"
 
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:114
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:426
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:715
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:428
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:719
 msgid "Mod management controller is not available."
 msgstr "mod 管理控制器不可用。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:148
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:150
 msgid "Failed to start operation (no event loop)"
 msgstr "启动操作失败（无事件循环）"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:251
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:253
 #, python-brace-format
 msgid "Preparing to install/update mod {}..."
 msgstr "正在准备安装/更新模组 {}……"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:323
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:330
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:363
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:325
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:332
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:365
 msgid "Repair Mods"
 msgstr "修复模组"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:324
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:326
 msgid "Unable to determine mods to repair."
 msgstr "无法确定要修复的 mod。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:331
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:333
 msgid "No server mods to repair or install."
 msgstr "没有需要修复或安装的服务器模组。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:337
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:339
 msgid "The following recently updated mods will be repaired:"
 msgstr "以下最近更新的模组将被修复："
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:342
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:344
 #, python-brace-format
 msgid "• {} (updated {})"
 msgstr "• {}（更新于 {}）"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:349
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:351
 msgid ""
 "Their local files and Steam ACF entries will be deleted, then re-"
 "downloaded from the Workshop."
 msgstr "其本地文件和 Steam ACF 条目将被删除，然后从 Workshop 重新下载。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:356
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:358
 msgid "The following missing mods will be installed:"
 msgstr "以下缺失的模组将被安装："
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:359
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:361
 #, python-brace-format
 msgid "• {}"
 msgstr "• {}"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:374
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:376
 msgid "A repair operation is already running for this widget."
 msgstr "此组件已在运行修复操作。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:404
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:406
 #, python-brace-format
 msgid "Preparing to repair {} mod..."
 msgid_plural "Preparing to repair {} mods..."
 msgstr[0] "正在准备修复 {} 个模组……"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:459
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:463
 msgid "Delete Mod"
 msgstr "删除模组"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:460
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:464
 #, python-brace-format
 msgid "Are you sure you want to delete mod {}?"
 msgstr "确定要删除模组 {} 吗？"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:462
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:466
 msgid "The mod files will be permanently deleted."
 msgstr "模组文件将被永久删除。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:472
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:476
 msgid "A delete operation is already running for this widget."
 msgstr "此组件已在运行删除操作。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:487
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:491
 #, python-brace-format
 msgid "Mod management controller not available for deleting mod {}."
 msgstr "模组管理控制器不可用，无法删除模组 {}。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:502
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:530
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:506
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:534
 #, python-brace-format
 msgid "Failed to delete mod {}."
 msgstr "删除模组 {} 失败。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:504
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:508
 msgid "The mod folder may not exist or may be protected."
 msgstr "模组文件夹可能不存在或受保护。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:610
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:638
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:614
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:642
 msgid "Installing"
 msgstr "安装中"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:611
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:615
 msgid "An install operation"
 msgstr "安装操作"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:621
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:638
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:625
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:642
 msgid "Updating"
 msgstr "更新中"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:622
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:626
 msgid "An update operation"
 msgstr "更新操作"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:636
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:640
 msgid "Installing & Updating"
 msgstr "安装与更新中"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:643
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:647
 msgid "An install/update operation"
 msgstr "安装/更新操作"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:664
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:668
 #, python-brace-format
 msgid "{} is already running for this widget."
 msgstr "{} 已在此组件中运行。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:692
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:696
 #, python-brace-format
 msgid "{} {} mod..."
 msgid_plural "{} {} mods..."

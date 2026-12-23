@@ -96,7 +96,7 @@ def scan_catalog(path: Path) -> tuple[int, list[str], int]:
         if fields is None:
             continue
         msgid = fields.get("msgid", "")
-        if msgid == "":
+        if not msgid:
             continue
         total += 1
         if is_fuzzy(block):
@@ -104,7 +104,7 @@ def scan_catalog(path: Path) -> tuple[int, list[str], int]:
         msgstrs = [
             v for k, v in fields.items() if k == "msgstr" or k.startswith("msgstr[")
         ]
-        if msgstrs and any(v == "" for v in msgstrs):
+        if not msgstrs or any(not v for v in msgstrs):
             msgid_plural = fields.get("msgid_plural")
             if msgid_plural:
                 untranslated.append(

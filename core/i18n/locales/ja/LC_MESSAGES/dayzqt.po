@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 09:13+0100\n"
+"POT-Creation-Date: 2026-12-23 20:28+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -83,15 +83,23 @@ msgid "unknown cache domain '{domain}' (valid: mods, mod_cache, all)"
 msgstr "不明なキャッシュドメイン '{domain}' (有効: mods, mod_cache, all)"
 
 #: core/cli/commands/cache.py:50
+msgid "cache manager service not available"
+msgstr "ACFマネージャーは利用できません"
+
+#: core/cli/commands/cache.py:53
 msgid "failed to clear timestamp cache"
 msgstr "タイムスタンプキャッシュのクリアに失敗しました"
 
-#: core/cli/commands/cache.py:57
+#: core/cli/commands/cache.py:58
+msgid "mods cache service not available"
+msgstr "MODリストサービスが利用できません"
+
+#: core/cli/commands/cache.py:63
 #, python-brace-format
 msgid "failed to invalidate cache domain '{domain}'"
 msgstr "キャッシュドメイン '{domain}' の無効化に失敗しました"
 
-#: core/cli/commands/cache.py:64
+#: core/cli/commands/cache.py:70
 msgid "cache cleared"
 msgstr "キャッシュをクリアしました"
 
@@ -144,27 +152,31 @@ msgstr "設定を削除"
 msgid "warning: unknown preference '{key}'"
 msgstr "警告: 不明な設定「{key}」"
 
-#: core/cli/commands/config.py:159 core/cli/commands/config.py:183
+#: core/cli/commands/config.py:131
+msgid "preferences controller not available"
+msgstr "ランチャーコントローラーが利用できません"
+
+#: core/cli/commands/config.py:162 core/cli/commands/config.py:186
 #, python-brace-format
 msgid "{key} is not set"
 msgstr "{key} は設定されていません"
 
-#: core/cli/commands/config.py:168
+#: core/cli/commands/config.py:171
 #, python-brace-format
 msgid "invalid value: {error}"
 msgstr "無効な値: {error}"
 
-#: core/cli/commands/config.py:174 core/cli/commands/config.py:187
+#: core/cli/commands/config.py:177 core/cli/commands/config.py:190
 #, python-brace-format
 msgid "failed to save {key}"
 msgstr "{key} の保存に失敗しました"
 
-#: core/cli/commands/config.py:178
+#: core/cli/commands/config.py:181
 #, python-brace-format
 msgid "{key} = {value}"
 msgstr "{key} = {value}"
 
-#: core/cli/commands/config.py:191
+#: core/cli/commands/config.py:194
 #, python-brace-format
 msgid "{key} removed"
 msgstr "{key} を削除しました"
@@ -205,27 +217,31 @@ msgstr "表示名（任意）"
 msgid "Remove a favorite by id"
 msgstr "IDでお気に入りを削除"
 
-#: core/cli/commands/favorites.py:44
+#: core/cli/commands/favorites.py:34
+msgid "server manager service not available"
+msgstr "Steamサービスが利用できません"
+
+#: core/cli/commands/favorites.py:47
 msgid "added"
 msgstr "追加しました"
 
-#: core/cli/commands/favorites.py:44 core/cli/commands/mods.py:94
-#: core/cli/commands/mods.py:107 core/cli/commands/mods.py:131
-#: core/cli/commands/steam.py:108
+#: core/cli/commands/favorites.py:47 core/cli/commands/mods.py:97
+#: core/cli/commands/mods.py:110 core/cli/commands/mods.py:134
+#: core/cli/commands/steam.py:117
 msgid "failed"
 msgstr "失敗しました"
 
-#: core/cli/commands/favorites.py:50
+#: core/cli/commands/favorites.py:53
 #, python-brace-format
 msgid "favorite not found: {server_id}"
 msgstr "お気に入りが見つかりません: {server_id}"
 
-#: core/cli/commands/favorites.py:56
+#: core/cli/commands/favorites.py:59
 #, python-brace-format
 msgid "failed to remove {server_id}"
 msgstr "{server_id} の削除に失敗しました"
 
-#: core/cli/commands/favorites.py:60
+#: core/cli/commands/favorites.py:63
 #, python-brace-format
 msgid "removed {server_id}"
 msgstr "{server_id} を削除しました"
@@ -258,16 +274,20 @@ msgstr "'launch' のエイリアス"
 msgid "Querying server mods via A2S..."
 msgstr "A2SでサーバーのMODを照会中..."
 
-#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:809
+#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:815
 msgid "warning: could not query server mods; launching without a mod list"
 msgstr "警告: サーバーのMODを照会できませんでした。MODリストなしで起動します"
 
-#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:804
+#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:810
 #, python-brace-format
 msgid "Server requires {count} mod(s)"
 msgstr "サーバーには {count} 個のMODが必要です"
 
-#: core/cli/commands/launch.py:135
+#: core/cli/commands/launch.py:132 core/cli/commands/servers.py:766
+msgid "launcher controller not available"
+msgstr "ランチャーコントローラーが利用できません"
+
+#: core/cli/commands/launch.py:139
 #, python-brace-format
 msgid ""
 "no server at rank {rank} or with id {rank} (see 'servers list' for the "
@@ -276,7 +296,7 @@ msgstr ""
 "ランク {rank} のサーバーも ID {rank} のサーバーもありません ('servers list' "
 "で現在のランキングを確認してください)"
 
-#: core/cli/commands/launch.py:143
+#: core/cli/commands/launch.py:147
 #, python-brace-format
 msgid ""
 "server not found: {server} (use a server id, ip:port or rank — see "
@@ -317,27 +337,35 @@ msgstr "未使用のModを削除"
 msgid "List dependencies of a mod"
 msgstr "Modの依存関係を一覧表示"
 
-#: core/cli/commands/mods.py:79
+#: core/cli/commands/mods.py:54
+msgid "mod management facade not available"
+msgstr "mod 管理コントローラーが利用できません。"
+
+#: core/cli/commands/mods.py:82
 #, python-brace-format
 msgid "mod not found: {mod_id}"
 msgstr "Mod が見つかりません: {mod_id}"
 
-#: core/cli/commands/mods.py:94
+#: core/cli/commands/mods.py:97
 msgid "subscribed"
 msgstr "購読しました"
 
-#: core/cli/commands/mods.py:107
+#: core/cli/commands/mods.py:110
 msgid "unsubscribed"
 msgstr "購読を解除しました"
 
-#: core/cli/commands/mods.py:120
+#: core/cli/commands/mods.py:123
 #, python-brace-format
 msgid "updated={updated} failed={failed}"
 msgstr "更新={updated} 失敗={failed}"
 
-#: core/cli/commands/mods.py:131
+#: core/cli/commands/mods.py:134
 msgid "cleaned"
 msgstr "クリーンアップしました"
+
+#: core/cli/commands/mods.py:141
+msgid "mod dependency resolver not available"
+msgstr "MOD ダウンローダーが利用できません"
 
 #: core/cli/commands/servers.py:100
 msgid "Browse servers"
@@ -433,75 +461,79 @@ msgstr "サーバーでゲームを起動 (ip:port または ID)"
 msgid "Server id, ip:port or rank in 'servers list'"
 msgstr "'servers list' ビューの順位 (サーバーID、ip:port)"
 
-#: core/cli/commands/servers.py:491
+#: core/cli/commands/servers.py:488
+msgid "server source not available"
+msgstr "サーバーの IP/ポートが利用できません"
+
+#: core/cli/commands/servers.py:494
 #, python-brace-format
 msgid "--limit must be >= 1, got {limit}"
 msgstr "--limit は 1 以上である必要があります (指定値: {limit})"
 
-#: core/cli/commands/servers.py:496
+#: core/cli/commands/servers.py:499
 msgid "--modded and --vanilla are mutually exclusive"
 msgstr "--modded と --vanilla は同時に指定できません"
 
-#: core/cli/commands/servers.py:500
+#: core/cli/commands/servers.py:503
 msgid "--online-only and --empty are mutually exclusive"
 msgstr "--online-only と --empty は同時に指定できません"
 
-#: core/cli/commands/servers.py:579
+#: core/cli/commands/servers.py:582
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
 "servers"
 msgstr "ページ {current_page}/{total_pages} — {total_count} 台中 {shown_count} 台のサーバー"
 
-#: core/cli/commands/servers.py:618
+#: core/cli/commands/servers.py:621
 #, python-brace-format
 msgid "could not open output file '{path}': {error}"
 msgstr "出力ファイル '{path}' を開けませんでした: {error}"
 
-#: core/cli/commands/servers.py:651
+#: core/cli/commands/servers.py:654
 #, python-brace-format
 msgid "server not found: {server_id}"
 msgstr "サーバーが見つかりません: {server_id}"
 
-#: core/cli/commands/servers.py:701
+#: core/cli/commands/servers.py:664
+msgid "A2S query service not available"
+msgstr "Steamサービスが利用できません"
+
+#: core/cli/commands/servers.py:707
 #, python-brace-format
 msgid "Total servers: {total}"
 msgstr "サーバー総数: {total}"
 
-#: core/cli/commands/servers.py:702
+#: core/cli/commands/servers.py:708
 #, python-brace-format
 msgid "Players online: {players}"
 msgstr "オンラインプレイヤー: {players}"
 
-#: core/cli/commands/servers.py:703
+#: core/cli/commands/servers.py:709
 #, python-brace-format
 msgid "Empty servers: {empty}"
 msgstr "空のサーバー: {empty}"
 
-#: core/cli/commands/servers.py:704
+#: core/cli/commands/servers.py:710
 #, python-brace-format
 msgid "Modded: {modded}"
 msgstr "Modded: {modded}"
 
-#: core/cli/commands/servers.py:705
+#: core/cli/commands/servers.py:711
 #, python-brace-format
 msgid "Vanilla: {vanilla}"
 msgstr "Vanilla: {vanilla}"
 
-#: core/cli/commands/servers.py:707
+#: core/cli/commands/servers.py:713
 msgid "Top 5 countries:"
 msgstr "国別トップ5:"
 
-#: core/cli/commands/servers.py:753
+#: core/cli/commands/servers.py:759
 #, python-brace-format
 msgid "server not found: {server_ref}"
 msgstr "サーバーが見つかりません: {server_ref}"
 
-#: core/cli/commands/servers.py:760
-msgid "launcher controller not available"
-msgstr "ランチャーコントローラーが利用できません"
-
-#: core/cli/commands/servers.py:814
+#: core/cli/commands/servers.py:820
 msgid "launching without mod list"
 msgstr "MODリストなしで起動します"
 
@@ -545,24 +577,36 @@ msgstr "起動オプションを書き込む"
 msgid "Launch options string"
 msgstr "起動オプションの文字列"
 
-#: core/cli/commands/steam.py:72 gui/common/launch_progress_panel.py:296
+#: core/cli/commands/steam.py:72
+msgid "steam integration service not available"
+msgstr "Steamサービスが利用できません"
+
+#: core/cli/commands/steam.py:75 gui/common/launch_progress_panel.py:296
 #: gui/common/launch_progress_panel.py:770
 msgid "running"
 msgstr "実行中"
 
-#: core/cli/commands/steam.py:72
+#: core/cli/commands/steam.py:75
 msgid "stopped"
 msgstr "停止しました"
 
-#: core/cli/commands/steam.py:82
+#: core/cli/commands/steam.py:85
 msgid "no Steam ID provided or configured"
 msgstr "Steam IDが指定も設定もされていません"
 
-#: core/cli/commands/steam.py:99
+#: core/cli/commands/steam.py:89
+msgid "steam ownership verifier not available"
+msgstr "Steamサービスが利用できません"
+
+#: core/cli/commands/steam.py:102
+msgid "steam launch options service not available"
+msgstr "Steamサービスが利用できません"
+
+#: core/cli/commands/steam.py:108
 msgid "could not read launch options (Steam path not found?)"
 msgstr "起動オプションを読み込めませんでした (Steam パスが見つかりませんか?)"
 
-#: core/cli/commands/steam.py:108
+#: core/cli/commands/steam.py:117
 msgid "written"
 msgstr "書き込みました"
 
@@ -578,9 +622,9 @@ msgstr "DayZ の所有権確認に失敗しました: ownership_verifier が利�
 #: gui/main/main_window_operations/acf_repair_state.py:582
 #: gui/main/settings/cache_settings_page.py:381
 #: gui/server_browser/server_mods_list_widget/main.py:687
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:485
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:501
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:529
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:489
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:505
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:533
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:308
 #: gui/server_browser/server_mods_list_widget/progress_handlers.py:468
@@ -598,11 +642,11 @@ msgstr "登録解除の要求に失敗しました（データが無効です）
 msgid "Failed to request unsubscription: {}"
 msgstr "登録解除の要求に失敗しました: {}"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:498
+#: core/controllers/mod_management_facade/mod_operations_section.py:506
 msgid "Deleting local files"
 msgstr "ローカルファイルを削除します"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:516
+#: core/controllers/mod_management_facade/mod_operations_section.py:524
 msgid "Delete failed"
 msgstr "削除に失敗しました"
 
@@ -944,7 +988,7 @@ msgid "Failed to write Steam Launch Options"
 msgstr "Steam Launch Options の書き込みに失敗しました"
 
 #: core/services/infra/launch/launch_executor.py:592
-#: core/services/infra/launch/launch_executor.py:628
+#: core/services/infra/launch/launch_executor.py:641
 msgid "Waiting for DayZ to start..."
 msgstr "DayZ の起動を待機中..."
 
@@ -952,8 +996,8 @@ msgstr "DayZ の起動を待機中..."
 msgid "Re-sending launch request to Steam..."
 msgstr "Steam への起動リクエストを再送信中..."
 
-#: core/services/infra/launch/launch_executor.py:634
-#: core/services/infra/launch/launch_executor.py:655
+#: core/services/infra/launch/launch_executor.py:647
+#: core/services/infra/launch/launch_executor.py:668
 #: gui/common/launch_progress_panel.py:335
 #, python-brace-format
 msgid "Cancelling game launch in {seconds} seconds..."
@@ -1387,7 +1431,7 @@ msgstr "ディレクトリを選択"
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:388
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:396
 #: gui/server_browser/server_display_formatter.py:36
 #: gui/server_browser/server_display_formatter.py:161
 #: gui/server_browser/server_display_formatter.py:254
@@ -2104,7 +2148,7 @@ msgstr[0] "{} 個の MOD を登録解除できませんでした: Steam Web API 
 msgid "Steam was closed for the cleanup and restarted."
 msgstr "クリーンアップのため Steam を終了し、再起動しました。"
 
-#: gui/main/cleanup_unused_mods_dialog.py:756
+#: gui/main/cleanup_unused_mods_dialog.py:760
 msgid "Done"
 msgstr "完了"
 
@@ -2187,30 +2231,33 @@ msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
 "window</td></tr><tr><td><b>Esc</b></td><td>Exit "
-"fullscreen</td></tr><tr><td><b>Ctrl+Q</b></td><td>Quit "
+"fullscreen</td></tr><tr><td><b>Ctrl+F</b></td><td>Focus server browser "
+"search</td></tr><tr><td><b>Ctrl+R</b></td><td>Refresh server "
+"list</td></tr><tr><td><b>Ctrl+Q</b></td><td>Quit "
 "application</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>Toggle left "
-"panel</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>Toggle mods "
-"list</td></tr><tr><td><b>Double-click</b></td><td>Launch a "
+"panel (server "
+"browser)</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>Toggle mods list "
+"(server browser)</td></tr><tr><td><b>Double-click</b></td><td>Launch a "
 "server</td></tr></table>"
 msgstr "<b>キーボードショートカット</b><br><br><table><tr><td><b>F11</b></td><td>フルスクリーンを切り替え</td></tr><tr><td><b>Ctrl+M</b></td><td>ウィンドウを最小化</td></tr><tr><td><b>Esc</b></td><td>フルスクリーンを終了</td></tr><tr><td><b>Ctrl+Q</b></td><td>アプリケーションを終了</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>左パネルを切り替え</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>MODリストを切り替え</td></tr><tr><td><b>ダブルクリック</b></td><td>サーバーを起動</td></tr></table>"
 
-#: gui/main/main_window.py:1043
+#: gui/main/main_window.py:1045
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
 
-#: gui/main/main_window.py:1059 gui/main/main_window_components/menu_bar.py:428
+#: gui/main/main_window.py:1061 gui/main/main_window_components/menu_bar.py:428
 msgid "Save Diagnostic Report"
 msgstr "診断レポートを保存"
 
-#: gui/main/main_window.py:1064
+#: gui/main/main_window.py:1066
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON ファイル (*.json);;すべてのファイル (*)"
 
-#: gui/main/main_window.py:1077
+#: gui/main/main_window.py:1079
 msgid "Diagnostic Report Saved"
 msgstr "診断レポートを保存しました"
 
-#: gui/main/main_window.py:1078
+#: gui/main/main_window.py:1080
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -2219,67 +2266,67 @@ msgstr ""
 "診断レポートを保存しました:\n"
 "{}"
 
-#: gui/main/main_window.py:1085
+#: gui/main/main_window.py:1087
 msgid "Diagnostic Report Failed"
 msgstr "診断レポートの保存に失敗"
 
-#: gui/main/main_window.py:1086
+#: gui/main/main_window.py:1088
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "診断レポートの生成に失敗しました。詳細はログを確認してください。"
 
-#: gui/main/main_window.py:1105
+#: gui/main/main_window.py:1107
 msgid "No crash detected for the last launch."
 msgstr "最後の起動でクラッシュは検出されませんでした。"
 
-#: gui/main/main_window.py:1117
+#: gui/main/main_window.py:1119
 #, python-brace-format
 msgid "Logs: {}"
 msgstr "ログ: {}"
 
-#: gui/main/main_window.py:1119
+#: gui/main/main_window.py:1121
 #, python-brace-format
 msgid ""
 "The last launch crashed, but no known crash signature was found in the "
 "logs.{}"
 msgstr "最後の起動はクラッシュしましたが、ログに既知のクラッシュ署名は見つかりませんでした。{}"
 
-#: gui/main/main_window.py:1124
+#: gui/main/main_window.py:1126
 msgid "Access violation"
 msgstr "アクセス違反"
 
-#: gui/main/main_window.py:1125
+#: gui/main/main_window.py:1127
 msgid "Out of memory"
 msgstr "メモリ不足"
 
-#: gui/main/main_window.py:1126
+#: gui/main/main_window.py:1128
 msgid "Graphics device lost"
 msgstr "グラフィックスデバイスの接続が失われました"
 
-#: gui/main/main_window.py:1127
+#: gui/main/main_window.py:1129
 msgid "Stack overflow"
 msgstr "スタックオーバーフロー"
 
-#: gui/main/main_window.py:1128
+#: gui/main/main_window.py:1130
 msgid "Missing mod"
 msgstr "MODが見つかりません"
 
-#: gui/main/main_window.py:1129
+#: gui/main/main_window.py:1131
 msgid "Connection timed out"
 msgstr "接続がタイムアウトしました"
 
-#: gui/main/main_window.py:1130
+#: gui/main/main_window.py:1132
 msgid "File not found"
 msgstr "ファイルが見つかりません"
 
-#: gui/main/main_window.py:1131
+#: gui/main/main_window.py:1133
 msgid "Assertion failed"
 msgstr "アサートが失敗しました"
 
-#: gui/main/main_window.py:1137
+#: gui/main/main_window.py:1139
 msgid "Fix"
 msgstr "修正"
 
-#: gui/main/main_window.py:1144
+#: gui/main/main_window.py:1146
 msgid "Crash Diagnostic"
 msgstr "クラッシュ診断"
 
@@ -3061,12 +3108,12 @@ msgstr "'{}' は有効な MOD ID ではありません。{}〜{} 桁の数字を
 #: gui/main/main_window_operations/acf_repair_handler.py:141
 #: gui/main/main_window_operations/mod_operations_handler.py:143
 #: gui/main/main_window_operations/mod_operations_handler.py:165
-#: gui/main/main_window_operations/mod_operations_handler.py:292
-#: gui/main/main_window_operations/mod_operations_handler.py:329
+#: gui/main/main_window_operations/mod_operations_handler.py:296
+#: gui/main/main_window_operations/mod_operations_handler.py:333
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:93
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:373
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:471
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:663
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:375
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:475
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:667
 msgid "Operation in Progress"
 msgstr "操作を実行中"
 
@@ -3074,7 +3121,7 @@ msgstr "操作を実行中"
 #: gui/main/main_window_operations/acf_management_handler.py:193
 #: gui/main/main_window_operations/acf_repair_handler.py:143
 #: gui/main/main_window_operations/mod_operations_handler.py:145
-#: gui/main/main_window_operations/mod_operations_handler.py:294
+#: gui/main/main_window_operations/mod_operations_handler.py:298
 msgid ""
 "Another mod operation is currently running. Please wait for it to "
 "complete."
@@ -3199,9 +3246,9 @@ msgstr "MOD '{}' (ID: {}) を表示から削除しましたが、ACF の更新�
 
 #: gui/main/main_window_operations/acf_removal_state.py:76
 #: gui/main/main_window_operations/acf_repair_state.py:114
-#: gui/main/main_window_operations/cleanup_fetch_state.py:76
-#: gui/main/main_window_operations/cleanup_fetch_state.py:132
-#: gui/main/main_window_operations/cleanup_fetch_state.py:183
+#: gui/main/main_window_operations/cleanup_fetch_state.py:80
+#: gui/main/main_window_operations/cleanup_fetch_state.py:143
+#: gui/main/main_window_operations/cleanup_fetch_state.py:194
 #, python-brace-format
 msgid "AsyncRuntime not available: {}"
 msgstr "AsyncRuntime が利用できません: {}"
@@ -3349,13 +3396,13 @@ msgstr[0] ""
 "MOD {} "
 "をSteamから購読解除できませんでした（APIキーがありませんか、APIエラーが発生しました）。Steamが次回起動時にACFエントリを復元する可能性があります。"
 
-#: gui/main/main_window_operations/cleanup_fetch_state.py:117
-#: gui/main/main_window_operations/cleanup_fetch_state.py:144
-#: gui/main/main_window_operations/cleanup_fetch_state.py:197
+#: gui/main/main_window_operations/cleanup_fetch_state.py:128
+#: gui/main/main_window_operations/cleanup_fetch_state.py:155
+#: gui/main/main_window_operations/cleanup_fetch_state.py:208
 msgid "Mod scan cancelled"
 msgstr "MOD スキャンがキャンセルされました"
 
-#: gui/main/main_window_operations/cleanup_fetch_state.py:248
+#: gui/main/main_window_operations/cleanup_fetch_state.py:273
 msgid "Invalid fetch result"
 msgstr "取得結果が無効です"
 
@@ -3408,53 +3455,53 @@ msgstr[0] "✅ 強制更新完了: {} 個の MOD を確認"
 msgid "⚠️ Force update completed: {} successful, {} failed"
 msgstr "⚠️ 強制更新完了: 成功 {}、失敗 {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:268
+#: gui/main/main_window_operations/mod_operations_handler.py:272
 msgid "❌ Failed to start force update: no event loop"
 msgstr "❌ 強制更新の開始に失敗: イベントループなし"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:275
+#: gui/main/main_window_operations/mod_operations_handler.py:279
 #, python-brace-format
 msgid "❌ Failed to initiate force update mods: {}"
 msgstr "❌ MOD 強制更新の開始に失敗: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:330
+#: gui/main/main_window_operations/mod_operations_handler.py:334
 msgid "Clean unused mods operation is already running."
 msgstr "未使用 MOD クリーンアップ操作が既に実行中です。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:340
+#: gui/main/main_window_operations/mod_operations_handler.py:344
 msgid "Scanning installed mods and favorites..."
 msgstr "インストール済み MOD とお気に入りをスキャン中..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:371
+#: gui/main/main_window_operations/mod_operations_handler.py:375
 #, python-brace-format
 msgid "❌ Failed to open cleanup dialog: {}"
 msgstr "❌ クリーンアップダイアログを開けませんでした: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:474
+#: gui/main/main_window_operations/mod_operations_handler.py:478
 msgid "Cleaning up unused mods..."
 msgstr "未使用 MOD をクリーンアップ中..."
 
-#: gui/main/main_window_operations/mod_operations_handler.py:482
+#: gui/main/main_window_operations/mod_operations_handler.py:486
 msgid ""
 "Steam could not be closed. Close it manually, then run Clean Unused Mods "
 "again."
 msgstr "Steam を終了できませんでした。手動で終了してから「未使用 MOD のクリーンアップ」を再実行してください。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:512
+#: gui/main/main_window_operations/mod_operations_handler.py:516
 #, python-brace-format
 msgid "❌ Failed to show cleanup dialog: {}"
 msgstr "❌ クリーンアップダイアログを表示できませんでした: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:521
+#: gui/main/main_window_operations/mod_operations_handler.py:525
 #, python-brace-format
 msgid "❌ Failed to get unused mods: {}"
 msgstr "❌ 未使用 MOD の取得に失敗: {}"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:542
+#: gui/main/main_window_operations/mod_operations_handler.py:546
 msgid "Favorite Servers Unreachable"
 msgstr "お気に入りサーバーに接続できません"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:544
+#: gui/main/main_window_operations/mod_operations_handler.py:548
 #, python-brace-format
 msgid ""
 "Cleanup has been cancelled because the mod list of {} favorite server(s) "
@@ -3477,11 +3524,11 @@ msgstr ""
 "\n"
 "お気に入りサーバーを閉じるか、オンラインであることを確認してから再試行してください。"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:561
+#: gui/main/main_window_operations/mod_operations_handler.py:565
 msgid "Maximum Retries Reached"
 msgstr "最大再試行回数に達しました"
 
-#: gui/main/main_window_operations/mod_operations_handler.py:563
+#: gui/main/main_window_operations/mod_operations_handler.py:567
 msgid ""
 "You have reached the maximum number of retry attempts. Please try again "
 "later."
@@ -3529,7 +3576,7 @@ msgstr "DayZ プロセスが停止されました。"
 msgid "❌ Failed to stop DayZ process: {}"
 msgstr "❌ DayZ プロセスの停止に失敗: {}"
 
-#: gui/main/main_window_operations/server_source_handler.py:83
+#: gui/main/main_window_operations/server_source_handler.py:87
 #, python-brace-format
 msgid "🔄 Server source changed to: {}"
 msgstr "🔄 サーバーソースを変更: {}"
@@ -6048,41 +6095,41 @@ msgstr "ジオロケーション完了。"
 msgid "Server filtering failed; showing the unfiltered list."
 msgstr "サーバーフィルタリングに失敗しました。フィルターなしのリストを表示します。"
 
-#: gui/server_browser/components/server_loader.py:834
+#: gui/server_browser/components/server_loader.py:844
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "サーバー更新エラー: {}"
 
-#: gui/server_browser/components/server_loader.py:879
+#: gui/server_browser/components/server_loader.py:889
 msgid "Critical error loading servers."
 msgstr "サーバー読み込みで重大なエラーが発生しました。"
 
-#: gui/server_browser/components/server_loader.py:899
+#: gui/server_browser/components/server_loader.py:909
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
 msgstr "ネットワーク接続が利用できません。キャッシュデータを表示しています (読み取り専用)。接続とダウンロードは機能しません。"
 
-#: gui/server_browser/components/server_loader.py:908
+#: gui/server_browser/components/server_loader.py:918
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr "ネットワーク接続が利用できません。キャッシュデータを表示しています (読み取り専用)。"
 
-#: gui/server_browser/components/server_loader.py:916
 #: gui/server_browser/components/server_loader.py:926
+#: gui/server_browser/components/server_loader.py:936
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
 msgstr "ネットワーク接続が利用できず、キャッシュもありません。サーバーを表示できません。"
 
-#: gui/server_browser/components/server_loader.py:932
+#: gui/server_browser/components/server_loader.py:942
 msgid "No cache available"
 msgstr "キャッシュが利用できません"
 
-#: gui/server_browser/components/server_loader.py:938
+#: gui/server_browser/components/server_loader.py:948
 msgid "Server List Load Failed"
 msgstr "サーバーリストの読み込みに失敗"
 
-#: gui/server_browser/components/server_loader.py:940
+#: gui/server_browser/components/server_loader.py:950
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -6090,12 +6137,12 @@ msgstr ""
 "サーバーリストを読み込めず、キャッシュデータも利用できません。\n"
 "接続とサーバーソース設定を確認してください。"
 
-#: gui/server_browser/components/server_loader.py:954
+#: gui/server_browser/components/server_loader.py:964
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "サーバーの読み込みに失敗: {}"
 
-#: gui/server_browser/components/server_loader.py:962
+#: gui/server_browser/components/server_loader.py:972
 msgid "Failed to load servers and the fallback cache."
 msgstr "サーバーとフォールバックキャッシュの読み込みに失敗しました。"
 
@@ -6443,7 +6490,7 @@ msgstr "もう一度お試しください。"
 
 #: gui/server_browser/selected_server_widget/main/mod_query_mixin.py:185
 #: gui/server_browser/selected_server_widget/main/server_selection_mixin.py:395
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:532
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:536
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
 #, python-brace-format
 msgid "Error: {}"
@@ -6537,7 +6584,7 @@ msgstr ""
 "ダウンロード、前提条件チェックなど) "
 "に<br>詳細な進行状況パネルが表示されます。<br><br><i>より速い起動のためデフォルトではオフです。</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:296
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:300
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
@@ -6545,11 +6592,11 @@ msgstr ""
 "<b>⚠️ バージョン警告:</b><br>一部の MOD "
 "にバージョン警告があります。<br>サーバーはまだ古いバージョンで動作している可能性があります。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:342
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:350
 msgid "Cancel preparation"
 msgstr "準備をキャンセル"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:344
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:352
 msgid ""
 "Steam does not allow interrupting a workshop download\n"
 "once it has started.\n"
@@ -6562,26 +6609,27 @@ msgstr ""
 "\n"
 "現在ダウンロード中の Mod が終了次第、起動準備はキャンセルされます。ゲームは起動されません。"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:350
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:358
 msgid "Do not show this message again"
 msgstr "このメッセージを再度表示しない"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:400
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:408
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:546
 msgid "🚀 Connecting..."
 msgstr "🚀 接続中..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:509
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:521
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:517
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:529
 msgid "🎮 Play DayZ"
 msgstr "🎮 DayZ をプレイ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:512
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:520
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 DayZ をプレイ</b><br><br><i>先にリストからサーバーを選択してください</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:523
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:531
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -6592,11 +6640,15 @@ msgstr ""
 "をプレイ</b><br><br><b>実行内容:</b><br>• Steam と DayZ の前提条件を確認します<br>• サーバーに必要な "
 "Mod をインストール/更新します (必要な場合)<br>• DayZ を起動し、サーバーに接続します"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:538
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:547
+msgid "<div><b>Connecting...</b></div>"
+msgstr "<div><b>接続...</b></div>"
+
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:551
 msgid "⏳ Cancelling after current download…"
 msgstr "⏳ 現在のダウンロード後にキャンセル…"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:541
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:554
 msgid ""
 "<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
 "stops as soon as the mod currently downloading from Steam has "
@@ -6605,21 +6657,21 @@ msgstr ""
 "<div><b>⏳ 現在のダウンロード後にキャンセル…</b><br><br>Steam から現在ダウンロード中の Mod "
 "が終了次第、準備は停止します。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:554
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:567
 msgid "⏳ Preparing launch..."
 msgstr "⏳ 起動の準備中..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:557
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:570
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
 msgstr "<div><b>⏳ 起動の準備中...</b><br><br>前提条件を確認し、Modをダウンロードしています。<br>お待ちください。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:567
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:580
 msgid "❌ Cancel preparation"
 msgstr "❌ 準備をキャンセル"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:570
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:583
 msgid ""
 "<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
 "and downloading mods.<br>The launch will not start.</div>"
@@ -6627,15 +6679,15 @@ msgstr ""
 "<div><b>❌ 準備をキャンセル</b><br><br>前提条件の確認と Mod "
 "のダウンロードをキャンセルします。<br>ゲームは起動されません。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:580
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:593
 msgid "🛑 Stop DayZ"
 msgstr "🛑 DayZ を停止"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:583
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:596
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 DayZ を停止</b><br><br>実行中の DayZ プロセスを終了します。</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:613
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:626
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
@@ -6789,132 +6841,132 @@ msgid "An install/update operation is already running for this widget."
 msgstr "このウィジェットでは既にインストール/更新操作が実行中です。"
 
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:114
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:426
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:715
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:428
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:719
 msgid "Mod management controller is not available."
 msgstr "mod 管理コントローラーが利用できません。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:148
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:150
 msgid "Failed to start operation (no event loop)"
 msgstr "操作の開始に失敗 (イベントループなし)"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:251
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:253
 #, python-brace-format
 msgid "Preparing to install/update mod {}..."
 msgstr "MOD {} のインストール/更新を準備中..."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:323
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:330
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:363
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:325
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:332
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:365
 msgid "Repair Mods"
 msgstr "MOD を修復"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:324
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:326
 msgid "Unable to determine mods to repair."
 msgstr "修復する mod を特定できません。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:331
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:333
 msgid "No server mods to repair or install."
 msgstr "修復またはインストールするサーバー MOD がありません。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:337
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:339
 msgid "The following recently updated mods will be repaired:"
 msgstr "以下の最近更新された MOD を修復します:"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:342
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:344
 #, python-brace-format
 msgid "• {} (updated {})"
 msgstr "• {} (更新: {})"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:349
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:351
 msgid ""
 "Their local files and Steam ACF entries will be deleted, then re-"
 "downloaded from the Workshop."
 msgstr "これらのローカルファイルと Steam ACF エントリは削除され、Workshop から再ダウンロードされます。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:356
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:358
 msgid "The following missing mods will be installed:"
 msgstr "以下の欠けている MOD をインストールします:"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:359
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:361
 #, python-brace-format
 msgid "• {}"
 msgstr "• {}"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:374
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:376
 msgid "A repair operation is already running for this widget."
 msgstr "このウィジェットでは既に修復操作が実行中です。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:404
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:406
 #, python-brace-format
 msgid "Preparing to repair {} mod..."
 msgid_plural "Preparing to repair {} mods..."
 msgstr[0] "{} 個の MOD の修復を準備中..."
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:459
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:463
 msgid "Delete Mod"
 msgstr "MOD を削除"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:460
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:464
 #, python-brace-format
 msgid "Are you sure you want to delete mod {}?"
 msgstr "MOD {} を削除してもよろしいですか?"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:462
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:466
 msgid "The mod files will be permanently deleted."
 msgstr "MOD ファイルは完全に削除されます。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:472
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:476
 msgid "A delete operation is already running for this widget."
 msgstr "このウィジェットでは既に削除操作が実行中です。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:487
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:491
 #, python-brace-format
 msgid "Mod management controller not available for deleting mod {}."
 msgstr "MOD {} の削除用に MOD 管理コントローラーが利用できません。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:502
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:530
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:506
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:534
 #, python-brace-format
 msgid "Failed to delete mod {}."
 msgstr "MOD {} の削除に失敗しました。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:504
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:508
 msgid "The mod folder may not exist or may be protected."
 msgstr "MOD フォルダーが存在しないか、保護されている可能性があります。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:610
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:638
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:614
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:642
 msgid "Installing"
 msgstr "インストール中"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:611
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:615
 msgid "An install operation"
 msgstr "インストール操作"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:621
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:638
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:625
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:642
 msgid "Updating"
 msgstr "更新中"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:622
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:626
 msgid "An update operation"
 msgstr "更新操作"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:636
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:640
 msgid "Installing & Updating"
 msgstr "インストール・更新中"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:643
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:647
 msgid "An install/update operation"
 msgstr "インストール/更新操作"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:664
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:668
 #, python-brace-format
 msgid "{} is already running for this widget."
 msgstr "{} は既にこのウィジェットで実行中です。"
 
-#: gui/server_browser/server_mods_list_widget/mod_operations.py:692
+#: gui/server_browser/server_mods_list_widget/mod_operations.py:696
 #, python-brace-format
 msgid "{} {} mod..."
 msgid_plural "{} {} mods..."

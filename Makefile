@@ -134,9 +134,7 @@ i18n: check-python-version
 	@echo "Removing obsolete entries..."
 	@$(ENV_PYTHON) scripts/i18n/prune_obsolete.py
 	@echo "Compiling .mo catalogs..."
-	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
-		msgfmt -o "$${po%.po}.mo" "$$po" || exit 1; \
-	done
+	@$(ENV_PYTHON) scripts/i18n/compile_mo.py
 	@echo "Done. Edit the .po files under core/i18n/locales/, then re-run 'make i18n'."
 
 i18n-status:
@@ -150,9 +148,7 @@ i18n-apply:
 	@echo "Removing obsolete entries..."
 	@$(ENV_PYTHON) scripts/i18n/prune_obsolete.py
 	@echo "Compiling .mo catalogs..."
-	@for po in core/i18n/locales/*/LC_MESSAGES/dayzqt.po; do \
-		msgfmt -o "$${po%.po}.mo" "$$po" || exit 1; \
-	done
+	@$(ENV_PYTHON) scripts/i18n/compile_mo.py
 	@echo "Done. Verify coverage with 'make i18n-status'."
 
 clean:
