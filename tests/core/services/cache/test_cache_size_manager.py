@@ -385,12 +385,14 @@ class TestCacheSizeManagerRemainingBranches:
             mgr.enforce_size_limits("bogus", Path("/tmp/x.db"))
 
     def test_get_size_info_unknown_type(self) -> None:
+        import pytest
+
         mgr = self._manager()
         db = Path(tempfile.mkdtemp()) / "u.db"
         with sqlite3.connect(db) as conn:
             conn.execute("CREATE TABLE servers (cache_key TEXT)")
-        info = mgr.get_cache_size_info("unknown_type", db)
-        assert info.current_entries == 0
+        with pytest.raises(ValueError, match="Invalid cache type"):
+            mgr.get_cache_size_info("unknown_type", db)
 
     def test_get_size_info_sqlite_error(self) -> None:
         import pytest

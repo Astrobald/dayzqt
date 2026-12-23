@@ -102,6 +102,7 @@ class CacheSizeManager:
             raise CacheConnectionError(
                 f"Cache database not found: {db_path}", "get_cache_size_info"
             )
+        self._validate_cache_type(cache_type)
         conn = None
         try:
             conn = sqlite3.connect(db_path)
@@ -298,6 +299,7 @@ class CacheSizeManager:
                                 f"(SELECT rowid FROM {validated_cache_type} ORDER BY created_at DESC LIMIT {target_entries})"
                             )
                             deleted_count = cursor.rowcount
+                            conn.commit()
                         except (sqlite3.Error, OSError) as e:
                             self.logger.error(f"LRU eviction error: {e}")
                             deleted_count = 0

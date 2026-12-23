@@ -216,7 +216,7 @@ class ServersWriteService(ServersCacheBase):
                         evicted += 1
                         continue
                 except (TypeError, ValueError):
-                    pass
+                    entry[SERVER_LAST_SEEN_FIELD] = now
             else:
                 entry[SERVER_LAST_SEEN_FIELD] = now
             merged[key] = entry

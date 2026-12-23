@@ -259,7 +259,7 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
                 conn = sqlite3.connect(self.db_path, timeout=self.timeout)
                 cursor = conn.execute(
                     """
-                    SELECT created_at
+                    SELECT accessed_at
                     FROM mods
                     WHERE workshop_id = ?
                     """,
@@ -268,9 +268,9 @@ class ModsCacheService(BaseSQLiteService[dict[str, Any]]):
                 result = cursor.fetchone()
 
                 if result:
-                    created_at_julian = result[0]
+                    accessed_at_julian = result[0]
                     current_julian = time.time() / 86400.0 + 2440587.5
-                    age_seconds = int((current_julian - created_at_julian) * 86400)
+                    age_seconds = int((current_julian - accessed_at_julian) * 86400)
                     return age_seconds
                 return None
             except (OSError, sqlite3.Error) as e:
