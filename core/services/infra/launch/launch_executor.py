@@ -852,6 +852,15 @@ class LaunchExecutor:
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.warning("Crash log analysis failed: %s", exc)
             return
+        if not result.has_crash_signatures:
+            # A fast exit with no crash signature is an ordinary quit
+            # (in-game exit, Steam stop): storing a diagnostic would make
+            # the crash report claim a crash that never happened.
+            logger.info(
+                "DayZ exited after %.1fs with no crash signature — clean exit",
+                runtime,
+            )
+            return
         with self._crash_diagnostic_lock:
             self._crash_diagnostic = result
         logger.info(

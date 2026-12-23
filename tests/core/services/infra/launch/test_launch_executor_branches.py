@@ -236,6 +236,43 @@ class TestCrashMonitoring:
 
         assert ex.last_crash_diagnostic is fake_result
 
+    def test_quick_exit_without_signatures_is_not_a_crash(
+        self, tmp_path: Path, mocker: Any
+    ) -> None:
+        """A fast clean quit must not be reported as a crash."""
+        ex = _executor()
+        ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+        ex.GAME_APPEARANCE_POLL_INTERVAL = (
+            0  # pyright: ignore[reportAttributeAccessIssue]
+        )
+        ex.CRASH_DETECTION_THRESHOLD = (
+            0.1  # pyright: ignore[reportAttributeAccessIssue]
+        )
+
+        running = [True]
+        mocker.patch.object(
+            LaunchExecutor, "_dayz_process_running", staticmethod(lambda: running[0])
+        )
+        mocker.patch(
+            "core.services.infra.launch.launch_executor.analyze_dayz_logs",
+            return_value=DayzLogAnalysisResult(
+                signatures=(),
+                files_inspected=1,
+                files_considered=1,
+                latest_log_path=None,
+                latest_log_mtime=None,
+            ),
+        )
+
+        thread = threading.Thread(
+            target=ex._monitor_dayz_exit, args=([tmp_path], "221100"), daemon=True
+        )
+        thread.start()
+        running[0] = False
+        thread.join(timeout=5)
+
+        assert ex.last_crash_diagnostic is None
+
     def test_user_stop_is_not_reported_as_crash(
         self, tmp_path: Path, mocker: Any
     ) -> None:
