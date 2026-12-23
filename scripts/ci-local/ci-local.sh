@@ -383,8 +383,23 @@ if [ "$DO_DEB" -eq 1 ]; then
     deb_root chown -R builder:builder /var/build >/dev/null 2>&1 || true
     run_cmd "$WORK/deb_sync.log" deb_builder bash -c "cd /var/build && sync_tag_version '$TAG'" || { tail -20 "$WORK/deb_sync.log" >&2; exit 1; }
     run_cmd "$WORK/deb.log" deb_builder bash -c 'cd /var/build && export LC_ALL=C.UTF-8 LANG=C.UTF-8 && mkdir -p /build/src && cp -a /var/build/. /build/src/ && cd /build/src && mkdir -p debian && cp -r packaging/debian/* debian/ && dpkg-buildpackage -us -uc -b && cp /build/*.deb /var/build/' || { tail -30 "$WORK/deb.log" >&2; exit 1; }
-    echo "==> DEB lintian (best-effort; E: tags are expected for -git builds):"
-    run_cmd "$WORK/lintian.log" deb_root bash -c 'cd /var/build && lintian --no-tag-display-limit *.deb | tee /tmp/lintian.log; if grep -q "^E:" /tmp/lintian.log; then echo "lintian errors:" >&2; grep -E "^E:" /tmp/lintian.log >&2; fi' || { tail -20 "$WORK/lintian.log" >&2; echo "    lintian skipped"; }
+    echo "==> DEB lintian (fails on E: tags, like the release CI):"
+    run_cmd "$WORK/lintian.log" deb_root bash -c 'set -o pipefail
+        cd /var/build || exit 1
+        command -v lintian >/dev/null 2>&1 || { echo "lintian not installed; skipped"; exit 0; }
+        lintian --no-tag-display-limit *.deb | tee /tmp/lintian.log || exit 1
+        if grep -q "^E:" /tmp/lintian.log; then
+            echo "lintian errors:" >&2
+            grep -E "^E:" /tmp/lintian.log >&2
+            exit 1
+        fi' || {
+        tail -20 "$WORK/lintian.log" >&2
+        if grep -q "^E:" "$WORK/lintian.log" 2>/dev/null; then
+            echo "    lintian reported errors (see above)" >&2
+            exit 1
+        fi
+        echo "    lintian skipped or unavailable"
+    }
     DEB_FILE="$(ls "$DEB_ROOTFS"/var/build/*.deb 2>/dev/null | head -n1 || true)"
     if [ -n "$DEB_FILE" ]; then
         echo "==> DEB dependency verify (best-effort; libcups/cups-filesystem not installable in local userns):"
