@@ -145,6 +145,46 @@ def test_main_unknown_frontend_falls_back_to_cli(
     cli_main.assert_called_once_with([])
 
 
+def test_ensure_stderr_writable_replaces_broken_pipe(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A closed stderr pipe is swapped for devnull instead of raising."""
+    broken = MagicMock()
+    broken.write.side_effect = BrokenPipeError(32, "Broken pipe")
+    broken.flush.side_effect = BrokenPipeError(32, "Broken pipe")
+    monkeypatch.setattr(sys, "stderr", broken)
+
+    main_mod._ensure_stderr_writable()
+
+    assert sys.stderr is not broken
+    assert sys.stderr is not None
+    sys.stderr.write("probe")
+    sys.stderr.flush()
+
+
+def test_ensure_stderr_writable_keeps_working_stderr(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A healthy stderr is left untouched."""
+    healthy = MagicMock()
+    monkeypatch.setattr(sys, "stderr", healthy)
+
+    main_mod._ensure_stderr_writable()
+
+    assert sys.stderr is healthy
+
+
+def test_ensure_stderr_writable_handles_missing_stderr(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """sys.stderr=None (windowed pythonw-style launch) is tolerated."""
+    monkeypatch.setattr(sys, "stderr", None)
+
+    main_mod._ensure_stderr_writable()
+
+    assert sys.stderr is None
+
+
 def test_bootstrap_parses_and_caches(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

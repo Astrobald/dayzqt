@@ -276,6 +276,24 @@ def _get_cli_log_level(args: argparse.Namespace) -> int | None:
 logger = get_safe_logger("DayZQt")
 
 
+def _ensure_stderr_writable() -> None:
+    """Redirect stderr to devnull when it is missing or unusable.
+
+    Windowed builds (e.g. the AppImage) can launch without a console;
+    when stderr is a closed pipe every write raises BrokenPipeError and
+    surfaces through the global excepthook. Probe once and fall back to
+    ``os.devnull`` so later writers stay silent instead of crashing.
+    """
+    if sys.stderr is None:
+        return
+    try:
+        sys.stderr.write("")
+        sys.stderr.flush()
+    except OSError:
+        devnull_fd = os.open(os.devnull, os.O_WRONLY)
+        sys.stderr = os.fdopen(devnull_fd, "w", encoding="utf-8")
+
+
 def _resolve_frontend(args: argparse.Namespace, unknown_args: list[str]) -> str:
     """Determine which frontend to launch.
 
@@ -323,6 +341,8 @@ def main(argv: list[str] | None = None) -> int:
         Process exit code.
 
     """
+    _ensure_stderr_writable()
+
     # Load translations before argument parsing: parser help and
     # descriptions use translated msgids. The GUI frontend calls
     # setup_i18n again with the same resolved preference (idempotent).

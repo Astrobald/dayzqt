@@ -218,9 +218,15 @@ def install_qt_message_handler() -> None:
         # and errors are not silently dropped.
         if original_handler is not None:
             original_handler(msg_type, log_context, message)
-        elif message:
-            sys.stderr.write(f"{message}\n")
-            sys.stderr.flush()
+        elif message and sys.stderr is not None:
+            try:
+                sys.stderr.write(f"{message}\n")
+                sys.stderr.flush()
+            except OSError:
+                # stderr may be a closed pipe (e.g. piped output whose
+                # reader exited); dropping the message beats crashing
+                # the application from a Qt message callback.
+                pass
 
     qInstallMessageHandler(qt_message_handler)
 

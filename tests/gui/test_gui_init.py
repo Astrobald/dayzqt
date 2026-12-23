@@ -543,6 +543,30 @@ class TestInstallQtMessageHandler:
 
         assert "Warning message" in capsys.readouterr().err
 
+    def test_message_handler_tolerates_broken_stderr(self) -> None:
+        """A closed stderr pipe must not propagate out of the handler."""
+        from PyQt6.QtCore import QtMsgType
+
+        captured_handler = MagicMock()
+
+        def fake_install_handler(handler: object) -> object | None:
+            captured_handler.handler = handler
+            return None
+
+        with patch(
+            "PyQt6.QtCore.qInstallMessageHandler", side_effect=fake_install_handler
+        ):
+            from gui import install_qt_message_handler
+
+            install_qt_message_handler()
+
+        context = MagicMock()
+        context.category = "my.category"
+        broken_stderr = MagicMock()
+        broken_stderr.write.side_effect = BrokenPipeError(32, "Broken pipe")
+        with patch("sys.stderr", broken_stderr):
+            captured_handler.handler(QtMsgType.QtWarningMsg, context, "Warning message")
+
 
 class _FakeQtLogHandler(logging.Handler):
     """Stand-in for QtLogHandler that satisfies isinstance() checks."""
