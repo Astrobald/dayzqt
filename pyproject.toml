@@ -48,6 +48,7 @@ authors = [
 
 [project.optional-dependencies]
 dev = [
+    "babel>=2.19.0",
     "pytest-qt",
     "pytest-asyncio",
     "pytest-cov",
