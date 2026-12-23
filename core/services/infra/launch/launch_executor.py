@@ -23,6 +23,7 @@ from core.config.app_config import TimeoutConfig
 from core.config.default_config import DefaultConfig
 from core.i18n import _
 from core.services.infra.launch.game_launch_models import GameLaunchResult
+from core.services.steam.steam_launch_log_watcher import SteamLaunchLogWatcher
 from core.services.steam.steam_launch_options_service import (
     SteamLaunchOptionsService,
 )
@@ -58,6 +59,14 @@ class LaunchExecutor:
     GAME_MONITOR_INTERVAL = TimeoutConfig.GAME_MONITOR_INTERVAL
     STEAM_EXIT_GRACE = TimeoutConfig.STEAM_EXIT_GRACE
     GAME_APPEARANCE_POLL_INTERVAL = TimeoutConfig.GAME_APPEARANCE_POLL_INTERVAL
+    # The -applaunch request can be silently dropped while the Steam client
+    # is still starting (update, account selection): re-issue it when no
+    # DayZ process and no LaunchApp activity are seen. With access to the
+    # client console log the retry waits for the log grace period; without
+    # it a fixed interval is used instead.
+    LAUNCH_RETRY_GRACE: float = 15.0
+    LAUNCH_FALLBACK_RETRY_INTERVAL: float = 30.0
+    LAUNCH_MAX_RETRIES: int = 3
     # If the DayZ process exits within this many seconds of appearing, it is
     # treated as a probable crash and its logs are analyzed. DayZ normally
     # runs for tens of minutes, so an exit under a minute is suspicious.
@@ -230,6 +239,7 @@ class LaunchExecutor:
                 if self._launch_cancelled.is_set():
                     self._status(_("Launch stopped by user."))
                     return GameLaunchResult(False, _("Launch stopped by user."))
+                launch_watcher = await self._build_launch_watcher()
                 success = await asyncio.to_thread(self._launch_dayz, launch_params)
 
                 if not success and self._launch_cancelled.is_set():
@@ -245,7 +255,7 @@ class LaunchExecutor:
                 # The launch command only means Steam accepted the
                 # request: the game process can take a while to appear
                 # (Steam startup, account selection, file verification).
-                if await self._wait_for_dayz_process():
+                if await self._wait_for_dayz_process(launch_params, launch_watcher):
                     self._status(_("Game launched successfully"))
                     self._progress(_("DayZ launched"), 100)
                     # Start background crash monitoring: if DayZ exits
@@ -522,14 +532,54 @@ class LaunchExecutor:
             logger.error(f"DayZ launch execution failed: {e}")
             return False
 
-    async def _wait_for_dayz_process(self) -> bool:
+    async def _build_launch_watcher(self) -> SteamLaunchLogWatcher | None:
+        """Best-effort watcher on Steam's console log for launch activity.
+
+        Returns None when the Steam path or the console log cannot be
+        found; the launch wait then falls back to timed retries.
+        """
+        try:
+            steam_path = await self.steam_service.find_steam_path()
+        except (AttributeError, RuntimeError, OSError, ValueError):
+            return None
+        return SteamLaunchLogWatcher.create(
+            steam_path, get_game_app_id(self.preferences)
+        )
+
+    def _should_relaunch(
+        self,
+        now: float,
+        last_issue: float,
+        watcher: SteamLaunchLogWatcher | None,
+    ) -> bool:
+        """Decide whether the launch command should be re-issued.
+
+        With log access, retry only when Steam shows no ``LaunchApp``
+        activity for the app after the grace period: any activity means
+        the request was received (possibly waiting on a user dialog) and
+        a duplicate could start a second game. Without logs, fall back
+        to a fixed interval.
+        """
+        elapsed = now - last_issue
+        if watcher is not None:
+            if elapsed < self.LAUNCH_RETRY_GRACE:
+                return False
+            return not watcher.poll()
+        return elapsed >= self.LAUNCH_FALLBACK_RETRY_INTERVAL
+
+    async def _wait_for_dayz_process(
+        self,
+        launch_params: dict[str, Any] | None = None,
+        launch_watcher: SteamLaunchLogWatcher | None = None,
+    ) -> bool:
         """Wait for the DayZ process to appear after a launch request.
 
         Polls ``_dayz_process_running`` until ``GAME_APPEARANCE_TIMEOUT``.
-        The launch command is issued exactly once by the caller and is
-        never re-issued here: a late-appearing process (slow Proton
-        startup) is still detected by polling. Returns False on timeout
-        or when the launch was cancelled via ``cancel_launch``.
+        When ``launch_params`` is given, the launch command may be
+        re-issued if Steam shows no sign of receiving it (dropped
+        ``-applaunch`` while the client was still starting). Returns
+        False on timeout or when the launch was cancelled via
+        ``cancel_launch``.
 
         Returns:
             True if the DayZ process appeared within the timeout.
@@ -537,6 +587,8 @@ class LaunchExecutor:
         """
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.GAME_APPEARANCE_TIMEOUT
+        last_launch_issue = loop.time()
+        relaunch_count = 0
         self._status(_("Waiting for DayZ to start..."))
         steam_exit_since: float | None = None
         while loop.time() < deadline:
@@ -544,6 +596,38 @@ class LaunchExecutor:
                 return False
             if await asyncio.to_thread(self._dayz_process_running):
                 return True
+            if (
+                launch_params is not None
+                and relaunch_count < self.LAUNCH_MAX_RETRIES
+                and self._should_relaunch(
+                    loop.time(), last_launch_issue, launch_watcher
+                )
+            ):
+                relaunch_count += 1
+                last_launch_issue = loop.time()
+                self._status(_("Re-sending launch request to Steam..."))
+                logger.warning(
+                    "No DayZ process and no Steam launch activity; "
+                    "re-issuing launch command (attempt %d/%d)",
+                    relaunch_count,
+                    self.LAUNCH_MAX_RETRIES,
+                )
+                issued = await asyncio.to_thread(self._launch_dayz, launch_params)
+                if not issued:
+                    logger.warning("Launch command re-issue failed")
+            # Retries exhausted and Steam never showed launch activity:
+            # the last request already had its grace period, so waiting
+            # for the full appearance timeout is pointless. Activity
+            # seen at any point (e.g. a user dialog) keeps the wait
+            # alive until the timeout.
+            if (
+                launch_params is not None
+                and relaunch_count >= self.LAUNCH_MAX_RETRIES
+                and loop.time() - last_launch_issue >= self.LAUNCH_RETRY_GRACE
+                and (launch_watcher is None or not launch_watcher.poll())
+            ):
+                logger.warning("Launch retries exhausted with no Steam launch activity")
+                return False
             # Closing the Steam account chooser (or a client crash) stops
             # the launch: abort well before the appearance timeout instead
             # of letting the user wait for the fixed window.

@@ -2326,6 +2326,125 @@ async def test_wait_for_dayz_process_cancelled_aborts_without_launch() -> None:
     ex._launch_dayz.assert_not_called()
 
 
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_relaunches_without_log() -> None:
+    """Dropped applaunch is re-issued on the fallback interval."""
+    svc = _service()
+    ex = svc._executor
+    ex._dayz_process_running = MagicMock(return_value=False)  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 0.2  # type: ignore[assignment]
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    ex.GAME_APPEARANCE_POLL_INTERVAL = 0.005
+    ex.LAUNCH_RETRY_GRACE = 0.001
+    ex.LAUNCH_FALLBACK_RETRY_INTERVAL = 0.01
+    ex.LAUNCH_MAX_RETRIES = 3
+    assert await ex._wait_for_dayz_process({"x": 1}) is False
+    assert ex._launch_dayz.call_count == 3
+
+
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_no_relaunch_on_log_activity() -> None:
+    """LaunchApp activity in the log suppresses retries (user dialog)."""
+    svc = _service()
+    ex = svc._executor
+    watcher = MagicMock()
+    watcher.poll.return_value = True
+    ex._dayz_process_running = MagicMock(return_value=False)  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 0.05  # type: ignore[assignment]
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    ex.GAME_APPEARANCE_POLL_INTERVAL = 0.005
+    ex.LAUNCH_RETRY_GRACE = 0.001
+    ex.LAUNCH_FALLBACK_RETRY_INTERVAL = 0.001
+    assert await ex._wait_for_dayz_process({"x": 1}, watcher) is False
+    ex._launch_dayz.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_relaunches_when_log_silent() -> None:
+    """Silent log past the grace period still triggers a re-issue."""
+    svc = _service()
+    ex = svc._executor
+    watcher = MagicMock()
+    watcher.poll.return_value = False
+    ex._dayz_process_running = MagicMock(return_value=False)  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 0.2  # type: ignore[assignment]
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    ex.GAME_APPEARANCE_POLL_INTERVAL = 0.005
+    ex.LAUNCH_RETRY_GRACE = 0.001
+    ex.LAUNCH_MAX_RETRIES = 2
+    assert await ex._wait_for_dayz_process({"x": 1}, watcher) is False
+    assert ex._launch_dayz.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_no_relaunch_before_grace() -> None:
+    """Retries are suppressed while the log grace period has not elapsed."""
+    svc = _service()
+    ex = svc._executor
+    watcher = MagicMock()
+    watcher.poll.return_value = False
+    ex._dayz_process_running = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 0.05  # type: ignore[assignment]
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    ex.GAME_APPEARANCE_POLL_INTERVAL = 0.005
+    ex.LAUNCH_RETRY_GRACE = 999.0
+    assert await ex._wait_for_dayz_process({"x": 1}, watcher) is True
+    ex._launch_dayz.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_aborts_after_retries_exhausted() -> None:
+    """Silent log + exhausted retries aborts well before the timeout."""
+    svc = _service()
+    ex = svc._executor
+    watcher = MagicMock()
+    watcher.poll.return_value = False
+    ex._dayz_process_running = MagicMock(return_value=False)  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 120
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    ex.GAME_APPEARANCE_POLL_INTERVAL = 0.005
+    ex.LAUNCH_RETRY_GRACE = 0.01
+    ex.LAUNCH_MAX_RETRIES = 2
+    import time as _time
+
+    started = _time.monotonic()
+    assert await ex._wait_for_dayz_process({"x": 1}, watcher) is False
+    assert _time.monotonic() - started < 5
+    assert ex._launch_dayz.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_wait_for_dayz_process_keeps_waiting_on_late_activity() -> None:
+    """LaunchApp activity appearing after retries keeps the full wait."""
+    svc = _service()
+    ex = svc._executor
+    watcher = MagicMock()
+    # Silent while retries are issued, then activity appears: the early
+    # abort must notice it and let the wait run to the timeout.
+    poll_calls = {"n": 0}
+
+    def fake_poll() -> bool:
+        poll_calls["n"] += 1
+        return poll_calls["n"] > 15
+
+    watcher.poll.side_effect = fake_poll
+    ex._dayz_process_running = MagicMock(return_value=False)  # type: ignore[method-assign]
+    ex._launch_dayz = MagicMock(return_value=True)  # type: ignore[method-assign]
+    ex.GAME_APPEARANCE_TIMEOUT = 0.2  # type: ignore[assignment]
+    ex.GAME_MONITOR_INTERVAL = 0.005  # type: ignore[assignment]
+    ex.GAME_APPEARANCE_POLL_INTERVAL = 0.005
+    ex.LAUNCH_RETRY_GRACE = 0.01
+    ex.LAUNCH_MAX_RETRIES = 1
+    # Activity seen -> no early abort; run until the appearance timeout.
+    assert await ex._wait_for_dayz_process({"x": 1}, watcher) is False
+    assert ex._launch_dayz.call_count == 1
+
+
 def test_cancel_launch_delegates_to_executor() -> None:
     """Service cancellation reaches the executor."""
     svc = _service()
