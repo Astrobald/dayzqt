@@ -55,6 +55,8 @@ def apply_server_source_change(
 
     if old_source_name is None:
         preferences_controller.set("_previous_server_source", new_source_name)
+        if hasattr(preferences_controller, "save_config"):
+            preferences_controller.save_config()
         return False
 
     if old_source_name == new_source_name:
@@ -79,6 +81,8 @@ def apply_server_source_change(
     # succeeded: on failure the next settings save must retry instead of
     # believing the change already took effect.
     preferences_controller.set("_previous_server_source", new_source_name)
+    if hasattr(preferences_controller, "save_config"):
+        preferences_controller.save_config()
 
     append_log(_("\U0001f504 Server source changed to: {}").format(new_source_name))
     return True

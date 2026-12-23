@@ -113,4 +113,10 @@ class SettingsApplier:
 
         self._menu_bar_manager.update_theme_checkmarks(theme_mode)
 
+        # Apply the theme to the UI immediately (persistence alone relies on
+        # the config_saved signal, which may be deferred by the marshal).
+        apply_theme = getattr(self._theme_manager, "apply_theme", None)
+        if callable(apply_theme):
+            apply_theme()
+
         logger.info("Theme changed to: %s", theme_mode)

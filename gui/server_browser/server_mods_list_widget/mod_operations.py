@@ -112,6 +112,7 @@ class ModOperations:
         if mod_controller is None:
             logger.error("Mod management controller not available for mod %s", mod_id)
             parent._on_worker_error(_("Mod management controller is not available."))
+            parent._progress_handlers._finish_operation_ui()
             self._release_lock(OPERATION_LOCK_INSTALL)
             return
 
@@ -124,6 +125,7 @@ class ModOperations:
         except (AttributeError, RuntimeError, OSError, KeyError, ValueError) as e:
             logger.error(f"[DIAGNOSTIC] Exception in update_server_mods: {e}")
             parent._on_worker_error(str(e))
+            parent._progress_handlers._finish_operation_ui()
             self._release_lock(OPERATION_LOCK_INSTALL)
             return
 
@@ -424,6 +426,7 @@ class ModOperations:
         if mod_controller is None:
             logger.error("Mod management controller not available for repair")
             parent._on_worker_error(_("Mod management controller is not available."))
+            parent._progress_handlers._finish_operation_ui()
             self._release_lock(OPERATION_LOCK_REPAIR)
             return
 
@@ -436,6 +439,7 @@ class ModOperations:
         except (AttributeError, RuntimeError, OSError, KeyError, ValueError) as e:
             logger.error(f"Exception during mod repair: {e}", exc_info=True)
             parent._on_worker_error(str(e))
+            parent._progress_handlers._finish_operation_ui()
             self._release_lock(OPERATION_LOCK_REPAIR)
             return
 
@@ -713,6 +717,7 @@ class ModOperations:
                 "Mod management controller not available for %s", operation_name
             )
             parent._on_worker_error(_("Mod management controller is not available."))
+            parent._progress_handlers._finish_operation_ui()
             self._release_lock(OPERATION_LOCK_INSTALL)
             return
 
@@ -733,6 +738,7 @@ class ModOperations:
         ) as e:
             logger.error(f"[DIAGNOSTIC] Exception in update_server_mods: {e}")
             parent._on_worker_error(str(e))
+            parent._progress_handlers._finish_operation_ui()
             self._release_lock(OPERATION_LOCK_INSTALL)
             return
 

@@ -5,6 +5,7 @@ Handles server data loading, caching, and refreshing coordination.
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, cast
 
@@ -289,6 +290,12 @@ class ServerLoader:
             source is not self._controller.server_manager.server_source
         ):
             logger.info("Discarding stale refresh result")
+            # A superseded fetch still owns the refreshing flag and the
+            # disabled UI: release them so the chain can terminate, then
+            # replay any refresh queued behind it.
+            with contextlib.suppress(Exception):
+                self._controller.signals.refresh_finished.emit()
+            self._complete_refresh()
             return
         self.on_refresh_success(result)
 
@@ -298,6 +305,9 @@ class ServerLoader:
             source is not self._controller.server_manager.server_source
         ):
             logger.info("Discarding stale refresh error")
+            with contextlib.suppress(Exception):
+                self._controller.signals.refresh_finished.emit()
+            self._complete_refresh()
             return
         self.on_refresh_error(error)
 

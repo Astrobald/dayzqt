@@ -352,7 +352,7 @@ class AcfRemovalState(QObject):  # pyright: ignore[reportUnusedClass]
             self._begin_direct()
             return
         if isinstance(result, tuple) and len(result) == 2 and result[0] and result[1]:
-            self.advance.emit("done", (result[0], result[1], None))
+            self.advance.emit("done", (bool(result[0]), bool(result[1]), None))
             return
         logger.info(
             "Facade deletion incomplete for %s; removing the ACF entry directly",

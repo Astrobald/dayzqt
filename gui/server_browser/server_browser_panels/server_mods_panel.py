@@ -273,6 +273,10 @@ class ServerModsPanel(QWidget):
         "Play DayZ" mid-launch (that would offer a duplicate launch).
         Selection changes pass ``force`` to recompute for the newly
         selected server. Transitions that must recompute regardless use
+        ``force``. While an A2S query holds the lock, the button keeps
+        its current label until ``mods_status_changed`` fires after the
+        query finishes, so a refresh cannot leave it stuck on a stale
+        state.
         ``_apply_mod_status_state`` directly.
         """
         if not force and (
@@ -317,6 +321,10 @@ class ServerModsPanel(QWidget):
             # One-step launch: install required mods (if any), then launch DayZ.
             self._start_launch_flow()
         elif self._state == LaunchFlowState.PREPARING:
+            # A final launch is already in flight: cancelling preparation
+            # would tear down the running game launch; ignore the click.
+            if self._connect_in_progress:
+                return
             if self._downloads_started:
                 self._cancel_preparation()
         elif self._state == LaunchFlowState.RUNNING:
@@ -534,6 +542,11 @@ class ServerModsPanel(QWidget):
             button.setToolTip(tooltip)
             button.setEnabled(True)
         elif state == LaunchFlowState.PREPARING:
+            if self._connect_in_progress:
+                button.setText(_("\U0001f680 Connecting..."))
+                button.setToolTip(_("<div><b>Connecting...</b></div>"))
+                button.setEnabled(False)
+                return
             if self._cancel_after_download:
                 button.setText(_("\u23f3 Cancelling after current download\u2026"))
                 button.setToolTip(

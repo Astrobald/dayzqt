@@ -247,6 +247,10 @@ class ModOperationsHandler:
                         marshal_to_gui_thread(_close_dialog)
                     if status_bar is not None:
                         marshal_to_gui_thread(status_bar.end_busy)
+                    cache_manager = self._cache_manager_service
+                    if cache_manager is not None:
+                        with contextlib.suppress(AttributeError, RuntimeError, OSError):
+                            cache_manager.clear_timestamp_cache()
                     self._mod_lock_service.release_operation_lock("force_update")
 
             task = safe_create_task(run_force_update())

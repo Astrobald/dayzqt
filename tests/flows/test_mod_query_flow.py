@@ -106,7 +106,7 @@ def test_stale_api_result_after_reslection_is_dropped(
         qtbot.wait(100)
 
     assert widget._final_mod_ids is None
-    assert emitted == []
+    assert not emitted
     other = widget._current_selected_server_full_data
     assert other is not None and "modIds" not in other.get("details", {})
 

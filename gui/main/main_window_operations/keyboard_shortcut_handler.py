@@ -90,7 +90,10 @@ class KeyboardShortcutHandler:
         if tab is None:
             return
         self._switch_to_browser_tab()
-        search_edit = getattr(tab.server_filters_widget, "search_edit", None)
+        filters = getattr(tab, "server_filters_widget", None)
+        search_edit = (
+            getattr(filters, "search_edit", None) if filters is not None else None
+        )
         if search_edit is not None:
             search_edit.setFocus()
             logger.debug("Focused server browser search field")
@@ -101,8 +104,9 @@ class KeyboardShortcutHandler:
         if tab is None:
             return
         controller = getattr(tab, "controller", None)
-        if controller is not None:
-            controller.refresh_servers(force_refresh=True)
+        refresh = getattr(controller, "refresh_servers", None)
+        if callable(refresh):
+            refresh(force_refresh=True)
             logger.debug("Refreshed server list via Ctrl+R")
 
     def _toggle_fullscreen(self) -> None:

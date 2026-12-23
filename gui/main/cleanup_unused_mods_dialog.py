@@ -736,7 +736,11 @@ class CleanupUnusedModsDialog(BaseDialog):
         # reflects the post-cleanup state instead of stale entries.
         cleaned_ids: set[str] = set()
         if not error and not steam_running:
-            cleaned_ids = set(str(m) for m in unsubscribed) if unsubscribed else set()
+            cleaned_mods = results.get("cleaned_mods", [])
+            if cleaned_mods:
+                cleaned_ids = {str(m) for m in cleaned_mods}
+            elif unsubscribed:
+                cleaned_ids = {str(m) for m in unsubscribed}
             if not cleaned_ids and total_cleaned > 0:
                 # Fallback: remove all currently listed unused mods
                 cleaned_ids = set(self._unused_mods)

@@ -1030,9 +1030,11 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             "<tr><td><b>F11</b></td><td>Toggle fullscreen</td></tr>"
             "<tr><td><b>Ctrl+M</b></td><td>Minimize window</td></tr>"
             "<tr><td><b>Esc</b></td><td>Exit fullscreen</td></tr>"
+            "<tr><td><b>Ctrl+F</b></td><td>Focus server browser search</td></tr>"
+            "<tr><td><b>Ctrl+R</b></td><td>Refresh server list</td></tr>"
             "<tr><td><b>Ctrl+Q</b></td><td>Quit application</td></tr>"
-            "<tr><td><b>Ctrl+Shift+L</b></td><td>Toggle left panel</td></tr>"
-            "<tr><td><b>Ctrl+Shift+M</b></td><td>Toggle mods list</td></tr>"
+            "<tr><td><b>Ctrl+Shift+L</b></td><td>Toggle left panel (server browser)</td></tr>"
+            "<tr><td><b>Ctrl+Shift+M</b></td><td>Toggle mods list (server browser)</td></tr>"
             "<tr><td><b>Double-click</b></td><td>Launch a server</td></tr>"
             "</table>"
         )

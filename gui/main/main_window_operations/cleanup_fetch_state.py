@@ -61,6 +61,10 @@ class CleanupFetchState(QObject):  # pyright: ignore[reportUnusedClass]
         self._async_runtime = async_runtime
         self._cancelled = False
         self._steam_running = False
+        self._steam_check_done = (
+            getattr(handler, "_steam_integration_service", None) is None
+        )
+        self._pending_emit: tuple[Any, ...] | None = None
         self.signals = CleanupFetchSignals()
         self.signals.fetch_ready.connect(self._on_fetch_ready)
         self.signals.fetch_failed.connect(self._on_fetch_failed)
@@ -81,6 +85,7 @@ class CleanupFetchState(QObject):  # pyright: ignore[reportUnusedClass]
         """Detect the Steam client state in parallel with the mod scan."""
         steam_integration = self._handler._steam_integration_service
         if steam_integration is None:
+            self._steam_check_done = True
             return
         try:
             steam_future: Future[Any] = self._async_runtime.submit_coroutine(
@@ -88,6 +93,7 @@ class CleanupFetchState(QObject):  # pyright: ignore[reportUnusedClass]
             )
         except RuntimeError as e:
             logger.debug("Steam state check skipped: %s", e)
+            self._steam_check_done = True
             return
         steam_future.add_done_callback(self._on_steam_state_done)
 
@@ -97,12 +103,18 @@ class CleanupFetchState(QObject):  # pyright: ignore[reportUnusedClass]
             return
         try:
             if future.cancelled():
+                self._steam_check_done = True
+                self._try_emit()
                 return
             if future.exception() is not None:
+                self._steam_check_done = True
+                self._try_emit()
                 return
             self._steam_running = bool(future.result())
         except (AttributeError, RuntimeError, OSError, ValueError, TypeError):
             self._steam_running = False
+        self._steam_check_done = True
+        self._try_emit()
 
     def cancel(self) -> None:
         """Mark the fetch as cancelled (dialog closed before completion)."""
@@ -222,7 +234,21 @@ class CleanupFetchState(QObject):  # pyright: ignore[reportUnusedClass]
 
         ``pyqtSignal.emit`` is thread-safe: cross-thread emissions are
         queued automatically, same-thread emissions are direct.
+
+        Deferred until the Steam-state check has completed so the dialog
+        offers the shutdown option based on the real Steam state.
         """
+        self._pending_emit = (installed, report, details)
+        self._try_emit()
+
+    def _try_emit(self) -> None:
+        """Emit the pending fetch result once Steam state is known."""
+        if self._cancelled or self._pending_emit is None:
+            return
+        if not self._steam_check_done:
+            return
+        installed, report, details = self._pending_emit
+        self._pending_emit = None
         self.signals.fetch_ready.emit(
             {
                 "installed": installed,
