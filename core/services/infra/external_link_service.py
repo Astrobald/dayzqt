@@ -290,7 +290,6 @@ class ExternalLinkService(IExternalLinkService):
                     app_id = tail[0]
             if not mod_id:
                 logger.warning(f"Malformed Steam internal download command: {url}")
-                self.open_url(url)
                 return
             web_url = f"https://steamcommunity.com/sharedfiles/filedetails/?id={mod_id}"
             logger.info(f"Handling Steam internal download command: {url}")
