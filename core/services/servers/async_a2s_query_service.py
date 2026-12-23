@@ -64,6 +64,17 @@ from core.utils.memory_utils import get_process_rss_bytes
 from core.utils.safe_logging import get_safe_logger
 
 
+def _result_wait_timeout(timeout: float, max_retries: int) -> float:
+    """Upper bound on the total duration of a query with the given retries.
+
+    The async query may run up to ``max_retries + 1`` attempts of
+    ``timeout`` seconds each, plus the exponential backoff between
+    attempts (base delay 1.0).
+    """
+    backoff_sum: float = sum(1.0 * (2**i) for i in range(max_retries))
+    return timeout * (max_retries + 1) + backoff_sum
+
+
 class A2SProtocolError(Exception):
     """Exception raised for A2S protocol-specific errors."""
 
@@ -109,7 +120,7 @@ class AsyncA2SQueryService(BaseAsyncService, IAsyncA2SQueryService):
             mod_list_api_service: Optional ModListApiService for mod metadata lookups.
 
         """
-        super().__init__(default_timeout=3.0)
+        super().__init__(default_timeout=3.0, max_retries=max_retries)
         self.logger = get_safe_logger(__name__)
         self.runtime = runtime or AsyncRuntime()
         self.udp_client = AsyncUDPClient(self.runtime)
@@ -269,7 +280,9 @@ class AsyncA2SQueryService(BaseAsyncService, IAsyncA2SQueryService):
                 )
             )
             # Result will be (None, "A2S") if all retries failed, or (List[DayzMod], source)
-            return future.result(timeout=timeout + 1.0)
+            return future.result(
+                timeout=_result_wait_timeout(timeout, self.max_retries)
+            )
         # Sync wrappers must never propagate: futures may wrap arbitrary errors.
         except (  # pylint: disable=broad-exception-caught
             RuntimeError,
@@ -294,7 +307,9 @@ class AsyncA2SQueryService(BaseAsyncService, IAsyncA2SQueryService):
             future: Future[ServerInfo | None] = async_runtime.submit_coroutine(
                 self.get_server_info_async(ip, query_port, timeout)
             )
-            return future.result(timeout=timeout + 1.0)
+            return future.result(
+                timeout=_result_wait_timeout(timeout, self.max_retries)
+            )
         # Sync wrappers must never propagate: futures may wrap arbitrary errors.
         except (  # pylint: disable=broad-exception-caught
             RuntimeError,
@@ -352,7 +367,9 @@ class AsyncA2SQueryService(BaseAsyncService, IAsyncA2SQueryService):
                     )
                 )
             )
-            return future.result(timeout=timeout + 1.0)
+            return future.result(
+                timeout=_result_wait_timeout(timeout, self.max_retries)
+            )
         except TimeoutError as e:
             # Expected path for unreachable servers: warn without a
             # traceback so logs stay readable.

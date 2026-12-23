@@ -31,6 +31,7 @@ class CircuitBreaker:
         self.last_failure_time: float | None = None
         self.state = "closed"  # closed, open, half-open
         self._lock = threading.Lock()
+        self._half_open_probe_in_flight = False
 
     def can_execute(self) -> bool:
         """Check if operation can be executed."""
@@ -42,9 +43,13 @@ class CircuitBreaker:
                     return True
                 if time.time() - self.last_failure_time >= self.reset_timeout:
                     self.state = "half-open"
+                    self._half_open_probe_in_flight = True
                     return True
                 return False
             # half-open
+            if self._half_open_probe_in_flight:
+                return False
+            self._half_open_probe_in_flight = True
             return True
 
     def record_success(self) -> None:
@@ -52,11 +57,16 @@ class CircuitBreaker:
         with self._lock:
             self.failure_count = 0
             self.state = "closed"
+            self._half_open_probe_in_flight = False
 
     def record_failure(self) -> None:
         """Record failed operation."""
         with self._lock:
             self.failure_count += 1
             self.last_failure_time = time.time()
-            if self.failure_count >= self.failure_threshold:
+            if (
+                self.state == "half-open"
+                or self.failure_count >= self.failure_threshold
+            ):
                 self.state = "open"
+            self._half_open_probe_in_flight = False

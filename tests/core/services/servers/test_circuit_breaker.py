@@ -60,3 +60,39 @@ class TestCircuitBreakerEdgeCases:
         assert cb.state == "closed"
         cb.record_failure()
         assert cb.state == "open"
+
+
+class TestCircuitBreakerHalfOpen:
+    """Half-open state allows a single probe."""
+
+    def test_half_open_allows_only_one_probe(self) -> None:
+        cb = CircuitBreaker(failure_threshold=3, reset_timeout=60)
+        cb.state = "half-open"
+        assert cb.can_execute() is True
+        assert cb.can_execute() is False
+
+    def test_half_open_probe_failure_reopens_circuit(self) -> None:
+        cb = CircuitBreaker(failure_threshold=3, reset_timeout=60)
+        cb.state = "half-open"
+        cb.can_execute()
+        cb.record_failure()
+        assert cb.state == "open"
+
+    def test_half_open_probe_success_closes_circuit(self) -> None:
+        cb = CircuitBreaker(failure_threshold=3, reset_timeout=60)
+        cb.state = "half-open"
+        cb.can_execute()
+        cb.record_success()
+        assert cb.state == "closed"
+
+
+class TestCircuitBreakerTransitionProbe:
+    """The open-to-half-open transition claims the single probe slot."""
+
+    def test_transition_claims_single_probe(self) -> None:
+        cb = CircuitBreaker(failure_threshold=1, reset_timeout=60)
+        cb.record_failure()
+        assert cb.state == "open"
+        cb.last_failure_time = time.time() - 61
+        assert cb.can_execute() is True
+        assert cb.can_execute() is False

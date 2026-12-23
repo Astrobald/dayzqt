@@ -617,3 +617,19 @@ class TestAsyncA2SQueryServiceIntegration:
         service.cache_server_info("k", sample_server_info)
         service._cache.cache_info.assert_called_once_with("k", sample_server_info)
         assert service.info_cache_ttl == 42
+
+
+def test_result_wait_timeout_uses_given_max_retries() -> None:
+    """The wait bound follows the configured max_retries."""
+    from core.services.servers.async_a2s_query_service import _result_wait_timeout
+
+    for max_retries in (1, 3, 5):
+        backoff_sum = sum(1.0 * (2**i) for i in range(max_retries))
+        expected = 2.0 * (max_retries + 1) + backoff_sum
+        assert _result_wait_timeout(2.0, max_retries) == expected
+
+
+def test_service_stores_configured_max_retries() -> None:
+    """The wrapper exposes max_retries for the sync wait bound."""
+    service = AsyncA2SQueryService(max_retries=5)
+    assert service.max_retries == 5

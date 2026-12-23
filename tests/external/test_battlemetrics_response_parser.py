@@ -6,6 +6,7 @@ import pytest
 from core.interfaces.server_interfaces import IServerHeuristics
 from core.services.servers.battlemetrics_response_parser import (
     BattleMetricsResponseParser,
+    _safe_bool,
 )
 
 
@@ -394,3 +395,33 @@ def test_parse_server_data_id_129_chars_trimmed(
     parsed = parser.parse_server_data(server_data, [])
     assert parsed is not None
     assert len(parsed["id"]) == 128
+
+
+def test_parse_server_data_string_booleans(
+    parser: BattleMetricsResponseParser, mock_heuristics: MagicMock
+) -> None:
+    """String booleans are parsed; non-boolean garbage is not truthy."""
+    server_data = get_sample_server_data(
+        overrides={
+            "vac": "false",
+            "password": "0",
+            "battlEye": "true",
+            "dedicated": "1",
+        }
+    )
+    parsed = parser.parse_server_data(server_data, included_data=[])
+    assert parsed is not None
+    assert parsed["vac"] is False
+    assert parsed["password"] is False
+    assert parsed["battlEye"] is True
+    assert parsed["dedicated"] is True
+
+
+def test_safe_bool_unrecognized_values_fall_back_to_default() -> None:
+    """Unrecognized strings and non-bool values fall back to the default."""
+    assert _safe_bool("maybe") is False
+    assert _safe_bool(5) is False
+    assert _safe_bool(object()) is False
+    assert _safe_bool("") is False
+    assert _safe_bool("true") is True
+    assert _safe_bool("false") is False

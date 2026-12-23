@@ -371,9 +371,16 @@ class FallbackStore(IFavoritesStore):
         return matches_server_identity(server, target_id)
 
     def is_favorite(self, server_id: str) -> bool:
-        """Check if a server exists in the fallback store."""
+        """Check if a server exists in the fallback store.
+
+        Matches on the canonical id and on any legacy id alias, the
+        same rule ``has_favorite`` uses.
+        """
         servers = self._load_fallback_servers()
-        return any(self._get_server_id(s) == server_id for s in servers)
+        return any(
+            self._get_server_id(s) == server_id or self._matches_any_id(s, server_id)
+            for s in servers
+        )
 
     def get_favorite_server_ids(self) -> list[str]:
         """Return all server IDs from the fallback store."""

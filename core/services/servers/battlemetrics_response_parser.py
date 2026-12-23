@@ -54,6 +54,23 @@ def _safe_int(value: Any, low: int, high: int, default: int | None = 0) -> int |
     return ivalue if low <= ivalue <= high else default
 
 
+def _safe_bool(value: Any, default: bool = False) -> bool:
+    """Interpret a network value as a boolean.
+
+    Accepts real booleans; strings are matched case-insensitively
+    against "true"/"false"; any other value falls back to ``default``.
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in ("true", "1", "yes"):
+            return True
+        if lowered in ("false", "0", "no"):
+            return False
+    return default
+
+
 def _safe_float(value: Any, low: float, high: float) -> float | None:
     """Return ``value`` as a float within ``[low, high]``, else None."""
     if value is None:
@@ -220,13 +237,13 @@ class BattleMetricsResponseParser(IBattleMetricsResponseParser):
                 players = max_players
 
             # ---- VAC / password / battlEye (booleans, default False) ----
-            vac = bool(attributes.get("vac", False))
-            password = bool(attributes.get("password", False))
-            battleye = bool(attributes.get("battlEye", False))
+            vac = _safe_bool(attributes.get("vac", False))
+            password = _safe_bool(attributes.get("password", False))
+            battleye = _safe_bool(attributes.get("battlEye", False))
 
             # ---- Versioned fields ----
             allowed_build = _safe_int(attributes.get("allowedBuild"), 0, 10_000_000, 0)
-            dedicated = bool(attributes.get("dedicated", False))
+            dedicated = _safe_bool(attributes.get("dedicated", False))
             island = _safe_str(details.get("island"), _MAP_MAX_LEN)
             language = _safe_int(attributes.get("language"), 0, 10, 0)
             platform = _safe_str(attributes.get("platform"), 50)
