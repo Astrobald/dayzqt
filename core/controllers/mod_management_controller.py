@@ -112,8 +112,6 @@ class ModManagementController(IModManagementController):
             self.facade.invalidate_cache()
 
         installed_mod_ids = await self.facade.get_installed_mods()
-        if not installed_mod_ids:
-            return set(), set(), set(), {}
 
         required_mod_ids = await self.facade.get_required_mods()
 

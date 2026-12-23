@@ -659,3 +659,23 @@ class TestControllerErrorBranches:
         mock_facade.validate_mod_operation.return_value = False
         assert mod_management_controller.unsubscribe_from_mods(["1"]) is False
         mock_facade.unsubscribe_from_mods.assert_not_called()
+
+
+class TestPopulateModListWithoutInstalled:
+    """populate_mod_list must still compute required mods when none installed."""
+
+    @pytest.mark.asyncio
+    async def test_required_mods_computed_without_installed(
+        self, mock_facade: MagicMock
+    ) -> None:
+        mock_facade.get_installed_mods = AsyncMock(return_value=set())
+        mock_facade.get_required_mods = AsyncMock(return_value={"modX"})
+        mock_facade.get_unused_mods = AsyncMock(return_value=set())
+
+        controller = ModManagementController(facade=mock_facade)
+        installed, required, unused, status_map = await controller.populate_mod_list()
+
+        assert installed == set()
+        assert required == {"modX"}
+        assert unused == set()
+        assert status_map == {}
