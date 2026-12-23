@@ -142,6 +142,16 @@ class EnvVarEditorWidget(QWidget):
         for row in range(self._table.rowCount()):
             self._apply_row_validation(row)
 
+    def _prune_row_errors(self) -> None:
+        """Drop row keys beyond the current row count.
+
+        Removing rows shifts the remaining rows, so ``_row_errors`` keys
+        must be reindexed: keys at or above the new row count are stale.
+        """
+        row_count = self._table.rowCount()
+        for row in [r for r in self._row_errors if r >= row_count]:
+            del self._row_errors[row]
+
     def _setup_ui(self) -> None:
         """Set up the UI components."""
         layout = QVBoxLayout(self)
@@ -450,10 +460,8 @@ class EnvVarEditorWidget(QWidget):
             self._table.removeRow(row)
 
         if selected_rows:
-            self._row_errors = {
-                r: msg for r, msg in self._row_errors.items() if r not in selected_rows
-            }
             self.textChanged.emit()
+        self._prune_row_errors()
 
         self._update_remove_button_state()
         self._update_height()
@@ -651,7 +659,7 @@ class EnvVarEditorWidget(QWidget):
                     self._table.removeRow(row)
                 finally:
                     self._table.blockSignals(False)
-                self._row_errors.pop(row, None)
+                self._prune_row_errors()
                 self._update_height()
                 self._validate_all_rows()
                 self.textChanged.emit()

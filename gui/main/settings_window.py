@@ -430,6 +430,7 @@ class SettingsWindow(BaseDialog):
         button_layout.setContentsMargins(10, 10, 10, 10)
 
         reset_button = QPushButton("\U0001f504 " + _("Reset to Defaults"))
+        reset_button.setObjectName("Reset")
         reset_button.setToolTip(
             _(
                 "Reset all settings to their default values.\n"

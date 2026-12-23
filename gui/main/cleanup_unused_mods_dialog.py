@@ -460,7 +460,9 @@ class CleanupUnusedModsDialog(BaseDialog):
         )
 
         total_size = sum(
-            int(details.get("file_size", 0)) for details in self._mod_details.values()
+            int(details.get("file_size", 0))
+            for details in self._mod_details.values()
+            if isinstance(details, dict)
         )
         size_mb = total_size / (1024 * 1024)
         size_str = f"{size_mb:.1f}"

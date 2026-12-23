@@ -555,3 +555,14 @@ def test_validation_errors_reported(env_var_widget: EnvVarEditorWidget) -> None:
     assert len(errors) == 1
     assert "BAD VAR" in errors[0]
     assert "spaces" in errors[0]
+
+
+def test_remove_var_prunes_row_errors(env_var_widget: EnvVarEditorWidget) -> None:
+    """Row keys beyond the current row count are dropped after a removal."""
+    widget = env_var_widget
+    widget.set_vars_dict({"VAR1": "value1", "VAR2": "value2"})
+    widget._row_errors = {0: "err0", 1: "err1"}
+    assert widget.remove_var("VAR1")
+    row_count = widget._table.rowCount()
+    assert row_count == 1
+    assert all(row < row_count for row in widget._row_errors)
