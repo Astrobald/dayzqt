@@ -127,6 +127,10 @@ def _enrich_server_mods(ctx: ApplicationContext, server_data: dict[str, Any]) ->
 
 def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     """Execute the ``launch`` command."""
+    controller = ctx.get("launcher_controller")
+    if controller is None:
+        print(_("launcher controller not available"), file=sys.stderr)
+        return 1
     server_data = _resolve_server(ctx, args.server)
     if server_data is None:
         if args.server.isdigit():
@@ -149,7 +153,6 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
 
     _enrich_server_mods(ctx, server_data)
     maybe_prompt_add_favorite(ctx, server_data, force=args.add_favorite or args.yes)
-    controller = ctx.get("launcher_controller")
 
     def progress(message: str, percent: int) -> None:
         sys.stdout.write(f"\r[{percent}%] {message}")

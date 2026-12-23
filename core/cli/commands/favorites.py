@@ -30,6 +30,9 @@ def register(subparsers: Any) -> None:
 def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     """Execute a ``favorites`` subcommand."""
     manager = ctx.get("server_manager_service")
+    if manager is None:
+        print(_("server manager service not available"), file=sys.stderr)
+        return 1
 
     if args.favorites_action == "list":
         rows = manager.get_favorite_servers()

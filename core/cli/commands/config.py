@@ -127,6 +127,9 @@ def _filter_config(
 def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     """Execute a ``config`` subcommand."""
     prefs = ctx.get("preferences_controller")
+    if prefs is None:
+        print(_("preferences controller not available"), file=sys.stderr)
+        return 1
     config = prefs.get_config()
 
     if args.config_action == "list":

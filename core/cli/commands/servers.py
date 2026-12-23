@@ -484,6 +484,9 @@ def _build_shortcut_filters(args: argparse.Namespace) -> dict[str, Any]:
 def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     """Execute a ``servers`` subcommand."""
     source = ctx.get("server_source")
+    if source is None:
+        print(_("server source not available"), file=sys.stderr)
+        return 1
 
     if args.servers_action == "list":
         if args.limit < 1:
@@ -657,6 +660,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
 
     if args.servers_action == "a2s":
         a2s = ctx.get("a2s_query_service")
+        if a2s is None:
+            print(_("A2S query service not available"), file=sys.stderr)
+            return 1
         info = run_async(lambda: a2s.get_server_info_async(args.ip, args.port))
         if info is None:
             print(f"no A2S response for {args.ip}:{args.port}", file=sys.stderr)

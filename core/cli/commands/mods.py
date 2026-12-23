@@ -50,6 +50,9 @@ def register(subparsers: Any) -> None:
 def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     """Execute a ``mods`` subcommand."""
     facade = ctx.get("mod_management_facade")
+    if facade is None:
+        print(_("mod management facade not available"), file=sys.stderr)
+        return 1
 
     if args.mods_action == "list":
         installed = run_async(facade.get_installed_mods)
@@ -134,6 +137,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
 
     if args.mods_action == "deps":
         resolver = ctx.get("mod_dependency_resolver")
+        if resolver is None:
+            print(_("mod dependency resolver not available"), file=sys.stderr)
+            return 1
         deps = run_async(lambda: resolver.get_mod_dependencies([args.mod_id]))
         # The resolver contract includes the requested mod itself; the
         # ``deps`` listing is about what the mod needs, so hide it here.

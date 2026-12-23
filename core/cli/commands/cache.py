@@ -46,11 +46,17 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             return 1
 
     manager = ctx.get("cache_manager_service")
+    if manager is None:
+        print(_("cache manager service not available"), file=sys.stderr)
+        return 1
     if not manager.clear_timestamp_cache():
         print(_("failed to clear timestamp cache"), file=sys.stderr)
         return 1
 
     mods_cache = ctx.get("mods_cache_service")
+    if mods_cache is None:
+        print(_("mods cache service not available"), file=sys.stderr)
+        return 1
     for domain in domains:
         if not mods_cache.invalidate_cache(domain):
             print(

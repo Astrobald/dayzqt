@@ -68,6 +68,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
     """Execute a ``steam`` subcommand."""
     if args.steam_action == "status":
         steam = ctx.get("steam_integration_service")
+        if steam is None:
+            print(_("steam integration service not available"), file=sys.stderr)
+            return 1
         running = run_async(steam.is_steam_running)
         print(_("running") if running else _("stopped"))
         # Stopped is a failed health probe, so scripts can gate on it
@@ -82,6 +85,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             print(_("no Steam ID provided or configured"), file=sys.stderr)
             return 1
         verifier = ctx.get("steam_ownership_verifier")
+        if verifier is None:
+            print(_("steam ownership verifier not available"), file=sys.stderr)
+            return 1
         status = run_async(lambda: verifier.verify_dayz_ownership(str(steam_id)))
         print(str(status))
         return 0 if status == OwnershipStatus.OWNED else 1
@@ -91,6 +97,9 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         steam_path = _steam_path(ctx)
         if steam_path is None:
             print("STEAM_PATH not configured", file=sys.stderr)
+            return 1
+        if service is None:
+            print(_("steam launch options service not available"), file=sys.stderr)
             return 1
         if args.options_action == "get":
             value = service.read_launch_options(steam_path)
