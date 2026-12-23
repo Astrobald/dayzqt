@@ -140,7 +140,7 @@ def kde_color_value_to_hex(value: str) -> str | None:
     if value.startswith("#"):
         hexpart = value[1:]
         if len(hexpart) == 8:
-            hexpart = hexpart[2:]
+            hexpart = hexpart[:6]
         if len(hexpart) == 6 and all(c in "0123456789abcdefABCDEF" for c in hexpart):
             return f"#{hexpart.lower()}"
         return None

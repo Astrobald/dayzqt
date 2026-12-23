@@ -130,6 +130,7 @@ class ThemeStylesheetBuilder:
                 logger.error(
                     "Unresolved placeholders in common.qss: %s", ", ".join(unresolved)
                 )
+                return ThemeStylesheetBuilder.fallback_stylesheet()
 
             return stylesheet
 

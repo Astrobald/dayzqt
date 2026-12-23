@@ -697,8 +697,8 @@ class TestDetectSystemAccentColor:
             patch("shutil.which", return_value="/usr/bin/kreadconfig6"),
         ):
             result = ThemeManager._detect_system_accent_color()
-            # 8-digit hex is AARRGGBB: the alpha byte is dropped.
-            assert result == ("#a745ff" if hex_value.endswith("ff") else "#28a745")
+            # 8-digit hex is AARRGGBB: only the RGB part is kept.
+            assert result == "#28a745"
 
     def test_kde_accent_comma_rgb(self, qapp: QApplication) -> None:
         """kdeglobals stores colors as ``r,g,b`` channel triples."""

@@ -78,8 +78,8 @@ class TestAccentDetection:
     def test_kde_accent_from_kreadconfig6(self) -> None:
         values = iter(["#aabbccdd", None])
         with patch.object(std, "_run_probe", side_effect=lambda cmd: next(values)):
-            # 8-digit hex is AARRGGBB: the leading alpha byte is dropped.
-            assert std._detect_kde_accent() == "#bbccdd"
+            # 8-digit hex is AARRGGBB: only the RGB part is kept.
+            assert std._detect_kde_accent() == "#aabbcc"
 
     def test_kde_accent_strips_quotes_and_hash(self) -> None:
         with patch.object(std, "_run_probe", return_value="'#112233'"):
