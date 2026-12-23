@@ -70,7 +70,13 @@ class ForceUpdateService(IForceUpdateService):
                 )
                 success_count = len(mod_list)
                 fail_count = 0
-            except (RuntimeError, AttributeError, KeyError, OSError) as e:
+            except (
+                RuntimeError,
+                AttributeError,
+                KeyError,
+                OSError,
+                ConnectionError,
+            ) as e:
                 logger.warning(f"Failed to force refresh mod details: {e}")
                 # Count as partial failure - some mods may have been updated
                 success_count = 0
@@ -81,7 +87,7 @@ class ForceUpdateService(IForceUpdateService):
             )
             return (success_count, fail_count)
 
-        except (RuntimeError, AttributeError, KeyError) as e:
+        except (RuntimeError, AttributeError, KeyError, OSError, ConnectionError) as e:
             logger.error(f"Force update failed: {e}")
             return (0, 0)
 
@@ -90,5 +96,5 @@ class ForceUpdateService(IForceUpdateService):
         try:
             self._mod_management_controller.invalidate_cache()
             logger.debug("Cache invalidated through mod management controller")
-        except (AttributeError, RuntimeError) as e:
+        except (AttributeError, RuntimeError, OSError) as e:
             logger.warning(f"Failed to invalidate cache: {e}")
