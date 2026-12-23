@@ -219,4 +219,6 @@ async def sleep_with_cancellation(
         await asyncio.sleep(sleep_duration)
         elapsed += sleep_duration
 
-    return True
+    if cancellation_token is None:
+        return True
+    return not cancellation_token.is_cancelled

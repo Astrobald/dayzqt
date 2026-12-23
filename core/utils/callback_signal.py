@@ -148,9 +148,27 @@ class CallbackSignal:
         positional = sum(
             p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) for p in parameters
         )
-        if not positional:
-            return lambda *args, **kwargs: callback()
-        return lambda *args, **kwargs: callback(*args[:positional])
+        required = sum(
+            1
+            for p in parameters
+            if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+            and p.default is p.empty
+        )
+
+        def _call_with_surplus_args(*args: Any, **kwargs: Any) -> None:
+            if len(args) < required:
+                return
+            call_args = list(args[:positional])
+            for p in parameters:
+                if (
+                    p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+                    and p.default is not p.empty
+                    and len(call_args) < positional
+                ):
+                    call_args.append(p.default)
+            callback(*call_args, **kwargs)
+
+        return _call_with_surplus_args
 
     @staticmethod
     def _adapt_method(

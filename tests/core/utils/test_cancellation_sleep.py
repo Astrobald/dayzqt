@@ -59,3 +59,19 @@ class TestSleepWithCancellation:
         start = time.monotonic()
         assert await sleep_with_cancellation(0.3, None) is True
         assert time.monotonic() - start >= 0.3
+
+
+class TestSleepWithCancellationFinalCheck:
+    """A cancellation arriving during the last chunk is still reported."""
+
+    @pytest.mark.asyncio
+    async def test_cancel_during_last_chunk_returns_false(self) -> None:
+        token = CancellationToken()
+
+        async def cancel_at() -> None:
+            await asyncio.sleep(0.12)
+            token.cancel()
+
+        canceller = asyncio.create_task(cancel_at())
+        assert await sleep_with_cancellation(0.15, token) is False
+        await canceller

@@ -129,6 +129,17 @@ class TestArityAdaptation:
         sig.emit(1, 2, 3)
         assert received == [(1, 2, 3)]
 
+    def test_too_few_emitted_skips_slot(self) -> None:
+        sig = CallbackSignal()
+        received: list[Any] = []
+
+        def slot(server_id: str) -> None:
+            received.append(server_id)
+
+        sig.connect(slot)
+        sig.emit()
+        assert received == []
+
     def test_default_params_tolerate_fewer_emitted(self) -> None:
         sig = CallbackSignal()
         received: list[tuple[Any, ...]] = []
