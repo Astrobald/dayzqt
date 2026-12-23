@@ -987,3 +987,23 @@ class TestPlatformDefaultHelpers:
     def test_macos_unknown_var_falls_back_to_home(self) -> None:
         """An unrecognized variable resolves to the home directory."""
         assert AppConfig._get_macos_default("XDG_WHATEVER") == Path.home()
+
+
+class TestGetStoredPreferenceFalsyValues:
+    """Falsy stored values are returned as their string form."""
+
+    def test_falsy_value_returned(self, tmp_path: Path) -> None:
+        import json
+
+        config_file = tmp_path / "config.json"
+        config_file.write_text(json.dumps({"FIRST_RUN_GUIDE_SHOWN": False}))
+        with patch.object(AppConfig, "get_config_path", return_value=config_file):
+            assert AppConfig.get_stored_preference("FIRST_RUN_GUIDE_SHOWN") == "False"
+
+    def test_missing_key_returns_empty(self, tmp_path: Path) -> None:
+        import json
+
+        config_file = tmp_path / "config.json"
+        config_file.write_text(json.dumps({"OTHER": 1}))
+        with patch.object(AppConfig, "get_config_path", return_value=config_file):
+            assert AppConfig.get_stored_preference("FIRST_RUN_GUIDE_SHOWN") == ""

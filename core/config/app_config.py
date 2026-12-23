@@ -590,7 +590,8 @@ class AppConfig:
         if not isinstance(data, dict):
             return ""
         normalized = {str(k).upper(): v for k, v in data.items()}
-        return str(normalized.get(key.upper()) or "")
+        value = normalized.get(key.upper())
+        return "" if value is None else str(value)
 
     @classmethod
     def get_favorites_path(cls) -> Path:
