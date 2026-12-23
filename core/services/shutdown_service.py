@@ -56,13 +56,14 @@ async def _await_close_with_timeout(coro: Awaitable[Any]) -> None:
     try:
         await asyncio.wait_for(asyncio.shield(task), timeout=_CLOSE_TIMEOUT_SECONDS)
     except TimeoutError:
-        # A timeout raised by the coroutine itself leaves the task done:
+        if task.done():
+            task.result()
+            return
         # only a still-running task was actually abandoned at the bound,
         # so only then attach the failure logger (avoids double-logging
         # ordinary close failures, which callers log as warnings).
-        if not task.done():
-            task.add_done_callback(_log_abandoned_close_failure)
-        raise
+        task.add_done_callback(_log_abandoned_close_failure)
+        return
 
 
 class ShutdownService(IShutdownService):
@@ -277,10 +278,9 @@ class ShutdownService(IShutdownService):
             if hasattr(steam_user_api_client, "shutdown") and callable(
                 steam_user_api_client.shutdown
             ):
-                if async_runtime.is_running():
-                    async_runtime.submit_coroutine(
-                        steam_user_api_client.shutdown()
-                    ).result(timeout=5.0)
+                async_runtime.submit_coroutine(steam_user_api_client.shutdown()).result(
+                    timeout=5.0
+                )
                 logger.debug("SteamUserAPIClient session closed")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error shutting down SteamUserAPIClient: {e}")
@@ -300,10 +300,9 @@ class ShutdownService(IShutdownService):
             if hasattr(async_http_client, "close") and callable(
                 async_http_client.close
             ):
-                if async_runtime.is_running():
-                    async_runtime.submit_coroutine(async_http_client.close()).result(
-                        timeout=5.0
-                    )
+                async_runtime.submit_coroutine(async_http_client.close()).result(
+                    timeout=5.0
+                )
                 logger.debug("AsyncHttpClient session closed")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error shutting down AsyncHttpClient: {e}")
@@ -317,10 +316,7 @@ class ShutdownService(IShutdownService):
             if bm_client is None:
                 return
             if hasattr(bm_client, "close") and callable(bm_client.close):
-                if async_runtime.is_running():
-                    async_runtime.submit_coroutine(bm_client.close()).result(
-                        timeout=5.0
-                    )
+                async_runtime.submit_coroutine(bm_client.close()).result(timeout=5.0)
                 logger.debug("BattleMetrics API client session closed")
         except EXPECTED_ERRORS as e:
             logger.warning(f"Error shutting down BattleMetrics API client: {e}")
