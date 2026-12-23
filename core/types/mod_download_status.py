@@ -37,7 +37,7 @@ class ModDownloadStatus:
     PENDING = "Pending"
     INITIALIZING = "Initializing Steam download..."
     WAITING_FOR_STEAM = "Waiting for Steam..."
-    VERIFYING_FILES = "Verifying installed files..."
+    VERIFYING_FILES = "Steam is verifying installed files..."
     DOWNLOADING = "Downloading"
     FINALIZING = "Finalizing..."
     INSTALLING = "Installing..."

@@ -18,6 +18,9 @@ class TestModDownloadStatus:
         assert ModDownloadStatus.COMPLETED == "Completed"
         assert ModDownloadStatus.FAILED == "Download failed"
         assert ModDownloadStatus.INTEGRITY_ERROR == "Integrity Error"
+        assert (
+            ModDownloadStatus.VERIFYING_FILES == "Steam is verifying installed files..."
+        )
 
     def test_is_failure_detects_the_error_statuses(self) -> None:
         """Only the failure statuses are reported as failures."""
