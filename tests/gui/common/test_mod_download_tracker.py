@@ -33,9 +33,9 @@ class TestClassify:
         progress = ModProgress("1", ModDownloadPhase.DOWNLOADING, 40)
         assert ModDownloadTracker.classify(progress) == "active"
 
-    def test_validating_is_other(self) -> None:
+    def test_validating_is_active(self) -> None:
         progress = ModProgress("1", ModDownloadPhase.VALIDATING, 90)
-        assert ModDownloadTracker.classify(progress) == "other"
+        assert ModDownloadTracker.classify(progress) == "active"
 
 
 class TestProcess:
@@ -68,7 +68,8 @@ class TestProcess:
             ModProgress("1", ModDownloadPhase.COMPLETED, 100, 0, 2048)
         )
         assert len(update.log_lines) == 1
-        assert tracker.downloaded_count == 0
+        assert tracker.downloaded_count == 1
+        assert tracker.downloaded_size == 2048
 
     def test_error_logged_once(self) -> None:
         tracker = ModDownloadTracker()
@@ -92,7 +93,8 @@ class TestProcess:
         assert tracker.phases["1"] == "pending"
         assert update.log_lines == []
         assert "1" not in tracker.download_start
-        assert update.bar_value == 0
+        assert update.bar_value is None
+        assert update.bar_text is None
 
     def test_initializing_is_pending(self) -> None:
         tracker = ModDownloadTracker()
@@ -116,13 +118,13 @@ class TestProcess:
         tracker.process(ModProgress("1", ModDownloadPhase.PENDING, 0))
         assert tracker.phases["1"] == "started"
 
-    def test_pending_completed_without_transfer_not_counted(self) -> None:
+    def test_pending_completed_counts_as_downloaded(self) -> None:
         tracker = ModDownloadTracker()
         tracker.process(ModProgress("1", ModDownloadPhase.PENDING, 0))
         tracker.process(ModProgress("1", ModDownloadPhase.COMPLETED, 100, 0, 2048))
         assert tracker.phases["1"] == "finished"
-        assert tracker.downloaded_count == 0
-        assert tracker.downloaded_size == 0
+        assert tracker.downloaded_count == 1
+        assert tracker.downloaded_size == 2048
 
     def test_other_phase_produces_no_output(self) -> None:
         tracker = ModDownloadTracker()
@@ -163,3 +165,28 @@ class TestReset:
         assert tracker.download_start == {}
         assert tracker.downloaded_size == 0
         assert tracker.downloaded_count == 0
+
+
+class TestQueuePhases:
+    def test_waiting_for_steam_is_pending(self) -> None:
+        tracker = ModDownloadTracker()
+        update = tracker.process(
+            ModProgress("1", ModDownloadPhase.WAITING_FOR_STEAM, 0)
+        )
+        assert tracker.phases["1"] == "pending"
+        assert update.log_lines == []
+        assert "1" not in tracker.download_start
+
+    def test_validating_is_pending(self) -> None:
+        tracker = ModDownloadTracker()
+        update = tracker.process(ModProgress("1", ModDownloadPhase.VALIDATING, 0))
+        assert tracker.phases["1"] == "pending"
+        assert update.log_lines == []
+        assert "1" not in tracker.download_start
+
+    def test_preparing_is_pending(self) -> None:
+        tracker = ModDownloadTracker()
+        update = tracker.process(ModProgress("1", ModDownloadPhase.PREPARING, 0))
+        assert tracker.phases["1"] == "pending"
+        assert update.log_lines == []
+        assert "1" not in tracker.download_start

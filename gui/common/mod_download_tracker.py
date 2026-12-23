@@ -35,6 +35,17 @@ class ModProgressUpdate:
     bar_text: str | None = None
 
 
+_QUEUE_PHASES = (
+    ModDownloadPhase.PENDING,
+    ModDownloadPhase.INITIALIZING,
+    ModDownloadPhase.WAITING_FOR_STEAM,
+    ModDownloadPhase.VALIDATING,
+    ModDownloadPhase.PREPARING,
+)
+
+_TRANSFER_PHASES = (ModDownloadPhase.DOWNLOADING, ModDownloadPhase.INSTALLING)
+
+
 class ModDownloadTracker:
     """Per-mod download state machine driven by ``ModProgress`` events.
 
@@ -82,12 +93,7 @@ class ModDownloadTracker:
             return "warning"
         if progress.phase == ModDownloadPhase.COMPLETED:
             return "done"
-        if progress.phase in (
-            ModDownloadPhase.PENDING,
-            ModDownloadPhase.INITIALIZING,
-            ModDownloadPhase.DOWNLOADING,
-            ModDownloadPhase.INSTALLING,
-        ):
+        if progress.phase in _QUEUE_PHASES or progress.phase in _TRANSFER_PHASES:
             return "active"
         return "other"
 
@@ -142,7 +148,7 @@ class ModDownloadTracker:
                 update.log_lines.append(
                     _("\u2705 Completed: {}{}").format(mod_name, suffix)
                 )
-                if phase == "started":
+                if phase in (None, "started", "pending"):
                     self.downloaded_count += 1
                     if progress.total > 0:
                         self.downloaded_size += progress.total
@@ -150,10 +156,7 @@ class ModDownloadTracker:
             return update
 
         if category == "active":
-            queue_state = progress.phase in (
-                ModDownloadPhase.PENDING,
-                ModDownloadPhase.INITIALIZING,
-            )
+            queue_state = progress.phase in _QUEUE_PHASES
             if queue_state:
                 # Steam has not started moving bytes: the mod waits in
                 # queue. Track it as pending so the run summary can tell
@@ -161,6 +164,7 @@ class ModDownloadTracker:
                 # A started or finished mod never regresses to pending.
                 if phase is None:
                     self.phases[progress.mod_id] = "pending"
+                return update
             elif phase in (None, "pending"):
                 # First transfer activity for this mod: announce the
                 # download and fix the ETA baseline.

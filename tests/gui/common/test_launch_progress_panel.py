@@ -403,11 +403,11 @@ class TestClassifyProgress:
     def test_active_downloading(self) -> None:
         assert self._classify(ModDownloadPhase.DOWNLOADING) == "active"
 
-    def test_other_waiting_for_steam(self) -> None:
-        assert self._classify(ModDownloadPhase.WAITING_FOR_STEAM) == "other"
+    def test_active_waiting_for_steam(self) -> None:
+        assert self._classify(ModDownloadPhase.WAITING_FOR_STEAM) == "active"
 
-    def test_other_preparing(self) -> None:
-        assert self._classify(ModDownloadPhase.PREPARING) == "other"
+    def test_active_preparing(self) -> None:
+        assert self._classify(ModDownloadPhase.PREPARING) == "active"
 
 
 class TestSideFlags:
@@ -500,8 +500,8 @@ class TestUpdateModProgress:
         await panel.update_mod_progress(
             ModProgress("789", ModDownloadPhase.COMPLETED, 100, 0, 1024)
         )
-        assert panel._downloaded_count == 0
-        assert panel._downloaded_size == 0
+        assert panel._downloaded_count == 1
+        assert panel._downloaded_size == 1024
 
     @pytest.mark.asyncio
     async def test_done_category_no_size(self, panel: Any) -> None:
