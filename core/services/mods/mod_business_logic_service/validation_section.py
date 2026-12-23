@@ -60,8 +60,10 @@ class ValidationSection:
                     continue
 
                 mod_detail = dependency_metadata.get(mod_id, {})
-
-                if not mod_detail or not mod_detail.get("title"):
+                title = (
+                    mod_detail.get("title") if isinstance(mod_detail, dict) else None
+                )
+                if not isinstance(title, str) or not title:
                     logger.warning(f"Dependency mod {mod_id} has no valid metadata")
                     invalid_mods.add(mod_id)
                     continue
@@ -147,7 +149,10 @@ class ValidationSection:
         try:
             mod_tags: dict[str, set[str]] = {}
             for mod_id in mod_ids:
-                detail = mod_metadata.get(mod_id, {})
+                detail = mod_metadata.get(mod_id)
+                if not isinstance(detail, dict):
+                    mod_tags[mod_id] = set()
+                    continue
                 tags = detail.get("tags", [])
                 if isinstance(tags, list):
                     normalized_tags = []

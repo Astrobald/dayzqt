@@ -153,7 +153,7 @@ class ModBusinessLogicService(IModBusinessLogicService):
 
     async def get_installed_mod_ids(self) -> set[str]:
         """Find all installed mod IDs from the Steam workshop directory."""
-        if self.workshop_display_service:
+        if self.workshop_display_service is not None:
             logger.info("Using Steam Workshop logic for mod listing")
             result = (
                 await self.workshop_display_service.get_installed_mods_workshop_logic()
@@ -406,7 +406,9 @@ class ModBusinessLogicService(IModBusinessLogicService):
             )
 
             for mod_id in mod_ids:
-                detail = mod_details.get(mod_id, {})
+                detail = mod_details.get(mod_id)
+                if not isinstance(detail, dict):
+                    continue
                 file_size = detail.get("file_size", 0)
 
                 try:
