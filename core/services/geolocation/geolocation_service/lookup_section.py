@@ -160,6 +160,8 @@ class LookupSection:
                                 time.time(),
                             )
                     results[ip] = country
+                for ip in uncached_ips:
+                    results.setdefault(ip, None)
         else:
             for ip in ips:
                 country = self.get_country(ip)

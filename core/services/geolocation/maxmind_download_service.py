@@ -20,6 +20,7 @@ Note:
 """
 
 import asyncio
+import zlib
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -173,7 +174,13 @@ class MaxMindDownloadService:
                 ),
                 max_attempts=MAX_RETRIES,
                 base_delay=1.0,
-                retryable=(TimeoutError, aiohttp.ClientError),
+                retryable=(
+                    TimeoutError,
+                    aiohttp.ClientError,
+                    OSError,
+                    EOFError,
+                    zlib.error,
+                ),
                 on_retry=_on_retry,
             )
         except TimeoutError:
