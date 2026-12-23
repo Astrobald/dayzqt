@@ -16,6 +16,7 @@ from core.interfaces.infrastructure_interfaces import (
 )
 from core.services.mods.workshop_api_client import WorkshopAPIClient
 from core.types.mod_operation_result import ModOperationResult
+from core.types.required_mods_report import RequiredModsReport
 
 
 class FakePrefs(IPreferencesController):
@@ -108,6 +109,9 @@ def _facade() -> ModManagementFacade:
     f._mod_business_logic = MagicMock()
     f._mod_business_logic.get_installed_mod_ids = AsyncMock(return_value=set())
     f._mod_business_logic.get_required_mod_ids = AsyncMock(return_value=set())
+    f._mod_business_logic.get_required_mods_report = AsyncMock(
+        return_value=RequiredModsReport(mod_ids=set(), unresolved_servers=[])
+    )
     return f
 
 
@@ -274,6 +278,9 @@ def _facade_with_async() -> ModManagementFacade:
     f._mod_business_logic = MagicMock()
     f._mod_business_logic.get_installed_mod_ids = AsyncMock(return_value=set())
     f._mod_business_logic.get_required_mod_ids = AsyncMock(return_value=set())
+    f._mod_business_logic.get_required_mods_report = AsyncMock(
+        return_value=RequiredModsReport(mod_ids=set(), unresolved_servers=[])
+    )
     f._local_mod_parser = MagicMock()
     f._mod_metadata_provider = MagicMock()
     f._mod_downloader = MagicMock()

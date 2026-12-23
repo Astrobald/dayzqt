@@ -45,7 +45,7 @@ class CleanupSection:
             if mod_ids is None:
                 try:
                     installed = await parent.get_installed_mods()
-                    required = await parent.get_required_mods()
+                    report = await parent.get_required_mods_report()
                 except (
                     RuntimeError,
                     TimeoutError,
@@ -58,8 +58,43 @@ class CleanupSection:
                         f"treating as nothing to clean: {e}"
                     )
                     installed = set()
-                    required = set()
+                    report = None
+                if report is not None and not report.is_complete:
+                    logger.error(
+                        "Required mods report is incomplete "
+                        f"(unresolved favorite servers: {report.unresolved_servers}); "
+                        "aborting unused-mod cleanup to avoid deleting "
+                        "required mods"
+                    )
+                    return False
+                required = report.mod_ids if report is not None else set()
                 mod_ids = installed - required
+            else:
+                # Caller-supplied set: still guard against an incomplete
+                # required-mods report, so a stale/incomplete pre-computed
+                # set cannot delete mods required by unresolved favorites.
+                try:
+                    report = await parent.get_required_mods_report()
+                except (
+                    RuntimeError,
+                    TimeoutError,
+                    KeyError,
+                    ConnectionError,
+                    ValueError,
+                ) as e:
+                    logger.warning(
+                        f"Failed to verify required mods report: {e}; "
+                        "aborting cleanup to be safe"
+                    )
+                    return False
+                if not report.is_complete:
+                    logger.error(
+                        "Required mods report is incomplete "
+                        f"(unresolved favorite servers: {report.unresolved_servers}); "
+                        "aborting unused-mod cleanup to avoid deleting "
+                        "required mods"
+                    )
+                    return False
 
             if not mod_ids:
                 logger.info("No unused mods to clean.")
