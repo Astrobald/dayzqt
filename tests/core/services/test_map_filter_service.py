@@ -23,7 +23,7 @@ class TestNormalizeMapName:
     def test_empty_and_whitespace(self) -> None:
         """Empty map names should normalize to empty string."""
         assert self.service.normalize_map_name("") == ""
-        assert self.service.normalize_map_name("  ") == "  "
+        assert self.service.normalize_map_name("  ") == ""
 
     def test_direct_case_insensitive_mapping(self) -> None:
         """Direct mappings should be resolved case-insensitively."""

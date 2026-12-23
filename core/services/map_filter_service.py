@@ -62,7 +62,8 @@ class MapFilterService:
         if not map_name:
             return ""
 
-        lower_name = map_name.lower().strip()
+        map_name = map_name.strip()
+        lower_name = map_name.lower()
 
         # 1. Check direct case-insensitive mapping
         if lower_name in self.lower_map_normalization:
@@ -90,7 +91,7 @@ class MapFilterService:
         if not map_name:
             return False
 
-        return map_name.lower() not in self.excluded_maps
+        return map_name.strip().lower() not in self.excluded_maps
 
     @staticmethod
     def _prettify_map_display(name: str) -> str:
