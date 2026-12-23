@@ -184,6 +184,7 @@ class BaseDialog(QDialog):
         if self._title_bar_controller:
             custom_title_bar = self._title_bar_controller.get_custom_title_bar()
             if custom_title_bar:
+                custom_title_bar.setObjectName("custom_title_bar")
                 frame_layout.addWidget(custom_title_bar)
 
         # Create content container
@@ -306,25 +307,42 @@ class BaseDialog(QDialog):
                     if isinstance(target_layout, QVBoxLayout):
                         target_layout.insertWidget(0, custom_title_bar)
 
-    def closeEvent(self, a0: QCloseEvent | None) -> None:
-        """Handle dialog close event.
-
-        Unregisters the theme hook and cleans up title bar resources to
-        prevent memory leaks and dangling signal connections.
-        """
-        # Unregister the theme hook registered in __init__
+    def _teardown(self) -> None:
+        """Unregister the theme hook and clean up title bar resources."""
         if self.theme_manager is not None:
             with contextlib.suppress(AttributeError, RuntimeError):
                 self.theme_manager.unregister_theme_change_callback(
                     self._on_theme_changed
                 )
 
-        # Clean up title bar controller resources
         if self._title_bar_controller:
             self._title_bar_controller.cleanup()
             self._title_bar_controller = None
+
+    def closeEvent(self, a0: QCloseEvent | None) -> None:
+        """Handle dialog close event.
+
+        Unregisters the theme hook and cleans up title bar resources to
+        prevent memory leaks and dangling signal connections.
+        """
+        self._teardown()
 
         # QDialog.closeEvent dereferences the event in C++; skip it when
         # called with None (test-driven cleanup).
         if a0 is not None:
             super().closeEvent(a0)
+
+    def accept(self) -> None:
+        """Handle accept by unregistering the theme hook and title bar."""
+        self._teardown()
+        super().accept()
+
+    def reject(self) -> None:
+        """Handle reject by unregistering the theme hook and title bar."""
+        self._teardown()
+        super().reject()
+
+    def done(self, a0: int) -> None:
+        """Handle done by unregistering the theme hook and title bar."""
+        self._teardown()
+        super().done(a0)

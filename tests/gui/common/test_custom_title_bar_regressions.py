@@ -1118,3 +1118,44 @@ class TestResizeHandlerLeaveEvent:
         result = handler.event_filter(parent, leave_event)
         assert result is False
         assert handler._last_zone == ResizeZone.NONE
+
+
+class TestBaseDialogTitleBarRecreation:
+    """Regression: force_title_bar_recreation must not duplicate the title bar."""
+
+    def test_force_title_bar_recreation_keeps_single_title_bar(
+        self, qtbot: QtBot, mock_theme_manager: Mock
+    ) -> None:
+        from gui.common.base_dialog import BaseDialog
+        from gui.common.custom_title_bar import CustomTitleBar
+
+        prefs = Mock()
+        prefs.get.return_value = True
+
+        class TestDialog(BaseDialog):
+            def _setup_content(self, main_layout: Any) -> None:
+                pass
+
+        dialog = TestDialog(
+            theme_manager=mock_theme_manager,
+            preferences_controller=prefs,
+            title="Test Dialog",
+        )
+        qtbot.addWidget(dialog)
+
+        def count_title_bars() -> int:
+            layout = dialog._frame_container.layout()
+            assert layout is not None
+            count = 0
+            for index in range(layout.count()):
+                item = layout.itemAt(index)
+                if item is None:
+                    continue
+                widget = item.widget()
+                if widget is not None and isinstance(widget, CustomTitleBar):
+                    count += 1
+            return count
+
+        assert count_title_bars() == 1
+        dialog.force_title_bar_recreation()
+        assert count_title_bars() == 1
