@@ -118,13 +118,6 @@ class ServerInfo:
         if self.map_name and self.map != self.map_name:
             self.map = self.map_name
 
-    @property
-    def modded(self) -> bool:
-        """True if the server has mods (from A2S mods list or keywords)."""
-        if self.mods is not None and len(self.mods) > 0:
-            return True
-        return bool(self.keywords and "mod" in self.keywords.lower().split(","))
-
 
 @dataclass(slots=True)
 class DayzRules:
