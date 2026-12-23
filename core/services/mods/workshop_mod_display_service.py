@@ -266,10 +266,11 @@ class WorkshopModDisplayService(IWorkshopModDisplayService):
                                 f"the mod was downloaded but the local version "
                                 f"was already up-to-date or newer"
                             )
-                        self.logger.info(
-                            f"Updating local timestamp for successfully updated mod {mod_id} to {remote_timestamp}"
-                        )
-                        local_timestamps[mod_id] = remote_timestamp
+                        else:
+                            self.logger.info(
+                                f"Updating local timestamp for successfully updated mod {mod_id} to {remote_timestamp}"
+                            )
+                            local_timestamps[mod_id] = remote_timestamp
 
                 with open(versions_file, "w", encoding="utf-8") as f:
                     for mod_id, timestamp in sorted(

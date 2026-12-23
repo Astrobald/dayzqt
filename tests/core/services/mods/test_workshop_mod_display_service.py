@@ -420,8 +420,8 @@ class TestRemainingBranches:
             )
 
         timestamps = service.load_local_timestamps(versions_file)
-        # Remote (200) overwrites the newer local (999) per implementation.
-        assert timestamps["1"] == 200
+        # A local timestamp newer than remote is preserved (stale case).
+        assert timestamps["1"] == 999
 
     def test_update_timestamps_missing_file_logged(
         self, service: WorkshopModDisplayService, tmp_path: Path

@@ -214,11 +214,11 @@ class CleanupSection:
                 f"Failed to remove {len(mod_ids)} mods from ACF (queue timeout or validation failed)"
             )
 
-        results["total_cleaned"] = len(results["cleaned_mods"])
+        results["total_cleaned"] = len(results.get("cleaned_mods", []))
         results["bytes_freed"] = sum(mod_sizes.values())
         results["mod_details"] = [
             {"mod_id": mod_id, "size": mod_sizes.get(mod_id, 0)}
-            for mod_id in results["cleaned_mods"]
+            for mod_id in results.get("cleaned_mods", [])
         ]
 
         logger.info(f"\u2705 Cleaned up {results['total_cleaned']} unused mods")
