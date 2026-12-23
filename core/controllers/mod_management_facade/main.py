@@ -128,6 +128,7 @@ class IModManagementFacade(ABC):
         mod_ids: list[str],
         progress_callback: ModDownloadProgressCallback | None = None,
         cancellation_token: CancellationToken | None = None,
+        outdated_mod_ids: set[str] | None = None,
     ) -> ModOperationResult:
         """Update mods for a specific server."""
         raise NotImplementedError
@@ -351,18 +352,20 @@ class ModManagementFacade(IModManagementFacade):
         progress_callback: ModDownloadProgressCallback | None = None,
     ) -> tuple[int, int]:
         """Update all mods required by favorite servers."""
-        return await self._operations.update_all_required_mods(progress_callback)
+        async with self._ops_lock:
+            return await self._operations.update_all_required_mods(progress_callback)
 
     async def update_server_mods(
         self,
         mod_ids: list[str],
         progress_callback: ModDownloadProgressCallback | None = None,
         cancellation_token: CancellationToken | None = None,
+        outdated_mod_ids: set[str] | None = None,
     ) -> ModOperationResult:
         """Update mods for a specific server."""
         async with self._ops_lock:
             return await self._update_server_mods_internal(
-                mod_ids, progress_callback, cancellation_token
+                mod_ids, progress_callback, cancellation_token, outdated_mod_ids
             )
 
     async def _update_server_mods_internal(
@@ -370,10 +373,11 @@ class ModManagementFacade(IModManagementFacade):
         mod_ids: list[str],
         progress_callback: ModDownloadProgressCallback | None = None,
         cancellation_token: CancellationToken | None = None,
+        outdated_mod_ids: set[str] | None = None,
     ) -> ModOperationResult:
         """Update server mods without lock (for internal calls only)."""
         return await self._operations.update_server_mods(
-            mod_ids, progress_callback, cancellation_token
+            mod_ids, progress_callback, cancellation_token, outdated_mod_ids
         )
 
     async def repair_server_mods(

@@ -157,7 +157,9 @@ class TestModManagementControllerCorrections:
 
         await mod_management_controller.update_server_mods(["mod_A"])
 
-        mock_facade.update_server_mods.assert_called_once_with(["mod_A"], None, None)
+        mock_facade.update_server_mods.assert_called_once_with(
+            ["mod_A"], None, None, None
+        )
 
     @pytest.mark.asyncio
     async def test_update_server_mods_blocks_on_insufficient_disk_space(

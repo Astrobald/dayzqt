@@ -135,7 +135,7 @@ class TestModManagementController:
         assert result.success_count == 3
         assert result.fail_count == 0
         mock_facade.update_server_mods.assert_called_once_with(
-            server_mod_ids, None, None
+            server_mod_ids, None, None, None
         )
 
     @pytest.mark.asyncio
@@ -167,7 +167,7 @@ class TestModManagementController:
 
         assert result.success_count == 0
         assert result.fail_count == 0
-        mock_facade.update_server_mods.assert_called_once_with([], None, None)
+        mock_facade.update_server_mods.assert_called_once_with([], None, None, None)
 
     @pytest.mark.asyncio
     async def test_populate_mod_list_detects_ghosts_and_relics(
@@ -437,7 +437,7 @@ class TestFacadeRepairServerMods:
         facade.delete_mod_folder.assert_any_await("222")
         facade._cache_section.invalidate_mod_caches.assert_called_once()
         facade._update_server_mods_internal.assert_awaited_once_with(
-            ["111", "222"], None, None
+            ["111", "222"], None, None, {"111", "222"}
         )
 
     @pytest.mark.asyncio
@@ -465,7 +465,7 @@ class TestFacadeRepairServerMods:
 
         assert result == expected
         facade._update_server_mods_internal.assert_awaited_once_with(
-            ["111"], None, None
+            ["111"], None, None, {"111"}
         )
 
     def test_invalidate_mod_caches_resets_installed_mods_cache(self) -> None:

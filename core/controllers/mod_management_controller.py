@@ -398,6 +398,7 @@ class ModManagementController(IModManagementController):
         mod_ids: list[str],
         progress_callback: ModDownloadProgressCallback | None = None,
         cancellation_token: CancellationToken | None = None,
+        outdated_mod_ids: set[str] | None = None,
     ) -> ModOperationResult:
         """Update mods for a specific server.
 
@@ -407,6 +408,8 @@ class ModManagementController(IModManagementController):
                 :class:`~core.types.mod_progress.ModProgress` event per
                 mod and cycle.
             cancellation_token: Optional token to cancel the download operation.
+            outdated_mod_ids: Optional set of mod IDs forced to be treated as
+                outdated and re-downloaded even when present on disk.
 
         Returns:
             ModOperationResult. ``error_code=-1`` indicates insufficient disk
@@ -414,7 +417,7 @@ class ModManagementController(IModManagementController):
 
         """
         return await self.facade.update_server_mods(
-            mod_ids, progress_callback, cancellation_token
+            mod_ids, progress_callback, cancellation_token, outdated_mod_ids
         )
 
     @handle_mod_errors(default_return=ModOperationResult())
