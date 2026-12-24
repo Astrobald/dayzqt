@@ -103,39 +103,16 @@ Homepage = "https://github.com/Astrobald/dayzqt"
 Repository = "https://github.com/Astrobald/dayzqt"
 Issues = "https://github.com/Astrobald/dayzqt/issues"
 
-[tool.mypy]
-python_version = "3.12"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-check_untyped_defs = true
-no_implicit_optional = true
-show_error_codes = true
-namespace_packages = true
-
-[[tool.mypy.overrides]]
-module = [
-    "PyQt6.*",
-    "qasync.*",
-    "vdf.*",
-]
-ignore_missing_imports = true
+# ==============================================================================
+# Testing & Type Checking
+# ==============================================================================
 
 [tool.pytest.ini_options]
-testpaths = [
-    "tests",
-]
+testpaths = ["tests"]
 pythonpath = ["."]
-python_files = [
-    "test_*.py",
-]
-python_classes = [
-    "Test*",
-]
-python_functions = [
-    "test_*",
-]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
 addopts = "-v --tb=short -n auto --timeout=300"
 filterwarnings = [
     "error",
@@ -146,94 +123,27 @@ markers = [
     "qt_test: marks tests that require a running QApplication (skipped on Wayland)",
 ]
 
-
-[tool.pylint.messages_control]
-disable = [
-    "no-name-in-module",
-    "attribute-defined-outside-init",
-    "protected-access",
-    "invalid-name",
-    "no-value-for-parameter",
-    "wrong-import-position",
-    "import-outside-toplevel",
-    "line-too-long",
-    "logging-fstring-interpolation",
-    "unused-argument",
-    "unused-variable",
-    "unused-import",
-    "reimported",
-    "redefined-outer-name",
-    "broad-exception-caught",
-    "consider-using-f-string",
-    "unnecessary-lambda",
-    "cell-var-from-loop",
-    "raising-format-tuple",
-    "consider-using-dict-items",
-    "superfluous-parens",
-    "ungrouped-imports",
-    "wrong-import-order",
-    "use-implicit-booleaness-not-comparison-to-string",
-    "use-implicit-booleaness-not-comparison-to-zero",
-    "useless-parent-delegation",
-    "try-except-raise",
-    "unnecessary-ellipsis",
-    "global-statement",
-    "unnecessary-pass",
-    "inconsistent-return-statements",
-    "missing-class-docstring",
-    "missing-function-docstring",
-    "unspecified-encoding",
-    "subprocess-run-check",
-    "trailing-newlines",
-    "no-else-return",
-    "no-else-raise",
-    "no-else-continue",
-    "too-many-instance-attributes",
-    "too-many-arguments",
-    "too-many-locals",
-    "too-many-branches",
-    "too-many-statements",
-    "too-many-nested-blocks",
-    "too-many-return-statements",
-    "too-many-public-methods",
-    "too-few-public-methods",
-    "too-many-positional-arguments",
-    "too-many-lines",
-    "consider-using-dict-items",
-    "consider-using-generator",
-    "consider-using-min-builtin",
-    "consider-using-max-builtin",
-    "consider-using-in",
-    "consider-using-with",
-    "too-many-boolean-expressions",
-    "chained-comparison",
-    "not-callable",
-    "cyclic-import",
-    "duplicate-code",
-    "useless-return",
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+show_error_codes = true
+namespace_packages = true
+exclude = [
+    "^gui/vendor/",
 ]
 
-[tool.pylint.master]
-ignored-modules = ["PyQt6.*"]
-
-[tool.flake8]
-max-line-length = 88
-
-[tool.ruff]
-line-length = 88
-target-version = "py312"
-extend-exclude = [
-    "gui/vendor",
-    "User_*",
-    ".venv",
-    "build",
-    "dist",
-    "dzgui",
-    "conftest.py",
+[[tool.mypy.overrides]]
+module = [
+    "PyQt6.*",
+    "qasync.*",
+    "vdf.*",
 ]
-
-[tool.black]
-target-version = ["py312"]
+ignore_missing_imports = true
 
 # Single source of truth for pyright settings (pyrightconfig.json would
 # take precedence over this section, so none is shipped).
@@ -257,6 +167,13 @@ reportIncompatibleMethodOverride = "warning"
 reportIncompatibleVariableOverride = "warning"
 reportArgumentType = "none"
 reportGeneralTypeIssues = "warning"
+exclude = [
+    "**/__pycache__",
+    ".venv",
+    "build",
+    "dist",
+    "gui/vendor",
+]
 ignore = [
     "gui/common/custom_title_bar.py",
     "gui/server_browser/server_table_widget.py",
@@ -265,6 +182,30 @@ ignore = [
     "gui/server_browser/input_validator.py",
     "gui/server_browser/server_display_formatter.py",
     "gui/services/qt_workshop_mod_downloader.py",
+]
+
+# ==============================================================================
+# Formatting & Linting
+# ==============================================================================
+
+[tool.flake8]
+max-line-length = 88
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = [
+    "gui/vendor",
+    "User_*",
+    ".venv",
+    "build",
+    "dist",
+    "dzgui",
+    "conftest.py",
 ]
 
 [tool.ruff.lint]
@@ -284,7 +225,7 @@ select = [
     "C90", # mccabe complexity
 ]
 ignore = [
-    "E501",  # line length — handled by black + flake8
+    "E501", # line length — handled by black + flake8
 ]
 
 [tool.ruff.lint.mccabe]
@@ -294,20 +235,109 @@ max-complexity = 20
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-"gui/vendor/**" = ["ALL"]  # third-party code, never lint
+"gui/vendor/**" = ["ALL"] # third-party code, never lint
 # PEP 257 (D rules) are enforced on the application source (core/, gui/).
-# Tests and packaging scripts are not part of the shipped API surface.
+# Tests, packaging, and helper scripts are not part of the shipped API surface.
 "tests/**" = ["D"]
 "scripts/**" = ["D"]
+"packaging/**" = ["D"]
+
+[tool.pylint.main]
+py-version = "3.12"
+# Allow Pylint to inspect PyQt6 C++ extensions
+extension-pkg-allow-list = ["PyQt6"]
+output-format = "colorized"
+fail-under = 7.8
+jobs = 0
+ignore = [
+    ".venv",
+    "build",
+    "dist",
+    "dzgui",
+    "conftest.py",
+]
+ignore-paths = [
+    "^gui/vendor/.*$",
+    "^User_.*$",
+]
+
+[tool.pylint.format]
+max-line-length = 88
+
+[tool.pylint."messages control"]
+enable = [
+    "C",
+    "W",
+]
+disable = [
+    "E", # Handled by mypy and pyright
+    "R",
+    # --- PyQt6 / GUI Specific ---
+    "invalid-name",                                        # C0103: Qt methods use camelCase (e.g., keyPressEvent, paintEvent)
+    "unused-argument",                                     # W0613: Mandatory parameters in Qt slots and events (e.g., event)
+    "attribute-defined-outside-init",                      # W0201: Widgets are often initialized inside setupUi() or init_ui()
+    "useless-parent-delegation",                           # W0246: Frequent super() calls when overriding Qt events
+
+    # --- Docstrings (delegated to Ruff 'D' / pydocstyle Google convention) ---
+    "missing-module-docstring",                            # C0114
+    "missing-class-docstring",                             # C0115
+    "missing-function-docstring",                          # C0116
+
+    # --- Formatting & Imports (delegated to Black / Ruff / Flake8) ---
+    "line-too-long",                                       # C0301
+    "too-many-lines",                                      # C0302: Window and dialog files tend to be long
+    "trailing-whitespace",                                 # C0303
+    "trailing-newlines",                                   # C0305
+    "superfluous-parens",                                  # C0325
+    "wrong-import-order",                                  # C0411
+    "ungrouped-imports",                                   # C0412
+    "wrong-import-position",                               # C0413
+    "import-outside-toplevel",                             # C0415
+
+    # --- Conventions & Idioms (delegated to Ruff UP / SIM / RUF) ---
+    "consider-using-f-string",                             # C0209
+    "consider-using-dict-items",                           # C0206
+    "use-implicit-booleaness-not-comparison-to-string",    # C1803
+    "use-implicit-booleaness-not-comparison-to-zero",      # C1804
+
+    # --- Warnings (W) ---
+    "unnecessary-pass",                                    # W0107
+    "unnecessary-lambda",                                  # W0108: Very common for passing arguments in .connect(lambda: ...)
+    "protected-access",                                    # W0212
+    "reimported",                                          # W0404
+    "global-statement",                                    # W0603
+    "unused-import",                                       # W0611
+    "unused-variable",                                     # W0612
+    "redefined-outer-name",                                # W0621
+    "cell-var-from-loop",                                  # W0640
+    "raising-format-tuple",                                # W0706
+    "try-except-raise",                                    # W0707
+    "broad-exception-caught",                              # W0718
+    "logging-fstring-interpolation",                        # W1203
+    "unspecified-encoding",                                # W1514
+    "subprocess-run-check",                                # W1510
+    "unnecessary-ellipsis",                                # W2301
+    "f-string-without-interpolation",                      # W1309
+]
+
+[tool.pylint.basic]
+# Allow short variable names commonly used in Qt code (e.g., ui, ok, w, h, x, y)
+good-names = ["i", "j", "k", "ex", "id", "ip", "ui", "ok", "w", "h", "x", "y", "_"]
+
+[tool.pylint.similarities]
+min-similarity-lines = 5
+
+# ==============================================================================
+# Packaging (Setuptools)
+# ==============================================================================
 
 [tool.setuptools.packages.find]
 include = ["core*", "gui*"]
 
 [tool.setuptools]
-py-modules = ["main"]
+py-modules = ["main", "main_cli"]
 
 [tool.setuptools.package-data]
-"*" = ["*.png", "*.jpg", "*.svg", "*.qss", "*.json", "*.yaml", "*.yml", "*.xml", "*.md", "LICENSE*", "LICENSE", "*.mmdb", "*.po", "*.mo", "*.pot"]
+"*" = ["*.png", "*.jpg", "*.svg", "*.qss", "*.json", "*.yaml", "*.yml", "*.xml", "*.md", "LICENSE*", "*.mmdb", "*.po", "*.mo", "*.pot"]
 "gui" = ["vendor/**/*"]
 "core.i18n" = ["locales/**/*", "dayzqt.pot"]
-
