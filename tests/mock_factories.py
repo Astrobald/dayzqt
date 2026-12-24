@@ -12,34 +12,23 @@ collaborators.
 """
 
 from typing import Any, overload
-from unittest.mock import MagicMock, Mock, NonCallableMock
+from unittest.mock import MagicMock, NonCallableMock
+
+
+@overload
+def make_service_mock[BaseT: NonCallableMock](
+    spec: type | None = None,
+    *,
+    base: type[BaseT],
+    **method_returns: Any,
+) -> BaseT: ...
 
 
 @overload
 def make_service_mock(
     spec: type | None = None,
-    *,
-    base: type[MagicMock] = MagicMock,
     **method_returns: Any,
 ) -> MagicMock: ...
-
-
-@overload
-def make_service_mock(
-    spec: type | None = None,
-    *,
-    base: type[Mock],
-    **method_returns: Any,
-) -> Mock: ...
-
-
-@overload
-def make_service_mock(
-    spec: type | None = None,
-    *,
-    base: type[NonCallableMock],
-    **method_returns: Any,
-) -> NonCallableMock: ...
 
 
 def make_service_mock(

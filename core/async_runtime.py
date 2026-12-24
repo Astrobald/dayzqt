@@ -76,7 +76,7 @@ class AsyncRuntime(IAsyncRuntime):
         self._tasks_lock = threading.Lock()
         self._task_semaphore: asyncio.Semaphore | None = None
         self._max_concurrent_tasks = 1000
-        self._metrics = {
+        self._metrics: dict[str, int | float] = {
             "active_tasks": 0,
             "completed_tasks": 0,
             "failed_tasks": 0,

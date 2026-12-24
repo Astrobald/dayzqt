@@ -18,9 +18,14 @@ import threading
 import time
 from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from core.interfaces.server_interfaces import IRecentVisitsStore
+from core.types.recent_visits import (
+    RecentVisitRecord,
+    RecentVisitSnapshot,
+    RecentVisitsPayload,
+)
 from core.utils.exceptions import EXPECTED_ERRORS
 from core.utils.file_utils import atomic_write
 from core.utils.safe_logging import get_safe_logger
@@ -66,7 +71,7 @@ class RecentVisitsStore(IRecentVisitsStore):
         )
         self.backup_file_path = self.file_path.with_suffix(".json.bak")
         self._lock = threading.RLock()
-        self._records: dict[str, dict[str, Any]] = {}
+        self._records: dict[str, RecentVisitRecord] = {}
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
         self._load()
 
@@ -89,7 +94,7 @@ class RecentVisitsStore(IRecentVisitsStore):
             "No readable recent-visits store at %s; starting empty", self.file_path
         )
 
-    def _read_store_file(self, path: Path) -> dict[str, dict[str, Any]] | None:
+    def _read_store_file(self, path: Path) -> dict[str, RecentVisitRecord] | None:
         """Read and normalize one store file, or None if missing/invalid."""
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
@@ -97,11 +102,12 @@ class RecentVisitsStore(IRecentVisitsStore):
             return None
         if not isinstance(raw, dict) or raw.get("schemaVersion") != _SCHEMA_VERSION:
             return None
-        raw_records = raw.get("records")
+        payload = cast(RecentVisitsPayload, raw)
+        raw_records = payload.get("records")
         if not isinstance(raw_records, list):
             return None
         now = time.time()
-        records: dict[str, dict[str, Any]] = {}
+        records: dict[str, RecentVisitRecord] = {}
         for entry in raw_records:
             record = self._normalize_record(entry, now)
             if record is not None:
@@ -109,7 +115,7 @@ class RecentVisitsStore(IRecentVisitsStore):
         return self._pruned(records, now)
 
     @staticmethod
-    def _normalize_record(entry: Any, now: float) -> dict[str, Any] | None:
+    def _normalize_record(entry: Any, now: float) -> RecentVisitRecord | None:
         """Validate one persisted record; return None when unusable/expired."""
         if not isinstance(entry, dict):
             return None
@@ -128,7 +134,7 @@ class RecentVisitsStore(IRecentVisitsStore):
         visits = _bounded_int(entry.get("visits", 1), 0, 1_000_000)
         if visits is None:
             visits = 1
-        snapshots: list[dict[str, Any]] = []
+        snapshots: list[RecentVisitSnapshot] = []
         raw_snapshots = entry.get("snapshots")
         if isinstance(raw_snapshots, list):
             for snap in raw_snapshots:
@@ -145,7 +151,7 @@ class RecentVisitsStore(IRecentVisitsStore):
         }
 
     @staticmethod
-    def _normalize_snapshot(snap: Any) -> dict[str, Any] | None:
+    def _normalize_snapshot(snap: Any) -> RecentVisitSnapshot | None:
         """Validate one persisted snapshot; return None when unusable."""
         if not isinstance(snap, dict):
             return None
@@ -162,8 +168,8 @@ class RecentVisitsStore(IRecentVisitsStore):
 
     @staticmethod
     def _pruned(
-        records: dict[str, dict[str, Any]], now: float
-    ) -> dict[str, dict[str, Any]]:
+        records: dict[str, RecentVisitRecord], now: float
+    ) -> dict[str, RecentVisitRecord]:
         """Drop expired records and cap the store, most recent first."""
         cutoff = now - _RETENTION_SECONDS
         fresh = {
@@ -264,7 +270,9 @@ class RecentVisitsStore(IRecentVisitsStore):
         """Return a deep copy of one record, or None when unknown."""
         with self._lock:
             record = self._records.get(server_id)
-            return copy.deepcopy(record) if record is not None else None
+            if record is None:
+                return None
+            return cast(dict[str, Any], copy.deepcopy(record))
 
     def clear(self) -> None:
         """Remove all records and persist the emptied store."""

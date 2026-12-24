@@ -133,7 +133,7 @@ class HybridModMetadataProvider(IModMetadataProvider):
             Dictionary of validated cached mod data.
 
         """
-        cached_data = {}
+        cached_data: dict[str, Any] = {}
         if self.mods_cache_service:
             for mod_id in mod_ids:
                 mod_data = self.mods_cache_service.get_mod_data(mod_id)
@@ -170,8 +170,8 @@ class HybridModMetadataProvider(IModMetadataProvider):
             api_data: Dictionary of mod data from API.
 
         """
-        valid_data = {}
-        empty_responses = []
+        valid_data: dict[str, Any] = {}
+        empty_responses: list[str] = []
 
         for mod_id, mod_info in api_data.items():
             if mod_info and isinstance(mod_info, dict) and mod_info.get("title"):
@@ -364,7 +364,7 @@ class HybridModMetadataProvider(IModMetadataProvider):
                     await self._cache_api_data(api_data)
             except (OSError, RuntimeError, ConnectionError) as e:
                 logger.warning("API fetch failed: %s. Using cached data only.", e)
-                stale_data = {}
+                stale_data: dict[str, Any] = {}
                 if self.mods_cache_service:
                     for mod_id in missing_mods:
                         mod_data = self.mods_cache_service.get_mod_data(mod_id)
@@ -456,7 +456,7 @@ class HybridModMetadataProvider(IModMetadataProvider):
                 logger.info(
                     "Attempting to fallback to cache after force refresh failure"
                 )
-                cached_data = {}
+                cached_data: dict[str, Any] = {}
                 if self.mods_cache_service:
                     for mod_id in mod_ids:
                         mod_data = self.mods_cache_service.get_mod_data(mod_id)
