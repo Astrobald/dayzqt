@@ -9,6 +9,7 @@ import sys
 from typing import Any
 
 from core.config.default_config import DefaultConfig
+from core.controllers.preferences_controller import PreferencesController
 from core.utils.display_detection import is_wayland_session
 from gui.colored_logging import (
     TRACE_LEVEL_NUM,
@@ -231,44 +232,18 @@ def install_qt_message_handler() -> None:
     qInstallMessageHandler(qt_message_handler)
 
 
-def main_qt(
-    startup_log_buffer: LogBuffer | None = None,
-    log_level: int | None = None,
-    cli_platform: str | None = None,
-) -> None:
-    """Qt-based GUI entry point for the DayZQt application.
+def _setup_application_logging(
+    startup_log_buffer: LogBuffer,
+    log_level: int | None,
+    preferences_controller: PreferencesController,
+) -> tuple[int, str, Any, logging.Logger]:
+    """Determine the effective log level and install the logging handlers.
 
-    Args:
-        startup_log_buffer: Optional LogBuffer containing logs captured during startup.
-        log_level: Optional log level override (from CLI). If None, uses user preferences.
-        cli_platform: Optional Qt platform forced by CLI flags
-            (``--force-x11`` → "xcb", ``--force-wayland`` → "wayland").
+    Returns:
+        Tuple of the effective log level, its display name, the GUI
+        log handler, and the root logger.
 
     """
-    # Import Qt components here to avoid conflicts with GTK
-    from PyQt6.QtWidgets import QApplication
-
-    from gui.common.log_handler import QtLogHandler
-    from gui.main.main_window import MainWindow
-
-    # Install Qt message handler BEFORE creating QApplication
-    # to filter noisy platform plugin debug messages
-    install_qt_message_handler()
-
-    # If no buffer provided (e.g. direct call), create one
-    if startup_log_buffer is None:
-        startup_log_buffer = LogBuffer()
-
-    ctx = create_application_context()
-
-    preferences_controller = ctx.get("preferences_controller")
-
-    # Load UI translations once at startup, before any widget is created.
-    # Language resolution: user preference > system locale > English.
-    from core.i18n import setup_i18n
-
-    setup_i18n(preferences_controller.get("LANGUAGE", ""))
-
     # Determine effective log level: CLI override takes precedence over preferences
     if log_level is None:
         raw = preferences_controller.get("log_level", DefaultConfig.LOG_LEVEL)
@@ -298,6 +273,8 @@ def main_qt(
             file_handler = handler
             root_logger.removeHandler(handler)
             break
+
+    from gui.common.log_handler import QtLogHandler
 
     terminal_handler = SafeStreamHandler(sys.stderr, refresh_stream=lambda: sys.stderr)
     terminal_handler.setFormatter(
@@ -343,33 +320,19 @@ def main_qt(
     for logger_name in ["urllib3", "urllib3.connectionpool", "requests"]:
         logging.getLogger(logger_name).setLevel(logging.WARNING)
 
-    # Initialize Steam API client early
-    ctx.get("steam_user_api_client")
+    return effective_log_level, log_level_str, gui_handler, logger
 
-    # Configure Qt platform plugin based on display server
-    detect_and_configure_display_server(preferences_controller, cli_platform)
 
-    logger.info("DayZQt GUI starting...")
-    logger.info("Log level set to: %s", log_level_str)
+def _configure_qt_application(app: Any) -> None:
+    """Apply locale, icon, qasync loop, exception hooks, and font manager.
 
-    # Enable HiDPI scaling for high-resolution displays
-    from PyQt6.QtCore import Qt
+    Args:
+        app: The QApplication instance to configure.
 
-    QApplication.setHighDpiScaleFactorRoundingPolicy(
-        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
-    )
-
-    # Set application name BEFORE creating QApplication (needed for GNOME
-    # taskbar icon matching via WM_CLASS / .desktop file).
-    QApplication.setApplicationName("dayzqt")
-    QApplication.setApplicationDisplayName("DayZQt")
-    QApplication.setDesktopFileName("dayzqt")
-
-    app = QApplication(sys.argv)
-
+    """
     # Align the Qt locale with the resolved UI language so Qt-provided
     # strings match the UI.
-    from PyQt6.QtCore import QLocale
+    from PyQt6.QtCore import QLocale, Qt
 
     from core.i18n import current_language
 
@@ -412,6 +375,84 @@ def main_qt(
     from .common import initialize_font_manager
 
     initialize_font_manager()
+
+
+def main_qt(
+    startup_log_buffer: LogBuffer | None = None,
+    log_level: int | None = None,
+    cli_platform: str | None = None,
+) -> None:
+    """Qt-based GUI entry point for the DayZQt application.
+
+    Args:
+        startup_log_buffer: Optional LogBuffer containing logs captured during startup.
+        log_level: Optional log level override (from CLI). If None, uses user preferences.
+        cli_platform: Optional Qt platform forced by CLI flags
+            (``--force-x11`` → "xcb", ``--force-wayland`` → "wayland").
+
+    """
+    # Import Qt components here to avoid conflicts with GTK
+    from pathlib import Path
+
+    from PyQt6.QtWidgets import QApplication
+
+    from gui.main.main_window import MainWindow
+
+    # Install Qt message handler BEFORE creating QApplication
+    # to filter noisy platform plugin debug messages
+    install_qt_message_handler()
+
+    # If no buffer provided (e.g. direct call), create one
+    if startup_log_buffer is None:
+        startup_log_buffer = LogBuffer()
+
+    ctx = create_application_context()
+
+    preferences_controller = ctx.get("preferences_controller")
+
+    # Load UI translations once at startup, before any widget is created.
+    # Language resolution: user preference > system locale > English.
+    from core.i18n import setup_i18n
+
+    setup_i18n(preferences_controller.get("LANGUAGE", ""))
+
+    _, log_level_str, gui_handler, logger = _setup_application_logging(
+        startup_log_buffer, log_level, preferences_controller
+    )
+
+    # Initialize Steam API client early
+    ctx.get("steam_user_api_client")
+
+    # Configure Qt platform plugin based on display server
+    detect_and_configure_display_server(preferences_controller, cli_platform)
+
+    logger.info("DayZQt GUI starting...")
+    logger.info("Log level set to: %s", log_level_str)
+
+    # Enable HiDPI scaling for high-resolution displays
+    from PyQt6.QtCore import Qt
+
+    QApplication.setHighDpiScaleFactorRoundingPolicy(
+        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+    )
+
+    # Set application name BEFORE creating QApplication (needed for GNOME
+    # taskbar icon matching via WM_CLASS / .desktop file).
+    QApplication.setApplicationName("dayzqt")
+    QApplication.setApplicationDisplayName("DayZQt")
+    QApplication.setDesktopFileName("dayzqt")
+
+    app = QApplication(sys.argv)
+
+    # Align the Qt locale with the resolved UI language so Qt-provided
+    # strings match the UI.
+    _configure_qt_application(app)
+
+    # Use qasync to integrate asyncio with Qt event loop
+    import qasync
+
+    loop = qasync.QEventLoop(app)
+    asyncio.set_event_loop(loop)
 
     # 1. Create the main window (UI is built synchronously in __init__)
     win = MainWindow(ctx=ctx)

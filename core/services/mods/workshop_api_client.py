@@ -225,6 +225,189 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
             mod_ids, progress_callback, force_refresh, failed_mod_ids
         )
 
+    def _collect_cached_mod_details(
+        self, mod_ids: list[str]
+    ) -> tuple[dict[str, Any], list[str]]:
+        """Collect cache hits for mod IDs, returning the misses to fetch."""
+        mod_details: dict[str, Any] = {}
+        mods_to_fetch: list[str] = []
+        if not self.mods_cache_service:
+            return mod_details, list(mod_ids)
+        for mod_id in mod_ids:
+            cached_data = self.mods_cache_service.get_mod_data(mod_id)
+            if cached_data:
+                # A cached "not found" marker is not a valid mod entry.
+                if cached_data.get("_cached_not_found"):
+                    logger.debug(
+                        f"Mod {mod_id} is cached as 'not found', skipping API call"
+                    )
+                    continue
+                mod_details[mod_id] = cached_data
+            else:
+                mods_to_fetch.append(mod_id)
+        return mod_details, mods_to_fetch
+
+    async def _absorb_batch_results(
+        self,
+        results: list[Any],
+        mod_details: dict[str, Any],
+        use_cache: bool,
+        current_batch: int,
+    ) -> None:
+        """Store parsed API results into mod details and optionally the cache."""
+        for result in results:
+            if not isinstance(result, dict):
+                logger.warning(
+                    f"\u26a0\ufe0f Skipping non-dict entry in "
+                    f"publishedfiledetails for batch {current_batch}"
+                )
+                continue
+            mod_id = str(result.get("publishedfileid", ""))
+            if mod_id:
+                mod_details[mod_id] = result
+                if use_cache:
+                    async with self._cache_lock:
+                        if self.mods_cache_service:
+                            self.mods_cache_service.set_mod_data(
+                                mod_id,
+                                result,
+                                ttl_seconds=self.MOD_DETAILS_CACHE_TTL,
+                            )
+
+    def _parse_batch_response(
+        self, response: Any, current_batch: int
+    ) -> list[dict[str, Any]] | None:
+        """Extract mod result entries from a batch response.
+
+        Returns None (after logging) when the response is missing,
+        too large, or malformed.
+        """
+        if response is None or response.status_code != 200:
+            logger.warning(
+                f"\u26a0\ufe0f Skipping batch {current_batch} after retries."
+            )
+            return None
+        _headers = getattr(response, "headers", {}) or {}
+        try:
+            content_length = int(_headers.get("Content-Length", 0))
+        except (TypeError, ValueError):
+            content_length = 0
+        if content_length > MAX_JSON_RESPONSE_SIZE:
+            logger.warning(
+                f"\u26a0\ufe0f Response too large ({content_length} bytes) "
+                f"for batch {current_batch}, skipping"
+            )
+            return None
+        response_data = response.json
+        if not isinstance(response_data, dict):
+            logger.warning(
+                f"\u26a0\ufe0f Unexpected response type for batch "
+                f"{current_batch}: expected dict, got {type(response_data).__name__}"
+            )
+            return None
+        response_inner = response_data.get("response")
+        if not isinstance(response_inner, dict):
+            logger.warning(
+                f"\u26a0\ufe0f Missing or invalid 'response' key for batch "
+                f"{current_batch}"
+            )
+            return None
+        published_details = response_inner.get("publishedfiledetails")
+        if not isinstance(published_details, list):
+            logger.warning(
+                f"\u26a0\ufe0f Missing or invalid 'publishedfiledetails' "
+                f"for batch {current_batch}"
+            )
+            return None
+        return published_details
+
+    async def _request_workshop_batch(
+        self, params: dict[str, Any], current_batch: int
+    ) -> Any | None:
+        """POST a batch to the Steam API, retrying transient failures."""
+        response = None
+        for attempt in range(WORKSHOP_API_MAX_RETRIES + 1):
+            try:
+                await SteamRateLimitService.acquire(
+                    "workshop", "GetPublishedFileDetails"
+                )
+
+                async with self._api_semaphore:
+                    if self.steam_api is None:
+                        raise RuntimeError("Steam API client not available")
+
+                    response = await self.steam_api.post(
+                        "ISteamRemoteStorage/GetPublishedFileDetails/v0001/",
+                        data=params,
+                        headers={"Content-Type": "application/x-www-form-urlencoded"},
+                    )
+
+                if response.status_code in WORKSHOP_API_RETRYABLE_STATUS:
+                    retry_after = 0
+                    if response.status_code == 429:
+                        retry_after_raw = response.headers.get("Retry-After", 0)
+                        try:
+                            retry_after = int(retry_after_raw)
+                        except (TypeError, ValueError):
+                            retry_after = 0
+                    logger.warning(
+                        f"\u26a0\ufe0f Steam API retryable error HTTP "
+                        f"{response.status_code} for batch {current_batch} "
+                        f"(attempt {attempt + 1}/{WORKSHOP_API_MAX_RETRIES + 1})"
+                    )
+                    if attempt < WORKSHOP_API_MAX_RETRIES:
+                        if retry_after > 0:
+                            logger.warning(
+                                f"Rate limited (429). Retry-After: {retry_after}s"
+                            )
+                            await asyncio.sleep(retry_after)
+                        else:
+                            delay = min(
+                                WORKSHOP_API_BASE_DELAY * (2**attempt),
+                                WORKSHOP_API_MAX_DELAY,
+                            )
+                            await asyncio.sleep(delay)
+                        continue
+                    else:
+                        logger.error(
+                            f"Steam API failed after {WORKSHOP_API_MAX_RETRIES} "
+                            f"retries for batch {current_batch}"
+                        )
+                        response = None
+                        break
+                elif response.status_code != 200:
+                    logger.error(
+                        f"Steam API returned non-retryable HTTP "
+                        f"{response.status_code} for batch {current_batch}"
+                    )
+                    response = None
+                    break
+
+                # Success
+                break
+
+            except (OSError, RuntimeError, ValueError, TypeError) as e:
+                if attempt < WORKSHOP_API_MAX_RETRIES:
+                    delay = min(
+                        WORKSHOP_API_BASE_DELAY * (2**attempt),
+                        WORKSHOP_API_MAX_DELAY,
+                    )
+                    logger.warning(
+                        f"Steam API transient error for batch "
+                        f"{current_batch}: {e}. Retrying in {delay:.1f}s "
+                        f"(attempt {attempt + 1}/{WORKSHOP_API_MAX_RETRIES + 1})"
+                    )
+                    await asyncio.sleep(delay)
+                else:
+                    logger.error(
+                        f"Steam API request failed after "
+                        f"{WORKSHOP_API_MAX_RETRIES} retries for batch "
+                        f"{current_batch}: {e}"
+                    )
+                    response = None
+                    break
+        return response
+
     async def _get_mod_details_async_impl(
         self,
         mod_ids: list[str],
@@ -244,26 +427,11 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
             self.clear_cache_batch(mod_ids)
 
         mod_details: dict[str, Any] = {}
-        mods_to_fetch = []
-
+        mods_to_fetch: list[str] = []
         if use_cache:
-            # Use ModsCacheService if available
-            if self.mods_cache_service:
-                for mod_id in mod_ids:
-                    cached_data = self.mods_cache_service.get_mod_data(mod_id)
-                    if cached_data:
-                        # Check if this is a cached "not found" marker
-                        if cached_data.get("_cached_not_found"):
-                            logger.debug(
-                                f"Mod {mod_id} is cached as 'not found', skipping API call"
-                            )
-                            # Don't add to mod_details - it's not a valid mod
-                            continue
-                        mod_details[mod_id] = cached_data
-                    else:
-                        mods_to_fetch.append(mod_id)
+            mod_details, mods_to_fetch = self._collect_cached_mod_details(mod_ids)
         else:
-            mods_to_fetch = mod_ids
+            mods_to_fetch = list(mod_ids)
 
         if progress_callback:
             progress_callback(len(mod_details), len(mod_ids))
@@ -300,89 +468,7 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                 params["key"] = str(steam_api_key)
 
             response = None
-            for attempt in range(WORKSHOP_API_MAX_RETRIES + 1):
-                try:
-                    await SteamRateLimitService.acquire(
-                        "workshop", "GetPublishedFileDetails"
-                    )
-
-                    async with self._api_semaphore:
-                        if self.steam_api is None:
-                            raise RuntimeError("Steam API client not available")
-
-                        response = await self.steam_api.post(
-                            "ISteamRemoteStorage/GetPublishedFileDetails/v0001/",
-                            data=params,
-                            headers={
-                                "Content-Type": "application/x-www-form-urlencoded"
-                            },
-                        )
-
-                    if response.status_code in WORKSHOP_API_RETRYABLE_STATUS:
-                        retry_after = 0
-                        if response.status_code == 429:
-                            retry_after_raw = response.headers.get("Retry-After", 0)
-                            try:
-                                retry_after = int(retry_after_raw)
-                            except (TypeError, ValueError):
-                                retry_after = 0
-                        logger.warning(
-                            f"\u26a0\ufe0f Steam API retryable error HTTP "
-                            f"{response.status_code} for batch {current_batch} "
-                            f"(attempt {attempt + 1}/{WORKSHOP_API_MAX_RETRIES + 1})"
-                        )
-                        if attempt < WORKSHOP_API_MAX_RETRIES:
-                            if retry_after > 0:
-                                logger.warning(
-                                    f"Rate limited (429). Retry-After: {retry_after}s"
-                                )
-                                await asyncio.sleep(retry_after)
-                            else:
-                                delay = min(
-                                    WORKSHOP_API_BASE_DELAY * (2**attempt),
-                                    WORKSHOP_API_MAX_DELAY,
-                                )
-                                await asyncio.sleep(delay)
-                            continue
-                        else:
-                            logger.error(
-                                f"Steam API failed after {WORKSHOP_API_MAX_RETRIES} "
-                                f"retries for batch {current_batch}"
-                            )
-                            response = None
-                            break
-                    elif response.status_code != 200:
-                        logger.error(
-                            f"Steam API returned non-retryable HTTP "
-                            f"{response.status_code} for batch {current_batch}"
-                        )
-                        response = None
-                        break
-
-                    # Success
-                    break
-
-                except (OSError, RuntimeError, ValueError, TypeError) as e:
-                    if attempt < WORKSHOP_API_MAX_RETRIES:
-                        delay = min(
-                            WORKSHOP_API_BASE_DELAY * (2**attempt),
-                            WORKSHOP_API_MAX_DELAY,
-                        )
-                        logger.warning(
-                            f"Steam API transient error for batch "
-                            f"{current_batch}: {e}. Retrying in {delay:.1f}s "
-                            f"(attempt {attempt + 1}/{WORKSHOP_API_MAX_RETRIES + 1})"
-                        )
-                        await asyncio.sleep(delay)
-                    else:
-                        logger.error(
-                            f"Steam API request failed after "
-                            f"{WORKSHOP_API_MAX_RETRIES} retries for batch "
-                            f"{current_batch}: {e}"
-                        )
-                        response = None
-                        break
-
+            response = await self._request_workshop_batch(params, current_batch)
             if response is None or response.status_code != 200:
                 logger.warning(
                     f"\u26a0\ufe0f Skipping batch {current_batch} after retries."
@@ -391,47 +477,8 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                     failed_mod_ids.update(str(m) for m in batch)
                 continue
 
-            # Guard against oversized responses (DoS protection)
-            _headers = getattr(response, "headers", {}) or {}
-            try:
-                content_length = int(_headers.get("Content-Length", 0))
-            except (TypeError, ValueError):
-                content_length = 0
-            if content_length > MAX_JSON_RESPONSE_SIZE:
-                logger.warning(
-                    f"\u26a0\ufe0f Response too large ({content_length} bytes) "
-                    f"for batch {current_batch}, skipping"
-                )
-                if failed_mod_ids is not None:
-                    failed_mod_ids.update(str(m) for m in batch)
-                continue
-
-            response_data = response.json
-
-            # Minimal validation of response structure
-            if not isinstance(response_data, dict):
-                logger.warning(
-                    f"\u26a0\ufe0f Unexpected response type for batch "
-                    f"{current_batch}: expected dict, got {type(response_data).__name__}"
-                )
-                if failed_mod_ids is not None:
-                    failed_mod_ids.update(str(m) for m in batch)
-                continue
-            response_inner = response_data.get("response")
-            if not isinstance(response_inner, dict):
-                logger.warning(
-                    f"\u26a0\ufe0f Missing or invalid 'response' key for batch "
-                    f"{current_batch}"
-                )
-                if failed_mod_ids is not None:
-                    failed_mod_ids.update(str(m) for m in batch)
-                continue
-            published_details = response_inner.get("publishedfiledetails")
-            if not isinstance(published_details, list):
-                logger.warning(
-                    f"\u26a0\ufe0f Missing or invalid 'publishedfiledetails' "
-                    f"for batch {current_batch}"
-                )
+            published_details = self._parse_batch_response(response, current_batch)
+            if published_details is None:
                 if failed_mod_ids is not None:
                     failed_mod_ids.update(str(m) for m in batch)
                 continue
@@ -447,25 +494,9 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                 )
                 continue
 
-            for result in results:
-                if not isinstance(result, dict):
-                    logger.warning(
-                        f"\u26a0\ufe0f Skipping non-dict entry in "
-                        f"publishedfiledetails for batch {current_batch}"
-                    )
-                    continue
-                mod_id = str(result.get("publishedfileid", ""))
-                if mod_id:
-                    mod_details[mod_id] = result
-
-                    if use_cache:
-                        async with self._cache_lock:
-                            if self.mods_cache_service:
-                                self.mods_cache_service.set_mod_data(
-                                    mod_id,
-                                    result,
-                                    ttl_seconds=self.MOD_DETAILS_CACHE_TTL,
-                                )
+            await self._absorb_batch_results(
+                results, mod_details, use_cache, current_batch
+            )
 
             if progress_callback:
                 progress_callback(len(mod_details), len(mod_ids))

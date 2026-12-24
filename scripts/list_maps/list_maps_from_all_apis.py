@@ -244,6 +244,79 @@ def fetch_maps_from_dzsa(
     return all_maps, total_servers
 
 
+class MockCacheService(ICacheService):
+    def get_domain(
+        self,
+        domain: str,
+        key: str,
+        include_expired: bool = False,
+        delete_expired: bool = False,
+    ) -> Any | None:
+        return None
+
+    def set_domain(
+        self,
+        domain: str,
+        key: str,
+        value: Any,
+        ttl: int | None = None,
+        auto_save: bool = True,
+    ) -> None:
+        pass
+
+    def clear_domain(self, domain: str) -> None:
+        pass
+
+    def clear_all(self) -> None:
+        pass
+
+    def get(self, key: str) -> Any | None:
+        return None
+
+    def set(self, key: str, value: Any, ttl: int | None = None) -> None:
+        pass
+
+    def delete(self, key: str) -> None:
+        return None
+
+    def get_many_domain(
+        self,
+        domain: str,
+        keys: list[str],
+        include_expired: bool = False,
+        delete_expired: bool = True,
+    ) -> dict[str, Any]:
+        return {}
+
+    def set_many(
+        self, domain: str, items: dict[str, Any], ttl: int | None = None
+    ) -> None:
+        pass
+
+    def delete_domain(self, domain: str, key: str) -> None:
+        pass
+
+    def save_domain(self, domain: str) -> None:
+        pass
+
+    def get_cache_age(self, cache_key: str) -> int | None:
+        return None
+
+    def get_domain_stats(self, domain: str) -> dict[str, Any]:
+        return {}
+
+    def get_cache_stats(self) -> dict[str, Any]:
+        return {}
+
+    def configure_domain(self, domain: str, config: Any) -> None:
+        pass
+
+    def cleanup_all_domains(
+        self,
+    ) -> int:
+        return 0
+
+
 def fetch_maps_from_steam(
     cache_service: ICacheService, preferences: IPreferencesController
 ) -> tuple[set[str], int]:
@@ -255,81 +328,6 @@ def fetch_maps_from_steam(
     if not steam_api_key:
         print("Steam API key not found. Skipping Steam API fetch.")
         return set(), 0
-
-    # Create mock cache service for Steam (not used in this context)
-    from core.interfaces.infrastructure_interfaces import ICacheService
-
-    class MockCacheService(ICacheService):
-        def get_domain(
-            self,
-            domain: str,
-            key: str,
-            include_expired: bool = False,
-            delete_expired: bool = False,
-        ) -> Any | None:
-            return None
-
-        def set_domain(
-            self,
-            domain: str,
-            key: str,
-            value: Any,
-            ttl: int | None = None,
-            auto_save: bool = True,
-        ) -> None:
-            pass
-
-        def clear_domain(self, domain: str) -> None:
-            pass
-
-        def clear_all(self) -> None:
-            pass
-
-        def get(self, key: str) -> Any | None:
-            return None
-
-        def set(self, key: str, value: Any, ttl: int | None = None) -> None:
-            pass
-
-        def delete(self, key: str) -> None:
-            return None
-
-        def get_many_domain(
-            self,
-            domain: str,
-            keys: list[str],
-            include_expired: bool = False,
-            delete_expired: bool = True,
-        ) -> dict[str, Any]:
-            return {}
-
-        def set_many(
-            self, domain: str, items: dict[str, Any], ttl: int | None = None
-        ) -> None:
-            pass
-
-        def delete_domain(self, domain: str, key: str) -> None:
-            pass
-
-        def save_domain(self, domain: str) -> None:
-            pass
-
-        def get_cache_age(self, cache_key: str) -> int | None:
-            return None
-
-        def get_domain_stats(self, domain: str) -> dict[str, Any]:
-            return {}
-
-        def get_cache_stats(self) -> dict[str, Any]:
-            return {}
-
-        def configure_domain(self, domain: str, config: Any) -> None:
-            pass
-
-        def cleanup_all_domains(
-            self,
-        ) -> int:
-            return 0
 
     server_source = SteamAPIServerSource(
         cache_service=MockCacheService(),

@@ -310,104 +310,118 @@ class HybridModMetadataProvider(IModMetadataProvider):
                     )
                     return cached_result
 
-        async def fetch_operation() -> dict[str, Any]:
-            logger.info(
-                "Fetching workshop details for %d mods (force_refresh=%s)",
-                len(mod_ids),
-                force_refresh,
-            )
-
-            if not force_refresh:
-                self._repair_cache_if_needed()
-
-            if force_refresh:
-                return await self._fetch_all_from_api(mod_ids, progress_callback)
-
-            validated_cached_data = await self._get_cached_mod_data(mod_ids)
-            cached_mods = set(validated_cached_data.keys())
-            missing_mods = [m for m in mod_ids if m not in cached_mods]
-
-            logger.debug(
-                "Cache hits: %d, API fetches needed: %d",
-                len(cached_mods),
-                len(missing_mods),
-            )
-
-            api_data = {}
-            fresh_ids: set[str] = set()
-            if missing_mods:
-                try:
-                    api_data = await self._fetch_from_api(
-                        missing_mods, progress_callback
-                    )
-                    fresh_ids = set(api_data)
-                    if api_data:
-                        await self._cache_api_data(api_data)
-                except (OSError, RuntimeError, ConnectionError) as e:
-                    logger.warning("API fetch failed: %s. Using cached data only.", e)
-                    stale_data = {}
-                    if self.mods_cache_service:
-                        for mod_id in missing_mods:
-                            mod_data = self.mods_cache_service.get_mod_data(mod_id)
-                            if mod_data:
-                                stale_data[mod_id] = mod_data
-                    elif self.cache:
-                        for mod_id in missing_mods:
-                            entry = self.cache.get_domain(
-                                "mods", mod_id, include_expired=True
-                            )
-                            if entry and isinstance(entry, dict) and entry.get("title"):
-                                stale_data[mod_id] = entry
-                    if stale_data:
-                        logger.info(
-                            "Recovered %d stale entries from cache for offline mode",
-                            len(stale_data),
-                        )
-                        api_data.update(stale_data)
-
-            result = validated_cached_data.copy()
-            result.update(api_data)
-
-            found_count = len(result)
-            logger.info(
-                "Successfully retrieved %d/%d mod details",
-                found_count,
-                len(mod_ids),
-            )
-
-            if progress_callback and found_count < len(mod_ids):
-                progress_callback(found_count, len(mod_ids))
-
-            wrapped_result = self._with_fresh_ids(result, fresh_ids)
-            if not force_refresh:
-                recent_key = f"recent_{'_'.join(sorted(mod_ids_str))}"
-                # Store the wrapped result so fresh_ids survives cache hits:
-                # callers reusing this entry within the TTL must still see
-                # which IDs were fetched from the API during this call.
-                self._recent_results[recent_key] = (time.time(), wrapped_result)
-                if hasattr(self._recent_results, "move_to_end"):
-                    self._recent_results.move_to_end(recent_key)
-                self._cache_validation(validation_key)
-
-                current_time = time.time()
-                expired_keys = [
-                    k
-                    for k, (t, _) in list(self._recent_results.items())
-                    if current_time - t >= self._recent_results_ttl
-                ]
-                for k in expired_keys:
-                    self._recent_results.pop(k, None)
-
-                # Enforce maxsize (LRU): evict oldest entries
-                while len(self._recent_results) > self._recent_results_maxsize:
-                    self._recent_results.popitem(last=False)
-
-            return wrapped_result
-
         return cast(
             dict[str, Any],
-            await self._execute_with_single_flight(operation_key, fetch_operation),
+            await self._execute_with_single_flight(
+                operation_key,
+                lambda: self._fetch_mod_details_operation(
+                    mod_ids,
+                    mod_ids_str,
+                    validation_key,
+                    progress_callback,
+                    force_refresh,
+                ),
+            ),
         )
+
+    async def _fetch_mod_details_operation(
+        self,
+        mod_ids: list[str],
+        mod_ids_str: list[str],
+        validation_key: str,
+        progress_callback: Callable[[int, int], None] | None,
+        force_refresh: bool,
+    ) -> dict[str, Any]:
+        logger.info(
+            "Fetching workshop details for %d mods (force_refresh=%s)",
+            len(mod_ids),
+            force_refresh,
+        )
+
+        if not force_refresh:
+            self._repair_cache_if_needed()
+
+        if force_refresh:
+            return await self._fetch_all_from_api(mod_ids, progress_callback)
+
+        validated_cached_data = await self._get_cached_mod_data(mod_ids)
+        cached_mods = set(validated_cached_data.keys())
+        missing_mods = [m for m in mod_ids if m not in cached_mods]
+
+        logger.debug(
+            "Cache hits: %d, API fetches needed: %d",
+            len(cached_mods),
+            len(missing_mods),
+        )
+
+        api_data = {}
+        fresh_ids: set[str] = set()
+        if missing_mods:
+            try:
+                api_data = await self._fetch_from_api(missing_mods, progress_callback)
+                fresh_ids = set(api_data)
+                if api_data:
+                    await self._cache_api_data(api_data)
+            except (OSError, RuntimeError, ConnectionError) as e:
+                logger.warning("API fetch failed: %s. Using cached data only.", e)
+                stale_data = {}
+                if self.mods_cache_service:
+                    for mod_id in missing_mods:
+                        mod_data = self.mods_cache_service.get_mod_data(mod_id)
+                        if mod_data:
+                            stale_data[mod_id] = mod_data
+                elif self.cache:
+                    for mod_id in missing_mods:
+                        entry = self.cache.get_domain(
+                            "mods", mod_id, include_expired=True
+                        )
+                        if entry and isinstance(entry, dict) and entry.get("title"):
+                            stale_data[mod_id] = entry
+                if stale_data:
+                    logger.info(
+                        "Recovered %d stale entries from cache for offline mode",
+                        len(stale_data),
+                    )
+                    api_data.update(stale_data)
+
+        result = validated_cached_data.copy()
+        result.update(api_data)
+
+        found_count = len(result)
+        logger.info(
+            "Successfully retrieved %d/%d mod details",
+            found_count,
+            len(mod_ids),
+        )
+
+        if progress_callback and found_count < len(mod_ids):
+            progress_callback(found_count, len(mod_ids))
+
+        wrapped_result = self._with_fresh_ids(result, fresh_ids)
+        if not force_refresh:
+            recent_key = f"recent_{'_'.join(sorted(mod_ids_str))}"
+            # Store the wrapped result so fresh_ids survives cache hits:
+            # callers reusing this entry within the TTL must still see
+            # which IDs were fetched from the API during this call.
+            self._recent_results[recent_key] = (time.time(), wrapped_result)
+            if hasattr(self._recent_results, "move_to_end"):
+                self._recent_results.move_to_end(recent_key)
+            self._cache_validation(validation_key)
+
+            current_time = time.time()
+            expired_keys = [
+                k
+                for k, (t, _) in list(self._recent_results.items())
+                if current_time - t >= self._recent_results_ttl
+            ]
+            for k in expired_keys:
+                self._recent_results.pop(k, None)
+
+            # Enforce maxsize (LRU): evict oldest entries
+            while len(self._recent_results) > self._recent_results_maxsize:
+                self._recent_results.popitem(last=False)
+
+        return wrapped_result
 
     async def _fetch_all_from_api(
         self,

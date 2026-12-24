@@ -669,6 +669,74 @@ class FavoritesManager:
                 return match
         return None
 
+    def _find_server_by_name(
+        self, fav_server: dict[str, Any], server_id: str, server_name: str
+    ) -> tuple[dict[str, Any], bool] | None:
+        """Search the server source for a server matching the favorite name.
+
+        Returns:
+            Updated favorite data with migration info, or None when no
+            name match exists.
+        """
+        logger.info(
+            f"Server {server_id} not found by IP:PORT, trying search "
+            f"by name: {server_name}"
+        )
+        try:
+            for page in self._controller.server_source.get_servers_paginated(
+                filters={"search": server_name},
+                force_refresh=True,
+            ):
+                for server in page:
+                    if server.get("name", "").lower() != server_name.lower():
+                        continue
+                    # Same name on a different map is likely a
+                    # different community — refuse the migration
+                    # rather than re-pointing the favorite to a
+                    # homonym. Unknown maps on either side are
+                    # tolerated (cannot disprove the match).
+                    fav_map = str(fav_server.get("map") or "").lower()
+                    srv_map = str(server.get("map") or "").lower()
+                    if fav_map and srv_map and fav_map != srv_map:
+                        logger.info(
+                            f"Skipping name match {server_name} on "
+                            f"map {server.get('map')}: favorite is on "
+                            f"{fav_server.get('map')}"
+                        )
+                        continue
+                    logger.info(
+                        f"Found server by name: {server_name} at new "
+                        f"IP:PORT {server.get('ip')}:{server.get('port')}"
+                    )
+                    new_ip = server.get("ip")
+                    new_port = server.get("port")
+                    new_id = f"{new_ip}:{new_port}" if new_ip and new_port else None
+
+                    updated_fav = fav_server.copy()
+                    updated_fav["ip"] = new_ip
+                    updated_fav["port"] = new_port
+
+                    if new_id and new_id != server_id:
+                        updated_fav["_old_id"] = server_id
+                        logger.info(f"IP migration detected: {server_id} -> {new_id}")
+                    updated_fav["id"] = new_id
+
+                    return updated_fav, True
+        except (
+            AttributeError,
+            RuntimeError,
+            OSError,
+            ValueError,
+            TypeError,
+            KeyError,
+        ) as search_error:
+            logger.warning(f"Search by name failed for {server_name}: {search_error}")
+
+        logger.warning(
+            f"Server {server_id} not found in source, keeping existing data."
+        )
+        return None
+
     def _refresh_single(
         self, fav_server: dict[str, Any]
     ) -> tuple[dict[str, Any], bool]:
@@ -757,65 +825,9 @@ class FavoritesManager:
 
             server_name = fav_server.get("name")
             if server_name:
-                logger.info(
-                    f"Server {server_id} not found by IP:PORT, trying search "
-                    f"by name: {server_name}"
-                )
-                try:
-                    for page in self._controller.server_source.get_servers_paginated(
-                        filters={"search": server_name},
-                        force_refresh=True,
-                    ):
-                        for server in page:
-                            if server.get("name", "").lower() != server_name.lower():
-                                continue
-                            # Same name on a different map is likely a
-                            # different community — refuse the migration
-                            # rather than re-pointing the favorite to a
-                            # homonym. Unknown maps on either side are
-                            # tolerated (cannot disprove the match).
-                            fav_map = str(fav_server.get("map") or "").lower()
-                            srv_map = str(server.get("map") or "").lower()
-                            if fav_map and srv_map and fav_map != srv_map:
-                                logger.info(
-                                    f"Skipping name match {server_name} on "
-                                    f"map {server.get('map')}: favorite is on "
-                                    f"{fav_server.get('map')}"
-                                )
-                                continue
-                            logger.info(
-                                f"Found server by name: {server_name} at new "
-                                f"IP:PORT {server.get('ip')}:{server.get('port')}"
-                            )
-                            new_ip = server.get("ip")
-                            new_port = server.get("port")
-                            new_id = (
-                                f"{new_ip}:{new_port}" if new_ip and new_port else None
-                            )
-
-                            updated_fav = fav_server.copy()
-                            updated_fav["ip"] = new_ip
-                            updated_fav["port"] = new_port
-
-                            if new_id and new_id != server_id:
-                                updated_fav["_old_id"] = server_id
-                                logger.info(
-                                    f"IP migration detected: {server_id} -> {new_id}"
-                                )
-                            updated_fav["id"] = new_id
-
-                            return updated_fav, True
-                except (
-                    AttributeError,
-                    RuntimeError,
-                    OSError,
-                    ValueError,
-                    TypeError,
-                    KeyError,
-                ) as search_error:
-                    logger.warning(
-                        f"Search by name failed for {server_name}: {search_error}"
-                    )
+                found = self._find_server_by_name(fav_server, server_id, server_name)
+                if found is not None:
+                    return found
 
             logger.warning(
                 f"Server {server_id} not found in source, keeping existing data."

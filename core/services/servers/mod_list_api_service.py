@@ -17,6 +17,8 @@ from concurrent.futures import Future
 from enum import Enum
 from typing import Any
 
+import aiohttp
+
 from core.async_runtime import async_runtime
 from core.config.app_config import TimeoutConfig
 from core.interfaces.server_interfaces import IModListApiService
@@ -253,10 +255,36 @@ class ModListApiService(IModListApiService):
             logger.warning("DZSA mod query failed for %s:%d: %s", ip, port, e)
             return None
 
+    async def _dzsa_fetch_once(self, _attempt: int) -> Any:
+        """Fetch the DZSA server list once and refresh the local cache."""
+        async with (
+            aiohttp.ClientSession() as session,
+            session.get(
+                DZSA_API_URL,
+                timeout=aiohttp.ClientTimeout(total=TimeoutConfig.A2S_QUERY_TIMEOUT),
+            ) as resp,
+        ):
+            if resp.status != 200:
+                raise _DzsaHttpStatusError(resp.status)
+            # Guard against oversized responses (DoS protection)
+            _headers = getattr(resp, "headers", {}) or {}
+            content_length = int(_headers.get("Content-Length", 0))
+            if content_length > 10 * 1024 * 1024:
+                raise ModQueryError(
+                    "DZSA response too large",
+                    ModQueryErrorType.API,
+                )
+            result = await resp.json()
+        self._dzsa_cache = result
+        self._dzsa_cache_time = time.time()
+        logger.info(
+            "DZSA server list cached (TTL: %ds)",
+            self.DZSA_CACHE_TTL,
+        )
+        return result
+
     async def _fetch_dzsa_async(self, ip: str, port: int) -> list[str] | None:
         """Fetch the mod list from the DZSA API with caching and retries."""
-        import aiohttp
-
         # Check cache
         now = time.time()
         data: Any = None
@@ -265,35 +293,6 @@ class ModListApiService(IModListApiService):
             logger.debug("Using cached DZSA server list")
         else:
             attempts = DEFAULT_RETRY_ATTEMPTS
-
-            async def _fetch_once(_attempt: int) -> Any:
-                async with (
-                    aiohttp.ClientSession() as session,
-                    session.get(
-                        DZSA_API_URL,
-                        timeout=aiohttp.ClientTimeout(
-                            total=TimeoutConfig.A2S_QUERY_TIMEOUT
-                        ),
-                    ) as resp,
-                ):
-                    if resp.status != 200:
-                        raise _DzsaHttpStatusError(resp.status)
-                    # Guard against oversized responses (DoS protection)
-                    _headers = getattr(resp, "headers", {}) or {}
-                    content_length = int(_headers.get("Content-Length", 0))
-                    if content_length > 10 * 1024 * 1024:
-                        raise ModQueryError(
-                            "DZSA response too large",
-                            ModQueryErrorType.API,
-                        )
-                    result = await resp.json()
-                self._dzsa_cache = result
-                self._dzsa_cache_time = time.time()
-                logger.info(
-                    "DZSA server list cached (TTL: %ds)",
-                    self.DZSA_CACHE_TTL,
-                )
-                return result
 
             def _on_retry(attempt: int, _error: BaseException, delay: float) -> None:
                 logger.debug(
@@ -305,7 +304,7 @@ class ModListApiService(IModListApiService):
 
             try:
                 data = await retry_with_backoff(
-                    _fetch_once,
+                    self._dzsa_fetch_once,
                     max_attempts=attempts,
                     retryable=(
                         _DzsaHttpStatusError,

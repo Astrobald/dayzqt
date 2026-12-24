@@ -159,6 +159,19 @@ class MenuBarManager(IMenuBarManager):
 
     def _setup_menus_on_bar(self, menubar: QMenuBar) -> None:
         """Set up menus on the given menu bar (native or custom)."""
+        self._setup_file_menu(menubar)
+        self._setup_settings_menu(menubar)
+        self._setup_tools_menu(menubar)
+        self._setup_view_menu(menubar)
+        self._setup_theme_menu(menubar)
+        self._setup_help_menu(menubar)
+        for menu_action in menubar.actions():
+            menu = menu_action.menu()
+            if menu is not None:
+                install_menu_tooltip_position_filter(menu)
+
+    def _setup_file_menu(self, menubar: QMenuBar) -> None:
+        """Set up the File menu with the Exit action and Recent submenu."""
         file_menu = menubar.addMenu(_("File"))
         if file_menu is not None:
             file_menu.setToolTipsVisible(True)
@@ -184,6 +197,8 @@ class MenuBarManager(IMenuBarManager):
                 recent_menu.aboutToShow.connect(self._populate_recent_menu)
                 self._recent_menu = recent_menu
 
+    def _setup_settings_menu(self, menubar: QMenuBar) -> None:
+        """Set up the Settings menu with preferences and mod options."""
         settings_menu = menubar.addMenu(_("Settings"))
         if settings_menu is not None:
             settings_menu.setToolTipsVisible(True)
@@ -258,6 +273,8 @@ class MenuBarManager(IMenuBarManager):
                         self._on_force_startup_refresh_toggled
                     )
 
+    def _setup_tools_menu(self, menubar: QMenuBar) -> None:
+        """Set up the Tools menu with verification, stop and mod actions."""
         tools_menu = menubar.addMenu(_("Tools"))
         if tools_menu is not None:
             tools_menu.setToolTipsVisible(True)
@@ -368,6 +385,8 @@ class MenuBarManager(IMenuBarManager):
                 if self.repair_acf_handler:
                     repair_acf_action.triggered.connect(self.repair_acf_handler)
 
+    def _setup_view_menu(self, menubar: QMenuBar) -> None:
+        """Set up the View menu with the Console tab toggle action."""
         view_menu = menubar.addMenu(_("View"))
         if view_menu is not None:
             view_menu.setToolTipsVisible(True)
@@ -393,8 +412,8 @@ class MenuBarManager(IMenuBarManager):
                     toggle_handler = self.toggle_console_tab_handler
                     self.show_console_tab_action.triggered.connect(toggle_handler)
 
-        self._setup_theme_menu(menubar)
-
+    def _setup_help_menu(self, menubar: QMenuBar) -> None:
+        """Set up the Help menu with About and shortcut actions."""
         help_menu = menubar.addMenu(_("Help"))
         if help_menu is not None:
             help_menu.setToolTipsVisible(True)
@@ -456,11 +475,6 @@ class MenuBarManager(IMenuBarManager):
                     crash_diagnostic_action.triggered.connect(
                         self.crash_diagnostic_handler
                     )
-
-        for menu_action in menubar.actions():
-            menu = menu_action.menu()
-            if menu is not None:
-                install_menu_tooltip_position_filter(menu)
 
     def _populate_recent_menu(self) -> None:
         """Rebuild the Recent submenu entries each time it is opened."""

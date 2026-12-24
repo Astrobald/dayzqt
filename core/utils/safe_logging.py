@@ -59,107 +59,94 @@ def is_debug_mode() -> bool:
     return value.lower() in ("1", "true", "yes")
 
 
-def sanitize_error_message(message: str) -> str:
-    """Sanitize error messages to remove potentially sensitive information.
-
-    Args:
-        message: The original error message
-
-    Returns:
-        A sanitized version of the message
-
-    """
-    redact_paths = get_redact_paths_setting()
-
-    # Each group below is gated on a character its patterns require, so
-    # messages that cannot match skip the regex scan entirely. Gates are
-    # evaluated on the progressively sanitized text: earlier substitutions
-    # may remove trigger characters later groups would need.
-
-    # First, redact API keys embedded in URLs (query params) BEFORE URL preservation
-    if "=" in message:
-        sanitized = re.sub(
-            r"((?:api[_-]?key|key|token|secret|password|bearer|auth|credential)=)\S+",
-            r"\1[REDACTED]",
-            message,
-            flags=re.IGNORECASE,
-        )
-    else:
-        sanitized = message
-
-    # Redact userinfo credentials embedded in URLs (scheme://user:pass@host)
-    # before URL preservation would otherwise keep them verbatim. The
-    # lookbehind anchors at the authority start, so @ in paths, queries
-    # and plain email addresses are untouched.
-    if "@" in sanitized:
-        sanitized = re.sub(r"(?<=://)[^/@\s]+@", "***@", sanitized)
-
-    # Always protect URLs (http://, https://, ftp://, etc.)
-    url_pattern = r"https?://[^\s]+|ftp://[^\s]+"
-    url_matches = (
-        list(re.finditer(url_pattern, sanitized)) if "://" in sanitized else []
+def _redact_api_key_assignments(message: str) -> str:
+    """Redact ``key=value`` assignments from the message."""
+    if "=" not in message:
+        return message
+    return re.sub(
+        r"((?:api[_-]?key|key|token|secret|password|bearer|auth|credential)=)\S+",
+        r"\1[REDACTED]",
+        message,
+        flags=re.IGNORECASE,
     )
-    url_placeholders = {}
-    # Iterate in reverse so earlier match offsets stay valid after each
-    # length-changing substitution.
+
+
+def _redact_url_userinfo(sanitized: str) -> str:
+    """Redact userinfo credentials embedded in URLs."""
+    if "@" not in sanitized:
+        return sanitized
+    return re.sub(r"(?<=://)[^/@\s]+@", "***@", sanitized)
+
+
+def _protect_urls(sanitized: str, url_placeholders: dict[str, str]) -> str:
+    """Replace URL matches with placeholders, keeping the originals."""
+    if "://" not in sanitized:
+        return sanitized
+    url_pattern = r"https?://[^\s]+|ftp://[^\s]+"
+    url_matches = list(re.finditer(url_pattern, sanitized))
     for i, match in reversed(list(enumerate(url_matches))):
         placeholder = f"__URLPROTECT_{i}__"
         sanitized = sanitized[: match.start()] + placeholder + sanitized[match.end() :]
         url_placeholders[placeholder] = match.group()
+    return sanitized
 
-    # Redact Steam ID patterns (64-bit numeric IDs)
-    # Make pattern more specific to avoid false positives
-    # Steam IDs typically start with 7656 (SteamID64 universe identifier)
-    if "7656" in sanitized:
-        sanitized = re.sub(
-            r"\b(7656\d{11,13})\b",
-            "[USER_STEAM_ID]",
-            sanitized,
-        )
 
-    # Redact API keys and tokens (always redacted for security)
-    # Unified pattern for key=value and key: value formats
-    if ":" in sanitized or "=" in sanitized:
-        sanitized = re.sub(
-            r"(api[_-]?key|key|token|secret|password|bearer|auth|credential)\s*[:=]\s*\S+",
-            r"\1=[REDACTED]",
-            sanitized,
-            flags=re.IGNORECASE,
-        )
-        # Pattern 3: "Authorization: Bearer <token>" header format
-        sanitized = re.sub(
-            r"Authorization:\s*Bearer\s+\S+",
-            r"Authorization: Bearer [REDACTED]",
-            sanitized,
-            flags=re.IGNORECASE,
-        )
+def _redact_steam_ids(sanitized: str) -> str:
+    """Redact 64-bit Steam ID patterns."""
+    if "7656" not in sanitized:
+        return sanitized
+    return re.sub(r"\b(7656\d{11,13})\b", "[USER_STEAM_ID]", sanitized)
 
-    # Session IDs and JWT tokens
-    # UUID pattern (session IDs)
-    if "-" in sanitized:
-        sanitized = re.sub(
-            r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",
-            "[SESSION_ID]",
-            sanitized,
-            flags=re.IGNORECASE,
-        )
-    # JWT token pattern (eyJ... with dots, including optional == padding)
-    if "eyJ" in sanitized:
-        sanitized = re.sub(
-            r"eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+=*",
-            "[JWT_TOKEN]",
-            sanitized,
-        )
 
-    # Phone number patterns
-    # International format: +33 6 12 34 56 78, +33-6-12-34-56-78, +33(6)12 34 56 78
+def _redact_key_value_tokens(sanitized: str) -> str:
+    """Redact key/value tokens and Authorization headers."""
+    if ":" not in sanitized and "=" not in sanitized:
+        return sanitized
+    sanitized = re.sub(
+        r"(api[_-]?key|key|token|secret|password|bearer|auth|credential)\s*[:=]\s*\S+",
+        r"\1=[REDACTED]",
+        sanitized,
+        flags=re.IGNORECASE,
+    )
+    return re.sub(
+        r"Authorization:\s*Bearer\s+\S+",
+        r"Authorization: Bearer [REDACTED]",
+        sanitized,
+        flags=re.IGNORECASE,
+    )
+
+
+def _redact_session_ids(sanitized: str) -> str:
+    """Redact session UUID patterns."""
+    if "-" not in sanitized:
+        return sanitized
+    return re.sub(
+        r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",
+        "[SESSION_ID]",
+        sanitized,
+        flags=re.IGNORECASE,
+    )
+
+
+def _redact_jwt(sanitized: str) -> str:
+    """Redact JWT token patterns."""
+    if "eyJ" not in sanitized:
+        return sanitized
+    return re.sub(
+        r"eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+=*",
+        "[JWT_TOKEN]",
+        sanitized,
+    )
+
+
+def _redact_phone_numbers(sanitized: str) -> str:
+    """Redact phone number patterns in the supported formats."""
     if "+" in sanitized:
         sanitized = re.sub(
             r"\+\d{1,3}[\s\d\-\(\)]{5,20}",
             "[PHONE_NUMBER]",
             sanitized,
         )
-    # US format: (555) 123-4567 or 555-123-4567 (requires separators to avoid mod IDs)
     if "(" in sanitized:
         sanitized = re.sub(
             r"\(\d{3}\)[\s-]\d{3}[\s-]\d{4}",
@@ -172,51 +159,50 @@ def sanitize_error_message(message: str) -> str:
             "[PHONE_NUMBER]",
             sanitized,
         )
+    return sanitized
 
-    # Redact email addresses (personal data)
-    if "@" in sanitized:
-        sanitized = re.sub(
-            r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b",
-            "[EMAIL]",
-            sanitized,
-        )
 
-    # Redact user home directory paths (sensitive but preserve structure)
-    # Use ~ as standard Unix convention for home directory
-    if "/" in sanitized:
-        sanitized = re.sub(r"(/home/[^/]+)", "~", sanitized)
+def _redact_emails(sanitized: str) -> str:
+    """Redact email addresses."""
+    if "@" not in sanitized:
+        return sanitized
+    return re.sub(
+        r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b",
+        "[EMAIL]",
+        sanitized,
+    )
 
-        # Redact macOS user directory (sensitive)
-        sanitized = re.sub(r"/Users/[^/]+", "~", sanitized)
 
-        # Redact Flatpak paths (sensitive - user-specific runtime data)
-        sanitized = re.sub(r"/var/lib/flatpak/[^/]+", "[FLATPAK_PATH]", sanitized)
+def _redact_home_paths(sanitized: str) -> str:
+    """Redact user home directory paths, preserving structure."""
+    if "/" not in sanitized:
+        return sanitized
+    sanitized = re.sub(r"(/home/[^/]+)", "~", sanitized)
+    sanitized = re.sub(r"/Users/[^/]+", "~", sanitized)
+    sanitized = re.sub(r"/var/lib/flatpak/[^/]+", "[FLATPAK_PATH]", sanitized)
+    sanitized = re.sub(r"/var/lib/snap/[^/]+", "[SNAP_PATH]", sanitized)
+    sanitized = re.sub(r"/home/[^/]+/snap/[^/]+", "~/snap", sanitized)
+    sanitized = re.sub(r"/snap/[^/]+", "[SNAP_PATH]", sanitized)
+    return sanitized
 
-        # Redact Snap paths (sensitive - user-specific snap data)
-        # Add additional Snap path patterns
-        sanitized = re.sub(r"/var/lib/snap/[^/]+", "[SNAP_PATH]", sanitized)
-        sanitized = re.sub(r"/home/[^/]+/snap/[^/]+", "~/snap", sanitized)
-        # Root-level Snap paths
-        sanitized = re.sub(r"/snap/[^/]+/[^/]+", "[SNAP_PATH]", sanitized)
 
-    # Redact Windows user directory (sensitive)
-    # Use %HOMEDRIVE%%HOMEPATH% as standard Windows convention
-    if "\\" in sanitized:
-        sanitized = re.sub(
-            r"[A-Za-z]:\\Users\\[^\\]+", r"%HOMEDRIVE%%HOMEPATH%\\", sanitized
-        )
+def _redact_windows_paths(sanitized: str) -> str:
+    """Redact Windows user directory paths."""
+    if "\\" not in sanitized:
+        return sanitized
+    sanitized = re.sub(
+        r"[A-Za-z]:\\Users\\[^\\]+", r"%HOMEDRIVE%%HOMEPATH%\\", sanitized
+    )
+    sanitized = re.sub(
+        r"\\[^\\]+\\[^\\]+\\Users\\[^\\]+",
+        r"%HOMEDRIVE%%HOMEPATH%\\",
+        sanitized,
+    )
+    return sanitized
 
-        # Additional Windows path patterns (UNC paths)
-        sanitized = re.sub(
-            r"\\[^\\]+\\[^\\]+\\Users\\[^\\]+",
-            r"%HOMEDRIVE%%HOMEPATH%\\",
-            sanitized,
-        )
 
-    # Optionally redact deep paths (3+ segments) - less aggressive
-    # Only redact paths that start with / and are NOT immediately after [USER_HOME]
-    # Use whitelist for non-sensitive application paths
-    # Every pattern in this block requires a path separator.
+def _redact_deep_paths(sanitized: str, redact_paths: bool) -> str:
+    """Redact deep paths when path redaction is enabled."""
     if redact_paths and ("/" in sanitized or "\\" in sanitized):
         # Initialize protected paths dict
         protected_paths: dict[str, str] = {}
@@ -318,19 +304,40 @@ def sanitize_error_message(message: str) -> str:
         for placeholder, original_path in protected_paths.items():
             sanitized = sanitized.replace(placeholder, original_path)
 
-    # Restore URLs from placeholders
+    return sanitized
+
+
+def _redact_url_query_params(sanitized: str) -> str:
+    """Redact API key parameters from restored URLs."""
+    if "=" not in sanitized or ("?" not in sanitized and "&" not in sanitized):
+        return sanitized
+    return re.sub(
+        r"([?&](api[_-]?key|token|secret|password|bearer|auth|credential)=)\S+",
+        r"\1[REDACTED]",
+        sanitized,
+        flags=re.IGNORECASE,
+    )
+
+
+def sanitize_error_message(message: str) -> str:
+    """Sanitize error messages to remove potentially sensitive information."""
+    redact_paths = get_redact_paths_setting()
+    url_placeholders: dict[str, str] = {}
+    sanitized = _redact_api_key_assignments(message)
+    sanitized = _redact_url_userinfo(sanitized)
+    sanitized = _protect_urls(sanitized, url_placeholders)
+    sanitized = _redact_steam_ids(sanitized)
+    sanitized = _redact_key_value_tokens(sanitized)
+    sanitized = _redact_session_ids(sanitized)
+    sanitized = _redact_jwt(sanitized)
+    sanitized = _redact_phone_numbers(sanitized)
+    sanitized = _redact_emails(sanitized)
+    sanitized = _redact_home_paths(sanitized)
+    sanitized = _redact_windows_paths(sanitized)
+    sanitized = _redact_deep_paths(sanitized, redact_paths)
     for placeholder, original_url in url_placeholders.items():
         sanitized = sanitized.replace(placeholder, original_url)
-
-    # Sanitize URL query parameters after restoration
-    if "=" in sanitized and ("?" in sanitized or "&" in sanitized):
-        sanitized = re.sub(
-            r"([?&](api[_-]?key|token|secret|password|bearer|auth|credential)=)\S+",
-            r"\1[REDACTED]",
-            sanitized,
-            flags=re.IGNORECASE,
-        )
-
+    sanitized = _redact_url_query_params(sanitized)
     return sanitized
 
 

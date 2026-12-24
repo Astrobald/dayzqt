@@ -341,6 +341,40 @@ class CleanupSection:
             pass
         return total_size
 
+    async def _cold_path_mods_to_clean(
+        self,
+        required_mod_ids: set[str],
+        unused_mod_ids: set[str],
+    ) -> set[str]:
+        """Resolve which unused mods must be cleaned.
+
+        Mods present in the required dependencies are preserved; every
+        other unused mod is scheduled for cleanup.
+        """
+        try:
+            dep_resolver = self.parent._mod_dependency_resolver
+            if dep_resolver is None:
+                logger.debug(
+                    "mod_dependency_resolver not injected, "
+                    "proceeding without dependency filtering"
+                )
+                return set(unused_mod_ids)
+            required_deps = await dep_resolver.get_mod_dependencies_async(
+                list(required_mod_ids)
+            )
+            return {mod_id for mod_id in unused_mod_ids if mod_id not in required_deps}
+        except (
+            AttributeError,
+            RuntimeError,
+            OSError,
+            ValueError,
+            TypeError,
+        ) as e:
+            logger.debug(
+                f"Dependency check failed, proceeding with all unused mods: {e}"
+            )
+            return set(unused_mod_ids)
+
     async def cleanup_unused_mods(
         self,
         acf_manager: Any | None = None,
@@ -419,39 +453,10 @@ class CleanupSection:
                     logger.info("No unused mods found. No cleanup needed.")
                     return results
 
-                mods_to_clean: set[str] = set()
-                preserved_as_dependencies: set[str] = set()
-
-                try:
-                    dep_resolver = parent._mod_dependency_resolver
-                    if dep_resolver is None:
-                        logger.debug(
-                            "mod_dependency_resolver not injected, "
-                            "proceeding without dependency filtering"
-                        )
-
-                    if dep_resolver:
-                        required_deps = await dep_resolver.get_mod_dependencies_async(
-                            list(required_mod_ids)
-                        )
-                        for mod_id in unused_mod_ids:
-                            if mod_id in required_deps:
-                                preserved_as_dependencies.add(mod_id)
-                            else:
-                                mods_to_clean.add(mod_id)
-                    else:
-                        mods_to_clean = unused_mod_ids
-                except (
-                    AttributeError,
-                    RuntimeError,
-                    OSError,
-                    ValueError,
-                    TypeError,
-                ) as e:
-                    logger.debug(
-                        f"Dependency check failed, proceeding with all unused mods: {e}"
-                    )
-                    mods_to_clean = unused_mod_ids
+                mods_to_clean = await self._cold_path_mods_to_clean(
+                    required_mod_ids, unused_mod_ids
+                )
+                preserved_as_dependencies = unused_mod_ids - mods_to_clean
 
                 if preserved_as_dependencies:
                     logger.info(

@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -784,21 +785,44 @@ class AppConfig:
         # Use DefaultConfig.PATH_FIELDS as the source of truth
         from core.config.default_config import DefaultConfig
 
-        PATH_FIELDS = DefaultConfig.PATH_FIELDS
+        path_fields = DefaultConfig.PATH_FIELDS
         # String fields that should not be empty (uppercase keys)
-        STRING_FIELDS = ["STEAM_USERNAME", "PLAYER_NAME", "LOG_LEVEL"]
+        string_fields = ["STEAM_USERNAME", "PLAYER_NAME", "LOG_LEVEL"]
         # List fields
-        LIST_FIELDS = ["MODS"]
+        list_fields = ["MODS"]
         # Numeric fields with expected type
-        NUMERIC_FIELDS = {
+        numeric_fields = {
             "MAIN_WINDOW_WIDTH": int,
             "MAIN_WINDOW_HEIGHT": int,
             "MAIN_WINDOW_MIN_WIDTH": int,
             "MAIN_WINDOW_MIN_HEIGHT": int,
         }
 
+        # Validate each field group via focused helpers
+        cls._validate_path_fields(config, path_fields, errors)
+        cls._validate_string_fields(config, string_fields, errors)
+        cls._validate_theme(config, errors)
+        cls._validate_list_fields(config, list_fields, errors)
+        cls._validate_numeric_fields(config, numeric_fields, errors)
+
+        # If there are any errors, raise ConfigError with all details
+        if errors:
+            raise ConfigError(
+                "Configuration validation failed",
+                details={"errors": errors, "config_keys": list(config.keys())},
+            )
+
+        return True
+
+    @classmethod
+    def _validate_path_fields(
+        cls,
+        config: dict[str, Any],
+        path_fields: list[str],
+        errors: list[str],
+    ) -> None:
         # Validate path fields
-        for field in PATH_FIELDS:
+        for field in path_fields:
             if field in config and config[field] is not None:
                 value = config[field]
                 # An empty path means auto-detection: it is valid and skips
@@ -849,8 +873,15 @@ class AppConfig:
                         f"Path '{field}' {sanitize_path_for_error(p)} exists but is not a directory"
                     )
 
+    @classmethod
+    def _validate_string_fields(
+        cls,
+        config: dict[str, Any],
+        string_fields: list[str],
+        errors: list[str],
+    ) -> None:
         # Validate string fields are strings and not empty if provided
-        for field in STRING_FIELDS:
+        for field in string_fields:
             if field in config and config[field] is not None:
                 if not isinstance(config[field], str):
                     errors.append(
@@ -874,19 +905,32 @@ class AppConfig:
                     f"Field 'LOG_LEVEL' must be one of {valid_log_levels}, got {config['LOG_LEVEL']}"
                 )
 
-        # Validate theme name format
-        if "THEME_NAME" in config and config["THEME_NAME"] is not None:
-            import re
-
-            if not isinstance(config["THEME_NAME"], str) or not re.match(
-                SecurityConfig.VALID_THEME_NAME_PATTERN, config["THEME_NAME"]
-            ):
-                errors.append(
-                    f"Field 'THEME_NAME' must match pattern {SecurityConfig.VALID_THEME_NAME_PATTERN}, got {config['THEME_NAME']}"
+    @classmethod
+    def _validate_theme(cls, config: dict[str, Any], errors: list[str]) -> None:
+        """Validate the theme name against its pattern when present."""
+        if (
+            "THEME_NAME" in config
+            and config["THEME_NAME"] is not None
+            and (
+                not isinstance(config["THEME_NAME"], str)
+                or not re.match(
+                    SecurityConfig.VALID_THEME_NAME_PATTERN, config["THEME_NAME"]
                 )
+            )
+        ):
+            errors.append(
+                f"Field 'THEME_NAME' must match pattern {SecurityConfig.VALID_THEME_NAME_PATTERN}, got {config['THEME_NAME']}"
+            )
 
+    @classmethod
+    def _validate_list_fields(
+        cls,
+        config: dict[str, Any],
+        list_fields: list[str],
+        errors: list[str],
+    ) -> None:
         # Validate list fields
-        for field in LIST_FIELDS:
+        for field in list_fields:
             if (
                 field in config
                 and config[field] is not None
@@ -896,8 +940,15 @@ class AppConfig:
                     f"Field '{field}' must be a list, got {type(config[field]).__name__}"
                 )
 
+    @classmethod
+    def _validate_numeric_fields(
+        cls,
+        config: dict[str, Any],
+        numeric_fields: Mapping[str, type],
+        errors: list[str],
+    ) -> None:
         # Validate numeric fields
-        for field, expected_type in NUMERIC_FIELDS.items():
+        for field, expected_type in numeric_fields.items():
             if field in config and config[field] is not None:
                 if not isinstance(config[field], expected_type):
                     errors.append(
@@ -916,12 +967,3 @@ class AppConfig:
                         errors.append(
                             f"Field '{field}' must be <= 10000, got {config[field]}"
                         )
-
-        # If there are any errors, raise ConfigError with all details
-        if errors:
-            raise ConfigError(
-                "Configuration validation failed",
-                details={"errors": errors, "config_keys": list(config.keys())},
-            )
-
-        return True

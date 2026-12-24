@@ -489,153 +489,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         return 1
 
     if args.servers_action == "list":
-        if args.limit < 1:
-            print(
-                _("--limit must be >= 1, got {limit}").format(limit=args.limit),
-                file=sys.stderr,
-            )
-            return 1
-        if args.modded and args.vanilla:
-            print(_("--modded and --vanilla are mutually exclusive"), file=sys.stderr)
-            return 1
-        if args.online_only and args.empty:
-            print(
-                _("--online-only and --empty are mutually exclusive"),
-                file=sys.stderr,
-            )
-            return 1
-        effective_sort_columns = args.sort_by or ["players"]
-        if args.sort_order and len(args.sort_order) > len(effective_sort_columns):
-            print(
-                "more --sort-order values than --sort-by columns",
-                file=sys.stderr,
-            )
-            return 1
-        try:
-            explicit_filters = _parse_filters(args.filter)
-        except ValueError as exc:
-            print(str(exc), file=sys.stderr)
-            return 1
-
-        # Filtres raccourcis fusionnés avec les filtres explicites
-        # (--filter KEY=VALUE l'emporte sur les raccourcis).
-        filters: dict[str, Any] = {}
-        filters.update(_build_shortcut_filters(args))
-        if explicit_filters:
-            filters.update(explicit_filters)
-
-        # Valider les colonnes demandées avant toute récupération. Les
-        # formats machine (json/csv) gardent toutes les colonnes par défaut
-        # pour ne rien perdre pour les scripts.
-        default_columns = (
-            ",".join(DEFAULT_COLUMNS)
-            if args.format == "table" and not json_enabled()
-            else ",".join(LIST_COLUMNS)
-        )
-        try:
-            columns = _parse_columns(args.columns or default_columns)
-        except ValueError as exc:
-            print(str(exc), file=sys.stderr)
-            return 1
-
-        page_number = max(1, args.page)
-        start = (page_number - 1) * args.limit
-
-        pages = source.get_servers_paginated(
-            filters=filters, force_refresh=args.refresh
-        )
-
-        # Récupérer l'ensemble des serveurs retournés par la source
-        # (toutes les pages confondues) avant tout tri ou pagination.
-        all_servers: list[Any] = []
-        for server_page in pages:
-            all_servers.extend(server_page)
-
-        # Appliquer les filtres sur l'ensemble des serveurs, pas sur une page.
-        if filters:
-            filter_service = ctx.get("server_filter_service")
-            if filter_service is not None:
-                all_servers = filter_service.filter_servers(all_servers, filters)
-
-        # Convertir en dicts, trier l'ensemble (multi-critères), puis numéroter
-        # le classement.
-        rows = [_to_dict(server) for server in all_servers]
-        if args.empty:
-            rows = [row for row in rows if not _player_count(row)]
-        criteria = _parse_sort_criteria(args.sort_by, args.sort_order)
-        rows = _sort_rows(rows, criteria)
-        for idx, row in enumerate(rows, 1):
-            row["rank"] = idx
-            ip, port = row.get("ip"), row.get("port")
-            row["address"] = f"{ip}:{port}" if ip and port else ""
-
-        total = len(rows)
-        total_pages = max(1, math.ceil(total / args.limit)) if args.limit > 0 else 1
-        shown = rows[start : start + args.limit]
-
-        # En-tête de pagination (i18n : msgid en anglais, placeholders conservés).
-        # Avec --output, il part sur stderr pour garder stdout et le fichier
-        # réservés aux données.
-        if total and not args.no_header:
-            print(
-                _(
-                    "Page {current_page} of {total_pages} — "
-                    "{shown_count} of {total_count} servers"
-                ).format(
-                    current_page=page_number,
-                    total_pages=total_pages,
-                    shown_count=len(shown),
-                    total_count=total,
-                ),
-                file=(
-                    sys.stderr
-                    if args.output or args.format in ("json", "csv") or json_enabled()
-                    else sys.stdout
-                ),
-            )
-
-        # ``--columns`` sélectionne aussi les champs du JSON.
-        json_rows = [{col: row.get(col) for col in columns} for row in shown]
-
-        if args.output:
-            try:
-                with open(args.output, "w", encoding="utf-8") as output_stream:
-                    if args.format == "csv":
-                        print_csv(
-                            shown,
-                            columns,
-                            header=not args.no_header,
-                            file=output_stream,
-                        )
-                    elif args.format == "json" or json_enabled():
-                        print_json(json_rows, file=output_stream)
-                    else:
-                        print_table(
-                            _table_display_rows(shown, columns),
-                            columns,
-                            no_header=args.no_header,
-                            file=output_stream,
-                        )
-            except OSError as exc:
-                print(
-                    _("could not open output file '{path}': {error}").format(
-                        path=args.output, error=exc
-                    ),
-                    file=sys.stderr,
-                )
-                return 1
-        else:
-            if args.format == "csv":
-                print_csv(shown, columns, header=not args.no_header)
-            elif args.format == "json" or json_enabled():
-                print_json(json_rows)
-            else:
-                print_table(
-                    _table_display_rows(shown, columns),
-                    columns,
-                    no_header=args.no_header,
-                )
-        return 0
+        return _run_list(ctx, source, args)
 
     if args.servers_action == "info":
         server = None
@@ -684,6 +538,157 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         )
 
     return 1
+
+
+def _run_list(
+    ctx: ApplicationContext, source: IServerSource, args: argparse.Namespace
+) -> int:
+    """Execute a ``servers list`` subcommand."""
+    if args.limit < 1:
+        print(
+            _("--limit must be >= 1, got {limit}").format(limit=args.limit),
+            file=sys.stderr,
+        )
+        return 1
+    if args.modded and args.vanilla:
+        print(_("--modded and --vanilla are mutually exclusive"), file=sys.stderr)
+        return 1
+    if args.online_only and args.empty:
+        print(
+            _("--online-only and --empty are mutually exclusive"),
+            file=sys.stderr,
+        )
+        return 1
+    effective_sort_columns = args.sort_by or ["players"]
+    if args.sort_order and len(args.sort_order) > len(effective_sort_columns):
+        print(
+            "more --sort-order values than --sort-by columns",
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        explicit_filters = _parse_filters(args.filter)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    # Filtres raccourcis fusionnés avec les filtres explicites
+    # (--filter KEY=VALUE l'emporte sur les raccourcis).
+    filters: dict[str, Any] = {}
+    filters.update(_build_shortcut_filters(args))
+    if explicit_filters:
+        filters.update(explicit_filters)
+
+    # Valider les colonnes demandées avant toute récupération. Les
+    # formats machine (json/csv) gardent toutes les colonnes par défaut
+    # pour ne rien perdre pour les scripts.
+    default_columns = (
+        ",".join(DEFAULT_COLUMNS)
+        if args.format == "table" and not json_enabled()
+        else ",".join(LIST_COLUMNS)
+    )
+    try:
+        columns = _parse_columns(args.columns or default_columns)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    page_number = max(1, args.page)
+    start = (page_number - 1) * args.limit
+
+    pages = source.get_servers_paginated(filters=filters, force_refresh=args.refresh)
+
+    # Récupérer l'ensemble des serveurs retournés par la source
+    # (toutes les pages confondues) avant tout tri ou pagination.
+    all_servers: list[Any] = []
+    for server_page in pages:
+        all_servers.extend(server_page)
+
+    # Appliquer les filtres sur l'ensemble des serveurs, pas sur une page.
+    if filters:
+        filter_service = ctx.get("server_filter_service")
+        if filter_service is not None:
+            all_servers = filter_service.filter_servers(all_servers, filters)
+
+    # Convertir en dicts, trier l'ensemble (multi-critères), puis numéroter
+    # le classement.
+    rows = [_to_dict(server) for server in all_servers]
+    if args.empty:
+        rows = [row for row in rows if not _player_count(row)]
+    criteria = _parse_sort_criteria(args.sort_by, args.sort_order)
+    rows = _sort_rows(rows, criteria)
+    for idx, row in enumerate(rows, 1):
+        row["rank"] = idx
+        ip, port = row.get("ip"), row.get("port")
+        row["address"] = f"{ip}:{port}" if ip and port else ""
+
+    total = len(rows)
+    total_pages = max(1, math.ceil(total / args.limit)) if args.limit > 0 else 1
+    shown = rows[start : start + args.limit]
+
+    # En-tête de pagination (i18n : msgid en anglais, placeholders conservés).
+    # Avec --output, il part sur stderr pour garder stdout et le fichier
+    # réservés aux données.
+    if total and not args.no_header:
+        print(
+            _(
+                "Page {current_page} of {total_pages} — "
+                "{shown_count} of {total_count} servers"
+            ).format(
+                current_page=page_number,
+                total_pages=total_pages,
+                shown_count=len(shown),
+                total_count=total,
+            ),
+            file=(
+                sys.stderr
+                if args.output or args.format in ("json", "csv") or json_enabled()
+                else sys.stdout
+            ),
+        )
+
+    # ``--columns`` sélectionne aussi les champs du JSON.
+    json_rows = [{col: row.get(col) for col in columns} for row in shown]
+
+    if args.output:
+        try:
+            with open(args.output, "w", encoding="utf-8") as output_stream:
+                if args.format == "csv":
+                    print_csv(
+                        shown,
+                        columns,
+                        header=not args.no_header,
+                        file=output_stream,
+                    )
+                elif args.format == "json" or json_enabled():
+                    print_json(json_rows, file=output_stream)
+                else:
+                    print_table(
+                        _table_display_rows(shown, columns),
+                        columns,
+                        no_header=args.no_header,
+                        file=output_stream,
+                    )
+        except OSError as exc:
+            print(
+                _("could not open output file '{path}': {error}").format(
+                    path=args.output, error=exc
+                ),
+                file=sys.stderr,
+            )
+            return 1
+    else:
+        if args.format == "csv":
+            print_csv(shown, columns, header=not args.no_header)
+        elif args.format == "json" or json_enabled():
+            print_json(json_rows)
+        else:
+            print_table(
+                _table_display_rows(shown, columns),
+                columns,
+                no_header=args.no_header,
+            )
+    return 0
 
 
 def _run_stats(ctx: ApplicationContext, source: IServerSource, refresh: bool) -> int:

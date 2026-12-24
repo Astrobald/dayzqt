@@ -290,155 +290,229 @@ class BattleMetricsServerSource(BaseServerSource, IServerSource):
         )
         has_filters = bool(filters)
 
-        # Allow cache usage even with force_refresh if data is recent (< 5 min)
-        cache_ttl_fresh = 300  # 5 minutes in seconds
-
-        if use_cache and not has_filters:
-            cached_servers, cache_age, from_servers_cache = self._read_cache()
-            if cached_servers:
-                if from_servers_cache:
-                    use_fresh_cache = (
-                        cache_age is not None and cache_age < cache_ttl_fresh
-                    )
-                    if not force_refresh or use_fresh_cache:
-                        self.logger.info(
-                            f"ServersCache hit: {len(cached_servers)} servers"
-                            + (f" (fresh: {cache_age}s)" if use_fresh_cache else "")
-                        )
-                        self._rebuild_indexes(cached_servers)
-                        yield cached_servers
-                        return
-                else:
-                    if not force_refresh:
-                        self.logger.info(
-                            f"Cache hit for '{self.cache_key}'. "
-                            f"Yielding {len(cached_servers)} servers."
-                        )
-                        self._rebuild_indexes(cached_servers)
-                        yield cached_servers
-                        return
+        cached_servers = self._cached_servers_early(
+            use_cache, has_filters, force_refresh
+        )
+        if cached_servers is not None:
+            self._rebuild_indexes(cached_servers)
+            yield cached_servers
+            return
 
         self.logger.info(
             "Cache miss or force_refresh. Fetching from BattleMetrics API."
         )
 
         with self._fetch_lock:
-            if use_cache and not force_refresh and not has_filters:
-                cached_servers, cache_age, from_servers_cache = self._read_cache()
-                if cached_servers:
-                    if from_servers_cache:
-                        self.logger.info(
-                            f"ServersCache hit: {len(cached_servers)} servers"
-                        )
-                    else:
-                        self.logger.info(
-                            "Cache populated while waiting for lock. "
-                            "Yielding from cache."
-                        )
-                    self._rebuild_indexes(cached_servers)
-                    yield cached_servers
-                    return
+            cached_servers = self._cached_servers_under_lock(
+                use_cache, has_filters, force_refresh
+            )
+            if cached_servers is not None:
+                self._rebuild_indexes(cached_servers)
+                yield cached_servers
+                return
 
-            all_servers: list[Server] = []
-            cache_ttl = self._get_cache_ttl()
-            fetch_successful = False
-            error_encountered = None
+            yield from self._fetch_and_cache_pages(
+                filters, progress_callback, has_filters, use_cache
+            )
 
-            try:
-                for page in self._fetch_from_api(filters, progress_callback):
-                    fetch_successful = True
-                    if not has_filters:
-                        all_servers.extend(page)
-                        if use_cache:
-                            cache_ttl = self._get_cache_ttl()
-
-                            # Use ServersCacheService if available for better performance
-                            if self.servers_cache:
-                                try:
-                                    self.servers_cache.set_servers(
-                                        self.cache_key, all_servers
-                                    )
-                                    self.logger.info(
-                                        f"Cached {len(all_servers)} servers via ServersCache"
-                                    )
-                                except (OSError, RuntimeError, ValueError) as e:
-                                    self.logger.error(f"ServersCache write error: {e}")
-                                    # Fallback to regular cache service
-                                    self.cache_service.set_domain(
-                                        self.cache_domain,
-                                        self.cache_key,
-                                        all_servers,
-                                        cache_ttl,
-                                    )
-                                    self.logger.info(
-                                        f"Cached {len(all_servers)} servers via regular cache"
-                                    )
-                            else:
-                                # Fallback to regular cache service
-                                self.cache_service.set_domain(
-                                    self.cache_domain,
-                                    self.cache_key,
-                                    all_servers,
-                                    cache_ttl,
-                                )
-                                self.logger.info(
-                                    f"Cached {len(all_servers)} servers via regular cache"
-                                )
-                            self.logger.debug(
-                                f"Updated cache with {len(all_servers)} servers."
-                            )
-                    yield page
-            except (
-                AttributeError,
-                RuntimeError,
-                OSError,
-                ValueError,
-                TypeError,
-                RequestError,
-                ServerFetchError,
-            ) as e:
-                error_encountered = e
-                self.logger.error(f"Error during API fetch: {e}")
-
-            if not fetch_successful and error_encountered:
-                if use_cache:
-                    # Use ServersCacheService if available for better performance
-                    if self.servers_cache:
-                        try:
-                            raw_servers = self.servers_cache.get_servers(
-                                self.cache_key, include_expired=True
-                            )
-                            if raw_servers:
-                                self.logger.info(
-                                    f"ServersCache fallback: {len(raw_servers)} servers"
-                                )
-                                cached_servers = [
-                                    Server.from_dict(sv) for sv in raw_servers
-                                ]
-                                self._rebuild_indexes(cached_servers)
-                                yield cached_servers
-                                return
-                        except (OSError, RuntimeError, ValueError) as e:
-                            self.logger.error(f"ServersCache fallback error: {e}")
-                            # Fallback to regular cache service
-
-                    # Fallback to regular cache service
-                    raw_servers = self.cache_service.get_domain(
-                        self.cache_domain, self.cache_key, include_expired=True
-                    )
-                    if raw_servers:
-                        self.logger.warning("API fetch failed, returning stale cache.")
-                        cached_servers = [Server.from_dict(sv) for sv in raw_servers]
-                        self._rebuild_indexes(cached_servers)
-                        yield cached_servers
-                        return
-                raise ServerFetchError(f"Failed to fetch servers: {error_encountered}")
-
-            if use_cache and not has_filters and all_servers:
-                self._rebuild_indexes(all_servers)
+    def _cached_servers_early(
+        self,
+        use_cache: bool,
+        has_filters: bool,
+        force_refresh: bool,
+    ) -> list[Server] | None:
+        if not (use_cache and not has_filters):
+            return None
+        cached_servers, cache_age, from_servers_cache = self._read_cache()
+        if not cached_servers:
+            return None
+        if from_servers_cache:
+            # Allow cache usage even with force_refresh if data is recent (< 5 min)
+            cache_ttl_fresh = 300  # 5 minutes in seconds
+            use_fresh_cache = cache_age is not None and cache_age < cache_ttl_fresh
+            if not force_refresh or use_fresh_cache:
                 self.logger.info(
-                    f"Final cache update: {len(all_servers)} servers with TTL {cache_ttl}s."
+                    f"ServersCache hit: {len(cached_servers)} servers"
+                    + (f" (fresh: {cache_age}s)" if use_fresh_cache else "")
                 )
+                return cached_servers
+            return None
+        if not force_refresh:
+            self.logger.info(
+                f"Cache hit for '{self.cache_key}'. "
+                f"Yielding {len(cached_servers)} servers."
+            )
+            return cached_servers
+        return None
+
+    def _cached_servers_under_lock(
+        self,
+        use_cache: bool,
+        has_filters: bool,
+        force_refresh: bool,
+    ) -> list[Server] | None:
+        if not (use_cache and not force_refresh and not has_filters):
+            return None
+        cached_servers, _cache_age, from_servers_cache = self._read_cache()
+        if not cached_servers:
+            return None
+        if from_servers_cache:
+            self.logger.info(f"ServersCache hit: {len(cached_servers)} servers")
+        else:
+            self.logger.info(
+                "Cache populated while waiting for lock. Yielding from cache."
+            )
+        return cached_servers
+
+    def _fetch_and_cache_pages(
+        self,
+        filters: dict[str, Any] | None,
+        progress_callback: Callable[[int], None] | None,
+        has_filters: bool,
+        use_cache: bool,
+    ) -> Iterator[list[Server]]:
+        all_servers: list[Server] = []
+        cache_ttl = self._get_cache_ttl()
+        fetch_successful = False
+        error_encountered: Exception | None = None
+
+        try:
+            for page in self._fetch_from_api(filters, progress_callback):
+                fetch_successful = True
+                if not has_filters:
+                    all_servers.extend(page)
+                    if use_cache:
+                        cache_ttl = self._get_cache_ttl()
+                        self._cache_fetched_servers(all_servers, cache_ttl)
+                yield page
+        except (
+            AttributeError,
+            RuntimeError,
+            OSError,
+            ValueError,
+            TypeError,
+            RequestError,
+            ServerFetchError,
+        ) as e:
+            error_encountered = e
+            self.logger.error(f"Error during API fetch: {e}")
+
+        if not fetch_successful and error_encountered is not None:
+            cached_servers = self._stale_cached_servers(use_cache)
+            if cached_servers is not None:
+                yield cached_servers
+                return
+            raise ServerFetchError(f"Failed to fetch servers: {error_encountered}")
+
+        if use_cache and not has_filters and all_servers:
+            self._rebuild_indexes(all_servers)
+            self.logger.info(
+                f"Final cache update: {len(all_servers)} servers with TTL {cache_ttl}s."
+            )
+
+    def _cache_fetched_servers(
+        self,
+        all_servers: list[Server],
+        cache_ttl: int,
+    ) -> None:
+        # Use ServersCacheService if available for better performance
+        if self.servers_cache:
+            try:
+                self.servers_cache.set_servers(self.cache_key, all_servers)
+                self.logger.info(f"Cached {len(all_servers)} servers via ServersCache")
+            except (OSError, RuntimeError, ValueError) as e:
+                self.logger.error(f"ServersCache write error: {e}")
+                # Fallback to regular cache service
+                self.cache_service.set_domain(
+                    self.cache_domain,
+                    self.cache_key,
+                    all_servers,
+                    cache_ttl,
+                )
+                self.logger.info(f"Cached {len(all_servers)} servers via regular cache")
+        else:
+            # Fallback to regular cache service
+            self.cache_service.set_domain(
+                self.cache_domain,
+                self.cache_key,
+                all_servers,
+                cache_ttl,
+            )
+            self.logger.info(f"Cached {len(all_servers)} servers via regular cache")
+        self.logger.debug(f"Updated cache with {len(all_servers)} servers.")
+
+    def _stale_cached_servers(self, use_cache: bool) -> list[Server] | None:
+        if not use_cache:
+            return None
+        if self.servers_cache:
+            try:
+                raw_servers = self.servers_cache.get_servers(
+                    self.cache_key, include_expired=True
+                )
+                if raw_servers:
+                    self.logger.info(
+                        f"ServersCache fallback: {len(raw_servers)} servers"
+                    )
+                    cached_servers = [Server.from_dict(sv) for sv in raw_servers]
+                    self._rebuild_indexes(cached_servers)
+                    return cached_servers
+            except (OSError, RuntimeError, ValueError) as e:
+                self.logger.error(f"ServersCache fallback error: {e}")
+                # Fallback to regular cache service
+
+        # Fallback to regular cache service
+        raw_servers = self.cache_service.get_domain(
+            self.cache_domain, self.cache_key, include_expired=True
+        )
+        if raw_servers:
+            self.logger.warning("API fetch failed, returning stale cache.")
+            cached_servers = [Server.from_dict(sv) for sv in raw_servers]
+            self._rebuild_indexes(cached_servers)
+            return cached_servers
+        return None
+
+    @staticmethod
+    def _resolve_regions(configured_region: str) -> list[str]:
+        """Map the configured region preference to region codes."""
+        if configured_region == "EU":
+            return [
+                "EU_DE",
+                "EU_FR",
+                "EU_GB",
+                "EU_NL_BE",
+                "EU_AT_CH",
+                "EU_PL_CZ",
+                "EU_NORDIC",
+                "EU_EAST",
+                "SA",
+            ]
+        if configured_region == "NA":
+            return ["NA_US", "NA_CA", "NA_MX"]
+        if configured_region == "SA":
+            return ["SA"]
+        if configured_region == "AS":
+            return ["AS_CN", "AS_JP_KR", "AS_HK_TW", "AS_SEA"]
+        if configured_region == "OC":
+            return ["OC"]
+        return [
+            "EU_DE",
+            "EU_FR",
+            "EU_GB",
+            "EU_NL_BE",
+            "EU_AT_CH",
+            "EU_PL_CZ",
+            "EU_NORDIC",
+            "EU_EAST",
+            "NA_US",
+            "NA_CA",
+            "NA_MX",
+            "AS_CN",
+            "AS_JP_KR",
+            "AS_HK_TW",
+            "AS_SEA",
+            "OC",
+            "SA",
+        ]
 
     def _fetch_from_api(
         self,
@@ -477,73 +551,8 @@ class BattleMetricsServerSource(BaseServerSource, IServerSource):
         configured_region = self.preferences_controller.get(
             "battlemetrics_region", DefaultConfig.BATTLEMETRICS_REGION
         )
+        regions = self._resolve_regions(configured_region)
 
-        if configured_region:
-            # Use specific region based on user selection
-            if configured_region == "EU":
-                regions = [
-                    "EU_DE",
-                    "EU_FR",
-                    "EU_GB",
-                    "EU_NL_BE",
-                    "EU_AT_CH",
-                    "EU_PL_CZ",
-                    "EU_NORDIC",
-                    "EU_EAST",
-                    "EU_SOUTH",
-                ]
-            elif configured_region == "NA":
-                regions = ["NA_US", "NA_CA", "NA_MX"]
-            elif configured_region == "SA":
-                regions = ["SA"]
-            elif configured_region == "AS":
-                regions = ["AS_CN", "AS_JP_KR", "AS_HK_TW", "AS_SEA"]
-            elif configured_region == "OC":
-                regions = ["OC"]
-            else:
-                # Fallback to all regions if unknown
-                regions = [
-                    "EU_DE",
-                    "EU_FR",
-                    "EU_GB",
-                    "EU_NL_BE",
-                    "EU_AT_CH",
-                    "EU_PL_CZ",
-                    "EU_NORDIC",
-                    "EU_EAST",
-                    "EU_SOUTH",
-                    "NA_US",
-                    "NA_CA",
-                    "NA_MX",
-                    "AS_CN",
-                    "AS_JP_KR",
-                    "AS_HK_TW",
-                    "AS_SEA",
-                    "OC",
-                    "SA",
-                ]
-        else:
-            # No region filter - fetch all regions
-            regions = [
-                "EU_DE",
-                "EU_FR",
-                "EU_GB",
-                "EU_NL_BE",
-                "EU_AT_CH",
-                "EU_PL_CZ",
-                "EU_NORDIC",
-                "EU_EAST",
-                "EU_SOUTH",
-                "NA_US",
-                "NA_CA",
-                "NA_MX",
-                "AS_CN",
-                "AS_JP_KR",
-                "AS_HK_TW",
-                "AS_SEA",
-                "OC",
-                "SA",
-            ]
         # Calculate servers per region respecting global limit
         base_per_region = self.max_servers_to_fetch // len(regions)
         servers_per_region = max(50, base_per_region)

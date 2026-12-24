@@ -188,59 +188,23 @@ class ModFileSystemService(IModFileSystem):
         )
         return mod_id_fallback
 
-    @handle_mod_errors(
-        default_return={"success": False, "created": [], "failed": [], "verified": []}
-    )
-    def create_mod_symlinks(
+    def _collect_required_symlinks(
         self,
-        dayz_game_path: Path,
-        workshop_base_path: Path,
         mod_ids_to_link: list[str],
-        protected_mod_ids: set[str] | None = None,
-    ) -> dict[str, Any]:
-        """Create symbolic links for specified mods.
+        content_dir: Path,
+    ) -> tuple[dict[str, Path], list[str], list[str]]:
+        """Resolve which mod IDs have a usable source folder.
 
-        Creates symbolic links for mods in the DayZ game directory,
-        updating existing links and removing obsolete ones.
-
-        Args:
-            dayz_game_path: Path to the DayZ game directory
-            workshop_base_path: Base path to Steam Workshop mods
-            mod_ids_to_link: List of mod IDs to create symlinks for
-            protected_mod_ids: Set of mod IDs to preserve during cleanup
-
-        Returns:
-            Dictionary with status information:
-            - 'success': bool - True if all symlinks created successfully
-            - 'created': List[str] - List of successfully created symlinks
-            - 'failed': List[str] - List of symlinks that failed to create
-            - 'verified': List[str] - List of symlinks that were verified valid
-            - 'missing': List[str] - Mod IDs whose source folder does not
-              exist (skipped, not counted as failures)
-
+        Returns the required symlinks (symlink name to source path),
+        the IDs that failed validation, and the IDs whose source
+        folder does not exist.
         """
-        workshop_base_path = workshop_base_path.resolve()
-        if self.acf_manager is None:
-            logger.error("ACF manager not available for symlink creation")
-            return {"success": False, "created": [], "failed": [], "verified": []}
-        app_id = self.acf_manager.app_id
-        content_dir = (workshop_base_path / "content" / app_id).resolve()
-
-        logger.info("Creating/updating mod symlinks...")
-
-        # Track creation status for race condition prevention
-        created_symlinks: list[str] = []
+        required_symlinks: dict[str, Path] = {}
         failed_symlinks: list[str] = []
-        verified_symlinks: list[str] = []
         missing_mods: list[str] = []
-        # Counters for summary (reduce log spam)
-        correct_count: int = 0
-        verified_count: int = 0
-        created_count: int = 0
 
         from core.services.mods.workshop_api_client import WorkshopAPIClient
 
-        required_symlinks: dict[str, Path] = {}
         for mod_id in mod_ids_to_link:
             is_valid, error_msg = WorkshopAPIClient.validate_mod_id_format(mod_id)
             if not is_valid:
@@ -302,6 +266,20 @@ class ModFileSystemService(IModFileSystem):
 
             required_symlinks[symlink_name] = mod_source_path
 
+        return required_symlinks, failed_symlinks, missing_mods
+
+    def _reconcile_game_dir_items(
+        self,
+        dayz_game_path: Path,
+        required_symlinks: dict[str, Path],
+        protected_mod_ids: set[str] | None,
+    ) -> int:
+        """Remove obsolete or conflicting items in the game directory.
+
+        Returns the number of symlinks that already pointed to the
+        required targets.
+        """
+        correct_count = 0
         for item in dayz_game_path.iterdir():
             if item.name.startswith("@"):
                 symlink_name = item.name
@@ -350,6 +328,63 @@ class ModFileSystemService(IModFileSystem):
                             f"   Ignoring non-symlink item starting with '@' not in required mods: {symlink_name}"
                         )
 
+        return correct_count
+
+    @handle_mod_errors(
+        default_return={"success": False, "created": [], "failed": [], "verified": []}
+    )
+    def create_mod_symlinks(
+        self,
+        dayz_game_path: Path,
+        workshop_base_path: Path,
+        mod_ids_to_link: list[str],
+        protected_mod_ids: set[str] | None = None,
+    ) -> dict[str, Any]:
+        """Create symbolic links for specified mods.
+
+        Creates symbolic links for mods in the DayZ game directory,
+        updating existing links and removing obsolete ones.
+
+        Args:
+            dayz_game_path: Path to the DayZ game directory
+            workshop_base_path: Base path to Steam Workshop mods
+            mod_ids_to_link: List of mod IDs to create symlinks for
+            protected_mod_ids: Set of mod IDs to preserve during cleanup
+
+        Returns:
+            Dictionary with status information:
+            - 'success': bool - True if all symlinks created successfully
+            - 'created': List[str] - List of successfully created symlinks
+            - 'failed': List[str] - List of symlinks that failed to create
+            - 'verified': List[str] - List of symlinks that were verified valid
+            - 'missing': List[str] - Mod IDs whose source folder does not
+              exist (skipped, not counted as failures)
+
+        """
+        workshop_base_path = workshop_base_path.resolve()
+        if self.acf_manager is None:
+            logger.error("ACF manager not available for symlink creation")
+            return {"success": False, "created": [], "failed": [], "verified": []}
+        app_id = self.acf_manager.app_id
+        content_dir = (workshop_base_path / "content" / app_id).resolve()
+
+        logger.info("Creating/updating mod symlinks...")
+
+        # Track creation status for race condition prevention
+        created_symlinks: list[str] = []
+        failed_symlinks: list[str] = []
+        verified_symlinks: list[str] = []
+        # Counters for summary (reduce log spam)
+        correct_count: int = 0
+        verified_count: int = 0
+        created_count: int = 0
+
+        required_symlinks, failed_symlinks, missing_mods = (
+            self._collect_required_symlinks(mod_ids_to_link, content_dir)
+        )
+        correct_count = self._reconcile_game_dir_items(
+            dayz_game_path, required_symlinks, protected_mod_ids
+        )
         for symlink_name, mod_source_path in required_symlinks.items():
             symlink_path = dayz_game_path / symlink_name
             if not symlink_path.exists():

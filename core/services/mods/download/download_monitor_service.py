@@ -274,265 +274,51 @@ class DownloadMonitorService:
             f"Starting download monitoring for {len(mod_ids)} mods with adaptive timeouts"
         )
 
-        def _log_cancellation() -> None:
-            elapsed = time.time() - start_time
-            completed = len(successfully_downloaded)
-            pending = len(mods_to_monitor)
-            logger.warning(
-                f"\u26d4 Monitoring cancelled after {elapsed:.1f}s - "
-                f"{completed}/{completed + pending} mods completed, {pending} pending"
-            )
+        return await self._monitor_session(
+            mod_ids=mod_ids,
+            library_paths=library_paths,
+            mod_sizes=mod_sizes,
+            status_callback=status_callback,
+            mod_progress_callback=mod_progress_callback,
+            cancellation_token=cancellation_token,
+            start_time=start_time,
+            session_deadline=session_deadline,
+            mods_to_monitor=mods_to_monitor,
+            successfully_downloaded=successfully_downloaded,
+        )
 
+    async def _monitor_session(
+        self,
+        mod_ids: list[str],
+        library_paths: list[Path],
+        mod_sizes: dict[str, int],
+        status_callback: Callable[[str], None] | None,
+        mod_progress_callback: Callable[[ModProgress], None] | None,
+        cancellation_token: CancellationToken | None,
+        start_time: float,
+        session_deadline: float,
+        mods_to_monitor: set[str],
+        successfully_downloaded: list[str],
+    ) -> list[str]:
+        """Run the monitoring loop until completion, timeout, or cancellation."""
         while time.time() < session_deadline:
             # Check cancellation
-            if cancellation_token and cancellation_token.is_cancelled:
-                _log_cancellation()
+            if cancellation_token is not None and cancellation_token.is_cancelled:
+                self._log_cancellation(
+                    start_time, mods_to_monitor, successfully_downloaded
+                )
                 return successfully_downloaded
 
-            completed_this_cycle: set[str] = set()
-            scans: dict[str, ModDirScan] = {}
-            timed_out_mods: set[str] = set()
-            steam_snapshot = await self._steam_snapshot()
-
-            for mod_id in list(mods_to_monitor):
-                state = self._mod_state(mod_id)
-                mod_path = await self.path_resolver.resolve_mod_path(
-                    mod_id, library_paths
-                )
-                total_size = mod_sizes.get(mod_id, 0)
-                scan = await asyncio.to_thread(self._scan_mod_dir, mod_path)
-                scans[mod_id] = scan
-
-                # Track consecutive cycles without download activity.
-                # Growth of the content directory counts as activity too:
-                # Steam can write files directly into the content folder
-                # without any temporary/staging data to probe.
-                temp_progress = state.last_temp_progress
-                content_grew = scan.size > state.last_content_size
-                state.last_content_size = scan.size
-                has_activity = content_grew or (
-                    temp_progress is not None and temp_progress[0] > 0
-                )
-                if has_activity:
-                    state.consecutive_no_activity = 0
-                    state.ever_had_activity = True
-                else:
-                    state.consecutive_no_activity += 1
-
-                # Detect whether Steam is busy (no temp folder for a while)
-                if not has_activity:
-                    if state.steam_busy_since is None:
-                        state.steam_busy_since = time.time()
-                    busy_duration = time.time() - state.steam_busy_since
-                    if busy_duration >= 30.0 and not state.steam_busy_logged:
-                        logger.info(
-                            f"\u23f3 Mod {mod_id}: Steam appears busy "
-                            f"(validating/reorganizing files) - no download "
-                            f"activity for {busy_duration:.0f}s"
-                        )
-                        state.steam_busy_logged = True
-                        if mod_progress_callback:
-                            mod_progress_callback(
-                                ModProgress(
-                                    mod_id=mod_id,
-                                    phase=ModDownloadPhase.WAITING_FOR_STEAM,
-                                    percent=0,
-                                    total=total_size,
-                                )
-                            )
-                    # The mod never showed any download activity and Steam
-                    # never acknowledged it in its workshop log: the
-                    # steam:// URL was likely lost (e.g. issued while the
-                    # Steam client was still starting).  Give up early so
-                    # the coordinator can re-issue the trigger instead of
-                    # waiting for the full unresponsive timeout.  An
-                    # acknowledged mod is queued by Steam, not lost.
-                    steam_acked = (
-                        steam_snapshot is not None
-                        and mod_id in steam_snapshot.acked_mods
-                    )
-                    if (
-                        not state.ever_had_activity
-                        and not steam_acked
-                        and busy_duration >= NEVER_STARTED_TIMEOUT
-                    ):
-                        logger.info(
-                            f"\u23f3 Mod {mod_id}: no download activity "
-                            f"{busy_duration:.0f}s after trigger — "
-                            f"treating the download URL as lost"
-                        )
-                        if status_callback:
-                            status_callback(
-                                _(
-                                    "\u26a0\ufe0f Mod {} has not started "
-                                    "downloading — re-issuing the "
-                                    "download trigger"
-                                ).format(mod_id)
-                            )
-                        timed_out_mods.add(mod_id)
-                    # Steam unresponsive: abort after the timeout
-                    if busy_duration >= STEAM_UNRESPONSIVE_TIMEOUT:
-                        logger.error(
-                            f"\u23f0 Mod {mod_id}: Steam did not respond for "
-                            f"{busy_duration:.0f}s - aborting. Steam may be "
-                            f"stuck or the download URL was not processed."
-                        )
-                        if status_callback:
-                            status_callback(
-                                _(
-                                    "\u26a0\ufe0f Mod {}: Steam did not respond "
-                                    "after {:.0f} min - aborting"
-                                ).format(mod_id, busy_duration / 60)
-                            )
-                        if mod_progress_callback:
-                            mod_progress_callback(
-                                ModProgress(
-                                    mod_id=mod_id,
-                                    phase=ModDownloadPhase.FAILED,
-                                    percent=-1,
-                                    total=total_size,
-                                )
-                            )
-                        timed_out_mods.add(mod_id)
-                else:
-                    state.steam_busy_since = None
-                    state.steam_busy_logged = False
-
-                remaining = self.timeout_tracker.get_remaining_time(mod_id)
-                if remaining and status_callback:
-                    self._emit_remaining_time(mod_id, remaining, state, status_callback)
-
-                outcome = await self._evaluate_mod_cycle(
-                    mod_id=mod_id,
-                    mod_path=mod_path,
-                    scan=scan,
-                    total_size=total_size,
-                    library_paths=library_paths,
-                    start_time=start_time,
-                    state=state,
-                    cancellation_token=cancellation_token,
-                )
-                event = outcome.event
-                if event is not None and event.phase not in _TERMINAL_PHASES:
-                    outcome, event = self._apply_steam_log_state(
-                        outcome,
-                        event,
-                        mod_id,
-                        total_size,
-                        state,
-                        steam_snapshot,
-                        start_time,
-                        status_callback,
-                    )
-                if event is not None and mod_progress_callback:
-                    mod_progress_callback(event)
-                if outcome.succeeded:
-                    successfully_downloaded.append(mod_id)
-                if outcome.succeeded or outcome.failed:
-                    completed_this_cycle.add(mod_id)
-                    self.timeout_tracker.remove_mod(mod_id)
-                    state.acf_stale_since = None
-                    if outcome.failed:
-                        mods_to_monitor.discard(mod_id)
-
-            # Update completed set and check adaptive timeouts
-            elapsed = time.time() - start_time
-            mods_to_monitor -= completed_this_cycle
-            for _cid in completed_this_cycle:
-                self._mod_states.pop(_cid, None)
-                ValidationService.cleanup_throttle_state(_cid)
-
-            for mod_id in mods_to_monitor:
-                current_progress = 0
-                if mod_id in mod_sizes:
-                    total_size = mod_sizes[mod_id]
-                    mod_scan = scans.get(mod_id)
-                    if mod_scan is not None:
-                        current_progress = (
-                            int((mod_scan.size / total_size) * 100)
-                            if total_size > 0
-                            else 0
-                        )
-
-                if self.timeout_tracker.should_timeout(mod_id, current_progress):
-                    timed_out_mods.add(mod_id)
-
-            # Detect stale ACF: mods reporting 100% but no files on disk
-            # for longer than ACF_STALE_GRACE_PERIOD
-            now = time.time()
-            for mod_id in list(mods_to_monitor):
-                state = self._mod_state(mod_id)
-                if state.acf_stale_since is None:
-                    continue
-                stale_duration = now - state.acf_stale_since
-                if stale_duration < TimeoutConfig.ACF_STALE_GRACE_PERIOD:
-                    continue
-                # Distinguish the two cases: Steam validating files
-                # (temp folder has data) vs Steam ignoring the URL
-                # (no temp folder at all).
-                download_in_progress = await self._download_in_progress(
-                    mod_id, library_paths, mod_sizes, state
-                )
-                no_activity_cycles = state.consecutive_no_activity
-                if download_in_progress:
-                    # Steam is validating/moving files: the ACF is stale
-                    # but the download is progressing.  Keep monitoring.
-                    logger.info(
-                        "Mod %s: ACF is stale but the download is in "
-                        "progress (%d consecutive cycles without new "
-                        "files) — Steam is validating/moving files, "
-                        "keeping the monitoring",
-                        mod_id,
-                        no_activity_cycles,
-                    )
-                    continue
-                # No temp folder activity at all: Steam may be ignoring
-                # the URL.  Require sustained inactivity before abandoning.
-                if no_activity_cycles < 5:
-                    logger.debug(
-                        "Mod %s: ACF is stale but only %d consecutive "
-                        "cycles without activity — waiting before "
-                        "concluding",
-                        mod_id,
-                        no_activity_cycles,
-                    )
-                    continue
-                logger.warning(
-                    f"\u23f0 Stale ACF for {mod_id}: reports 100%% "
-                    f"but no files on disk for {stale_duration:.0f}s "
-                    f"(grace={TimeoutConfig.ACF_STALE_GRACE_PERIOD}s, "
-                    f"{no_activity_cycles} cycles without activity) — "
-                    f"Steam appears to be ignoring the download URL"
-                )
-                timed_out_mods.add(mod_id)
-
-            if timed_out_mods:
-                logger.warning(
-                    f"\u23f0 Adaptive timeout reached for mods: {timed_out_mods}"
-                )
-                for timed_out_mod in timed_out_mods:
-                    self.timeout_tracker.remove_mod(timed_out_mod)
-                    self._mod_states.pop(timed_out_mod, None)
-                mods_to_monitor -= timed_out_mods
-
-            if not mods_to_monitor:
-                return successfully_downloaded
-
-            # ── Adaptive polling backoff ──────────────────────────────────────
-            # When Steam is busy (no temp folder for >30 s) → 5 s, since
-            # Steam won't start the download any sooner.
-            any_steam_busy = any(
-                state.steam_busy_since is not None
-                and time.time() - state.steam_busy_since >= 30.0
-                for state in (self._mod_states.get(m) for m in mods_to_monitor)
-                if state is not None
-            )
-            if any_steam_busy:
-                backoff = 5.0
-            else:
-                backoff = 0.5 if elapsed < 60 else 1 if elapsed < 300 else 2
-            if not await sleep_with_cancellation(backoff, cancellation_token):
-                _log_cancellation()
+            if not await self._monitor_cycle(
+                library_paths=library_paths,
+                mod_sizes=mod_sizes,
+                status_callback=status_callback,
+                mod_progress_callback=mod_progress_callback,
+                cancellation_token=cancellation_token,
+                start_time=start_time,
+                mods_to_monitor=mods_to_monitor,
+                successfully_downloaded=successfully_downloaded,
+            ):
                 return successfully_downloaded
 
         # Clean up state for all monitored mods
@@ -546,6 +332,398 @@ class DownloadMonitorService:
                 f"Global timeout reached. Failed to download mods: {mods_to_monitor}"
             )
         return successfully_downloaded
+
+    async def _monitor_cycle(
+        self,
+        library_paths: list[Path],
+        mod_sizes: dict[str, int],
+        status_callback: Callable[[str], None] | None,
+        mod_progress_callback: Callable[[ModProgress], None] | None,
+        cancellation_token: CancellationToken | None,
+        start_time: float,
+        mods_to_monitor: set[str],
+        successfully_downloaded: list[str],
+    ) -> bool:
+        """Process one cycle and report whether the session continues."""
+        completed_this_cycle: set[str] = set()
+        scans: dict[str, ModDirScan] = {}
+        timed_out_mods: set[str] = set()
+        steam_snapshot = await self._steam_snapshot()
+
+        for mod_id in list(mods_to_monitor):
+            await self._process_mod(
+                mod_id=mod_id,
+                library_paths=library_paths,
+                mod_sizes=mod_sizes,
+                status_callback=status_callback,
+                mod_progress_callback=mod_progress_callback,
+                cancellation_token=cancellation_token,
+                start_time=start_time,
+                steam_snapshot=steam_snapshot,
+                scans=scans,
+                timed_out_mods=timed_out_mods,
+                completed_this_cycle=completed_this_cycle,
+                mods_to_monitor=mods_to_monitor,
+                successfully_downloaded=successfully_downloaded,
+            )
+
+        # Update completed set and check adaptive timeouts
+        elapsed = time.time() - start_time
+        mods_to_monitor -= completed_this_cycle
+        for _cid in completed_this_cycle:
+            self._mod_states.pop(_cid, None)
+            ValidationService.cleanup_throttle_state(_cid)
+
+        for mod_id in mods_to_monitor:
+            if self._mod_timed_out_by_progress(mod_id, mod_sizes, scans):
+                timed_out_mods.add(mod_id)
+
+        # Detect stale ACF: mods reporting 100% but no files on disk
+        # for longer than ACF_STALE_GRACE_PERIOD
+        now = time.time()
+        for mod_id in list(mods_to_monitor):
+            if await self._stale_acf_timed_out(mod_id, library_paths, mod_sizes, now):
+                timed_out_mods.add(mod_id)
+
+        if timed_out_mods:
+            logger.warning(
+                f"\u23f0 Adaptive timeout reached for mods: {timed_out_mods}"
+            )
+            for timed_out_mod in timed_out_mods:
+                self.timeout_tracker.remove_mod(timed_out_mod)
+                self._mod_states.pop(timed_out_mod, None)
+            mods_to_monitor -= timed_out_mods
+
+        if not mods_to_monitor:
+            return False
+
+        # ── Adaptive polling backoff ──────────────────────────────────────
+        # When Steam is busy (no temp folder for >30 s) → 5 s, since
+        # Steam won't start the download any sooner.
+        any_steam_busy = any(
+            state.steam_busy_since is not None
+            and time.time() - state.steam_busy_since >= 30.0
+            for state in (self._mod_states.get(m) for m in mods_to_monitor)
+            if state is not None
+        )
+        if any_steam_busy:
+            backoff = 5.0
+        else:
+            backoff = 0.5 if elapsed < 60 else 1 if elapsed < 300 else 2
+        if not await sleep_with_cancellation(backoff, cancellation_token):
+            self._log_cancellation(start_time, mods_to_monitor, successfully_downloaded)
+            return False
+        return True
+
+    async def _process_mod(
+        self,
+        mod_id: str,
+        library_paths: list[Path],
+        mod_sizes: dict[str, int],
+        status_callback: Callable[[str], None] | None,
+        mod_progress_callback: Callable[[ModProgress], None] | None,
+        cancellation_token: CancellationToken | None,
+        start_time: float,
+        steam_snapshot: SteamLogSnapshot | None,
+        scans: dict[str, ModDirScan],
+        timed_out_mods: set[str],
+        completed_this_cycle: set[str],
+        mods_to_monitor: set[str],
+        successfully_downloaded: list[str],
+    ) -> None:
+        """Evaluate and report the current cycle of one mod."""
+        state = self._mod_state(mod_id)
+        mod_path = await self.path_resolver.resolve_mod_path(mod_id, library_paths)
+        total_size = mod_sizes.get(mod_id, 0)
+        scan = await asyncio.to_thread(self._scan_mod_dir, mod_path)
+        scans[mod_id] = scan
+
+        has_activity = self._update_mod_activity(state, scan)
+
+        # Detect whether Steam is busy (no temp folder for a while)
+        self._track_steam_busy(
+            mod_id=mod_id,
+            state=state,
+            has_activity=has_activity,
+            total_size=total_size,
+            steam_snapshot=steam_snapshot,
+            status_callback=status_callback,
+            mod_progress_callback=mod_progress_callback,
+            timed_out_mods=timed_out_mods,
+        )
+
+        self._emit_mod_remaining_time(mod_id, state, status_callback)
+
+        outcome = await self._evaluate_mod_cycle(
+            mod_id=mod_id,
+            mod_path=mod_path,
+            scan=scan,
+            total_size=total_size,
+            library_paths=library_paths,
+            start_time=start_time,
+            state=state,
+            cancellation_token=cancellation_token,
+        )
+        event = outcome.event
+        if event is not None and event.phase not in _TERMINAL_PHASES:
+            outcome, event = self._apply_steam_log_state(
+                outcome,
+                event,
+                mod_id,
+                total_size,
+                state,
+                steam_snapshot,
+                start_time,
+                status_callback,
+            )
+        if event is not None and mod_progress_callback is not None:
+            mod_progress_callback(event)
+        if outcome.succeeded:
+            successfully_downloaded.append(mod_id)
+        if outcome.succeeded or outcome.failed:
+            completed_this_cycle.add(mod_id)
+            self.timeout_tracker.remove_mod(mod_id)
+            state.acf_stale_since = None
+            if outcome.failed:
+                mods_to_monitor.discard(mod_id)
+
+    def _update_mod_activity(self, state: _ModMonitorState, scan: ModDirScan) -> bool:
+        """Update the inactivity counters for a mod directory snapshot.
+
+        Growth of the content directory counts as activity too: Steam can
+        write files directly into the content folder without any temporary
+        or staging data to probe.
+
+        Args:
+            state: Monitoring state of the mod.
+            scan: Directory snapshot of the mod.
+
+        Returns:
+            True when the cycle counts as download activity.
+
+        """
+        temp_progress = state.last_temp_progress
+        content_grew = scan.size > state.last_content_size
+        state.last_content_size = scan.size
+        has_activity = content_grew or (
+            temp_progress is not None and temp_progress[0] > 0
+        )
+        if has_activity:
+            state.consecutive_no_activity = 0
+            state.ever_had_activity = True
+        else:
+            state.consecutive_no_activity += 1
+        return has_activity
+
+    def _track_steam_busy(
+        self,
+        mod_id: str,
+        state: _ModMonitorState,
+        has_activity: bool,
+        total_size: int,
+        steam_snapshot: SteamLogSnapshot | None,
+        status_callback: Callable[[str], None] | None,
+        mod_progress_callback: Callable[[ModProgress], None] | None,
+        timed_out_mods: set[str],
+    ) -> None:
+        """Handle the Steam-busy heuristics for a mod without activity.
+
+        While the mod shows no download activity, a busy Steam client
+        (no temp folder for a while) is reported once, and a mod that
+        was never acknowledged within ``NEVER_STARTED_TIMEOUT`` or
+        that makes Steam unresponsive within
+        ``STEAM_UNRESPONSIVE_TIMEOUT`` is marked as timed out.
+
+        Args:
+            mod_id: Mod being evaluated.
+            state: Monitoring state of the mod.
+            has_activity: Whether the cycle counted as activity.
+            total_size: Expected size of the mod.
+            steam_snapshot: Latest Steam log snapshot, or None.
+            status_callback: General status callback.
+            mod_progress_callback: Per-mod progress callback.
+            timed_out_mods: Set collecting mods to drop.
+
+        """
+        if not has_activity:
+            if state.steam_busy_since is None:
+                state.steam_busy_since = time.time()
+            busy_duration = time.time() - state.steam_busy_since
+            if busy_duration >= 30.0 and not state.steam_busy_logged:
+                logger.info(
+                    f"\u23f3 Mod {mod_id}: Steam appears busy "
+                    f"(validating/reorganizing files) - no download "
+                    f"activity for {busy_duration:.0f}s"
+                )
+                state.steam_busy_logged = True
+                if mod_progress_callback is not None:
+                    mod_progress_callback(
+                        ModProgress(
+                            mod_id=mod_id,
+                            phase=ModDownloadPhase.WAITING_FOR_STEAM,
+                            percent=0,
+                            total=total_size,
+                        )
+                    )
+            steam_acked = (
+                steam_snapshot is not None and mod_id in steam_snapshot.acked_mods
+            )
+            if (
+                not state.ever_had_activity
+                and not steam_acked
+                and busy_duration >= NEVER_STARTED_TIMEOUT
+            ):
+                logger.info(
+                    f"\u23f3 Mod {mod_id}: no download activity "
+                    f"{busy_duration:.0f}s after trigger — "
+                    f"treating the download URL as lost"
+                )
+                if status_callback is not None:
+                    status_callback(
+                        _(
+                            "\u26a0\ufe0f Mod {} has not started "
+                            "downloading — re-issuing the "
+                            "download trigger"
+                        ).format(mod_id)
+                    )
+                timed_out_mods.add(mod_id)
+            if busy_duration >= STEAM_UNRESPONSIVE_TIMEOUT:
+                logger.error(
+                    f"\u23f0 Mod {mod_id}: Steam did not respond for "
+                    f"{busy_duration:.0f}s - aborting. Steam may be "
+                    f"stuck or the download URL was not processed."
+                )
+                if status_callback is not None:
+                    status_callback(
+                        _(
+                            "\u26a0\ufe0f Mod {}: Steam did not respond "
+                            "after {:.0f} min - aborting"
+                        ).format(mod_id, busy_duration / 60)
+                    )
+                if mod_progress_callback is not None:
+                    mod_progress_callback(
+                        ModProgress(
+                            mod_id=mod_id,
+                            phase=ModDownloadPhase.FAILED,
+                            percent=-1,
+                            total=total_size,
+                        )
+                    )
+                timed_out_mods.add(mod_id)
+        else:
+            state.steam_busy_since = None
+            state.steam_busy_logged = False
+
+    def _emit_mod_remaining_time(
+        self,
+        mod_id: str,
+        state: _ModMonitorState,
+        status_callback: Callable[[str], None] | None,
+    ) -> None:
+        """Emit the estimated remaining time for a mod, throttled per mod."""
+        remaining = self.timeout_tracker.get_remaining_time(mod_id)
+        if remaining and status_callback is not None:
+            self._emit_remaining_time(mod_id, remaining, state, status_callback)
+
+    def _mod_timed_out_by_progress(
+        self,
+        mod_id: str,
+        mod_sizes: dict[str, int],
+        scans: dict[str, ModDirScan],
+    ) -> bool:
+        """Tell whether the adaptive timeout reached the given mod."""
+        current_progress = 0
+        if mod_id in mod_sizes:
+            total_size = mod_sizes[mod_id]
+            mod_scan = scans.get(mod_id)
+            if mod_scan is not None:
+                current_progress = (
+                    int((mod_scan.size / total_size) * 100) if total_size > 0 else 0
+                )
+        return self.timeout_tracker.should_timeout(mod_id, current_progress)
+
+    async def _stale_acf_timed_out(
+        self,
+        mod_id: str,
+        library_paths: list[Path],
+        mod_sizes: dict[str, int],
+        now: float,
+    ) -> bool:
+        """Tell whether a stale-ACF mod must be dropped.
+
+        A stale ACF (reports 100% with no files on disk) is only
+        dropped when no download is in progress and the mod has shown
+        sustained inactivity.
+
+        Args:
+            mod_id: Mod being evaluated.
+            library_paths: Steam library paths.
+            mod_sizes: Expected sizes per mod ID.
+            now: Current timestamp.
+
+        Returns:
+            True when the mod must be timed out.
+
+        """
+        state = self._mod_state(mod_id)
+        if state.acf_stale_since is None:
+            return False
+        stale_duration = now - state.acf_stale_since
+        if stale_duration < TimeoutConfig.ACF_STALE_GRACE_PERIOD:
+            return False
+        # Distinguish the two cases: Steam validating files
+        # (temp folder has data) vs Steam ignoring the URL
+        # (no temp folder at all).
+        download_in_progress = await self._download_in_progress(
+            mod_id, library_paths, mod_sizes, state
+        )
+        no_activity_cycles = state.consecutive_no_activity
+        if download_in_progress:
+            # Steam is validating/moving files: the ACF is stale
+            # but the download is progressing.  Keep monitoring.
+            logger.info(
+                "Mod %s: ACF is stale but the download is in "
+                "progress (%d consecutive cycles without new "
+                "files) — Steam is validating/moving files, "
+                "keeping the monitoring",
+                mod_id,
+                no_activity_cycles,
+            )
+            return False
+        # No temp folder activity at all: Steam may be ignoring
+        # the URL.  Require sustained inactivity before abandoning.
+        if no_activity_cycles < 5:
+            logger.debug(
+                "Mod %s: ACF is stale but only %d consecutive "
+                "cycles without activity — waiting before "
+                "concluding",
+                mod_id,
+                no_activity_cycles,
+            )
+            return False
+        logger.warning(
+            f"\u23f0 Stale ACF for {mod_id}: reports 100%% "
+            f"but no files on disk for {stale_duration:.0f}s "
+            f"(grace={TimeoutConfig.ACF_STALE_GRACE_PERIOD}s, "
+            f"{no_activity_cycles} cycles without activity) — "
+            f"Steam appears to be ignoring the download URL"
+        )
+        return True
+
+    def _log_cancellation(
+        self,
+        start_time: float,
+        mods_to_monitor: set[str],
+        successfully_downloaded: list[str],
+    ) -> None:
+        """Log that the monitoring session was cancelled."""
+        elapsed = time.time() - start_time
+        completed = len(successfully_downloaded)
+        pending = len(mods_to_monitor)
+        logger.warning(
+            f"\u26d4 Monitoring cancelled after {elapsed:.1f}s - "
+            f"{completed}/{completed + pending} mods completed, {pending} pending"
+        )
 
     async def _evaluate_mod_cycle(
         self,

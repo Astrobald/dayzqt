@@ -206,6 +206,14 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
         self._server_index = server_index
         self._ip_port_index = ip_port_index
 
+    def _yield_typed_cached_servers(
+        self, cached_servers: list[Any]
+    ) -> Iterator[list[Server]]:
+        """Convert cached server dicts, rebuild indexes, and yield them."""
+        typed = [Server.from_dict(s) for s in cached_servers]
+        self._rebuild_indexes(typed)
+        yield typed
+
     def get_servers_paginated(
         self,
         filters: dict[str, Any] | None = None,
@@ -225,48 +233,34 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
             "server_cache_enabled", DefaultConfig.SERVER_CACHE_ENABLED
         )
 
+        cached_servers = self._cached_servers_early(
+            force_refresh, use_cache, progress_callback
+        )
+        if cached_servers is not None:
+            yield cached_servers
+            return
+
+        yield from self._fetch_servers_from_api(use_cache, progress_callback)
+
+    def _cached_servers_early(
+        self,
+        force_refresh: bool,
+        use_cache: bool,
+        progress_callback: Callable[[int], None] | None = None,
+    ) -> list[Server] | None:
+        """Return a cached server list, or None to fetch from the API."""
         if not force_refresh:
             if self._memory_cache:
                 self.logger.debug("Returning memory cached server list.")
                 if progress_callback:
                     progress_callback(100)
-                yield self._memory_cache
-                return
+                return self._memory_cache
 
             if use_cache:
-                # Get servers from cache
-                if self.servers_cache:
-                    try:
-                        cached_servers = self.servers_cache.get_servers(self.cache_key)
-                        if cached_servers:
-                            self.logger.info(
-                                f"ServersCache hit: {len(cached_servers)} servers"
-                            )
-                            typed = [Server.from_dict(s) for s in cached_servers]
-                            self._rebuild_indexes(typed)
-                            yield typed
-                            return
-                    except (OSError, RuntimeError, ValueError) as e:
-                        self.logger.error(f"ServersCache read error: {e}")
-                        # Fallback to default key
-                        if self.servers_cache:
-                            cached_servers = (
-                                self.servers_cache.get_servers(
-                                    "dayz_sa_servers_fallback"
-                                )
-                                or []
-                            )
-                        else:
-                            cached_servers = []
-                else:
-                    # Use servers_cache with default key
-                    if self.servers_cache:
-                        cached_servers = (
-                            self.servers_cache.get_servers("dayz_sa_servers_fallback")
-                            or []
-                        )
-                    else:
-                        cached_servers = []
+                cached_servers, from_primary = self._read_preferences_cache_servers()
+                if from_primary:
+                    self.logger.info(f"ServersCache hit: {len(cached_servers)} servers")
+                    return self._typed_servers_from_cached(cached_servers)
                 if cached_servers:
                     self.logger.info(
                         f"Cache hit. Yielding {len(cached_servers)} servers from SQLite cache."
@@ -276,9 +270,41 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
                     self._rebuild_indexes(typed)
                     if progress_callback:
                         progress_callback(100)
-                    yield typed
-                    return
+                    return typed
+        return None
 
+    def _read_preferences_cache_servers(self) -> tuple[list[Any], bool]:
+        """Read cached servers from the preferences cache.
+
+        Returns the cached server dicts and whether they came from the
+        primary cache key.
+        """
+        if not self.servers_cache:
+            return [], False
+        try:
+            cached_servers = self.servers_cache.get_servers(self.cache_key)
+        except (OSError, RuntimeError, ValueError) as e:
+            self.logger.error(f"ServersCache read error: {e}")
+            cached_servers = (
+                self.servers_cache.get_servers("dayz_sa_servers_fallback") or []
+            )
+            return cached_servers, False
+        if cached_servers:
+            return cached_servers, True
+        return [], False
+
+    def _typed_servers_from_cached(self, cached_servers: list[Any]) -> list[Server]:
+        """Convert cached server dicts and rebuild the server indexes."""
+        typed = [Server.from_dict(s) for s in cached_servers]
+        self._rebuild_indexes(typed)
+        return typed
+
+    def _fetch_servers_from_api(
+        self,
+        use_cache: bool,
+        progress_callback: Callable[[int], None] | None = None,
+    ) -> Iterator[list[Server]]:
+        """Fetch servers from the DayZSALauncher API with cache fallbacks."""
         self.logger.info("Fetching server list from DayZSALauncher API...")
 
         # Check circuit breaker before making request
@@ -287,21 +313,10 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
                 "Circuit breaker is OPEN - API requests are temporarily blocked. "
                 "Using cache if available."
             )
-            if use_cache and self.servers_cache:
-                try:
-                    cached_servers = self.servers_cache.get_servers(
-                        self.cache_key, include_expired=True
-                    )
-                    if cached_servers:
-                        self.logger.info(
-                            f"Circuit breaker fallback: {len(cached_servers)} servers"
-                        )
-                        typed = [Server.from_dict(s) for s in cached_servers]
-                        self._rebuild_indexes(typed)
-                        yield typed
-                        return
-                except (OSError, RuntimeError, ValueError) as e:
-                    self.logger.error(f"Circuit breaker cache fallback error: {e}")
+            cached_servers = self._circuit_breaker_fallback_servers(use_cache)
+            if cached_servers is not None:
+                yield from self._yield_typed_cached_servers(cached_servers)
+                return
             raise ServerFetchError(
                 "API temporarily unavailable due to repeated failures. "
                 "Try again in a minute or use a different server source."
@@ -328,34 +343,55 @@ class DayZSALauncherServerSource(BaseServerSource, IServerSource):
             self._circuit_breaker.record_failure()
             self.logger.error(f"Failed to fetch servers from DayZSALauncher: {e}")
 
-            if use_cache and self.servers_cache:
-                try:
-                    cached_servers = self.servers_cache.get_servers(
-                        self.cache_key, include_expired=True
-                    )
-                    if cached_servers:
-                        self.logger.info(
-                            f"ServersCache fallback: {len(cached_servers)} servers"
-                        )
-                        typed = [Server.from_dict(s) for s in cached_servers]
-                        self._rebuild_indexes(typed)
-                        yield typed
-                        return
-                except (
-                    AttributeError,
-                    OSError,
-                    RuntimeError,
-                    ValueError,
-                    TypeError,
-                    KeyError,
-                    sqlite3.Error,
-                ) as cache_e:  # pylint: disable=broad-exception-caught
-                    self.logger.error(f"ServersCache fallback error: {cache_e}")
+            cached_servers = self._fetch_fallback_servers(use_cache)
+            if cached_servers is not None:
+                yield from self._yield_typed_cached_servers(cached_servers)
+                return
 
             raise ServerFetchError(
                 f"Failed to fetch servers: {e}. "
                 f"Try using BattleMetrics or Steam API in Settings > Network."
             ) from e
+
+    def _circuit_breaker_fallback_servers(self, use_cache: bool) -> list[Any] | None:
+        """Return servers from the cache when the circuit breaker is open."""
+        if not (use_cache and self.servers_cache):
+            return None
+        try:
+            cached_servers = self.servers_cache.get_servers(
+                self.cache_key, include_expired=True
+            )
+        except (OSError, RuntimeError, ValueError) as e:
+            self.logger.error(f"Circuit breaker cache fallback error: {e}")
+            return None
+        if not cached_servers:
+            return None
+        self.logger.info(f"Circuit breaker fallback: {len(cached_servers)} servers")
+        return cached_servers
+
+    def _fetch_fallback_servers(self, use_cache: bool) -> list[Any] | None:
+        """Return servers from the cache after a failed fetch."""
+        if not (use_cache and self.servers_cache):
+            return None
+        try:
+            cached_servers = self.servers_cache.get_servers(
+                self.cache_key, include_expired=True
+            )
+        except (
+            AttributeError,
+            OSError,
+            RuntimeError,
+            ValueError,
+            TypeError,
+            KeyError,
+            sqlite3.Error,
+        ) as cache_e:
+            self.logger.error(f"ServersCache fallback error: {cache_e}")
+            return None
+        if not cached_servers:
+            return None
+        self.logger.info(f"ServersCache fallback: {len(cached_servers)} servers")
+        return cached_servers
 
     async def _fetch_servers_async(
         self,

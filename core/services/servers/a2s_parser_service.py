@@ -15,6 +15,8 @@ from core.types.a2s_data_classes import (
 from core.utils.mod_id_rules import MOD_ID_PATTERN as SHARED_MOD_ID_PATTERN
 from core.utils.safe_logging import get_safe_logger
 
+logger = get_safe_logger(__name__)
+
 # A2S response type constants
 A2S_INFO_RESPONSE = 0x49
 A2S_INFO_RESPONSE_LEGACY = 0x6D  # GoldSrc format
@@ -397,6 +399,83 @@ class A2SParserService:
             return default
 
     @staticmethod
+    def _read_mods_from_stream(
+        reader: io.BytesIO, ip: str, query_port: int
+    ) -> tuple[list[DayzMod], int | None]:
+        """Read the mods section from the binary stream."""
+        mods: list[DayzMod] = []
+        mods_count = A2SParserService._read_uint8_safe(reader)
+        logger.debug(f"Mods count byte read for {ip}:{query_port}: {mods_count}")
+        if mods_count is None:
+            logger.debug(f"Failed to read mods count byte for {ip}:{query_port}")
+            return mods, mods_count
+        for i in range(mods_count):
+            mod_hash = A2SParserService._read_uint32_safe(reader)
+            if mod_hash is None:
+                break
+
+            workshop_id_len = A2SParserService._read_uint8_safe(reader)
+            if workshop_id_len is None:
+                break
+
+            workshop_id_bytes = reader.read(workshop_id_len & 0x0F)
+            if len(workshop_id_bytes) != (workshop_id_len & 0x0F):
+                break
+            workshop_id = int.from_bytes(workshop_id_bytes, "little")
+
+            name_len = A2SParserService._read_uint8_safe(reader)
+            if name_len is None:
+                break
+
+            name = A2SParserService._read_string_safe(reader, name_len)
+            if name is None:
+                break
+
+            logger.debug(f"Parsed mod {i}: {name} (ID: {workshop_id})")
+            mods.append(
+                DayzMod(
+                    hash=mod_hash,
+                    workshop_id_len=workshop_id_len,
+                    workshop_id=workshop_id,
+                    name=name,
+                )
+            )
+        return mods, mods_count
+
+    @staticmethod
+    def _read_signatures_from_stream(
+        reader: io.BytesIO, ip: str, query_port: int
+    ) -> tuple[list[str], int | None]:
+        """Read the signatures section from the binary stream."""
+        signatures: list[str] = []
+        signatures_count = A2SParserService._read_uint8_safe(reader)
+        if signatures_count is None:
+            return signatures, signatures_count
+        for i in range(signatures_count):
+            try:
+                sig_name_len = A2SParserService._read_uint8_safe(reader)
+                if sig_name_len is None:
+                    logger.debug(
+                        f"Failed to read signature {i} name_len for {ip}:{query_port}"
+                    )
+                    break
+
+                sig_name = A2SParserService._read_string_safe(reader, sig_name_len)
+                if sig_name is None:
+                    logger.debug(
+                        f"Failed to read signature {i} name for {ip}:{query_port}"
+                    )
+                    break
+
+                signatures.append(sig_name)
+            except (struct.error, IndexError) as e:
+                logger.debug(
+                    f"Signature {i} parsing failed at offset {reader.tell()}: {e}"
+                )
+                break
+        return signatures, signatures_count
+
+    @staticmethod
     def decode_dayz_rules(
         rules_resp: dict[bytes, bytes],
         ip: str = "unknown",
@@ -415,7 +494,6 @@ class A2SParserService:
             DayzRules object with complete server metadata, or None on error.
 
         """
-        logger = get_safe_logger(__name__)
         try:
             # Sort by key (2-byte binary keys) and extract values
             bin_items = sorted(
@@ -461,72 +539,14 @@ class A2SParserService:
                 pass
 
             # Section 3: Read mods
-            mods: list[DayzMod] = []
-            mods_count = A2SParserService._read_uint8_safe(reader)
-            logger.debug(f"Mods count byte read for {ip}:{query_port}: {mods_count}")
-            if mods_count is not None:
-                for i in range(mods_count):
-                    mod_hash = A2SParserService._read_uint32_safe(reader)
-                    if mod_hash is None:
-                        break
-
-                    workshop_id_len = A2SParserService._read_uint8_safe(reader)
-                    if workshop_id_len is None:
-                        break
-
-                    workshop_id_bytes = reader.read(workshop_id_len & 0x0F)
-                    if len(workshop_id_bytes) != (workshop_id_len & 0x0F):
-                        break
-                    workshop_id = int.from_bytes(workshop_id_bytes, "little")
-
-                    name_len = A2SParserService._read_uint8_safe(reader)
-                    if name_len is None:
-                        break
-
-                    name = A2SParserService._read_string_safe(reader, name_len)
-                    if name is None:
-                        break
-
-                    logger.debug(f"Parsed mod {i}: {name} (ID: {workshop_id})")
-                    mods.append(
-                        DayzMod(
-                            hash=mod_hash,
-                            workshop_id_len=workshop_id_len,
-                            workshop_id=workshop_id,
-                            name=name,
-                        )
-                    )
-            else:
-                logger.debug(f"Failed to read mods count byte for {ip}:{query_port}")
+            mods, mods_count = A2SParserService._read_mods_from_stream(
+                reader, ip, query_port
+            )
 
             # Section 4: Read signatures
-            signatures_count = A2SParserService._read_uint8_safe(reader)
-            signatures: list[str] = []
-            if signatures_count is not None:
-                for i in range(signatures_count):
-                    try:
-                        sig_name_len = A2SParserService._read_uint8_safe(reader)
-                        if sig_name_len is None:
-                            logger.debug(
-                                f"Failed to read signature {i} name_len for {ip}:{query_port}"
-                            )
-                            break
-
-                        sig_name = A2SParserService._read_string_safe(
-                            reader, sig_name_len
-                        )
-                        if sig_name is None:
-                            logger.debug(
-                                f"Failed to read signature {i} name for {ip}:{query_port}"
-                            )
-                            break
-
-                        signatures.append(sig_name)
-                    except (struct.error, IndexError) as e:
-                        logger.debug(
-                            f"Signature {i} parsing failed at offset {reader.tell()}: {e}"
-                        )
-                        break
+            signatures, signatures_count = (
+                A2SParserService._read_signatures_from_stream(reader, ip, query_port)
+            )
 
             # Section 5: Read description (optional)
             description = ""
