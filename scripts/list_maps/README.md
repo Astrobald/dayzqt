@@ -24,6 +24,7 @@ The script can query 3 different APIs:
   authentication
 - `MockBattleMetricsResponseParser`: extracts information from
   BattleMetrics servers
+- `MockCacheService`: no-op cache stub used by the Steam server source
 
 ### 2. Fetch functions
 
@@ -88,6 +89,10 @@ python scripts/list_maps/list_maps_from_all_apis.py \
 - `--constants-output`: path of the generated constants file
   (defaults to `core/constants/map_filter_constants.py`, the file read
   by `MapFilterService` at runtime)
+
+Defaults: `--apis dzsa`, `--output-dir .`, `--format both`. If no map data is
+collected, the script exits with an error and leaves the constants file
+unchanged.
 
 ## Generated files
 

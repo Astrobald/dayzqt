@@ -11,12 +11,13 @@ either:
 - a single file (`pyproject.toml`, `packaging/arch/PKGBUILD`,
   `packaging/fedora/dayzqt.spec`,
   `requirements.txt`, `requirements-dev.txt`,
-  `packaging/PACKAGING.md`, `LINUX.md`, `WINDOWS.md`, `MACOS.md`,
+  `packaging/README.md`, `LINUX.md`, `WINDOWS.md`, `MACOS.md`,
   `packaging/debian/changelog`, `packaging/debian/control`,
   `packaging/debian/rules`,
   `packaging/debian/copyright`, `packaging/debian/compat`),
 - a single directory (`packaging/debian/`, `packaging/appimage/`,
-  `scripts/compatibility/`, `scripts/update_version/`),
+  `scripts/check_version/`, `scripts/platform_checks/`,
+  `scripts/update_version/`),
 - or a global scope:
   - `packaging:version-sync` — cross-file version consistency,
   - `packaging:makefile` — Makefile packaging targets
@@ -50,7 +51,7 @@ For each scope:
 
 1. Read `pyproject.toml` fully — it is the source of truth for the
    project version, dependencies, entry points, and build config.
-2. Read `packaging/PACKAGING.md` and the relevant Makefile targets to learn the
+2. Read `packaging/README.md` and the relevant Makefile targets to learn the
    intended packaging flow for each format.
 3. For `packaging:version-sync`: collect the version declared in
    `pyproject.toml`, `packaging/arch/PKGBUILD` (`pkgver`),
@@ -81,7 +82,7 @@ Look for **confirmed** packaging defects:
 - **Broken metadata**: debian `control` fields inconsistent with
   pyproject (Depends missing PyQt6/PyQt6-WebEngine, wrong license,
   wrong Section/Priority), PKGBUILD `depends` incomplete
-- **Stale docs**: `packaging/PACKAGING.md`, `LINUX.md`, `WINDOWS.md`, `MACOS.md`
+- **Stale docs**: `packaging/README.md`, `LINUX.md`, `WINDOWS.md`, `MACOS.md`
   describing commands or file paths that no longer exist
 - **Makefile defects**: targets referencing deleted scripts, wrong
   variable expansion, cleanup that deletes user files (`rm -rf`

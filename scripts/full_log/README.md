@@ -55,20 +55,44 @@ A comprehensive bash script for capturing, analyzing, and managing DayZQt logs w
 
 ### `make_full_run_log_aliases.sh` - Quick Command Aliases
 
-Generates bash alias lines with paths resolved on this machine.
-Append them to your shell rc file to install:
+Generates bash alias lines with paths resolved on this machine. The script
+resolves the project root from its own location, so no personal path is stored
+in the source file; the absolute path is baked into the aliases at generation
+time.
+
+#### Available aliases
+
+| Alias | Action |
+|-------|--------|
+| `dayz-run` | Run DayZQt with log capture (`-r`) |
+| `dayz-run-verbose` | Same with verbose output (`-r -v`) |
+| `dayz-run-timestamp` | Same with a timestamp per line (`-r -t`) |
+| `dayz-analyze` | Analyze the most recent log (`-a`) |
+| `dayz-errors` | Show only errors (`-a -f "ERROR"`) |
+| `dayz-stats` | Show log statistics (`-s`) |
+
+#### Install or preview
+
+Install (recommended, appends permanently to `~/.bashrc`):
 
 ```bash
 ./scripts/full_log/make_full_run_log_aliases.sh >> ~/.bashrc && source ~/.bashrc
-
-# Available aliases:
-dayz-run           # Quick run with log capture
-dayz-run-verbose  # Run with verbose logging
-dayz-run-timestamp # Run with timestamps
-dayz-analyze       # Analyze logs
-dayz-errors         # Show only errors
-dayz-stats          # Show log statistics
 ```
+
+Preview without installing:
+
+```bash
+./scripts/full_log/make_full_run_log_aliases.sh
+```
+
+This prints the alias lines ready to copy-paste.
+
+#### Typical workflow
+
+1. **Run with logs**: `dayz-run`
+2. **Check errors**: `dayz-errors`
+3. **See full statistics**: `dayz-stats`
+4. **Run verbose if there is a problem**: `dayz-run-verbose`
 
 #### Log Analysis Features:
 
@@ -107,6 +131,7 @@ The enhanced script provides intelligent log analysis:
 2. **For Testing**: Use `dayz-run` then `dayz-analyze` to review results
 3. **For Bug Reports**: Use `dayz-errors` to quickly identify issues
 4. **For Performance**: Check optimization effectiveness with built-in analysis
+   (`dayz-stats` shows log statistics)
 
 ## Integration with Makefile
 

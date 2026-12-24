@@ -10,7 +10,7 @@ This directory contains third-party libraries that have been integrated into the
 - **Copyright**: (c) 2020 Gabriel Huber
 - **License**: MIT License
 - **License File**: `licenses/python-a2s_LICENSE`
-- **Implementation**: Reimplemented in `core/services/servers/` (A2S protocol modules; see `core/services/servers/A2S_INTEGRATION_README.md`)
+- **Implementation**: Reimplemented in `core/services/servers/` (A2S protocol modules; see `[core/services/servers/README.md](../../core/services/servers/README.md)`)
 
 ### dayzquery (Inspired Implementation)
 - **Original Repository**: https://github.com/Yepoleb/dayzquery
@@ -18,7 +18,7 @@ This directory contains third-party libraries that have been integrated into the
 - **Copyright**: (c) 2022 Gabriel Huber
 - **License**: MIT License
 - **License File**: `licenses/dayzquery_LICENSE`
-- **Implementation**: Reimplemented in `core/services/servers/` (A2S protocol modules; see `core/services/servers/A2S_INTEGRATION_README.md`)
+- **Implementation**: Reimplemented in `core/services/servers/` (A2S protocol modules; see `[core/services/servers/README.md](../../core/services/servers/README.md)`)
 
 ### DB-IP Country Lite Database
 - **Source**: https://db-ip.com/db/download/ip-to-country-lite
