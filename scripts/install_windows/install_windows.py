@@ -92,7 +92,7 @@ def create_desktop_shortcut() -> bool:
 
     logger.warning("Desktop shortcut creation requires winshell package")
     logger.info("To create shortcuts manually: pip install winshell")
-    logger.info("Then run: python scripts/install_windows.py")
+    logger.info("Then run: python scripts/install_windows/install_windows.py")
     return True
 
 
@@ -102,7 +102,7 @@ def create_start_menu_entry() -> bool:
 
     logger.warning("Start Menu entry creation requires winshell package")
     logger.info("To create shortcuts manually: pip install winshell")
-    logger.info("Then run: python scripts/install_windows.py")
+    logger.info("Then run: python scripts/install_windows/install_windows.py")
     return True
 
 

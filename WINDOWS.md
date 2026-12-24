@@ -63,7 +63,7 @@ The launcher automatically detects Steam installation on Windows using:
 
 Run the compatibility test script:
 ```cmd
-python scripts/compatibility/test_windows_compatibility.py
+python scripts/platform_checks/test_windows_compatibility.py
 ```
 
 This tests:
@@ -139,7 +139,7 @@ core/services/steam/               # Steam integration
 ├── steam_executable_finder.py     # Windows registry/path detection
 └── steam_integration_service.py    # Steam client launch, library and DayZ paths
 core/services/infra/external_link_service.py  # Steam protocol URLs and web fallbacks
-scripts/compatibility/test_windows_compatibility.py  # Windows testing
+scripts/platform_checks/test_windows_compatibility.py  # Windows testing
 ```
 
 ## Future Enhancements
@@ -161,7 +161,7 @@ When adding Windows-specific features:
 ## Support
 
 For Windows-specific issues:
-1. Run `python scripts/compatibility/test_windows_compatibility.py`
+1. Run `python scripts/platform_checks/test_windows_compatibility.py`
 2. Check the logs in the console output
 3. Verify prerequisites are installed
 4. Report issues with system information

@@ -25,7 +25,7 @@ pip install -e .[macos]
 python -m main
 
 # Test macOS compatibility
-python scripts/compatibility/test_macos_compatibility.py
+python scripts/platform_checks/test_macos_compatibility.py
 ```
 
 ## macOS-Specific Features
@@ -60,7 +60,7 @@ The launcher automatically detects Steam installation on macOS using:
 
 Run the compatibility test script:
 ```bash
-python scripts/compatibility/test_macos_compatibility.py
+python scripts/platform_checks/test_macos_compatibility.py
 ```
 
 This tests:
@@ -163,7 +163,7 @@ core/utils/process_name.py          # Cross-platform process naming (macOS enhan
 core/services/steam/               # Steam integration
 ├── steam_executable_finder.py     # Linux/Windows detection
 └── steam_executable_finder_macos.py # macOS-specific detection
-scripts/compatibility/test_macos_compatibility.py  # macOS testing
+scripts/platform_checks/test_macos_compatibility.py  # macOS testing
 ```
 
 ## Future Enhancements
@@ -187,7 +187,7 @@ When adding macOS-specific features:
 ## Support
 
 For macOS-specific issues:
-1. Run `python scripts/compatibility/test_macos_compatibility.py`
+1. Run `python scripts/platform_checks/test_macos_compatibility.py`
 2. Check the logs in Terminal output
 3. Verify prerequisites are installed
 4. Report issues with system information

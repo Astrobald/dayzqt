@@ -41,7 +41,7 @@ For a headless/CLI-only install, the core dependencies suffice
 (`pip install -r requirements.txt` or `pip install dayzqt`); `dayzqt` then
 falls back to the command-line interface automatically.
 
-See [`scripts/install_windows.py`](scripts/install_windows.py) and [`WINDOWS.md`](WINDOWS.md) for Windows-specific instructions.
+See [`scripts/install_windows/install_windows.py`](scripts/install_windows/install_windows.py) and [`WINDOWS.md`](WINDOWS.md) for Windows-specific instructions.
 
 ## Command line
 
@@ -90,7 +90,7 @@ python main.py
 
 Common tasks are driven by the `Makefile`: `make dev-install` sets up an editable install with dev dependencies, `make run` launches the application, `make quality` runs the full check suite (black, mypy --strict, flake8, pyright, ruff, pylint), and `make test` / `make coverage` run the pytest suite (parallel, HTML coverage report). Maintenance targets cover i18n catalogs (`make i18n`, `make i18n-status`), generated docs (`make update-maps`, `make update-version`) and packaging (`make pkg-local`, `make pkgbuild`, `make rpm`, `make deb`) — run `make help` for the complete list.
 
-See `AGENTS.md` for contributor guidelines and `packaging/PACKAGING.md` for packaging details.
+See [`AGENTS.md`](AGENTS.md) for contributor guidelines and [`packaging/README.md`](packaging/README.md) for packaging details.
 See also the [`docs/`](docs/) directory for supplemental documentation.
 
 ## Credits

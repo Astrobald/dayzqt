@@ -8,7 +8,7 @@ Source of truth: pyproject.toml [project.version]. Compared against:
 - packaging/appimage/io.github.astrobald.dayzqt.appdata.xml (release version)
 
 Exit status 0 when all agree, 1 otherwise. Used by CI and runnable locally
-via `python scripts/check_version_sync.py`.
+via `python scripts/check_version/check_version_sync.py`.
 """
 
 import re
@@ -16,7 +16,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def pyproject_version() -> str:
