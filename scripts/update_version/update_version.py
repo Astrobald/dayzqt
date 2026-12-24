@@ -85,6 +85,21 @@ def update_srcinfo() -> None:
 
 def update_debian_changelog(new_version: str) -> None:
     """Update packaging/debian/changelog using dch command."""
+    changelog_path = REPO_ROOT / "packaging" / "debian" / "changelog"
+
+    if not changelog_path.exists():
+        print("\u26a0\ufe0f  debian/changelog not found, skipping")
+        return
+
+    content = changelog_path.read_text(encoding="utf-8")
+
+    name_match = re.match(r"^(\S+)\s*\(", content)
+    name = name_match.group(1) if name_match else "dayzqt"
+    versioned = f"{name} ({new_version}-1)"
+    if content.startswith(versioned):
+        print("[i]  debian/changelog already up to date")
+        return
+
     try:
         # dch locates debian/changelog relative to the working directory;
         # packaging/ is the directory that contains debian/.
@@ -98,21 +113,6 @@ def update_debian_changelog(new_version: str) -> None:
         print("\u2705 Updated debian/changelog via dch")
     except (subprocess.CalledProcessError, FileNotFoundError):
         # Fallback: prepend a new entry manually (dch is Debian-only).
-        changelog_path = REPO_ROOT / "packaging" / "debian" / "changelog"
-
-        if not changelog_path.exists():
-            print("\u26a0\ufe0f  debian/changelog not found, skipping")
-            return
-
-        content = changelog_path.read_text(encoding="utf-8")
-
-        name_match = re.match(r"^(\S+)\s*\(", content)
-        name = name_match.group(1) if name_match else "dayzqt"
-        versioned = f"{name} ({new_version}-1)"
-        if content.startswith(versioned):
-            print("[i]  debian/changelog already up to date")
-            return
-
         # Reuse the maintainer identity from the latest entry's trailer.
         trailer = re.search(r"^ -- (.+ <[^>]+>)\s+.+$", content, re.MULTILINE)
         maintainer = (
