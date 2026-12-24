@@ -107,8 +107,10 @@ Issues = "https://github.com/Astrobald/dayzqt/issues"
 python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
-disallow_untyped_defs = false
-no_implicit_optional = false
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
 show_error_codes = true
 namespace_packages = true
 
@@ -279,10 +281,14 @@ select = [
     "SIM", # flake8-simplify
     "RUF", # ruff-specific rules
     "D",   # pydocstyle — PEP 257 docstring conventions (core/ + gui/ only)
+    "C90", # mccabe complexity
 ]
 ignore = [
     "E501",  # line length — handled by black + flake8
 ]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 20
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
