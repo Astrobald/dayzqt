@@ -1,5 +1,5 @@
 Name:           dayzqt
-Version:        0.1.0b17
+Version:        0.1.0b18
 Release:        1%{?dist}
 Summary:        Open-source launcher for DayZ with server browser and mod management
 
