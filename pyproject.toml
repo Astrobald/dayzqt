@@ -181,7 +181,6 @@ ignore = [
     "gui/main/settings/geolocation_settings_page.py",
     "gui/server_browser/input_validator.py",
     "gui/server_browser/server_display_formatter.py",
-    "gui/services/qt_workshop_mod_downloader.py",
 ]
 
 # ==============================================================================

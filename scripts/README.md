@@ -19,3 +19,4 @@ top-level files are standalone utilities invoked by the Makefile or CI.
   prune obsolete entries, import/export catalogs. See `make i18n`.
 - `list_maps/` — fetch the list of maps from all supported APIs.
 - `update_version/` — bump the project version across all files.
+- `audit/` — launch visible CLI agent audit sessions via `cli_audit.sh` and the `CLI_SKILL` environment variable. See [`audit/README.md`](audit/README.md).

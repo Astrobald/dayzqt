@@ -1,3 +1,7 @@
+---
+description: Run the full audit suite on the requested scope(s)
+---
+
 # /audit-all
 
 Run the full audit suite on the requested scope(s).

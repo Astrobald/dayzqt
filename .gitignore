@@ -32,6 +32,8 @@ dist/
 
 # IDE
 .vscode/
+.kilo/
+.cline/
 .tools/
 *.swp
 *.swo
