@@ -81,6 +81,7 @@ fi
 %{python3_sitelib}/core/
 %{python3_sitelib}/gui/
 %{python3_sitelib}/main.py
+%{python3_sitelib}/main_cli.py
 %{python3_sitelib}/qasync/
 %{python3_sitelib}/qasync-*.dist-info/
 %{python3_sitelib}/__pycache__/
