@@ -14,7 +14,7 @@ Source: `pyproject.toml` → `[project.version]`, read with a regex on the
 | `packaging/arch/PKGBUILD` | set `pkgver=` |
 | `packaging/arch/.SRCINFO` | regenerate via `makepkg --printsrcinfo` in `packaging/arch/`; skipped silently when `makepkg` is unavailable (Arch-only) |
 | `packaging/debian/changelog` | prepend an entry via `dch -v <version>-1 "New upstream release"` in `packaging/`; if `dch` is missing/errors, prepend the entry manually, reusing the latest maintainer trailer and the current timestamp |
-| `packaging/fedora/dayzqt.spec` | set `Version:` |
+| `packaging/fedora/dayzqt.spec` | set `Version:` and prepend a `%changelog` entry `<version>-1` (skipped when the entry already exists, so re-running on a release tag is a no-op) |
 | `packaging/appimage/io.github.astrobald.dayzqt.appdata.xml` | set `<release version>` and `<release date>` to today |
 
 It does not update `gui/main/about_dialog.py` (the version is read dynamically

@@ -6,7 +6,7 @@ This script reads the version from pyproject.toml and updates:
 - packaging/arch/PKGBUILD (pkgver=)
 - packaging/arch/.SRCINFO (regenerated via makepkg --printsrcinfo)
 - packaging/debian/changelog (via dch)
-- packaging/fedora/dayzqt.spec (Version:)
+- packaging/fedora/dayzqt.spec (Version: and %changelog)
 - packaging/appimage/io.github.astrobald.dayzqt.appdata.xml (release version)
 """
 
@@ -134,8 +134,38 @@ def update_debian_changelog(new_version: str) -> None:
         print(f"\u2705 Updated debian/changelog to version {new_version}")
 
 
+def _prepend_rpm_changelog_entry(content: str, new_version: str) -> str:
+    """Prepend a ``%changelog`` entry for ``new_version`` when missing."""
+    changelog_match = re.search(r"^%changelog\s*$", content, re.MULTILINE)
+    if changelog_match is None:
+        return content
+
+    section = content[changelog_match.end() :]
+    entry_version = f"{new_version}-1"
+    if re.search(rf"^.* - {re.escape(entry_version)}\s*$", section, re.MULTILINE):
+        return content
+
+    author_match = re.search(
+        r"^\* \S+ \S+ +\d{1,2} \d{4} (.+?) - \S+\s*$",
+        section,
+        re.MULTILINE,
+    )
+    author = (
+        author_match.group(1)
+        if author_match
+        else "Astrobald <Astrobald@users.noreply.github.com>"
+    )
+    date = datetime.now().strftime("%a %b %d %Y")
+    entry = f"* {date} {author} - {entry_version}\n- New upstream release\n\n"
+
+    insert_at = changelog_match.end()
+    if content[insert_at : insert_at + 1] == "\n":
+        insert_at += 1
+    return content[:insert_at] + entry + content[insert_at:]
+
+
 def update_rpm_spec(new_version: str) -> None:
-    """Update Version in dayzqt.spec."""
+    """Update Version and %changelog in dayzqt.spec."""
     spec_path = REPO_ROOT / "packaging" / "fedora" / "dayzqt.spec"
 
     if not spec_path.exists():
@@ -145,16 +175,17 @@ def update_rpm_spec(new_version: str) -> None:
     content = spec_path.read_text(encoding="utf-8")
 
     # Update Version: X.Y.Z (RPM spec format)
-    new_content = re.sub(
+    versioned = re.sub(
         r"^Version:\s*[\w.]+",
         f"Version:        {new_version}",
         content,
         flags=re.MULTILINE,
     )
+    new_content = _prepend_rpm_changelog_entry(versioned, new_version)
 
     if new_content != content:
         spec_path.write_text(new_content, encoding="utf-8")
-        print(f"\u2705 Updated dayzqt.spec to Version: {new_version}")
+        print(f"\u2705 Updated dayzqt.spec to version {new_version}")
     else:
         print("[i]  dayzqt.spec already up to date")
 
