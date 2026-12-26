@@ -24,6 +24,7 @@
 #   CLI_MODEL           LLM override
 #   CLI_REASONING       Reasoning effort (minimal, high, max)
 #   CLI_AUTO            Set to 1 to auto-approve actions
+#   CLI_LOG             Set to 1 (or DEBUG, INFO, WARN, ERROR) to print Kilo logs
 
 set -euo pipefail
 
@@ -257,6 +258,11 @@ build_cmd() {
             [[ -n "${CLI_MODEL:-}" ]]     && cmd+=(-m "$CLI_MODEL")
             [[ -n "${CLI_REASONING:-}" ]] && cmd+=(--variant "$CLI_REASONING")
             [[ "${CLI_AUTO:-0}" == "1" ]]  && cmd+=(--auto)
+            if [[ -n "${CLI_LOG:-}" && "${CLI_LOG}" != "0" ]]; then
+                local log_lvl="DEBUG"
+                [[ "$CLI_LOG" != "1" ]] && log_lvl="${CLI_LOG^^}"
+                cmd+=(--print-logs --log-level "$log_lvl")
+            fi
             cmd+=("$PROMPT")
             ;;
 
