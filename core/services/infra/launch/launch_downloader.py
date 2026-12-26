@@ -149,7 +149,15 @@ class LaunchDownloader:
                     downloaded_size=downloaded_size,
                 )
 
-        except (OSError, RuntimeError, TimeoutError, ValueError) as e:
+        except (
+            OSError,
+            RuntimeError,
+            TimeoutError,
+            ValueError,
+            KeyError,
+            TypeError,
+            AttributeError,
+        ) as e:
             logger.error(f"Error during mod download: {e}")
             if "timed out" in str(e).lower():
                 return GameLaunchResult(

@@ -40,7 +40,6 @@ class LaunchBuilder:
         logger.info(f"Processing {len(mod_ids)} mods for launch command")
 
         mod_string = ""
-        missing_mod_sources: list[str] = []
         # A reused server_data dict must not leak the previous build's
         # temp mods file into this launch's parameters.
         server_data.pop("mods_file_path", None)
@@ -64,6 +63,11 @@ class LaunchBuilder:
                 symlink_result = self.mod_file_system.create_mod_symlinks(
                     dayz_game_path, workshop_base_path, mod_ids
                 )
+                if not isinstance(symlink_result, dict):
+                    raise RuntimeError(
+                        "create_mod_symlinks returned an invalid result: "
+                        f"{type(symlink_result).__name__}"
+                    )
                 if not symlink_result.get("success", False):
                     failed = symlink_result.get("failed", [])
                     logger.error(
@@ -75,7 +79,12 @@ class LaunchBuilder:
                 logger.info("Mod symlinks created successfully")
 
                 missing_mods = symlink_result.get("missing", [])
-                if isinstance(missing_mods, list) and missing_mods:
+                if missing_mods is not None and not isinstance(missing_mods, list):
+                    raise RuntimeError(
+                        "Invalid 'missing' value in create_mod_symlinks result: "
+                        f"{missing_mods!r}"
+                    )
+                if missing_mods:
                     # Launching with a partial -mod= set would kick or
                     # black-screen; fail preparation instead of warning.
                     logger.error(
@@ -95,6 +104,11 @@ class LaunchBuilder:
                 mod_list = self.mod_file_system.build_mod_string(
                     mod_ids, dayz_game_path, workshop_base_path
                 )
+                if not isinstance(mod_list, str):
+                    raise RuntimeError(
+                        "build_mod_string returned an invalid result: "
+                        f"{type(mod_list).__name__}"
+                    )
                 mod_string, mods_file_path = build_mod_parameter(
                     mod_list, len(mod_ids), logger
                 )
@@ -190,5 +204,4 @@ class LaunchBuilder:
             "pipewire_quantum": pipewire_quantum,
             "launch_wrapper_command": launch_wrapper_command,
             "mods_file_path": server_data.get("mods_file_path"),
-            "missing_mod_sources": missing_mod_sources,
         }

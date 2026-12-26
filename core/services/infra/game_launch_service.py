@@ -568,14 +568,6 @@ class GameLaunchService(BaseAsyncService):
         launch_params = self._builder.build_launch_command(server_data, mod_ids)
         logger.info("\u2705 Launch command built")
 
-        missing_mod_sources = launch_params.get("missing_mod_sources") or []
-        if missing_mod_sources:
-            self._status(
-                _("Warning: {} mod(s) have no local files and will be missing").format(
-                    len(missing_mod_sources)
-                )
-            )
-
         self._progress(_("Launch command ready"), 95)
 
         # Add mod info to launch_params for LaunchCoordinator

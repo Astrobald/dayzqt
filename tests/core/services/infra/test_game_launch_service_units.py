@@ -2567,3 +2567,75 @@ async def test_full_launch_resets_cancellation_at_entry() -> None:
     result = await svc.launch_game({"ip": "1.2.3.4", "port": 2302})
     assert result.success is True
     assert not svc._executor._launch_cancelled.is_set()
+
+
+def test_build_launch_command_symlink_result_not_dict() -> None:
+    """A create_mod_symlinks result that is not a dict fails the build."""
+    from core.services.infra.launch.launch_builder import LaunchBuilder
+
+    mfs = MagicMock()
+    mfs.create_mod_symlinks.return_value = None
+    builder = LaunchBuilder(mfs, FakePrefs({}))
+    server_data: dict[str, Any] = {
+        "server_ip": "1.2.3.4",
+        "server_port": 2302,
+        "workshop_base_path": "/ws",
+        "dayz_game_path": "/dayz",
+        "final_mod_ids": ["123"],
+    }
+    with pytest.raises(RuntimeError, match="invalid result"):
+        builder.build_launch_command(server_data, ["123"])
+
+
+def test_build_launch_command_missing_non_list_fails() -> None:
+    """A non-list 'missing' value in create_mod_symlinks fails the build."""
+    from core.services.infra.launch.launch_builder import LaunchBuilder
+
+    mfs = MagicMock()
+    mfs.create_mod_symlinks.return_value = {"success": True, "missing": ("999",)}
+    builder = LaunchBuilder(mfs, FakePrefs({}))
+    server_data: dict[str, Any] = {
+        "server_ip": "1.2.3.4",
+        "server_port": 2302,
+        "workshop_base_path": "/ws",
+        "dayz_game_path": "/dayz",
+        "final_mod_ids": ["999"],
+    }
+    with pytest.raises(RuntimeError, match="Invalid 'missing' value"):
+        builder.build_launch_command(server_data, ["999"])
+
+
+def test_build_launch_command_mod_list_not_string_fails() -> None:
+    """A build_mod_string result that is not a string fails the build."""
+    from core.services.infra.launch.launch_builder import LaunchBuilder
+
+    mfs = MagicMock()
+    mfs.create_mod_symlinks.return_value = {"success": True}
+    mfs.build_mod_string.return_value = None
+    builder = LaunchBuilder(mfs, FakePrefs({}))
+    server_data: dict[str, Any] = {
+        "server_ip": "1.2.3.4",
+        "server_port": 2302,
+        "workshop_base_path": "/ws",
+        "dayz_game_path": "/dayz",
+        "final_mod_ids": ["123"],
+    }
+    with pytest.raises(RuntimeError, match="invalid result"):
+        builder.build_launch_command(server_data, ["123"])
+
+
+@pytest.mark.asyncio
+async def test_download_mods_internal_key_error(tmp_path: Path) -> None:
+    """Unexpected exception types from the inner download become a failure result."""
+    from unittest.mock import AsyncMock
+
+    from core.services.infra.launch.launch_downloader import LaunchDownloader
+
+    steam = AsyncMock()
+    steam.get_steam_library_paths.return_value = [tmp_path]
+    steam.find_workshop_base_path.return_value = tmp_path
+    downloader = AsyncMock()
+    downloader.download_mods.side_effect = KeyError("boom")
+    dl = LaunchDownloader(steam, downloader)
+    result = await dl.download_mods(["1"])
+    assert result.success is False
