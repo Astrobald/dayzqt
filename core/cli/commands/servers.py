@@ -739,94 +739,113 @@ def resolve_by_rank(source: IServerSource, rank: int) -> dict[str, Any] | None:
     return rows[rank - 1]
 
 
-def _run_connect(
+def resolve_server_ref(
     ctx: ApplicationContext,
-    source: IServerSource,
-    server_ref: str,
+    source: IServerSource | None,
+    controller: Any,
+    ref: str,
+) -> dict[str, Any] | None:
+    """Resolve a server by rank, ip:port, or id.
+
+    Single point of truth shared by ``servers connect`` and ``launch
+    connect`` so both entry points resolve references identically.
+    ``source`` may be ``None``; in that case rank resolution is skipped
+    and the controller methods are used instead.
+    """
+    resolved: dict[str, Any] | None
+    if is_rank_ref(ref):
+        if source is not None:
+            by_rank = resolve_by_rank(source, int(ref))
+            if by_rank is not None:
+                return by_rank
+        # Numeric ids (e.g. BattleMetrics) fall back to an id lookup so a
+        # bare id copied from ``servers list`` JSON stays launchable.
+        resolved = controller.find_server_by_id(ref)
+    elif ":" in ref:
+        ip, _sep, port = ref.rpartition(":")
+        try:
+            resolved = controller.find_server_by_ip_port(ip, int(port))
+        except (TypeError, ValueError):
+            resolved = None
+    else:
+        resolved = controller.find_server_by_id(ref)
+    return resolved
+
+
+def _enrich_server_mods(ctx: ApplicationContext, server_data: dict[str, Any]) -> None:
+    """Populate ``details.modIds`` via an A2S query when missing.
+
+    Server lists carry no mod data; without this the launch validator
+    falls back to a vanilla launch on modded servers.
+    """
+    details = server_data.get("details")
+    has_mod_info = (
+        isinstance(details, dict) and isinstance(details.get("modIds"), list)
+    ) or bool(server_data.get("mods"))
+    if has_mod_info or not ctx.has_service("a2s_query_service"):
+        return
+    ip = server_data.get("ip")
+    port = server_data.get("port")
+    if not ip or not port:
+        return
+    try:
+        port_int = int(port)
+    except (TypeError, ValueError):
+        return
+    query_port_raw = server_data.get("portQuery") or port_int
+    try:
+        query_port = int(query_port_raw)
+    except (TypeError, ValueError):
+        query_port = port_int
+
+    print(_("Querying server mods via A2S..."))
+    a2s = ctx.get("a2s_query_service")
+    mods_list, _info, _source = a2s.get_full_server_data(
+        str(ip),
+        port_int,
+        query_port,
+        server_name=server_data.get("name"),
+    )
+    if mods_list is None:
+        print(
+            _("warning: could not query server mods; launching without a mod list"),
+            file=sys.stderr,
+        )
+        return
+    workshop_ids = [
+        str(mod.workshop_id) for mod in mods_list if getattr(mod, "workshop_id", 0)
+    ]
+    details = server_data.setdefault("details", {})
+    details["modIds"] = workshop_ids
+    if workshop_ids:
+        server_data["mods"] = workshop_ids
+    else:
+        server_data.pop("mods", None)
+    print(_("Server requires {count} mod(s)").format(count=len(workshop_ids)))
+
+
+def _launch_resolved_server(
+    ctx: ApplicationContext,
+    server_data: dict[str, Any],
     add_favorite: bool = False,
     yes: bool = False,
     force_mod_validation: bool = False,
 ) -> int:
-    """Launch the game on a server identified by id, ip:port or rank."""
-    server = None
-    if is_rank_ref(server_ref):
-        server = resolve_by_rank(source, int(server_ref))
-    if server is None and ":" in server_ref:
-        try:
-            ip, port_str = server_ref.rsplit(":", 1)
-            server = source.get_server_by_ip_port(ip, int(port_str))
-        except ValueError:
-            server = None
-    if server is None:
-        server = source.get_server_by_id(server_ref)
-    if server is None:
-        print(
-            _("server not found: {server_ref}").format(server_ref=server_ref),
-            file=sys.stderr,
-        )
-        return 1
+    """Enrich mod info, prompt for favorite, then launch the game.
+
+    Shared by ``servers connect`` and ``launch connect`` so both entry
+    points behave identically.
+    """
+    server_data = dict(server_data)
+    if isinstance(server_data.get("details"), dict):
+        server_data["details"] = dict(server_data["details"])
+    _enrich_server_mods(ctx, server_data)
+    maybe_prompt_add_favorite(ctx, server_data, force=add_favorite or yes)
 
     controller = ctx.get("launcher_controller")
     if controller is None:
         print(_("launcher controller not available"), file=sys.stderr)
         return 1
-
-    server_data = dict(server)
-    if isinstance(server_data.get("details"), dict):
-        server_data["details"] = dict(server_data["details"])
-    details = server_data.get("details")
-    has_mod_info = (
-        (isinstance(details, dict) and isinstance(details.get("modIds"), list))
-        or bool(server_data.get("mods"))
-        or "final_mod_ids" in server_data
-    )
-    # Mirror ``launch``: query A2S only when mod info is missing, otherwise
-    # a modded server from the default (Steam API) source launches vanilla.
-    if not has_mod_info and ctx.has_service("a2s_query_service"):
-        ip = server_data.get("ip") or ""
-        port = server_data.get("port") or ""
-        if ip and port:
-            try:
-                port_int = int(port)
-            except (TypeError, ValueError):
-                port_int = 0
-            query_port_raw = server_data.get("portQuery") or port_int
-            try:
-                query_port = int(query_port_raw)
-            except (TypeError, ValueError):
-                query_port = port_int
-            a2s = ctx.get("a2s_query_service")
-            mods_list, _info, _source = a2s.get_full_server_data(
-                str(ip),
-                port_int,
-                query_port,
-                server_name=server_data.get("name"),
-            )
-            if mods_list is not None:
-                workshop_ids = [
-                    str(mod.workshop_id)
-                    for mod in mods_list
-                    if getattr(mod, "workshop_id", 0)
-                ]
-                server_data.setdefault("details", {})["modIds"] = workshop_ids
-                if workshop_ids:
-                    server_data["mods"] = workshop_ids
-                else:
-                    server_data.pop("mods", None)
-                print(
-                    _("Server requires {count} mod(s)").format(count=len(workshop_ids))
-                )
-            else:
-                print(
-                    _(
-                        "warning: could not query server mods; launching without a mod list"
-                    ),
-                    file=sys.stderr,
-                )
-        else:
-            print(_("launching without mod list"))
-
-    maybe_prompt_add_favorite(ctx, server_data, force=add_favorite or yes)
 
     def progress(message: str, percent: int) -> None:
         sys.stdout.write(f"\r[{percent}%] {message}")
@@ -846,3 +865,34 @@ def _run_connect(
 
     print(getattr(result, "message", result))
     return 0 if getattr(result, "success", False) else 1
+
+
+def _run_connect(
+    ctx: ApplicationContext,
+    source: IServerSource,
+    server_ref: str,
+    add_favorite: bool = False,
+    yes: bool = False,
+    force_mod_validation: bool = False,
+) -> int:
+    """Launch the game on a server identified by id, ip:port or rank."""
+    controller = ctx.get("launcher_controller")
+    if controller is None:
+        print(_("launcher controller not available"), file=sys.stderr)
+        return 1
+
+    server = resolve_server_ref(ctx, source, controller, server_ref)
+    if server is None:
+        print(
+            _("server not found: {server_ref}").format(server_ref=server_ref),
+            file=sys.stderr,
+        )
+        return 1
+
+    return _launch_resolved_server(
+        ctx,
+        dict(server),
+        add_favorite=add_favorite,
+        yes=yes,
+        force_mod_validation=force_mod_validation,
+    )

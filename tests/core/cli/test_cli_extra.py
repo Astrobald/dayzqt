@@ -11,7 +11,6 @@ import pytest
 
 import core.cli.main as cli_main
 from core.cli import favorite_prompt
-from core.cli.commands import launch as launch_mod
 from core.cli.commands import mods as mods_mod
 from core.cli.commands import servers as servers_mod
 from core.cli.commands import steam as steam_mod
@@ -398,11 +397,12 @@ def test_launch_add_favorite_flag(monkeypatch: pytest.MonkeyPatch, capsys: Any) 
     services = {
         "server_manager_service": manager,
         "launcher_controller": controller,
+        "server_source": MagicMock(),
     }
     ctx = _ctx(services)
     ctx.has_service.side_effect = lambda name: name in services
     monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
-    monkeypatch.setattr(launch_mod, "run_async", lambda factory: factory())
+    monkeypatch.setattr(servers_mod, "run_async", lambda factory: factory())
 
     assert main(["launch", "1.2.3.4:2302", "--add-favorite"]) == 0
     manager.add_favorite_server.assert_called_once()
@@ -422,11 +422,12 @@ def test_launch_yes_skips_prompt(monkeypatch: pytest.MonkeyPatch, capsys: Any) -
     services = {
         "server_manager_service": manager,
         "launcher_controller": controller,
+        "server_source": MagicMock(),
     }
     ctx = _ctx(services)
     ctx.has_service.side_effect = lambda name: name in services
     monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
-    monkeypatch.setattr(launch_mod, "run_async", lambda factory: factory())
+    monkeypatch.setattr(servers_mod, "run_async", lambda factory: factory())
 
     assert main(["launch", "1.2.3.4:2302", "-y"]) == 0
     manager.add_favorite_server.assert_called_once()
@@ -439,12 +440,12 @@ def test_servers_connect_yes_skips_prompt(
     manager.is_favorite.return_value = False
     manager.add_favorite_server.return_value = True
     source = MagicMock()
-    source.get_server_by_id.return_value = {
+    controller = MagicMock()
+    controller.find_server_by_id.return_value = {
         "ip": "1.2.3.4",
         "port": 2302,
         "name": "Srv",
     }
-    controller = MagicMock()
     controller.launch_game.return_value = MagicMock(success=True, message="ok")
     services = {
         "server_manager_service": manager,
@@ -793,12 +794,12 @@ def test_servers_connect_enriches_missing_mods(
     monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
     source = MagicMock()
-    source.get_server_by_id.return_value = {
+    controller = MagicMock()
+    controller.find_server_by_id.return_value = {
         "name": "srv",
         "ip": "1.2.3.4",
         "port": 2302,
     }
-    controller = MagicMock()
     controller.launch_game.return_value = MagicMock(success=True, message="ok")
     a2s = MagicMock()
     a2s.get_full_server_data.return_value = (
