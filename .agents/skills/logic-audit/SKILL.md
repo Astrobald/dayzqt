@@ -12,8 +12,7 @@ Audit the scopes given in the user's prompt, **in order**. A scope is one of:
   subdirectory is a distinct scope audited later in the list, so a
   directory scope never recurses into its own subdirectories. This
   keeps coverage exhaustive and non-overlapping when the orchestrator
-  enumerates every directory (e.g. `.tools/audit/logic_audit.sh` lists all
-  of `core/` and `gui/`). Exception: asset-only directories without
+  enumerates every directory. Exception: asset-only directories without
   Python files (e.g. `gui/resources`) are audited as a single scope
   covering their whole subtree — check the data files (theme JSON,
   stylesheets) against the code that consumes them,
@@ -31,6 +30,18 @@ do, for its callers, in every reachable scenario?** The question for every
 flow is: **does the user's action reach the expected final state, with
 consistent data, in every reachable scenario — including partial failure,
 retry, and cancellation?**
+
+## Out of scope (non-objectifs)
+
+This skill does not cover:
+
+- pure security defects (injection, path traversal, hardcoded secrets) → `security-audit` ;
+- performance issues (SQLite queries > 100 ms, startup > 3 s) → `performance-audit` ;
+- pure style or formatting issues → Black / flake8 ;
+- i18n catalog coverage → `i18n-audit` ;
+- cosmetic refactors or hypothetical redesigns.
+
+A logic-audit finding must name a concrete scenario where the outcome differs from the declared intent.
 
 ## Continuous execution
 
@@ -248,7 +259,13 @@ Before finishing:
 2. Run `make quality` if the changes touched type annotations or
    imports.
 3. Re-check that no unrelated code was modified.
-4. For every flow touched, re-run the Phase 0 checklist mentally (or via
+4. If any user-facing string was added or changed, confirm it goes
+   through `_()`/`ngettext()` at runtime and run `make i18n-status`
+   to verify catalog consistency.
+5. Confirm new tests follow the project taxonomy (`tests/core`,
+   `tests/gui`, or an allowed top-level category) — no parallel
+   taxonomies.
+6. For every flow touched, re-run the Phase 0 checklist mentally (or via
    an added test) end to end: trigger → terminal state.
 
 ## Phase 5 — End-to-end functional verification
@@ -264,6 +281,9 @@ that exercises the whole chain and confirms the terminal state:
   step in the report.
 - On failure, the scenario becomes a finding with the failing step
   identified.
+- The test must assert real behavior, not mock the subject away;
+  external I/O (Steam, network, filesystem) may be mocked, but the
+  domain logic under audit must run for real.
 
 ## Display style
 

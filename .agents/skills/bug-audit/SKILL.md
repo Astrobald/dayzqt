@@ -33,8 +33,21 @@ For each file in scope:
 2. Map its public surface: functions/classes other modules import.
 3. Find callers and callees (`grep`/`rg` across `core/`, `gui/`, `main.py`,
    `tests/`). Understand how the code is actually used before judging it.
-4. Note async patterns (`asyncio`), Qt signals/slots, threading, file/DB
-   access, and i18n usage — these are the highest-risk areas in this project.
+4. Note async patterns (`asyncio`), Qt signals/slots, threading, subprocess,
+   file system paths, external network calls, SQLite cache access, and Qt
+   object lifetime (widgets destroyed while coroutines are pending) — these
+   are the highest-risk areas in this project.
+
+   To pick high-value targets inside a large scope, prefer recent churn
+   and complexity hotspots over a hardcoded list (file paths go stale):
+
+   ```bash
+   git log --since="6 months ago" --format= --name-only -- core/ gui/ \
+     | sort | uniq -c | sort -rn | head -20
+   ```
+
+   Files with heavy `try/except`, `global`, `threading`, `subprocess`,
+   or `asyncio` usage (`grep -c` per file) are also good candidates.
 
 ## Phase 2 — Analysis
 
@@ -46,6 +59,19 @@ Look for **confirmed** defects only:
 - Missing or wrong error handling on external input (network, user, files)
 - Qt lifecycle bugs (dangling signals, wrong thread affinity, leaks)
 - Edge cases: empty/None inputs, encoding issues, boundary values
+- Subprocess execution without return-code verification or timeout
+  (pgrep, pkill, pw-metadata, Steam -applaunch); zombie or orphaned
+  processes after launch failure.
+- Daemon threads with unbounded wait (PipeWire restore, mods file
+  cleanup, crash monitor) that can block process exit.
+- SQLite locking or connection leaks under concurrent service access
+  (cache queries must stay <100ms per AGENTS.md).
+- Config type mismatches (None where int/bool expected) from
+  preferences.get() without validation.
+- Password or secrets leaking into logs (server password in launch
+  command output).
+- Path traversal via server-provided mod IDs used to build filesystem
+  paths.
 - i18n defects that cause wrong behavior (e.g. `_()` at module level
   evaluated before the catalog loads, `{}` placeholders that no longer
   match their arguments). Systematic string/catalog coverage belongs to
