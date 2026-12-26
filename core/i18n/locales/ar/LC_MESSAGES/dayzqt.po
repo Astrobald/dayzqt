@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 20:28+0100\n"
+"POT-Creation-Date: 2026-12-26 21:08+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -277,16 +277,16 @@ msgstr "بديل لـ 'launch'"
 msgid "Querying server mods via A2S..."
 msgstr "جارٍ الاستعلام عن mods الخادم عبر A2S..."
 
-#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:815
+#: core/cli/commands/launch.py:112 core/cli/commands/servers.py:822
 msgid "warning: could not query server mods; launching without a mod list"
 msgstr "تحذير: تعذر الاستعلام عن mods الخادم؛ سيتم التشغيل بدون قائمة mods"
 
-#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:810
+#: core/cli/commands/launch.py:125 core/cli/commands/servers.py:817
 #, python-brace-format
 msgid "Server requires {count} mod(s)"
 msgstr "يتطلب الخادم {count} mod(s)"
 
-#: core/cli/commands/launch.py:132 core/cli/commands/servers.py:766
+#: core/cli/commands/launch.py:132 core/cli/commands/servers.py:771
 msgid "launcher controller not available"
 msgstr "وحدة تحكم التشغيل غير متوفرة"
 
@@ -470,20 +470,29 @@ msgstr "معرف الخادم، ip:port أو الترتيب في عرض 'servers
 msgid "server source not available"
 msgstr "عنوان IP/المنفذ الخاص بالخادم غير متاح"
 
-#: core/cli/commands/servers.py:494
+#: core/cli/commands/servers.py:508
+#, python-brace-format
+msgid "server not found: {server_id}"
+msgstr "الخادم غير موجود: {server_id}"
+
+#: core/cli/commands/servers.py:518
+msgid "A2S query service not available"
+msgstr "خدمة Steam غير متوفرة"
+
+#: core/cli/commands/servers.py:549
 #, python-brace-format
 msgid "--limit must be >= 1, got {limit}"
 msgstr "يجب أن يكون --limit >= 1، القيمة المستلمة: {limit}"
 
-#: core/cli/commands/servers.py:499
+#: core/cli/commands/servers.py:554
 msgid "--modded and --vanilla are mutually exclusive"
 msgstr "--modded و --vanilla متنافيان"
 
-#: core/cli/commands/servers.py:503
+#: core/cli/commands/servers.py:558
 msgid "--online-only and --empty are mutually exclusive"
 msgstr "--online-only و --empty متنافيان"
 
-#: core/cli/commands/servers.py:582
+#: core/cli/commands/servers.py:635
 #, python-brace-format
 msgid ""
 "Page {current_page} of {total_pages} — {shown_count} of {total_count} "
@@ -492,55 +501,46 @@ msgstr ""
 "الصفحة {current_page} من {total_pages} — {shown_count} من {total_count} "
 "خادمًا"
 
-#: core/cli/commands/servers.py:621
+#: core/cli/commands/servers.py:674
 #, python-brace-format
 msgid "could not open output file '{path}': {error}"
 msgstr "تعذّر فتح ملف الإخراج '{path}': {error}"
 
-#: core/cli/commands/servers.py:654
-#, python-brace-format
-msgid "server not found: {server_id}"
-msgstr "الخادم غير موجود: {server_id}"
-
-#: core/cli/commands/servers.py:664
-msgid "A2S query service not available"
-msgstr "خدمة Steam غير متوفرة"
-
-#: core/cli/commands/servers.py:707
+#: core/cli/commands/servers.py:712
 #, python-brace-format
 msgid "Total servers: {total}"
 msgstr "إجمالي الخوادم: {total}"
 
-#: core/cli/commands/servers.py:708
+#: core/cli/commands/servers.py:713
 #, python-brace-format
 msgid "Players online: {players}"
 msgstr "اللاعبون المتصلون: {players}"
 
-#: core/cli/commands/servers.py:709
+#: core/cli/commands/servers.py:714
 #, python-brace-format
 msgid "Empty servers: {empty}"
 msgstr "الخوادم الفارغة: {empty}"
 
-#: core/cli/commands/servers.py:710
+#: core/cli/commands/servers.py:715
 #, python-brace-format
 msgid "Modded: {modded}"
 msgstr "Modded: {modded}"
 
-#: core/cli/commands/servers.py:711
+#: core/cli/commands/servers.py:716
 #, python-brace-format
 msgid "Vanilla: {vanilla}"
 msgstr "Vanilla: {vanilla}"
 
-#: core/cli/commands/servers.py:713
+#: core/cli/commands/servers.py:718
 msgid "Top 5 countries:"
 msgstr "أفضل 5 دول:"
 
-#: core/cli/commands/servers.py:759
+#: core/cli/commands/servers.py:764
 #, python-brace-format
 msgid "server not found: {server_ref}"
 msgstr "الخادم غير موجود: {server_ref}"
 
-#: core/cli/commands/servers.py:820
+#: core/cli/commands/servers.py:827
 msgid "launching without mod list"
 msgstr "جارٍ التشغيل بدون قائمة mods"
 
@@ -589,7 +589,7 @@ msgid "steam integration service not available"
 msgstr "خدمة Steam غير متوفرة"
 
 #: core/cli/commands/steam.py:75 gui/common/launch_progress_panel.py:296
-#: gui/common/launch_progress_panel.py:770
+#: gui/common/launch_progress_panel.py:765
 msgid "running"
 msgstr "قيد التشغيل"
 
@@ -649,11 +649,11 @@ msgstr "فشل طلب إلغاء الاشتراك (بيانات غير صالح�
 msgid "Failed to request unsubscription: {}"
 msgstr "فشل طلب إلغاء الاشتراك: {}"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:506
+#: core/controllers/mod_management_facade/mod_operations_section.py:504
 msgid "Deleting local files"
 msgstr "جارٍ حذف الملفات المحلية"
 
-#: core/controllers/mod_management_facade/mod_operations_section.py:524
+#: core/controllers/mod_management_facade/mod_operations_section.py:522
 msgid "Delete failed"
 msgstr "فشل الحذف"
 
@@ -700,8 +700,8 @@ msgstr "تم إطلاق اللعبة"
 #: core/services/infra/game_launch_service.py:441
 #: core/services/infra/game_launch_service.py:489
 #: core/services/infra/game_launch_service.py:527
-#: core/services/infra/game_launch_service.py:722
-#: core/services/infra/game_launch_service.py:813
+#: core/services/infra/game_launch_service.py:714
+#: core/services/infra/game_launch_service.py:805
 #: core/services/infra/launch/launch_executor.py:208
 #: core/services/infra/launch/launch_executor.py:209
 #: core/services/infra/launch/launch_executor.py:240
@@ -710,16 +710,16 @@ msgstr "تم إطلاق اللعبة"
 #: core/services/infra/launch/launch_executor.py:247
 #: core/services/infra/launch/launch_executor.py:286
 #: core/services/infra/launch/launch_executor.py:287
-#: gui/common/launch_coordinator.py:148 gui/common/launch_coordinator.py:169
-#: gui/common/launch_coordinator.py:220 gui/common/launch_coordinator.py:226
-#: gui/common/launch_progress_panel.py:717
+#: gui/common/launch_coordinator.py:142 gui/common/launch_coordinator.py:163
+#: gui/common/launch_coordinator.py:214 gui/common/launch_coordinator.py:220
+#: gui/common/launch_progress_panel.py:712
 #: gui/server_browser/selected_server_components/launch.py:142
 msgid "Launch stopped by user."
 msgstr "أوقَف المستخدم عملية الإطلاق."
 
 #: core/services/infra/game_launch_service.py:442
 #: core/services/infra/game_launch_service.py:490
-#: gui/common/launch_progress_panel.py:743
+#: gui/common/launch_progress_panel.py:738
 msgid "❌ Launch failed"
 msgstr "❌ فشل الإطلاق"
 
@@ -727,7 +727,7 @@ msgstr "❌ فشل الإطلاق"
 #: core/services/infra/game_launch_service.py:497
 #: core/services/infra/launch/launch_executor.py:251
 #: core/services/infra/launch/launch_executor.py:290
-#: gui/common/launch_coordinator.py:481
+#: gui/common/launch_coordinator.py:478
 msgid "Launch failed"
 msgstr "فشل الإطلاق"
 
@@ -739,111 +739,106 @@ msgstr "تم التحقق من الملكية"
 msgid "Mods verified"
 msgstr "تم التحقق من الإضافات"
 
-#: core/services/infra/game_launch_service.py:574
-#, python-brace-format
-msgid "Warning: {} mod(s) have no local files and will be missing"
-msgstr "تحذير: {} تعديل(ات) بدون ملفات محلية وستكون مفقودة"
-
-#: core/services/infra/game_launch_service.py:579
+#: core/services/infra/game_launch_service.py:571
 msgid "Launch command ready"
 msgstr "أمر الإطلاق جاهز"
 
-#: core/services/infra/game_launch_service.py:593
+#: core/services/infra/game_launch_service.py:585
 msgid "Launch parameters ready"
 msgstr "معلمات الإطلاق جاهزة"
 
-#: core/services/infra/game_launch_service.py:654
+#: core/services/infra/game_launch_service.py:646
 msgid "Revalidating prerequisites..."
 msgstr "جارٍ إعادة التحقق من المتطلبات الأساسية..."
 
-#: core/services/infra/game_launch_service.py:661
+#: core/services/infra/game_launch_service.py:653
 msgid "Workshop path no longer available"
 msgstr "مسار الورشة لم يعد متاحًا"
 
-#: core/services/infra/game_launch_service.py:678
+#: core/services/infra/game_launch_service.py:670
 #, python-brace-format
 msgid "Mods missing since preparation: {}"
 msgstr "وحدات مفقودة منذ التحضير: {}"
 
-#: core/services/infra/game_launch_service.py:693
+#: core/services/infra/game_launch_service.py:685
 #, python-brace-format
 msgid "{} mods became outdated since preparation (threshold: {})"
 msgstr "أصبحت {} وحدات قديمة منذ التحضير (الحد: {})"
 
-#: core/services/infra/game_launch_service.py:703
+#: core/services/infra/game_launch_service.py:695
 msgid "Revalidation passed"
 msgstr "نجحت إعادة التحقق"
 
-#: core/services/infra/game_launch_service.py:707
+#: core/services/infra/game_launch_service.py:699
 #, python-brace-format
 msgid "Revalidation failed: {}"
 msgstr "فشلت إعادة التحقق: {}"
 
-#: core/services/infra/game_launch_service.py:727
+#: core/services/infra/game_launch_service.py:719
 msgid "Server IP/port not available"
 msgstr "عنوان IP/المنفذ الخاص بالخادم غير متاح"
 
-#: core/services/infra/game_launch_service.py:734
+#: core/services/infra/game_launch_service.py:726
 msgid "Force verification: Fetching fresh mod data from Steam Workshop..."
 msgstr "التحقق الإجباري: جارٍ جلب بيانات إضافات جديدة من Steam Workshop..."
 
-#: core/services/infra/game_launch_service.py:739
+#: core/services/infra/game_launch_service.py:731
 msgid "Checking for mod updates..."
 msgstr "جارٍ التحقق من تحديثات الإضافات..."
 
-#: core/services/infra/game_launch_service.py:741
+#: core/services/infra/game_launch_service.py:733
 msgid "Checking mod versions..."
 msgstr "جارٍ التحقق من إصدارات الإضافات..."
 
-#: core/services/infra/game_launch_service.py:752
+#: core/services/infra/game_launch_service.py:744
 msgid "No mods required for this server"
 msgstr "لا توجد إضافات مطلوبة لهذا الخادم"
 
-#: core/services/infra/game_launch_service.py:753
+#: core/services/infra/game_launch_service.py:745
 #: core/services/infra/launch/launch_downloader.py:50
 #: gui/server_browser/server_mods_list_widget/main.py:340
 msgid "No mods required"
 msgstr "لا تتطلب إضافات"
 
-#: core/services/infra/game_launch_service.py:762
+#: core/services/infra/game_launch_service.py:754
 #, python-brace-format
 msgid "Warning: {}"
 msgstr "تحذير: {}"
 
-#: core/services/infra/game_launch_service.py:771
+#: core/services/infra/game_launch_service.py:763
 #: core/services/infra/launch/launch_downloader.py:67
 #: core/services/infra/launch/launch_downloader.py:70
 msgid "Workshop path not available"
 msgstr "مسار Workshop غير متاح"
 
-#: core/services/infra/game_launch_service.py:792
+#: core/services/infra/game_launch_service.py:784
 #, python-brace-format
 msgid "Mod validation failed: {}"
 msgstr "فشل التحقق من الإضافات: {}"
 
-#: core/services/infra/game_launch_service.py:801
+#: core/services/infra/game_launch_service.py:793
 #, python-brace-format
 msgid "Downloading {} mods..."
 msgstr "جارٍ تنزيل {} إضافة..."
 
-#: core/services/infra/game_launch_service.py:825
+#: core/services/infra/game_launch_service.py:817
 msgid "All mods are up-to-date."
 msgstr "جميع الإضافات محدّثة."
 
-#: core/services/infra/game_launch_service.py:829
+#: core/services/infra/game_launch_service.py:821
 #, python-brace-format
 msgid "Mods ready - {} total"
 msgstr "الوحدات جاهزة - المجموع {}"
 
-#: core/services/infra/game_launch_service.py:867
+#: core/services/infra/game_launch_service.py:859
 msgid "Ownership check skipped: no Steam ID configured"
 msgstr "تم تخطي التحقق من الملكية: لم يتم تكوين معرّف Steam"
 
-#: core/services/infra/game_launch_service.py:871
+#: core/services/infra/game_launch_service.py:863
 msgid "Verifying DayZ ownership..."
 msgstr "جارٍ التحقق من ملكية DayZ..."
 
-#: core/services/infra/game_launch_service.py:879
+#: core/services/infra/game_launch_service.py:871
 msgid "You must own DayZ on Steam to launch the game."
 msgstr "يجب أن تمتلك DayZ على Steam لتشغيل اللعبة."
 
@@ -856,7 +851,7 @@ msgid "Steam service not available"
 msgstr "خدمة Steam غير متوفرة"
 
 #: core/services/infra/launch/launch_downloader.py:125
-#: core/services/infra/launch/launch_downloader.py:158
+#: core/services/infra/launch/launch_downloader.py:166
 #, python-brace-format
 msgid "Download timeout after {:.1f} minutes - Try launching again"
 msgstr "انتهت مهلة التنزيل بعد {:.1f} دقيقة - حاول التشغيل مرة أخرى"
@@ -871,7 +866,7 @@ msgstr "تم تنزيل {} إضافة"
 msgid "Only {}/{} mods downloaded. Missing: {}"
 msgstr "تم تنزيل {}/{} وحدات فقط. المفقود: {}"
 
-#: core/services/infra/launch/launch_downloader.py:161
+#: core/services/infra/launch/launch_downloader.py:169
 #, python-brace-format
 msgid "Download failed: {}"
 msgstr "فشل التنزيل: {}"
@@ -952,59 +947,59 @@ msgstr ""
 msgid "Launch error: {}"
 msgstr "خطأ في الإطلاق: {}"
 
-#: core/services/infra/launch/launch_executor.py:387
-#, python-brace-format
-msgid "PipeWire low-latency applied (48kHz, {} samples)"
-msgstr "تم تطبيق زمن الاستجابة المنخفض لـ PipeWire (48kHz، {} عيّنة)"
-
-#: core/services/infra/launch/launch_executor.py:403
+#: core/services/infra/launch/launch_executor.py:398
 #, python-brace-format
 msgid "PipeWire low-latency unavailable: {}"
 msgstr "زمن الاستجابة المنخفض لـ PipeWire غير متاح: {}"
 
-#: core/services/infra/launch/launch_executor.py:426
+#: core/services/infra/launch/launch_executor.py:407
+#, python-brace-format
+msgid "PipeWire low-latency applied (48kHz, {} samples)"
+msgstr "تم تطبيق زمن الاستجابة المنخفض لـ PipeWire (48kHz، {} عيّنة)"
+
+#: core/services/infra/launch/launch_executor.py:433
 msgid "Steam path not found; cannot sync Launch Options"
 msgstr "لم يتم العثور على مسار Steam؛ تعذر مزامنة خيارات التشغيل"
 
-#: core/services/infra/launch/launch_executor.py:433
+#: core/services/infra/launch/launch_executor.py:440
 msgid "Could not read current Launch Options"
 msgstr "تعذّرت قراءة خيارات الإطلاق الحالية"
 
-#: core/services/infra/launch/launch_executor.py:444
+#: core/services/infra/launch/launch_executor.py:451
 msgid "Launch Options user-managed; leaving unchanged"
 msgstr "خيارات التشغيل يديرها المستخدم؛ تُركت دون تغيير"
 
-#: core/services/infra/launch/launch_executor.py:452
+#: core/services/infra/launch/launch_executor.py:459
 msgid "Syncing Steam Launch Options..."
 msgstr "جارٍ مزامنة خيارات إطلاق Steam..."
 
-#: core/services/infra/launch/launch_executor.py:454
+#: core/services/infra/launch/launch_executor.py:461
 msgid "Steam could not be stopped; Launch Options not updated"
 msgstr "تعذر إيقاف Steam؛ لم يتم تحديث خيارات التشغيل"
 
-#: core/services/infra/launch/launch_executor.py:469
+#: core/services/infra/launch/launch_executor.py:476
 msgid "Steam Launch Options synced and verified"
 msgstr "تمت مزامنة خيارات إطلاق Steam والتحقق منها"
 
-#: core/services/infra/launch/launch_executor.py:472
+#: core/services/infra/launch/launch_executor.py:479
 msgid "Steam Launch Options written but verification failed"
 msgstr "تمت كتابة خيارات تشغيل Steam لكن التحقق فشل"
 
-#: core/services/infra/launch/launch_executor.py:480
+#: core/services/infra/launch/launch_executor.py:487
 msgid "Failed to write Steam Launch Options"
 msgstr "فشل كتابة خيارات إطلاق Steam"
 
-#: core/services/infra/launch/launch_executor.py:592
-#: core/services/infra/launch/launch_executor.py:641
+#: core/services/infra/launch/launch_executor.py:599
+#: core/services/infra/launch/launch_executor.py:648
 msgid "Waiting for DayZ to start..."
 msgstr "جارٍ انتظار بدء DayZ..."
 
-#: core/services/infra/launch/launch_executor.py:608
+#: core/services/infra/launch/launch_executor.py:615
 msgid "Re-sending launch request to Steam..."
 msgstr "جارٍ إعادة إرسال طلب التشغيل إلى Steam..."
 
-#: core/services/infra/launch/launch_executor.py:647
-#: core/services/infra/launch/launch_executor.py:668
+#: core/services/infra/launch/launch_executor.py:654
+#: core/services/infra/launch/launch_executor.py:675
 #: gui/common/launch_progress_panel.py:335
 #, python-brace-format
 msgid "Cancelling game launch in {seconds} seconds..."
@@ -1189,31 +1184,31 @@ msgstr "✅ تم تنزيل الإضافة {} والتحقق منها"
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ لم تكتمل الوحدة {} — سيتم إعادة المحاولة"
 
-#: core/services/mods/download/download_monitor_service.py:367
+#: core/services/mods/download/download_monitor_service.py:584
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
 msgstr "⚠️ لم يبدأ Mod {} في التنزيل — تتم إعادة تشغيل مشغّل التنزيل"
 
-#: core/services/mods/download/download_monitor_service.py:383
+#: core/services/mods/download/download_monitor_service.py:599
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ الوحدة {}: لم تستجب Steam بعد {:.0f} دقيقة - جارٍ الإلغاء"
 
-#: core/services/mods/download/download_monitor_service.py:1103
+#: core/services/mods/download/download_monitor_service.py:1281
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "خطأ في تنزيل Steam: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1141
+#: core/services/mods/download/download_monitor_service.py:1319
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "المود {}: لم يؤكد Steam طلب التنزيل"
 
-#: core/services/mods/download/download_monitor_service.py:1152
+#: core/services/mods/download/download_monitor_service.py:1330
 msgid "Steam postponed the next workshop update"
 msgstr "أجل Steam تحديث الورشة التالي"
 
-#: core/services/mods/download/download_monitor_service.py:1328
+#: core/services/mods/download/download_monitor_service.py:1506
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "الإضافة {}: المتبقي ~{} د {} ث"
@@ -1458,13 +1453,13 @@ msgstr "اختيار مجلد"
 msgid "Select directory"
 msgstr "تحديد مجلد"
 
-#: gui/common/launch_coordinator.py:86 gui/common/launch_coordinator.py:94
-#: gui/common/launch_coordinator.py:95 gui/common/mod_info_manager.py:634
+#: gui/common/launch_coordinator.py:83 gui/common/launch_coordinator.py:91
+#: gui/common/launch_coordinator.py:92 gui/common/mod_info_manager.py:634
 #: gui/main/cleanup_unused_mods_dialog.py:504
 #: gui/main/main_window_components/tab_coordinator.py:143
 #: gui/main/settings/cache_settings_page.py:165
 #: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:396
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:401
 #: gui/server_browser/server_display_formatter.py:36
 #: gui/server_browser/server_display_formatter.py:161
 #: gui/server_browser/server_display_formatter.py:254
@@ -1479,12 +1474,12 @@ msgstr "تحديد مجلد"
 msgid "Unknown"
 msgstr "غير معروف"
 
-#: gui/common/launch_coordinator.py:137 gui/common/launch_coordinator.py:505
-#: gui/common/launch_coordinator.py:514
+#: gui/common/launch_coordinator.py:131 gui/common/launch_coordinator.py:503
+#: gui/common/launch_coordinator.py:512
 msgid "Launch could not be started."
 msgstr "تعذر بدء عملية الإطلاق."
 
-#: gui/common/launch_coordinator.py:161
+#: gui/common/launch_coordinator.py:155
 msgid ""
 "Force verification: Bypassing cache, fetching fresh data from Steam "
 "Workshop..."
@@ -1492,20 +1487,20 @@ msgstr ""
 "التحقق الإجباري: تجاوز ذاكرة التخزين المؤقت وجلب بيانات جديدة من Steam "
 "Workshop..."
 
-#: gui/common/launch_coordinator.py:206
+#: gui/common/launch_coordinator.py:200
 msgid "Launch preparation failed"
 msgstr "فشل تحضير الإطلاق"
 
-#: gui/common/launch_coordinator.py:214 gui/common/launch_coordinator.py:229
+#: gui/common/launch_coordinator.py:208 gui/common/launch_coordinator.py:223
 #, python-brace-format
 msgid "Launch preparation failed: {}"
 msgstr "فشل تحضير الإطلاق: {}"
 
-#: gui/common/launch_coordinator.py:405
+#: gui/common/launch_coordinator.py:395
 msgid "Launch parameters not available."
 msgstr "معاملات الإطلاق غير متوفرة."
 
-#: gui/common/launch_coordinator.py:489
+#: gui/common/launch_coordinator.py:486
 #, python-brace-format
 msgid "Launch failed: {}"
 msgstr "فشل الإطلاق: {}"
@@ -1562,28 +1557,28 @@ msgid ""
 msgstr "⚠️ تعذر بدء فحص Steam. قد يفشل الإطلاق إذا لم يكن Steam قيد التشغيل."
 
 #: gui/common/launch_progress_panel.py:297
-#: gui/common/launch_progress_panel.py:771
+#: gui/common/launch_progress_panel.py:766
 msgid "connected"
 msgstr "متصل"
 
 #: gui/common/launch_progress_panel.py:297
-#: gui/common/launch_progress_panel.py:771
+#: gui/common/launch_progress_panel.py:766
 msgid "not connected"
 msgstr "غير متصل"
 
 #: gui/common/launch_progress_panel.py:299
-#: gui/common/launch_progress_panel.py:773
+#: gui/common/launch_progress_panel.py:768
 #, python-brace-format
 msgid "🔌 Steam client status: {}, {}"
 msgstr "🔌 حالة عميل Steam: {}، {}"
 
 #: gui/common/launch_progress_panel.py:303
-#: gui/common/launch_progress_panel.py:777
+#: gui/common/launch_progress_panel.py:772
 msgid "✅ Steam client is active, ready to launch."
 msgstr "✅ عميل Steam نشط وجاهز للإطلاق."
 
 #: gui/common/launch_progress_panel.py:305
-#: gui/common/launch_progress_panel.py:761
+#: gui/common/launch_progress_panel.py:756
 msgid "⏳ Steam client not running, launching..."
 msgstr "⏳ عميل Steam غير قيد التشغيل، جارٍ تشغيله..."
 
@@ -1596,7 +1591,7 @@ msgid "⚠️ Steam client could not be started."
 msgstr "⚠️ تعذّر بدء عميل Steam."
 
 #: gui/common/launch_progress_panel.py:317
-#: gui/common/launch_progress_panel.py:784
+#: gui/common/launch_progress_panel.py:779
 #, python-brace-format
 msgid "⚠️ Could not check Steam status: {}"
 msgstr "⚠️ تعذّر التحقق من حالة Steam: {}"
@@ -1606,18 +1601,18 @@ msgstr "⚠️ تعذّر التحقق من حالة Steam: {}"
 msgid "{} {} · {}%"
 msgstr "{} {} · {}%"
 
-#: gui/common/launch_progress_panel.py:390
+#: gui/common/launch_progress_panel.py:385
 #, python-brace-format
 msgid "📥 {} to install: {}"
 msgstr "📥 {} للتثبيت: {}"
 
-#: gui/common/launch_progress_panel.py:399
+#: gui/common/launch_progress_panel.py:394
 #, python-brace-format
 msgid "🔄 {} to update: {}"
 msgstr "🔄 {} للتحديث: {}"
 
-#: gui/common/launch_progress_panel.py:409
-#: gui/common/launch_progress_panel.py:676
+#: gui/common/launch_progress_panel.py:404
+#: gui/common/launch_progress_panel.py:671
 #: gui/common/mod_download_tracker.py:112 gui/common/mod_info_manager.py:277
 #: gui/server_browser/server_mods_list_widget/main.py:660
 #: gui/server_browser/server_mods_list_widget/mod_table.py:383
@@ -1628,11 +1623,11 @@ msgstr "🔄 {} للتحديث: {}"
 msgid "Mod {}"
 msgstr "إضافة {}"
 
-#: gui/common/launch_progress_panel.py:472
+#: gui/common/launch_progress_panel.py:467
 msgid "📦 Vanilla (no mods required)"
 msgstr "📦 فانيليا (لا تتطلب إضافات)"
 
-#: gui/common/launch_progress_panel.py:476
+#: gui/common/launch_progress_panel.py:471
 #, python-format
 msgid "📦 %d mod"
 msgid_plural "📦 %d mods"
@@ -1643,67 +1638,67 @@ msgstr[3] "📦 %d إضافات"
 msgstr[4] "📦 %d إضافة"
 msgstr[5] "📦 %d إضافة"
 
-#: gui/common/launch_progress_panel.py:479
+#: gui/common/launch_progress_panel.py:474
 #, python-brace-format
 msgid "on {}"
 msgstr "بتاريخ {}"
 
-#: gui/common/launch_progress_panel.py:481
+#: gui/common/launch_progress_panel.py:476
 #, python-brace-format
 msgid "✅ {} up to date"
 msgstr "✅ {} محدّث"
 
-#: gui/common/launch_progress_panel.py:483
+#: gui/common/launch_progress_panel.py:478
 #, python-brace-format
 msgid "✅ {} installed"
 msgstr "✅ تم تثبيت {}"
 
-#: gui/common/launch_progress_panel.py:486
+#: gui/common/launch_progress_panel.py:481
 #, python-brace-format
 msgid "🔄 {} downloaded ({})"
 msgstr "🔄 تم تنزيل {} ({})"
 
-#: gui/common/launch_progress_panel.py:492
+#: gui/common/launch_progress_panel.py:487
 #, python-brace-format
 msgid "⬇️ {} new"
 msgstr "⬇️ {} جديد"
 
-#: gui/common/launch_progress_panel.py:516
+#: gui/common/launch_progress_panel.py:511
 #, python-brace-format
 msgid "⚙️ Options: {}"
 msgstr "⚙️ الخيارات: {}"
 
-#: gui/common/launch_progress_panel.py:522
+#: gui/common/launch_progress_panel.py:517
 #, python-brace-format
 msgid "👤 Player: {}"
 msgstr "👤 اللاعب: {}"
 
-#: gui/common/launch_progress_panel.py:539
+#: gui/common/launch_progress_panel.py:534
 #, python-brace-format
 msgid "⚡ Performance: {}"
 msgstr "⚡ الأداء: {}"
 
-#: gui/common/launch_progress_panel.py:545
+#: gui/common/launch_progress_panel.py:540
 #, python-brace-format
 msgid "🔧 Extra params: {}"
 msgstr "🔧 معاملات إضافية: {}"
 
-#: gui/common/launch_progress_panel.py:552
+#: gui/common/launch_progress_panel.py:547
 #, python-brace-format
 msgid "🎵 PipeWire low latency: {} samples"
 msgstr "🎵 زمن استجابة PipeWire المنخفض: {} عيّنة"
 
-#: gui/common/launch_progress_panel.py:563
+#: gui/common/launch_progress_panel.py:558
 #, python-brace-format
 msgid "🌐 Steam Launch Options: {}"
 msgstr "🌐 خيارات إطلاق Steam: {}"
 
-#: gui/common/launch_progress_panel.py:591
+#: gui/common/launch_progress_panel.py:586
 #, python-brace-format
 msgid "🔧 steam -applaunch {}{}{}{}"
 msgstr "🔧 steam -applaunch {}{}{}{}"
 
-#: gui/common/launch_progress_panel.py:610
+#: gui/common/launch_progress_panel.py:605
 #, python-format
 msgid "📊 Downloaded: %d mod"
 msgid_plural "📊 Downloaded: %d mods"
@@ -1714,7 +1709,7 @@ msgstr[3] "📊 تم تنزيل: %d إضافات"
 msgstr[4] "📊 تم تنزيل: %d إضافة"
 msgstr[5] "📊 تم تنزيل: %d إضافة"
 
-#: gui/common/launch_progress_panel.py:628
+#: gui/common/launch_progress_panel.py:623
 #, python-format
 msgid "❌ %d mod with errors"
 msgid_plural "❌ %d mods with errors"
@@ -1725,7 +1720,7 @@ msgstr[3] "❌ %d إضافات بها أخطاء"
 msgstr[4] "❌ %d إضافة بها أخطاء"
 msgstr[5] "❌ %d إضافة بها أخطاء"
 
-#: gui/common/launch_progress_panel.py:637
+#: gui/common/launch_progress_panel.py:632
 #, python-format
 msgid "⚠️ %d mod with warnings"
 msgid_plural "⚠️ %d mods with warnings"
@@ -1736,89 +1731,85 @@ msgstr[3] "⚠️ %d إضافات بها تحذيرات"
 msgstr[4] "⚠️ %d إضافة بها تحذيرات"
 msgstr[5] "⚠️ %d إضافة بها تحذيرات"
 
-#: gui/common/launch_progress_panel.py:655
+#: gui/common/launch_progress_panel.py:650
 #, python-brace-format
 msgid "📋 Mod summary: {} completed, {} in progress, {} pending"
 msgstr "📋 ملخص الإضافات: {} مكتملة، {} قيد التنفيذ، {} معلّقة"
 
-#: gui/common/launch_progress_panel.py:663
+#: gui/common/launch_progress_panel.py:658
 msgid "✅ Ready to connect"
 msgstr "✅ جاهز للاتصال"
 
-#: gui/common/launch_progress_panel.py:665
+#: gui/common/launch_progress_panel.py:660
 #, python-brace-format
 msgid "✅ Preparation completed in {}. Ready to connect!"
 msgstr "✅ اكتمل التحضير في {}. جاهز للاتصال!"
 
-#: gui/common/launch_progress_panel.py:688
-#: gui/common/launch_progress_panel.py:694
-#: gui/common/launch_progress_panel.py:700
+#: gui/common/launch_progress_panel.py:683
+#: gui/common/launch_progress_panel.py:689
+#: gui/common/launch_progress_panel.py:695
 #, python-brace-format
 msgid " ... (+{} more)"
 msgstr " ... (+{} أخرى)"
 
-#: gui/common/launch_progress_panel.py:689
+#: gui/common/launch_progress_panel.py:684
 #, python-brace-format
 msgid "✅ Installed: {}"
 msgstr "✅ المثبَّتة: {}"
 
-#: gui/common/launch_progress_panel.py:695
+#: gui/common/launch_progress_panel.py:690
 #, python-brace-format
 msgid "⬇️ In progress: {}"
 msgstr "⬇️ قيد التنفيذ: {}"
 
-#: gui/common/launch_progress_panel.py:701
+#: gui/common/launch_progress_panel.py:696
 #, python-brace-format
 msgid "⏳ Pending: {}"
 msgstr "⏳ معلّقة: {}"
 
-#: gui/common/launch_progress_panel.py:706
+#: gui/common/launch_progress_panel.py:701
 msgid "🎮 Game launched"
 msgstr "🎮 تم إطلاق اللعبة"
 
-#: gui/common/launch_progress_panel.py:707
+#: gui/common/launch_progress_panel.py:702
 msgid "✅ Game launched successfully."
 msgstr "✅ تم إطلاق اللعبة بنجاح."
 
-#: gui/common/launch_progress_panel.py:724
+#: gui/common/launch_progress_panel.py:719
 msgid "❌ Launch Failed"
 msgstr "❌ فشل الإطلاق"
 
-#: gui/common/launch_progress_panel.py:732
+#: gui/common/launch_progress_panel.py:727
 msgid "❌ Prerequisites failed"
 msgstr "❌ فشلت المتطلبات المسبقة"
 
-#: gui/common/launch_progress_panel.py:736
+#: gui/common/launch_progress_panel.py:731
 msgid "❌ Mod preparation failed"
 msgstr "❌ فشل تحضير الإضافات"
 
-#: gui/common/launch_progress_panel.py:741
+#: gui/common/launch_progress_panel.py:736
 msgid "❌ Game launch failed"
 msgstr "❌ فشل إطلاق اللعبة"
 
-#: gui/common/launch_progress_panel.py:770
-msgid "not running"
-msgstr "غير قيد التشغيل"
-
-#: gui/common/launch_progress_panel.py:779
+#: gui/common/launch_progress_panel.py:774
 msgid "⚠️ Steam client could not be started"
 msgstr "⚠️ تعذّر بدء عميل Steam"
 
-#: gui/common/launch_progress_panel.py:790
+#: gui/common/launch_progress_panel.py:785
 msgid "🚀 Launching game and connecting to server..."
 msgstr "🚀 جارٍ إطلاق اللعبة والاتصال بالخادم..."
 
-#: gui/common/launch_progress_panel.py:798
+#: gui/common/launch_progress_panel.py:793
 msgid "⚠️ Steam status check could not be scheduled."
 msgstr "⚠️ تعذر جدولة فحص حالة Steam."
 
-#: gui/common/launch_progress_panel.py:806
+#: gui/common/launch_progress_panel.py:801
 msgid ""
 "⚠️ Steam status check could not be submitted. Launch may proceed without "
 "Steam verification."
 msgstr "⚠️ تعذر إرسال فحص حالة Steam. قد يستمر الإطلاق دون التحقق من Steam."
 
-#: gui/common/launch_progress_panel.py:821
+#: gui/common/launch_progress_panel.py:816
 msgid "⚠️ Steam status check could not be started."
 msgstr "⚠️ تعذر بدء فحص حالة Steam."
 
@@ -1949,7 +1940,7 @@ msgstr "خطأ غير معروف"
 msgid "About DayZQt (Beta)"
 msgstr "حول DayZQt (Beta)"
 
-#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:401
+#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:420
 msgid "About"
 msgstr "حول"
 
@@ -2053,7 +2044,7 @@ msgstr "خطأ في تحميل ملف الترخيص: {}"
 
 #: gui/main/cleanup_unused_mods_dialog.py:145
 #: gui/main/cleanup_unused_mods_dialog.py:188
-#: gui/main/main_window_components/menu_bar.py:317
+#: gui/main/main_window_components/menu_bar.py:334
 msgid "Clean Unused Mods"
 msgstr "تنظيف الإضافات غير المستخدمة"
 
@@ -2329,13 +2320,22 @@ msgid ""
 "browser)</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>Toggle mods list "
 "(server browser)</td></tr><tr><td><b>Double-click</b></td><td>Launch a "
 "server</td></tr></table>"
-msgstr "<b>اختصارات لوحة المفاتيح</b><br><br><table><tr><td><b>F11</b></td><td>تبديل ملء الشاشة</td></tr><tr><td><b>Ctrl+M</b></td><td>تصغير النافذة</td></tr><tr><td><b>Esc</b></td><td>خروج من ملء الشاشة</td></tr><tr><td><b>Ctrl+Q</b></td><td>إنهاء التطبيق</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>تبديل لوحة اليسار</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>تبديل قائمة الإضافات</td></tr><tr><td><b>نقر مزدوج</b></td><td>تشغيل خادم</td></tr></table>"
+msgstr ""
+"<b>اختصارات لوحة "
+"المفاتيح</b><br><br><table><tr><td><b>F11</b></td><td>تبديل ملء "
+"الشاشة</td></tr><tr><td><b>Ctrl+M</b></td><td>تصغير "
+"النافذة</td></tr><tr><td><b>Esc</b></td><td>خروج من ملء "
+"الشاشة</td></tr><tr><td><b>Ctrl+Q</b></td><td>إنهاء "
+"التطبيق</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>تبديل لوحة "
+"اليسار</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>تبديل قائمة "
+"الإضافات</td></tr><tr><td><b>نقر مزدوج</b></td><td>تشغيل "
+"خادم</td></tr></table>"
 
 #: gui/main/main_window.py:1045
 msgid "Keyboard shortcuts"
 msgstr "اختصارات لوحة المفاتيح"
 
-#: gui/main/main_window.py:1061 gui/main/main_window_components/menu_bar.py:428
+#: gui/main/main_window.py:1061 gui/main/main_window_components/menu_bar.py:447
 msgid "Save Diagnostic Report"
 msgstr "حفظ تقرير تشخيصي"
 
@@ -2422,7 +2422,7 @@ msgstr "إصلاح"
 msgid "Crash Diagnostic"
 msgstr "تشخيص التعطل"
 
-#: gui/main/main_window_components/menu_bar.py:187
+#: gui/main/main_window_components/menu_bar.py:202
 #: gui/main/settings_window.py:229
 msgid "Settings"
 msgstr "الإعدادات"
@@ -2544,19 +2544,19 @@ msgstr "نقل"
 msgid "Size"
 msgstr "الحجم"
 
-#: gui/main/main_window_components/menu_bar.py:162
+#: gui/main/main_window_components/menu_bar.py:175
 msgid "File"
 msgstr "ملف"
 
-#: gui/main/main_window_components/menu_bar.py:165
+#: gui/main/main_window_components/menu_bar.py:178
 msgid "Exit"
 msgstr "خروج"
 
-#: gui/main/main_window_components/menu_bar.py:168
+#: gui/main/main_window_components/menu_bar.py:181
 msgid "Exit the application"
 msgstr "الخروج من التطبيق"
 
-#: gui/main/main_window_components/menu_bar.py:171
+#: gui/main/main_window_components/menu_bar.py:184
 msgid ""
 "🚪 EXIT APPLICATION\n"
 "• Closes DayZQt\n"
@@ -2568,19 +2568,19 @@ msgstr ""
 "• يحفظ الإعدادات الحالية\n"
 "• الاختصار: Ctrl+Q"
 
-#: gui/main/main_window_components/menu_bar.py:180
+#: gui/main/main_window_components/menu_bar.py:193
 msgid "Recent"
 msgstr "الخواد المؤقرره"
 
-#: gui/main/main_window_components/menu_bar.py:190
+#: gui/main/main_window_components/menu_bar.py:205
 msgid "Preferences..."
 msgstr "التفضيلات..."
 
-#: gui/main/main_window_components/menu_bar.py:192
+#: gui/main/main_window_components/menu_bar.py:207
 msgid "Open the DayZQt preferences"
 msgstr "فتح إعدادات DayZQt"
 
-#: gui/main/main_window_components/menu_bar.py:195
+#: gui/main/main_window_components/menu_bar.py:210
 msgid ""
 "⚙️ PREFERENCES\n"
 "• Opens the settings window\n"
@@ -2592,15 +2592,15 @@ msgstr ""
 "• تكوين خيارات التشغيل والإضافات والواجهة والشبكة\n"
 "• تُطبق التغييرات وتحفظ تلقائيًا"
 
-#: gui/main/main_window_components/menu_bar.py:207
+#: gui/main/main_window_components/menu_bar.py:222
 msgid "Force Mod Verification at Launch"
 msgstr "فرض التحقق من الإضافات عند التشغيل"
 
-#: gui/main/main_window_components/menu_bar.py:212
+#: gui/main/main_window_components/menu_bar.py:227
 msgid "Force mod verification on launch, bypassing cache"
 msgstr "فرض التحقق من الإضافات عند الإطلاق، متجاوزًا ذاكرة التخزين المؤقت"
 
-#: gui/main/main_window_components/menu_bar.py:216
+#: gui/main/main_window_components/menu_bar.py:231
 msgid ""
 "🔍 FORCE MOD VERIFICATION AT LAUNCH\n"
 "• Bypasses local cache and fetches fresh data from Steam Workshop\n"
@@ -2626,15 +2626,15 @@ msgstr ""
 "• بعد تحديثات Steam Workshop المعروفة\n"
 "• أول تشغيل بعد تغييرات النظام"
 
-#: gui/main/main_window_components/menu_bar.py:236
+#: gui/main/main_window_components/menu_bar.py:251
 msgid "Force Startup Refresh"
 msgstr "تحديث بدء التشغيل إجباريًا"
 
-#: gui/main/main_window_components/menu_bar.py:240
+#: gui/main/main_window_components/menu_bar.py:255
 msgid "Force refresh on startup, ignoring cache"
 msgstr "فرض التحديث عند بدء التشغيل، متجاهلًا ذاكرة التخزين المؤقت"
 
-#: gui/main/main_window_components/menu_bar.py:244
+#: gui/main/main_window_components/menu_bar.py:259
 msgid ""
 "🔄 FORCE STARTUP REFRESH\n"
 "• Forces a complete refresh of all data on startup\n"
@@ -2648,19 +2648,19 @@ msgstr ""
 "• مفيد إذا كنت تشك في أن البيانات قديمة أو تالفة\n"
 "• قد يزيد وقت بدء التشغيل مؤقتًا"
 
-#: gui/main/main_window_components/menu_bar.py:261
+#: gui/main/main_window_components/menu_bar.py:278
 msgid "Tools"
 msgstr "الأدوات"
 
-#: gui/main/main_window_components/menu_bar.py:264
+#: gui/main/main_window_components/menu_bar.py:281
 msgid "Verify Game Files..."
 msgstr "التحقق من ملفات اللعبة..."
 
-#: gui/main/main_window_components/menu_bar.py:267
+#: gui/main/main_window_components/menu_bar.py:284
 msgid "Verify DayZ game files integrity using Steam"
 msgstr "التحقق من سلامة ملفات لعبة DayZ باستخدام Steam"
 
-#: gui/main/main_window_components/menu_bar.py:271
+#: gui/main/main_window_components/menu_bar.py:288
 msgid ""
 "🔍 VERIFY DAYZ GAME FILES INTEGRITY\n"
 "• Opens Steam's file verification dialog for DayZ\n"
@@ -2681,16 +2681,16 @@ msgstr ""
 "\n"
 "ملاحظة: يجب أن يكون عميل Steam قيد التشغيل وأن تكون DayZ مثبتة."
 
-#: gui/main/main_window_components/menu_bar.py:283
+#: gui/main/main_window_components/menu_bar.py:300
 #: gui/main/main_window_operations/process_management_handler.py:121
 msgid "Stop DayZ Process"
 msgstr "إيقاف عملية DayZ"
 
-#: gui/main/main_window_components/menu_bar.py:285
+#: gui/main/main_window_components/menu_bar.py:302
 msgid "Stop all running DayZ processes"
 msgstr "إيقاف جميع عمليات DayZ الجارية"
 
-#: gui/main/main_window_components/menu_bar.py:288
+#: gui/main/main_window_components/menu_bar.py:305
 msgid ""
 "🛑 STOP DAYZ PROCESS\n"
 "• Stops all running DayZ processes (DayZ_x64.exe, DayZ_BE.exe)\n"
@@ -2704,17 +2704,17 @@ msgstr ""
 "• مفيد إذا كانت اللعبة متجمدة أو عالقة في الخلفية\n"
 "• استخدمه بحذر: سيُفقد التقدم غير المحفوظ في اللعبة"
 
-#: gui/main/main_window_components/menu_bar.py:300
+#: gui/main/main_window_components/menu_bar.py:317
 #: gui/main/main_window_operations/mod_operations_handler.py:129
 #: gui/main/main_window_operations/mod_operations_handler.py:156
 msgid "Force Update Local Mods"
 msgstr "تحديث الإضافات المحلية إجباريًا"
 
-#: gui/main/main_window_components/menu_bar.py:303
+#: gui/main/main_window_components/menu_bar.py:320
 msgid "Force an update check for all installed mods"
 msgstr "فرض فحص التحديثات لجميع الإضافات المثبتة"
 
-#: gui/main/main_window_components/menu_bar.py:307
+#: gui/main/main_window_components/menu_bar.py:324
 msgid ""
 "🔄 FORCE UPDATE LOCAL MODS\n"
 "Forces all installed mods to check for updates from Steam Workshop.\n"
@@ -2724,11 +2724,11 @@ msgstr ""
 "يفرض على جميع الإضافات المثبتة فحص التحديثات من Steam Workshop.\n"
 "هذا يتجاوز ذاكرة التخزين المؤقت العادية للطوابع الزمنية."
 
-#: gui/main/main_window_components/menu_bar.py:320
+#: gui/main/main_window_components/menu_bar.py:337
 msgid "Remove unused mods (not required by favorite servers)"
 msgstr "إزالة الإضافات غير المستخدمة (غير مطلوبة من الخوادم المفضلة)"
 
-#: gui/main/main_window_components/menu_bar.py:324
+#: gui/main/main_window_components/menu_bar.py:341
 msgid ""
 "🧹 CLEAN UNUSED MODS\n"
 "• Scans your installed mods\n"
@@ -2742,16 +2742,16 @@ msgstr ""
 "• يزيل الإضافات غير المستخدمة (مع الحفاظ على التبعيات)\n"
 "• يساعد على تحرير مساحة القرص"
 
-#: gui/main/main_window_components/menu_bar.py:336
+#: gui/main/main_window_components/menu_bar.py:353
 #: gui/main/main_window_operations/acf_management_handler.py:141
 msgid "Remove ACF Entry"
 msgstr "إزالة إدخال ACF"
 
-#: gui/main/main_window_components/menu_bar.py:339
+#: gui/main/main_window_components/menu_bar.py:356
 msgid "Remove a specific mod entry from the ACF file"
 msgstr "إزالة إدخال إضافة محددة من ملف ACF"
 
-#: gui/main/main_window_components/menu_bar.py:343
+#: gui/main/main_window_components/menu_bar.py:360
 msgid ""
 "🗑️ REMOVE ACF ENTRY\n"
 "• Opens a dialog to enter a mod ID to remove from the ACF file\n"
@@ -2765,15 +2765,15 @@ msgstr ""
 "• مفيد لإزالة إدخالات الإضافات المشكلة يدويًا\n"
 "• يتطلب معرّف الإضافة (سلسلة رقمية)"
 
-#: gui/main/main_window_components/menu_bar.py:353
+#: gui/main/main_window_components/menu_bar.py:370
 msgid "Repair ACF File..."
 msgstr "إصلاح ملف ACF…"
 
-#: gui/main/main_window_components/menu_bar.py:356
+#: gui/main/main_window_components/menu_bar.py:373
 msgid "Remove ghost mod entries from the ACF file automatically"
 msgstr "إزالة إدخالات الإضافات الشبح من ملف ACF تلقائيًا"
 
-#: gui/main/main_window_components/menu_bar.py:360
+#: gui/main/main_window_components/menu_bar.py:377
 msgid ""
 "🔧 REPAIR ACF FILE\n"
 "• Removes ghost mods from the ACF file automatically\n"
@@ -2790,19 +2790,19 @@ msgstr ""
 "• يتم تحرير ملف ACF فقط؛ تبقى مجلدات mods دون تغيير\n"
 "• يتم إنشاء نسخة احتياطية من ملف ACF قبل التعديل"
 
-#: gui/main/main_window_components/menu_bar.py:371
+#: gui/main/main_window_components/menu_bar.py:390
 msgid "View"
 msgstr "عرض"
 
-#: gui/main/main_window_components/menu_bar.py:374
+#: gui/main/main_window_components/menu_bar.py:393
 msgid "Show Console Tab"
 msgstr "إظهار تبويب وحدة التحكم"
 
-#: gui/main/main_window_components/menu_bar.py:382
+#: gui/main/main_window_components/menu_bar.py:401
 msgid "Toggle visibility of the Console tab for application logs"
 msgstr "تبديل إظهار تبويب وحدة التحكم لسجلات التطبيق"
 
-#: gui/main/main_window_components/menu_bar.py:386
+#: gui/main/main_window_components/menu_bar.py:405
 msgid ""
 "🖥️ SHOW CONSOLE TAB\n"
 "• Toggles the visibility of the Console tab.\n"
@@ -2814,15 +2814,15 @@ msgstr ""
 "• عند التفعيل، يعرض تبويب وحدة التحكم سجلات التطبيق.\n"
 "• عند التعطيل، تكون السجلات مرئية فقط في الطرفية/موجه الأوامر."
 
-#: gui/main/main_window_components/menu_bar.py:398
+#: gui/main/main_window_components/menu_bar.py:417
 msgid "Help"
 msgstr "مساعدة"
 
-#: gui/main/main_window_components/menu_bar.py:403
+#: gui/main/main_window_components/menu_bar.py:422
 msgid "Show information about DayZQt"
 msgstr "عرض معلومات حول DayZQt"
 
-#: gui/main/main_window_components/menu_bar.py:406
+#: gui/main/main_window_components/menu_bar.py:425
 msgid ""
 "ℹ️ ABOUT DAYZQT\n"
 "• Shows the application name, version and license\n"
@@ -2834,15 +2834,15 @@ msgstr ""
 " • عرض قائمة المؤلفين والمساهمين\n"
 " • توفير روابط للمشروع وأداة تتبع المشكلات"
 
-#: gui/main/main_window_components/menu_bar.py:415
+#: gui/main/main_window_components/menu_bar.py:434
 msgid "Keyboard Shortcuts"
 msgstr "اختصارات لوحة المفاتيح"
 
-#: gui/main/main_window_components/menu_bar.py:417
+#: gui/main/main_window_components/menu_bar.py:436
 msgid "Show keyboard shortcuts"
 msgstr "عرض اختصارات لوحة المفاتيح"
 
-#: gui/main/main_window_components/menu_bar.py:420
+#: gui/main/main_window_components/menu_bar.py:439
 msgid ""
 "⌨️ KEYBOARD SHORTCUTS\n"
 "• Lists every keyboard shortcut available in DayZQt\n"
@@ -2852,11 +2852,11 @@ msgstr ""
 " • سرد كل اختصارات لوحة المفاتيح المتوفرة في DayZQt\n"
 " • مفيد للتنقل وتنفيذ الإجراءات دون استخدام الماوس"
 
-#: gui/main/main_window_components/menu_bar.py:430
+#: gui/main/main_window_components/menu_bar.py:449
 msgid "Save a diagnostic report to a file"
 msgstr "حفظ تقرير تشخيصي في ملف"
 
-#: gui/main/main_window_components/menu_bar.py:433
+#: gui/main/main_window_components/menu_bar.py:452
 msgid ""
 "📋 SAVE DIAGNOSTIC REPORT\n"
 "• Collects environment, configuration and log information\n"
@@ -2868,15 +2868,15 @@ msgstr ""
 " • حفظ كل شيء في ملف نصي يمكنك مشاركته\n"
 " • مفيد عند الإبلاغ عن خطأ أو التحقيق في مشكلة"
 
-#: gui/main/main_window_components/menu_bar.py:442
+#: gui/main/main_window_components/menu_bar.py:461
 msgid "Crash diagnostic"
 msgstr "تشخيص التعطل"
 
-#: gui/main/main_window_components/menu_bar.py:445
+#: gui/main/main_window_components/menu_bar.py:464
 msgid "Show crash signatures detected after the last launch"
 msgstr "عرض توقيعات التعطل المكتشفة بعد آخر عملية تشغيل"
 
-#: gui/main/main_window_components/menu_bar.py:449
+#: gui/main/main_window_components/menu_bar.py:468
 msgid ""
 "📋 CRASH DIAGNOSTIC\n"
 "• Lists crash signatures matched in the last DayZ log\n"
@@ -2888,23 +2888,23 @@ msgstr ""
 "• يوفر تفسيرات بلغة بسيطة ونصائح للإصلاح\n"
 "• متاح بعد عملية تشغيل انتهت مبكرًا"
 
-#: gui/main/main_window_components/menu_bar.py:473
+#: gui/main/main_window_components/menu_bar.py:487
 msgid "No recent servers"
 msgstr "لا خادم خادمات مؤقرره"
 
-#: gui/main/main_window_components/menu_bar.py:486
+#: gui/main/main_window_components/menu_bar.py:500
 msgid "Clear Recent History"
 msgstr "مشك تاريخ الخواد المؤقرره"
 
-#: gui/main/main_window_components/menu_bar.py:489
+#: gui/main/main_window_components/menu_bar.py:503
 msgid "Remove all entries from the recent servers list"
 msgstr "حذف جميع المدخلات من قائمة الخواد المؤقرره"
 
-#: gui/main/main_window_components/menu_bar.py:503
+#: gui/main/main_window_components/menu_bar.py:517
 msgid "Theme"
 msgstr "السمة"
 
-#: gui/main/main_window_components/menu_bar.py:522
+#: gui/main/main_window_components/menu_bar.py:536
 msgid "Select application theme"
 msgstr "اختيار سمة التطبيق"
 
@@ -3348,8 +3348,8 @@ msgstr ""
 #: gui/main/main_window_operations/acf_removal_state.py:76
 #: gui/main/main_window_operations/acf_repair_state.py:114
 #: gui/main/main_window_operations/cleanup_fetch_state.py:80
-#: gui/main/main_window_operations/cleanup_fetch_state.py:143
-#: gui/main/main_window_operations/cleanup_fetch_state.py:194
+#: gui/main/main_window_operations/cleanup_fetch_state.py:144
+#: gui/main/main_window_operations/cleanup_fetch_state.py:195
 #, python-brace-format
 msgid "AsyncRuntime not available: {}"
 msgstr "AsyncRuntime غير متوفر: {}"
@@ -3515,13 +3515,13 @@ msgstr[5] ""
 "تعذّر إلغاء اشتراك {} إضافة من Steam (مفتاح API مفقود أو خطأ في API). قد "
 "يستعيد Steam إدخالات ACF الخاصة بها عند التشغيل التالي."
 
-#: gui/main/main_window_operations/cleanup_fetch_state.py:128
-#: gui/main/main_window_operations/cleanup_fetch_state.py:155
-#: gui/main/main_window_operations/cleanup_fetch_state.py:208
+#: gui/main/main_window_operations/cleanup_fetch_state.py:129
+#: gui/main/main_window_operations/cleanup_fetch_state.py:156
+#: gui/main/main_window_operations/cleanup_fetch_state.py:209
 msgid "Mod scan cancelled"
 msgstr "تم إلغاء فحص الإضافات"
 
-#: gui/main/main_window_operations/cleanup_fetch_state.py:273
+#: gui/main/main_window_operations/cleanup_fetch_state.py:274
 msgid "Invalid fetch result"
 msgstr "نتيجة جلب غير صالحة"
 
@@ -6854,11 +6854,11 @@ msgstr ""
 "<b>⚠️ تحذير إصدار:</b><br>بعض الإضافات بها تحذيرات إصدار.<br>قد يكون "
 "الخادم لا يزال يعمل بإصدار أقدم."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:350
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:355
 msgid "Cancel preparation"
 msgstr "إلغاء التحضير"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:352
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:357
 msgid ""
 "Steam does not allow interrupting a workshop download\n"
 "once it has started.\n"
@@ -6872,27 +6872,27 @@ msgstr ""
 "سيتم إلغاء تحضير الإطلاق بمجرد انتهاء تنزيل المود الحالي. لن يتم تشغيل "
 "اللعبة."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:358
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:363
 msgid "Do not show this message again"
 msgstr "عدم عرض هذه الرسالة مرة أخرى"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:408
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:546
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:413
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:550
 msgid "🚀 Connecting..."
 msgstr "🚀 جارٍ الاتصال..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:517
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:529
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:521
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:533
 msgid "🎮 Play DayZ"
 msgstr "🎮 لعب DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:520
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:524
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 لعب DayZ</b><br><br><i>حدد خادمًا من القائمة أولًا</i></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:531
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:535
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -6903,15 +6903,15 @@ msgstr ""
 "يفعله:</b><br>• يتحقق من متطلبات Steam وDayZ<br>• يثبّت/يحدّث مودات "
 "الخادم المطلوبة (إن وُجدت)<br>• يشغّل DayZ ويتصل بالخادم"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:547
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:551
 msgid "<div><b>Connecting...</b></div>"
 msgstr "<div><b>الاتصال...</b></div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:551
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:555
 msgid "⏳ Cancelling after current download…"
 msgstr "⏳ سيتم الإلغاء بعد التنزيل الحالي…"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:554
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:558
 msgid ""
 "<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
 "stops as soon as the mod currently downloading from Steam has "
@@ -6920,11 +6920,11 @@ msgstr ""
 "<div><b>⏳ سيتم الإلغاء بعد التنزيل الحالي…</b><br><br>سيتوقف التحضير "
 "بمجرد انتهاء تنزيل المود الذي يقوم Steam بتنزيله حاليًا.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:567
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:571
 msgid "⏳ Preparing launch..."
 msgstr "⏳ جارٍ تجهيز التشغيل..."
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:570
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:574
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
@@ -6932,11 +6932,11 @@ msgstr ""
 "<div><b>⏳ جارٍ تجهيز التشغيل...</b><br><br>التحقق من المتطلبات الأساسية "
 "وتنزيل المودات.<br>يرجى الانتظار.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:580
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:584
 msgid "❌ Cancel preparation"
 msgstr "❌ إلغاء التحضير"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:583
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:587
 msgid ""
 "<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
 "and downloading mods.<br>The launch will not start.</div>"
@@ -6944,15 +6944,15 @@ msgstr ""
 "<div><b>❌ إلغاء التحضير</b><br><br>إلغاء التحقق من المتطلبات وتنزيل "
 "المودات.<br>لن يتم تشغيل اللعبة.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:593
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:597
 msgid "🛑 Stop DayZ"
 msgstr "🛑 إيقاف DayZ"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:596
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:600
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 إيقاف DayZ</b><br><br>إنهاء عملية DayZ الجارية.</div>"
 
-#: gui/server_browser/server_browser_panels/server_mods_panel.py:626
+#: gui/server_browser/server_browser_panels/server_mods_panel.py:630
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
