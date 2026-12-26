@@ -76,6 +76,25 @@ class TestLaunchManagerPasswordPrompt:
             "Launch stopped by user."
         )
 
+    def test_empty_password_confirm_aborts_preparation(
+        self, launch_manager: LaunchManager, server_data: dict[str, Any]
+    ) -> None:
+        with (
+            patch(
+                "gui.server_browser.selected_server_components.launch."
+                "QInputDialog.getText",
+                return_value=("", True),
+            ),
+            patch(
+                "gui.server_browser.selected_server_components.launch."
+                "LaunchCoordinator"
+            ) as coordinator_cls,
+        ):
+            assert launch_manager.launch_dayz_preparation(server_data, False) is False
+
+        assert "server_password" not in server_data
+        coordinator_cls.assert_not_called()
+
     def test_unprotected_server_skips_prompt(
         self, launch_manager: LaunchManager
     ) -> None:

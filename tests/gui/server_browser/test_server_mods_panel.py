@@ -109,6 +109,25 @@ class TestActionButtonPalette:
             install_palette(build_palette(True, None))
 
 
+class TestSameServerIdentity:
+    """Identity comparison tolerates dicts describing the same server."""
+
+    def test_same_server_without_id_matches_by_address(
+        self, panel: ServerModsPanel
+    ) -> None:
+        panel.update_mods(SERVER_A)
+        same_by_address = {
+            "ip": "1.2.3.4",
+            "port": 2302,
+            "name": "Server A",
+        }
+        assert panel._is_same_server(same_by_address)
+
+    def test_different_server_still_detected(self, panel: ServerModsPanel) -> None:
+        panel.update_mods(SERVER_A)
+        assert not panel._is_same_server(SERVER_B)
+
+
 class TestStateTransitions:
     """Tests for PLAY -> PREPARING -> RUNNING transitions."""
 
@@ -301,6 +320,19 @@ class TestServerChangesDuringLaunch:
         assert "Connecting" in panel.action_button.text()
         assert not panel.action_button.isEnabled()
 
+    def test_set_state_during_countdown_keeps_saved_label(
+        self, panel: ServerModsPanel
+    ) -> None:
+        """A _set_state during the countdown must not lose the saved label."""
+        self._reach_connect_state(panel)
+        panel.progress_panel.action_button_status.emit(
+            "Cancelling game launch in 5 seconds..."
+        )
+        panel._set_state(LaunchFlowState.PREPARING)
+        panel.progress_panel.action_button_status_done.emit()
+
+        assert "Connecting" in panel.action_button.text()
+
     def test_connect_flag_cleared_on_game_launched(
         self, panel: ServerModsPanel
     ) -> None:
@@ -347,6 +379,7 @@ class TestServerChangesDuringLaunch:
         panel.update_mods(SERVER_A)
 
         assert update_mock.call_count == calls_after_first + 1
+        assert panel._state == LaunchFlowState.RUNNING
 
 
 class TestRunningState:

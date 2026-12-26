@@ -261,7 +261,7 @@ class ServerModsPanel(QWidget):
         self._current_server = server
         self.stack.setCurrentWidget(self.widget)
         self.widget.update_mods(server)
-        self._update_action_button_state(force=True)
+        self._update_action_button_state()
 
     def _update_action_button_state(self, force: bool = False) -> None:
         """Update the action button state based on current mod status.
@@ -308,9 +308,14 @@ class ServerModsPanel(QWidget):
         current = self._current_server
         if current is None:
             return False
-        current_key = current.get("id") or (current.get("ip"), current.get("port"))
-        new_key = server.get("id") or (server.get("ip"), server.get("port"))
-        return bool(current_key) and current_key == new_key
+        current_id = current.get("id")
+        new_id = server.get("id")
+        if current_id and new_id:
+            return bool(current_id == new_id)
+        return (current.get("ip"), current.get("port")) == (
+            server.get("ip"),
+            server.get("port"),
+        )
 
     @Slot()
     def _on_action_clicked(self) -> None:
@@ -496,7 +501,6 @@ class ServerModsPanel(QWidget):
     def _set_state(self, state: LaunchFlowState, warning_hint: str = "") -> None:
         """Apply text/tooltip/enabled state to the action button."""
         self._state = state
-        self._status_button_label = None
         if state != LaunchFlowState.PREPARING:
             self._awaiting_process = False
             self._cancel_after_download = False
@@ -702,7 +706,7 @@ class ServerModsPanel(QWidget):
             # come from this launch yet (the final connect has not issued
             # it), so detection is ignored until the connect phase starts.
             if not self._launch_in_progress:
-                self._launch_grace_until = 0.0
+                self._launch_grace_until = time.monotonic() + self._LAUNCH_GRACE_SECONDS
                 self._set_state(LaunchFlowState.RUNNING)
         elif self._state == LaunchFlowState.RUNNING and not is_running:
             # Give Steam/DayZ time to start the process before switching back
@@ -718,6 +722,7 @@ class ServerModsPanel(QWidget):
             # detected normally again.
             if time.monotonic() < self._stop_detect_suppress_until:
                 return
+            self._launch_grace_until = time.monotonic() + self._LAUNCH_GRACE_SECONDS
             self._set_state(LaunchFlowState.RUNNING)
 
     def _stop_dayz_process(self) -> None:

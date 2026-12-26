@@ -209,7 +209,7 @@ class LaunchManager(ILaunchManager):
             _("'{}' requires a password:").format(server_name),
             QLineEdit.EchoMode.Password,
         )
-        if not ok:
+        if not ok or not text:
             return None
         return text
 

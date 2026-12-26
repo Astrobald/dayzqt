@@ -583,6 +583,12 @@ class TestUpdateServerModsList:
         await panel.update_server_mods_list([])
         assert panel._mod_names == {}
 
+    async def test_update_server_mods_list_accepts_id_key(self, panel: Any) -> None:
+        panel._mod_names = {}
+        panel.mod_info_manager.create_mod_list_info = AsyncMock(return_value=[])
+        await panel.update_server_mods_list([{"id": "789", "name": "By Id"}])
+        assert panel._mod_names["789"] == "By Id"
+
     async def test_update_server_mods_list_runtime_error_fallback(
         self, panel: Any
     ) -> None:

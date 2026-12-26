@@ -377,11 +377,6 @@ class LaunchProgressPanel(QWidget):
         empty plan early during preparation, so the authoritative summary is
         produced later by :meth:`show_launch_summary`.
         """
-        if not mods_to_install:
-            mods_to_install = []
-        if not mods_to_update:
-            mods_to_update = []
-
         if mods_to_install:
             mod_names = [str(mod) for mod in mods_to_install if mod]
             if mod_names:
@@ -403,7 +398,7 @@ class LaunchProgressPanel(QWidget):
         """Resolve and store mod display names for log messages."""
         # Fallback names from the raw mod dicts provided by the coordinator
         for mod in mods:
-            mod_id = str(mod.get("mod_id", ""))
+            mod_id = str(mod.get("mod_id") or mod.get("id") or "")
             if mod_id:
                 self._mod_names[mod_id] = str(
                     mod.get("name") or mod.get("mod_name") or _("Mod {}").format(mod_id)
@@ -767,7 +762,7 @@ class LaunchProgressPanel(QWidget):
                 is_connected = (
                     await self._steam_integration_service.is_steam_connected()
                 )
-                status_str = _("running") if is_running else _("not running")
+                status_str = _("running")
                 conn_str = _("connected") if is_connected else _("not connected")
                 self._append_log(
                     _("\U0001f50c Steam client status: {}, {}").format(

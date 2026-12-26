@@ -14,7 +14,7 @@ from PyQt6.QtCore import QObject, pyqtSignal
 from core.async_runtime import AsyncRuntime
 from core.controllers.launcher_controller import ILauncherController
 from core.i18n import _
-from core.types.mod_progress import ModDownloadPhase, ModProgress
+from core.types.mod_progress import ModProgress
 from core.utils.cancellation import CancellationToken
 from core.utils.safe_logging import get_safe_logger
 
@@ -60,12 +60,9 @@ class LaunchCoordinator:
         self.current_mod_statuses: dict[str, dict[str, Any]] = (
             {}
         )  # Store latest mod statuses
-        # Track download statistics for summary
+        # Track server info for summary
         self._server_name: str = ""
         self._server_address: str = ""
-        self._total_mods: int = 0
-        self._downloaded_mods: list[str] = []
-        self._downloaded_size: int = 0
 
         self.signals.progress_updated.connect(self._on_progress_updated)
         self.signals.status_updated.connect(self._on_status_updated)
@@ -94,9 +91,6 @@ class LaunchCoordinator:
             f"{server_data.get('ip', _('Unknown'))}:"
             f"{server_data.get('port', _('Unknown'))}"
         )
-        self._total_mods = 0
-        self._downloaded_mods = []
-        self._downloaded_size = 0
 
         self.progress_view.reset(server_name, self._server_address)
         self.progress_view.ensure_steam_status_before_mods()
@@ -245,11 +239,15 @@ class LaunchCoordinator:
         """Forward the mod summary update to the progress view."""
         self.progress_view.update_summary(mods_to_install, mods_to_update)
 
-    def _on_server_mods_updated(self, mods: list[dict[str, Any]]) -> None:
+    def _on_server_mods_updated(self, mods: list[Any]) -> None:
         # Add current statuses to mods data
         """Forward server mod list updates to the progress view."""
         for mod in mods:
-            mod_id = mod["id"]
+            if not isinstance(mod, dict):
+                continue
+            mod_id = mod.get("id")
+            if mod_id is None:
+                continue
             if mod_id in self.current_mod_statuses:
                 status_info = self.current_mod_statuses[mod_id]
                 mod.update(
@@ -290,14 +288,6 @@ class LaunchCoordinator:
             "current_size": current_size,
             "total_size": total_size,
         }
-        # Track downloaded mods for summary
-        if (
-            percent >= 100
-            and event.phase == ModDownloadPhase.COMPLETED
-            and mod_id not in self._downloaded_mods
-        ):
-            self._downloaded_mods.append(mod_id)
-            self._downloaded_size += total_size if total_size > 0 else 0
         try:
             asyncio.get_running_loop()
             self._create_task(self.progress_view.update_mod_progress(event))
@@ -394,7 +384,7 @@ class LaunchCoordinator:
         selection so the launch can be refused when the server changed
         since preparation.
         """
-        if self.launch_params:
+        if self.launch_params is not None:
             if self._final_launch_active:
                 logger.info(
                     "Final launch already in progress, ignoring duplicate request"
@@ -445,16 +435,23 @@ class LaunchCoordinator:
         self._cleanup_task()
         self.launch_params = None
 
+    def _final_launch_task_done(self, task: asyncio.Task[None]) -> None:
+        """Reset the final-launch guard once the task completes."""
+        del task
+        self._final_launch_active = False
+
     def _execute_final_launch(
         self,
-        launch_params: Any,  # pylint: disable=unused-argument
+        launch_params: Any,
         server_data: dict[str, Any] | None = None,
     ) -> None:
         """Execute the final launch using GameLaunchService (async)."""
-        # Note: launch_params is used via self.launch_params in do_launch
         # Prefer the freshest selection data over the prepare-time copy so
         # the launch-time match check sees current server state.
         effective_server_data = server_data or self._server_data or {}
+        prepared_launch_params = (
+            self.launch_params if launch_params is None else launch_params
+        )
 
         # Create thread-safe callbacks that emit signals instead of direct UI updates
         def progress_callback(message: str, percentage: int) -> None:
@@ -471,7 +468,7 @@ class LaunchCoordinator:
             try:
                 result = await self.launcher_controller.launch_game(
                     server_data=effective_server_data,
-                    prepared_launch_params=self.launch_params,
+                    prepared_launch_params=prepared_launch_params,
                     progress_callback=progress_callback,
                     status_callback=status_callback,
                     mod_progress_callback=mod_progress_callback,
@@ -499,6 +496,7 @@ class LaunchCoordinator:
             if task is not None:
                 self._active_tasks.add(task)
                 task.add_done_callback(self._active_tasks.discard)
+                task.add_done_callback(self._final_launch_task_done)
             else:
                 self._final_launch_active = False
                 logger.error("Failed to start final launch (no running event loop)")

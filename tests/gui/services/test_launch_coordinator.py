@@ -66,9 +66,6 @@ class TestInit:
 
     def test_state_initialization(self, coordinator: LaunchCoordinator) -> None:
         """State attributes are initialized correctly."""
-        assert coordinator._total_mods == 0
-        assert coordinator._downloaded_mods == []
-        assert coordinator._downloaded_size == 0
         assert coordinator._server_name == ""
         assert coordinator._server_address == ""
         assert coordinator.current_mod_statuses == {}
@@ -253,80 +250,15 @@ class TestSignalHandlers:
         assert status["current_size"] == big_current
         assert status["total_size"] == big_total
 
-    def test_on_mod_progress_updated_completed_tracks_download(
+    def test_on_server_mods_updated_skips_malformed_mods(
         self, coordinator: LaunchCoordinator
     ) -> None:
-        """Completed mods are tracked for summary."""
+        """Mod dicts without an id are skipped instead of raising."""
         with patch(
             "gui.common.launch_coordinator.asyncio.get_running_loop",
             side_effect=RuntimeError(),
         ):
-            coordinator._on_mod_progress_updated(
-                ModProgress("123", ModDownloadPhase.COMPLETED, 100, 1024, 2048)
-            )
-
-        assert "123" in coordinator._downloaded_mods
-        assert coordinator._downloaded_size == 2048
-
-    def test_on_mod_progress_updated_zero_total_no_download(
-        self, coordinator: LaunchCoordinator
-    ) -> None:
-        """Completed mod with zero total_size adds 0 to downloaded_size."""
-        with patch(
-            "gui.common.launch_coordinator.asyncio.get_running_loop",
-            side_effect=RuntimeError(),
-        ):
-            coordinator._on_mod_progress_updated(
-                ModProgress("789", ModDownloadPhase.COMPLETED, 100, 100, 0)
-            )
-
-        assert "789" in coordinator._downloaded_mods
-        assert coordinator._downloaded_size == 0
-
-    def test_on_mod_progress_updated_not_completed_no_track(
-        self, coordinator: LaunchCoordinator
-    ) -> None:
-        """Non-completed mods are not tracked for download summary."""
-        with patch(
-            "gui.common.launch_coordinator.asyncio.get_running_loop",
-            side_effect=RuntimeError(),
-        ):
-            coordinator._on_mod_progress_updated(
-                ModProgress("123", ModDownloadPhase.DOWNLOADING, 50, 100, 200)
-            )
-
-        assert "123" not in coordinator._downloaded_mods
-
-    @pytest.mark.asyncio
-    async def test_on_mod_progress_updates_progress_view(
-        self, coordinator: LaunchCoordinator, mock_progress_view: MagicMock
-    ) -> None:
-        """With a running loop, mod progress is forwarded to the progress view."""
-        coordinator._on_mod_progress_updated(
-            ModProgress("123", ModDownloadPhase.DOWNLOADING, 50, 1024, 2048)
-        )
-
-        await asyncio.sleep(0)
-        mock_progress_view.update_mod_progress.assert_awaited_once_with(
-            ModProgress("123", ModDownloadPhase.DOWNLOADING, 50, 1024, 2048)
-        )
-
-    def test_on_mod_progress_updated_already_downloaded_no_track(
-        self, coordinator: LaunchCoordinator
-    ) -> None:
-        """Already downloaded mod is not tracked again."""
-        with patch(
-            "gui.common.launch_coordinator.asyncio.get_running_loop",
-            side_effect=RuntimeError(),
-        ):
-            coordinator._on_mod_progress_updated(
-                ModProgress("123", ModDownloadPhase.COMPLETED, 100, 1024, 2048)
-            )
-            coordinator._on_mod_progress_updated(
-                ModProgress("123", ModDownloadPhase.COMPLETED, 100, 1024, 2048)
-            )
-
-        assert coordinator._downloaded_mods.count("123") == 1
+            coordinator._on_server_mods_updated([{"name": "No Id"}, "junk"])
 
     def test_on_server_mods_updated_no_running_loop(
         self, coordinator: LaunchCoordinator
@@ -805,6 +737,24 @@ class TestExecuteFinalLaunch:
         with patch.object(coordinator, "_execute_final_launch") as mock_exec:
             coordinator.execute_final_launch()
             mock_exec.assert_called_once_with({"mod_info": {}}, None)
+
+    def test_empty_launch_params_still_executes_final_launch(
+        self, coordinator: LaunchCoordinator
+    ) -> None:
+        """An empty launch_params payload is valid, not "not available"."""
+        coordinator.launch_params = {}
+        with patch.object(coordinator, "_execute_final_launch") as mock_exec:
+            coordinator.execute_final_launch()
+            mock_exec.assert_called_once_with({}, None)
+
+    def test_final_launch_active_reset_by_task_done(
+        self, coordinator: LaunchCoordinator
+    ) -> None:
+        """The final-launch guard resets even if the task never ran."""
+        coordinator._final_launch_active = True
+        task = MagicMock()
+        coordinator._final_launch_task_done(task)
+        assert coordinator._final_launch_active is False
 
     def test_fresh_server_data_forwarded_to_execute(
         self, coordinator: LaunchCoordinator
