@@ -167,9 +167,17 @@ class LaunchBuilder:
             f"PipeWire low-latency={pipewire_low_latency}, quantum={pipewire_quantum}"
         )
 
+        server_ip = server_data.get("server_ip") or server_data.get("ip")
+        server_port = server_data.get("server_port") or server_data.get("port")
+        if not server_ip or not server_port:
+            raise RuntimeError(
+                "Missing server address in launch parameters: "
+                f"ip={server_ip}, port={server_port}"
+            )
+
         return {
-            "ip": server_data["server_ip"],
-            "port": server_data["server_port"],
+            "ip": server_ip,
+            "port": server_port,
             "password": server_data.get("server_password"),
             "mod_string": mod_string,
             "final_mod_ids": mod_ids,

@@ -75,7 +75,7 @@ class ApplicationContext:
         """Register a service factory.
 
         Args:
-            name: Unique service name.
+            name: Service name.
             factory: Callable that receives this context and returns the service.
 
         Raises:
@@ -88,6 +88,9 @@ class ApplicationContext:
             raise ValueError(f"Factory for '{name}' must be callable.")
         with self._lock:
             self._factories[name] = factory
+            # Drop any cached instance so a re-registered service is
+            # resolved with the new factory.
+            self._instances.pop(name, None)
 
     def get(self, name: str) -> Any:
         """Resolve a service by name.

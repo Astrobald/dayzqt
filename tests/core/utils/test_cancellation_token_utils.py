@@ -234,3 +234,22 @@ class TestCancellationTokenAsyncWait:
             await token.wait()
 
         assert token.is_cancelled
+
+
+async def _pending_coro() -> None:
+    """Await forever; used for child tasks on a loop that is never run."""
+    await asyncio.sleep(3600)
+
+
+class TestCancellationTokenClosedLoopChild:
+    """cancel() must tolerate child tasks whose loop is already closed."""
+
+    def test_cancel_with_child_task_on_closed_loop(self) -> None:
+        """cancel() does not raise when a child task loop is closed."""
+        loop = asyncio.new_event_loop()
+        task = loop.create_task(_pending_coro())
+        loop.close()
+        token = CancellationToken()
+        token.wrap_task(task)
+        token.cancel()  # must not raise
+        assert token.is_cancelled

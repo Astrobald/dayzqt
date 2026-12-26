@@ -157,3 +157,11 @@ class TestApplicationContext:
         assert calls == 1
         assert len(results) == 4
         assert all(result is results[0] for result in results)
+
+    def test_reregister_invalidates_cached_instance(self) -> None:
+        """Re-registering a service drops the cached instance."""
+        ctx = ApplicationContext()
+        ctx.register("service", lambda c: "value_1")
+        assert ctx.get("service") == "value_1"
+        ctx.register("service", lambda c: "value_2")
+        assert ctx.get("service") == "value_2"

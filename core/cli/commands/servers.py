@@ -772,6 +772,8 @@ def _run_connect(
         return 1
 
     server_data = dict(server)
+    if isinstance(server_data.get("details"), dict):
+        server_data["details"] = dict(server_data["details"])
     details = server_data.get("details")
     has_mod_info = (
         (isinstance(details, dict) and isinstance(details.get("modIds"), list))

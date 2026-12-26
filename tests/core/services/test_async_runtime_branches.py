@@ -257,6 +257,49 @@ class TestStopWithPendingTasks:
         assert rt._loop is None
 
 
+class TestDrainLoopClosedDuringCancel:
+    """drain_pending tolerates a loop that closes while cancelling."""
+
+    def test_drain_loop_closed_during_cancel_does_not_raise(self) -> None:
+        rt = _fresh_runtime()
+        rt.start()
+        try:
+
+            async def sleeper() -> None:
+                await asyncio.sleep(30)
+
+            rt.submit_coroutine(sleeper())
+            time.sleep(0.1)
+
+            loop = rt._loop
+            assert loop is not None
+            real = loop.call_soon_threadsafe
+
+            def selective(callback: Any, *args: Any, **kwargs: Any) -> None:
+                if getattr(callback, "__name__", "") == "cancel":
+                    raise RuntimeError("loop closed")
+                real(callback, *args, **kwargs)
+
+            with patch.object(loop, "call_soon_threadsafe", side_effect=selective):
+                count = rt.drain_pending(timeout=0.2)
+            assert isinstance(count, int)
+        finally:
+            rt.stop()
+
+
+class TestStartWithStaleClosedLoop:
+    """start() waits for a new loop when a stale closed loop is registered."""
+
+    def test_start_waits_for_new_loop(self) -> None:
+        rt = _fresh_runtime()
+        stale = asyncio.new_event_loop()
+        stale.close()
+        rt._loop = stale
+        rt.start()
+        assert rt.is_running()
+        rt.stop()
+
+
 class TestStartupTimeout:
     """start() raises when the loop thread never sets _loop."""
 

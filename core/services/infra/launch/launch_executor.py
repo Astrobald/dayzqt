@@ -330,6 +330,7 @@ class LaunchExecutor:
             will reset to 0.
         """
         original_pipewire_settings: dict[str, str] = {}
+        applied_settings: list[str] = []
 
         try:
             result = await asyncio.to_thread(
@@ -363,6 +364,7 @@ class LaunchExecutor:
                 check=True,
                 timeout=TimeoutConfig.SUBPROCESS_TIMEOUT_MEDIUM,
             )
+            applied_settings.append("clock.force-rate")
 
             await asyncio.to_thread(
                 subprocess.run,
@@ -377,19 +379,7 @@ class LaunchExecutor:
                 check=True,
                 timeout=TimeoutConfig.SUBPROCESS_TIMEOUT_MEDIUM,
             )
-
-            logger.info(
-                f"Applied PipeWire ultra-low latency settings "
-                f"(48kHz, {pipewire_quantum} samples)"
-            )
-
-            self._status(
-                _("PipeWire low-latency applied (48kHz, {} samples)").format(
-                    pipewire_quantum
-                )
-            )
-            return True, original_pipewire_settings
-
+            applied_settings.append("clock.force-quantum")
         except (
             AttributeError,
             RuntimeError,
@@ -399,9 +389,26 @@ class LaunchExecutor:
             subprocess.CalledProcessError,
             subprocess.TimeoutExpired,
         ) as e:
+            # A partially applied configuration must be rolled back,
+            # otherwise the session keeps an applied clock.force-rate
+            # while reporting the option as unavailable.
+            for key in applied_settings:
+                self._restore_setting(key, original_pipewire_settings, "0")
             logger.warning(f"Failed to apply PipeWire low latency: {e}")
             self._status(_("PipeWire low-latency unavailable: {}").format(e))
             return False, original_pipewire_settings
+
+        logger.info(
+            f"Applied PipeWire ultra-low latency settings "
+            f"(48kHz, {pipewire_quantum} samples)"
+        )
+
+        self._status(
+            _("PipeWire low-latency applied (48kHz, {} samples)").format(
+                pipewire_quantum
+            )
+        )
+        return True, original_pipewire_settings
 
     async def _clean_dayz_logs_if_enabled(self) -> None:
         """Delete DayZ client log files at launch when the option is enabled."""

@@ -60,11 +60,14 @@ def is_debug_mode() -> bool:
 
 
 def _redact_api_key_assignments(message: str) -> str:
-    """Redact ``key=value`` assignments from the message."""
-    if "=" not in message:
-        return message
+    """Redact ``key=value`` assignments from the message.
+
+    Percent-encoded separators (``password%3D...``, as produced by
+    URL-encoding a steam:// launch URL) are redacted too.
+    """
     return re.sub(
-        r"((?:api[_-]?key|key|token|secret|password|bearer|auth|credential)=)\S+",
+        r"((?:api[_-]?key|key|token|secret|password|bearer|auth|credential)"
+        r"(?:%3D|=))\S+",
         r"\1[REDACTED]",
         message,
         flags=re.IGNORECASE,

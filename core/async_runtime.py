@@ -101,14 +101,15 @@ class AsyncRuntime(IAsyncRuntime):
             self._thread = threading.Thread(target=self._run_event_loop, daemon=True)
             self._thread.start()
 
-        # Wait for the loop to be ready with timeout
+        # Wait for the loop to be ready with timeout; a stale closed loop
+        # may still be registered (previous loop crashed).
         timeout_seconds = 5.0
         start_wait = time.time()
-        while self._loop is None:
+        while self._loop is None or self._loop.is_closed():
             if time.time() - start_wait > timeout_seconds:
                 logger.error("AsyncRuntime failed to start event loop within timeout")
                 raise RuntimeError("AsyncRuntime event loop startup timeout")
-            threading.Event().wait(0.01)
+            time.sleep(0.01)
 
         logger.info("AsyncRuntime event loop started in background thread")
 
@@ -252,7 +253,11 @@ class AsyncRuntime(IAsyncRuntime):
             drained += len(pending)
 
             for task in pending:
-                self._loop.call_soon_threadsafe(task.cancel)
+                try:
+                    self._loop.call_soon_threadsafe(task.cancel)
+                except RuntimeError:
+                    # Loop closed concurrently; nothing left to cancel on.
+                    logger.debug("Loop closed while cancelling pending tasks")
 
             remaining = deadline - time.monotonic()
             if remaining <= 0:

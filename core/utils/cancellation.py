@@ -73,7 +73,13 @@ class CancellationToken:
         with self._child_tasks_lock:
             for task in self._child_tasks:
                 if not task.done():
-                    task.get_loop().call_soon_threadsafe(task.cancel)
+                    task_loop = task.get_loop()
+                    try:
+                        task_loop.call_soon_threadsafe(task.cancel)
+                    except RuntimeError:
+                        # Loop already closed: no callbacks will run, cancel
+                        # inline (same fallback as wrap_task).
+                        task.cancel()
             # Clear the list (tasks are done or cancelled)
             self._child_tasks.clear()
 

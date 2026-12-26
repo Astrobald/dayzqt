@@ -133,7 +133,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         return 1
     server_data = _resolve_server(ctx, args.server)
     if server_data is None:
-        if args.server.isdigit():
+        if is_rank_ref(args.server):
             print(
                 _(
                     "no server at rank {rank} or with id {rank} "
@@ -151,6 +151,12 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             )
         return 1
 
+    # Copy the record: enrichment may add mod information to the
+    # resolved server, and the source's cached record must not be
+    # polluted with unconfirmed mods.
+    server_data = dict(server_data)
+    if isinstance(server_data.get("details"), dict):
+        server_data["details"] = dict(server_data["details"])
     _enrich_server_mods(ctx, server_data)
     maybe_prompt_add_favorite(ctx, server_data, force=args.add_favorite or args.yes)
 

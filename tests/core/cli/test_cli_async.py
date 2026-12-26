@@ -78,6 +78,34 @@ def test_launch_enriches_mods_via_a2s(
     assert sent["mods"] == ["12345"]
 
 
+def test_launch_enrichment_does_not_pollute_shared_record(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    shared = {
+        "name": "srv",
+        "ip": "1.2.3.4",
+        "port": 2302,
+        "details": {"existing": True},
+    }
+    controller = MagicMock()
+    controller.find_server_by_ip_port.return_value = shared
+    controller.launch_game.return_value = MagicMock(success=True, message="ok")
+    mod = MagicMock(workshop_id=12345)
+    a2s = MagicMock()
+    a2s.get_full_server_data.return_value = ([mod], None, "A2S")
+    monkeypatch.setattr(launch_mod, "run_async", lambda factory: factory())
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"launcher_controller": controller, "a2s_query_service": a2s}),
+    )
+
+    assert main(["launch", "1.2.3.4:2302"]) == 0
+    assert shared["details"] == {"existing": True}
+    sent = controller.launch_game.call_args[0][0]
+    assert sent["details"]["modIds"] == ["12345"]
+
+
 def test_launch_not_found(monkeypatch: pytest.MonkeyPatch, capsys: Any) -> None:
     controller = MagicMock()
     controller.find_server_by_id.return_value = None

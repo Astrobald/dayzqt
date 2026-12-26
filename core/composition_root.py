@@ -130,10 +130,10 @@ def _create_recent_visits_store(ctx: ApplicationContext) -> Any:
     # One-time migration from the preference-based recents list (v1):
     # seed identities when the store is empty, then drop the legacy key.
     prefs = ctx.get("preferences_controller")
-    legacy_ids = prefs.get("recent_server_ids", []) if prefs is not None else []
+    legacy_ids = prefs.get("recent_server_ids", [])
     if isinstance(legacy_ids, list) and legacy_ids:
         created = store.seed_from_ids([str(i) for i in legacy_ids])
-        if created and prefs is not None:
+        if created:
             prefs.unset("recent_server_ids")
     return store
 
@@ -555,7 +555,6 @@ def create_application_context(
     if not async_runtime.is_running():
         async_runtime.start()
         logger.info("AsyncRuntime started")
-    ctx.register("user_data_dir", lambda c: AppConfig.get_user_data_dir())
     ctx.register("path_auto_detector", lambda c: _create_path_auto_detector())
     ctx.register("config_store", _create_config_manager)
     ctx.register("preferences_controller", _create_preferences)

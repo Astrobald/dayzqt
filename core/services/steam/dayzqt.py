@@ -321,8 +321,9 @@ class DayZQt(IDayZQt):
 
         # Add performance options
         perf_opts = performance_options or {}
-        if perf_opts.get("cpu_count", DefaultConfig.PERF_OPTION_CPU_COUNT) > 0:
-            params.append(f"-cpuCount={perf_opts['cpu_count']}")
+        cpu_count = perf_opts.get("cpu_count", DefaultConfig.PERF_OPTION_CPU_COUNT)
+        if isinstance(cpu_count, int) and cpu_count > 0:
+            params.append(f"-cpuCount={cpu_count}")
         exthreads = perf_opts.get("exthreads", DefaultConfig.PERF_OPTION_EXTHREADS)
         if exthreads is not None and exthreads != DefaultConfig.PERF_OPTION_EXTHREADS:
             params.append(f"-exThreads={exthreads}")
