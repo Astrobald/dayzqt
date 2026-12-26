@@ -115,7 +115,8 @@ def test_load_config_trace_level_preserved_on_save(qtbot: Any) -> None:
     preserve it instead of silently displaying DEBUG and overwriting it.
     """
     page, prefs = _make_page(qtbot, {"LOG_LEVEL": "TRACE", "LOG_REDACT_PATHS": False})
-    page.load_config(prefs)
+    with patch("gui.main.settings.general_settings_page.set_redact_paths_setting"):
+        page.load_config(prefs)
     assert page.log_level_combo.currentText() == "TRACE"
     # TRACE is a debug-tier level: the redaction checkbox stays enabled
     # and the stored checkbox state governs redaction.
