@@ -213,6 +213,32 @@ class TestDayZQt:
         mock_external_link_service.open_url.assert_not_called()
 
     @pytest.mark.asyncio
+    async def test_launch_via_subprocess_early_exit_still_success(
+        self,
+        dayzqt: DayZQt,
+        mock_steam_integration_service: MagicMock,
+        mocker: MockerFixture,
+    ) -> None:
+        """An already-set returncode right after Popen does not fail the launch.
+
+        Wrapper scripts may exit quickly after emitting the command, so an
+        early exit is ambiguous; only the Popen itself proves emission.
+        """
+        mock_steam_integration_service.find_steam_executable = AsyncMock(
+            return_value="/usr/bin/steam"
+        )
+        mock_process = mocker.MagicMock()
+        mock_process.poll.return_value = 1  # Already exited
+        mock_process.pid = 12345
+        mocker.patch("subprocess.Popen", return_value=mock_process)
+
+        result = await dayzqt._launch_via_subprocess(
+            "221100", ["-connect=1.2.3.4:2302"]
+        )
+
+        assert result is True
+
+    @pytest.mark.asyncio
     async def test_launch_dayz_direct_subprocess_steam_not_running(
         self,
         dayzqt: DayZQt,

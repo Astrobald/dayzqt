@@ -17,6 +17,7 @@ import asyncio
 import logging
 import shlex
 import subprocess
+import threading
 import urllib.parse
 from collections.abc import Callable
 from typing import Any
@@ -278,21 +279,27 @@ class DayZQt(IDayZQt):
                 env=self.steam_integration_service.build_steam_subprocess_env(),
             )
 
-            # Verify the process was created successfully
-            if process.poll() is None:
-                logging.info(
-                    "Direct Steam launch command issued successfully. Process ID: %s",
-                    process.pid,
-                )
-                return True
-            else:
-                # Process exited immediately - likely an error
-                logging.error(
-                    "Steam process exited immediately with code %s. Command: %s",
-                    process.returncode,
+            # Reap the detached child in a daemon thread so it does not
+            # linger as a zombie until the application exits.
+            threading.Thread(target=process.wait, daemon=True).start()
+
+            # Popen returning without raising means the command was
+            # emitted; an already-set returncode is ambiguous (wrapper
+            # scripts may exit quickly), so only warn. Real launch
+            # confirmation happens via the Steam launch log watcher.
+            returncode = process.poll()
+            if returncode is not None:
+                logging.warning(
+                    "Steam launcher process exited early with code %s; "
+                    "command was still emitted. Command: %s",
+                    returncode,
                     DayZQt._mask_password_in_params(cmd),
                 )
-                return False
+            logging.info(
+                "Direct Steam launch command issued successfully. Process ID: %s",
+                process.pid,
+            )
+            return True
 
         except (OSError, RuntimeError, ValueError) as e:
             logging.error("Failed to launch via subprocess: %s", e)
