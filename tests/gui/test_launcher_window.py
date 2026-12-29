@@ -149,7 +149,7 @@ def launcher_window(
     # Mock server data loading to prevent API calls
     # Updated path to reflect new structure (ServerManager instead of ServerDataLoader)
     mocker.patch(
-        "gui.server_browser.server_manager.ServerManager.load_servers_from_cache",
+        "gui.server_browser.model.server_manager.ServerManager.load_servers_from_cache",
         return_value=[],
     )
 

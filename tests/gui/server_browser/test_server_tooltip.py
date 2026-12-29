@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gui.server_browser.server_tooltip import build_server_tooltip
+from gui.server_browser.view.server_tooltip import build_server_tooltip
 
 
 def test_full_a2s_server_tooltip() -> None:

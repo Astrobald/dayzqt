@@ -36,9 +36,9 @@ from core.utils.safe_logging import get_safe_logger
 from gui.common.base_dialog import BaseDialog
 from gui.common.base_settings_page import BaseSettingsPage
 from gui.common.dialog_factory import DialogFactory
-from gui.common.font_utils import get_header_font_css
 from gui.common.gui_thread_safe import gui_thread_safe
 from gui.theme.colors import ThemePalette, current_palette
+from gui.theming.font_utils import get_header_font_css
 
 from .settings.api_settings_page import ApiSettingsPage
 from .settings.cache_settings_page import CacheSettingsPage

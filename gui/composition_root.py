@@ -43,7 +43,7 @@ def _create_shutdown_service(ctx: ApplicationContext) -> Any:
 
 
 def _create_theme_manager(ctx: ApplicationContext) -> Any:
-    from gui.common.theme_manager import ThemeManager
+    from gui.theming.theme_manager import ThemeManager
 
     return ThemeManager(ctx.get("preferences_controller"))
 

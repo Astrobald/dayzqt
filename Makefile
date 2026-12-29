@@ -201,11 +201,12 @@ quality-gates: check-python-version
 	fi; \
 	echo "  ✅ No new files over 500 lines"
 	@echo "Gate 2: Magic string resolve() calls (threshold: 0)"
-	@count=$$(grep -rn "\.resolve(" --include="*.py" . 2>/dev/null | grep -v "composition_root" | grep -v test | grep -v __pycache__ | wc -l); \
+	@count=$$(grep -rn '\.resolve("' --include="*.py" . 2>/dev/null | grep -v "\.venv" | grep -v test | grep -v __pycache__ | wc -l); \
 	if [ "$$count" -eq 0 ]; then \
 		echo "  ✅ No magic string .resolve() calls"; \
 	else \
-		echo "  ⚠️  Found $$count .resolve() calls (may be intentional)"; \
+		echo "  ❌ Found $$count .resolve(\"name\") call(s) — use typed dependency injection instead:"; \
+		grep -rn '\.resolve("' --include="*.py" . 2>/dev/null | grep -v "\.venv" | grep -v test | grep -v __pycache__ | sed 's/^/     /'; exit 1; \
 	fi
 	@echo ""
 	@echo "✅ All quality gates passed!"

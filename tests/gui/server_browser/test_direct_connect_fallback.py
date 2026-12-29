@@ -14,6 +14,7 @@ import pytest
 from PyQt6.QtWidgets import QApplication
 
 from gui.server_browser.direct_connect_dialog import DirectConnectDialog
+from gui.server_browser.direct_connect_handler import DirectConnectHandler
 from gui.server_browser.direct_connect_utils import build_direct_connect_server
 from gui.server_browser.server_browser_tab import ServerBrowserTab
 
@@ -63,6 +64,13 @@ class TestDirectConnectFallback:
         tab.select_server_programmatically = MagicMock()
         tab.theme_manager = MagicMock()
         tab.preferences_controller = MagicMock()
+        tab._direct_connect_handler = DirectConnectHandler(
+            theme_manager=tab.theme_manager,
+            preferences_controller=tab.preferences_controller,
+            launcher_controller=tab.launcher_controller,
+            select_server=tab.select_server_programmatically,
+            parent=tab,
+        )
         return tab
 
     @staticmethod
@@ -77,7 +85,7 @@ class TestDirectConnectFallback:
         fake_cls = MagicMock(return_value=dialog)
         fake_cls.DialogCode = DirectConnectDialog.DialogCode
         monkeypatch.setattr(
-            "gui.server_browser.server_browser_tab.DirectConnectDialog", fake_cls
+            "gui.server_browser.direct_connect_handler.DirectConnectDialog", fake_cls
         )
 
     def test_unknown_address_selects_direct_entry(

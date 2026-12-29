@@ -35,14 +35,14 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from gui.common.theme_manager import (
+from gui.theme.colors import build_palette, current_palette, install_palette
+from gui.theme.palette_engine import PaletteEngine
+from gui.theme.stylesheet_builder import ThemeStylesheetBuilder
+from gui.theming.theme_manager import (
     FallbackHTMLColors,
     SystemThemeNotifier,
     ThemeManager,
 )
-from gui.theme.colors import build_palette, current_palette, install_palette
-from gui.theme.palette_engine import PaletteEngine
-from gui.theme.stylesheet_builder import ThemeStylesheetBuilder
 
 FLASH_GREEN = "#7cb342"
 
@@ -242,7 +242,9 @@ class TestApplyThemeNoApp:
 
     def test_no_qapp_returns_early(self) -> None:
         tm = _make_theme_manager("Dark")
-        with patch("gui.common.theme_manager.QApplication.instance", return_value=None):
+        with patch(
+            "gui.theming.theme_manager.QApplication.instance", return_value=None
+        ):
             tm.apply_theme()
 
 
@@ -257,11 +259,11 @@ class TestApplyThemeNative:
     def _native_probe_patches(tm: ThemeManager, is_dark: bool) -> Any:
         return (
             patch(
-                "gui.common.theme_manager.probe_system_dark",
+                "gui.theming.theme_manager.probe_system_dark",
                 return_value=is_dark,
             ),
             patch(
-                "gui.common.theme_manager.detect_system_accent_color",
+                "gui.theming.theme_manager.detect_system_accent_color",
                 return_value=None,
             ),
             patch.object(tm, "_detect_system_accent_color", return_value=None),
@@ -332,7 +334,7 @@ class TestPreferredNativeStyleName:
     ) -> None:
         monkeypatch.delenv("DAYZQT_QT_STYLE", raising=False)
         monkeypatch.delenv("QT_STYLE_OVERRIDE", raising=False)
-        monkeypatch.setattr("gui.common.theme_manager.is_kde_session", lambda: kde)
+        monkeypatch.setattr("gui.theming.theme_manager.is_kde_session", lambda: kde)
         monkeypatch.setattr(ThemeManager, "_kde_widget_style", lambda: kde_style)
         table = registered or {}
         monkeypatch.setattr(

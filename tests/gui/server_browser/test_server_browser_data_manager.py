@@ -1,4 +1,4 @@
-"""Tests for gui.server_browser.server_data_manager.ServerDataManager."""
+"""Tests for gui.server_browser.model.server_data_manager.ServerDataManager."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import pytest
 
 from core.config.default_config import DefaultConfig
 from core.interfaces.server_interfaces import IServerSource
-from gui.server_browser.server_data_manager import ServerDataManager
+from gui.server_browser.model.server_data_manager import ServerDataManager
 
 
 @pytest.fixture

@@ -17,7 +17,7 @@ from gui.common.custom_title_bar import (
     CustomTitleBar,
     TitleBarController,
 )
-from gui.common.theme_manager import IThemeManager
+from gui.theming.theme_manager import IThemeManager
 
 
 # Fixtures

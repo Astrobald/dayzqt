@@ -1,6 +1,6 @@
 """Tests for FavoritesManager component.
 
-Tests cover the component at gui/server_browser/components/favorites_manager.py.
+Tests cover the component at gui/server_browser/services/favorites_manager.py.
 """
 
 # pylint: disable=W0621,C0302,W0613
@@ -20,7 +20,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from PyQt6.QtCore import Qt
 
-from gui.server_browser.components.favorites_manager import FavoritesManager
+from gui.server_browser.services.favorites_manager import FavoritesManager
 
 
 @pytest.fixture
@@ -847,7 +847,7 @@ class TestRefreshAsync:
         """Should create worker, connect signals and start on threadpool."""
         mock_controller.threadpool = MagicMock()
         with patch(
-            "gui.server_browser.components.favorites_manager.Worker"
+            "gui.server_browser.services.favorites_manager.Worker"
         ) as MockWorker:
             favorites_manager.refresh_async()
         worker = MockWorker.return_value
@@ -871,7 +871,7 @@ class TestRefreshAsync:
         """Should create and connect worker but not start on threadpool."""
         mock_controller.threadpool = None
         with patch(
-            "gui.server_browser.components.favorites_manager.Worker"
+            "gui.server_browser.services.favorites_manager.Worker"
         ) as MockWorker:
             favorites_manager.refresh_async()
         worker = MockWorker.return_value
@@ -893,7 +893,7 @@ class TestRefreshWorker:
     ) -> None:
         """Should return empty when shutdown is already requested."""
         with patch(
-            "gui.server_browser.components.favorites_manager.SignalManager"
+            "gui.server_browser.services.favorites_manager.SignalManager"
         ) as MockSignal:
             mock_signal = MagicMock()
             mock_signal.is_shutdown_requested.return_value = True
@@ -908,7 +908,7 @@ class TestRefreshWorker:
         """Should return empty when no favorite servers exist."""
         mock_controller.server_manager_service.get_favorite_servers.return_value = []
         with patch(
-            "gui.server_browser.components.favorites_manager.SignalManager"
+            "gui.server_browser.services.favorites_manager.SignalManager"
         ) as MockSignal:
             mock_signal = MagicMock()
             mock_signal.is_shutdown_requested.return_value = False
@@ -934,7 +934,7 @@ class TestRefreshWorker:
         mock_controller._async_runtime = mock_runtime
         with (
             patch(
-                "gui.server_browser.components.favorites_manager.SignalManager"
+                "gui.server_browser.services.favorites_manager.SignalManager"
             ) as MockSignal,
         ):
             mock_signal = MagicMock()
@@ -963,7 +963,7 @@ class TestRefreshWorker:
         mock_controller._async_runtime = mock_runtime
         with (
             patch(
-                "gui.server_browser.components.favorites_manager.SignalManager"
+                "gui.server_browser.services.favorites_manager.SignalManager"
             ) as MockSignal,
         ):
             mock_signal = MagicMock()
@@ -994,7 +994,7 @@ class TestRefreshWorker:
         mock_controller._async_runtime = mock_runtime
         with (
             patch(
-                "gui.server_browser.components.favorites_manager.SignalManager"
+                "gui.server_browser.services.favorites_manager.SignalManager"
             ) as MockSignal,
         ):
             mock_signal = MagicMock()
@@ -1026,7 +1026,7 @@ class TestRefreshWorker:
         mock_controller._async_runtime = mock_runtime
         with (
             patch(
-                "gui.server_browser.components.favorites_manager.SignalManager"
+                "gui.server_browser.services.favorites_manager.SignalManager"
             ) as MockSignal,
         ):
             mock_signal = MagicMock()
@@ -1429,7 +1429,7 @@ class TestRefreshWorkerGaps:
         mock_controller._async_runtime = mock_runtime
         with (
             patch(
-                "gui.server_browser.components.favorites_manager.SignalManager"
+                "gui.server_browser.services.favorites_manager.SignalManager"
             ) as MockSignal,
         ):
             mock_signal = MagicMock()
@@ -1463,10 +1463,10 @@ class TestRefreshWorkerGaps:
         mock_controller._async_runtime = mock_runtime
         with (
             patch(
-                "gui.server_browser.components.favorites_manager.SignalManager"
+                "gui.server_browser.services.favorites_manager.SignalManager"
             ) as MockSignal,
             patch(
-                "gui.server_browser.components.favorites_manager.time.monotonic",
+                "gui.server_browser.services.favorites_manager.time.monotonic",
                 side_effect=[100.0, 300.0],
             ),
         ):
@@ -1515,7 +1515,7 @@ class TestRefreshWorkerGaps:
         mock_controller._async_runtime = mock_runtime
         with (
             patch(
-                "gui.server_browser.components.favorites_manager.SignalManager"
+                "gui.server_browser.services.favorites_manager.SignalManager"
             ) as MockSignal,
         ):
             mock_signal = MagicMock()
@@ -1563,7 +1563,7 @@ class TestRefreshWorkerGaps:
         mock_controller._async_runtime = mock_runtime
         with (
             patch(
-                "gui.server_browser.components.favorites_manager.SignalManager"
+                "gui.server_browser.services.favorites_manager.SignalManager"
             ) as MockSignal,
         ):
             mock_signal = MagicMock()

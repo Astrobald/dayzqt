@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QMenu, QMenuBar, QWidget
 from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
 from gui.common.menu_tooltip_position import install_menu_tooltip_position_filter
-from gui.common.theme_manager import get_available_themes
+from gui.theming.theme_manager import get_available_themes
 
 logger = get_safe_logger(__name__)
 

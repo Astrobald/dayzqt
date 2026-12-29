@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import threading
 
-from gui.server_browser.components.current_server_data import CurrentServerData
+from gui.server_browser.selected_server_components.current_server_data import (
+    CurrentServerData,
+)
 
 
 class TestCurrentServerDataBasics:

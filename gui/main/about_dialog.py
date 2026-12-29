@@ -28,8 +28,8 @@ from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
 
 from ..common.base_dialog import BaseDialog
-from ..common.font_utils import get_font_manager
-from ..common.theme_manager import IThemeManager
+from ..theming.font_utils import get_font_manager
+from ..theming.theme_manager import IThemeManager
 
 # Create a module-level logger
 logger = get_safe_logger(__name__)

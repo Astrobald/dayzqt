@@ -32,13 +32,13 @@ from PyQt6.QtWidgets import (
 from core.i18n import _
 from core.types.mod_status import ModStatus
 from core.utils.safe_logging import get_safe_logger
-from gui.common.font_utils import get_font_css, get_header_font_css
 from gui.common.progress_bar_style import apply_primary_progress_colors
 from gui.server_browser.server_mods_list_widget.helpers import (
     clean_mod_description,
     format_file_size,
     format_time_updated,
 )
+from gui.theming.font_utils import get_font_css, get_header_font_css
 
 if TYPE_CHECKING:
     from gui.server_browser.server_mods_list_widget.main import ServerModsListWidget

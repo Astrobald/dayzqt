@@ -34,19 +34,18 @@ if TYPE_CHECKING:
     )
     from core.interfaces.steam_interfaces import ISteamIntegrationService
     from gui.common.mod_info_manager import ModInfoManager
-    from gui.common.theme_manager import IThemeManager
-    from gui.server_browser.components import SelectedServerController
-    from gui.server_browser.components.current_server_data import (
-        CurrentServerData,
-    )
     from gui.server_browser.selected_server_cache import ISelectedServerCache
     from gui.server_browser.selected_server_components import (
         IDistanceCalculator,
         IFavoritesManager,
         ILaunchManager,
         IServerDataRefresher,
+        SelectedServerController,
         ServerDisplayManager,
         ServerModQueryService,
+    )
+    from gui.server_browser.selected_server_components.current_server_data import (
+        CurrentServerData,
     )
     from gui.server_browser.selected_server_validator import (
         ISelectedServerValidator,
@@ -59,6 +58,7 @@ if TYPE_CHECKING:
         ServerInfoSection,
     )
     from gui.server_browser.selected_server_widget.url_helpers import URLHelpers
+    from gui.theming.theme_manager import IThemeManager
 
 
 class SelectedServerWidgetBase:

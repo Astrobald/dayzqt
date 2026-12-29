@@ -16,8 +16,10 @@ from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
 
 from core.interfaces.infrastructure_interfaces import IPreferencesController
 from gui.common.dialog_factory import DialogFactory
-from gui.server_browser.components import ServerUpdateError
-from gui.server_browser.selected_server_components import ServerModQueryService
+from gui.server_browser.selected_server_components import (
+    ServerModQueryService,
+    ServerUpdateError,
+)
 from gui.server_browser.selected_server_widget.main import SelectedServerWidget
 from gui.server_browser.server_browser_services import ServerBrowserServices
 
@@ -399,12 +401,20 @@ def test_on_battlemetrics_url_resolve_error(
 
 
 def test_open_url_external_linux(widget: SelectedServerWidget) -> None:
-    with patch("subprocess.Popen") as popen:
+    env = {"PATH": "/usr/bin"}
+    with (
+        patch.object(
+            widget._url_helpers._steam_integration_service,
+            "build_steam_subprocess_env",
+            return_value=env,
+        ),
+        patch("subprocess.Popen") as popen,
+    ):
         widget._open_url_external("https://www.battlemetrics.com/servers/dayz/1")
     popen.assert_called_once()
     cmd = popen.call_args.args[0]
     assert cmd[:2] == ["xdg-open", "https://www.battlemetrics.com/servers/dayz/1"]
-    assert isinstance(popen.call_args.kwargs.get("env"), dict)
+    assert popen.call_args.kwargs.get("env") == env
 
 
 def test_open_url_external_non_linux(widget: SelectedServerWidget) -> None:

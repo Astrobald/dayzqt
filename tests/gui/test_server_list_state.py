@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 
 from core.types.server import Server
-from gui.server_browser.server_list_state import (
+from gui.server_browser.model.server_list_state import (
     PaginationState,
     ServerListState,
     ServerSorter,

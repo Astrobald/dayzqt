@@ -23,8 +23,8 @@ from .custom_title_bar import ITitleBarController
 if TYPE_CHECKING:
     from PyQt6.QtWidgets import QMainWindow
 
+    from ..theming.theme_manager import IThemeManager
     from .custom_title_bar import CustomTitleBar
-    from .theme_manager import IThemeManager
 
 logger = get_safe_logger(__name__)
 

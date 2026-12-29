@@ -1,13 +1,13 @@
-"""Tests for SelectedServerController (components version).
+"""Tests for SelectedServerController.
 
-Tests cover the controller at gui/server_browser/components/selected_server_controller.py.
+Tests cover the controller at gui/server_browser/selected_server_components/selected_server_controller.py.
 """
 
 from typing import Any
 
 import pytest
 
-from gui.server_browser.components.selected_server_controller import (
+from gui.server_browser.selected_server_components.selected_server_controller import (
     SelectedServerController,
 )
 

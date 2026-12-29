@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import QApplication, QDialog, QVBoxLayout, QWidget
 if TYPE_CHECKING:
     from core.interfaces.infrastructure_interfaces import IPreferencesController
 
-    from .theme_manager import IThemeManager
+    from ..theming.theme_manager import IThemeManager
 
 from core.config.default_config import DefaultConfig
 from core.i18n import _

@@ -13,8 +13,8 @@ from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QBoxLayout, QWidget
 
 from core.i18n import _
-from gui.common.font_utils import get_font_css
 from gui.theme.colors import ThemePalette
+from gui.theming.font_utils import get_font_css
 
 
 class EmptyStateMixin(QWidget):

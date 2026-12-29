@@ -16,7 +16,7 @@ import pytest
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication
 
-from gui.server_browser.server_browser_panels import (
+from gui.server_browser.view.panels import (
     LaunchFlowState,
     ServerModsPanel,
 )
@@ -701,8 +701,7 @@ class TestActionClickDispatch:
         cast(Any, panel._preferences_controller).get.return_value = True
 
         with patch(
-            "gui.server_browser.server_browser_panels."
-            "server_mods_panel.DialogFactory"
+            "gui.server_browser.view.panels." "server_mods_panel.DialogFactory"
         ) as dialog:
             dialog.information_with_checkbox.return_value = (0, False)
             panel.action_button.click()
@@ -727,8 +726,7 @@ class TestActionClickDispatch:
         prefs.reset_mock()
         prefs.get.return_value = True
         with patch(
-            "gui.server_browser.server_browser_panels."
-            "server_mods_panel.DialogFactory"
+            "gui.server_browser.view.panels." "server_mods_panel.DialogFactory"
         ) as dialog:
             dialog.information_with_checkbox.return_value = (0, True)
             panel.action_button.click()
@@ -749,8 +747,7 @@ class TestActionClickDispatch:
         )
         cast(Any, panel._preferences_controller).get.return_value = False
         with patch(
-            "gui.server_browser.server_browser_panels."
-            "server_mods_panel.DialogFactory"
+            "gui.server_browser.view.panels." "server_mods_panel.DialogFactory"
         ) as dialog:
             panel.action_button.click()
 

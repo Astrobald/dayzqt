@@ -20,7 +20,7 @@ from core.controllers.launcher_controller import ILauncherController
 from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
 from gui.common.dialog_factory import DialogFactory
-from gui.common.font_utils import get_header_font_css
+from gui.theming.font_utils import get_header_font_css
 
 logger = get_safe_logger(__name__)
 

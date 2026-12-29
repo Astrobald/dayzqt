@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 
-from gui.server_browser.components.server_filter_applier import ServerFilterApplier
+from gui.server_browser.services.server_filter_applier import ServerFilterApplier
 
 
 class TestServerFilterApplier:

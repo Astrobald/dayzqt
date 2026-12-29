@@ -2,7 +2,7 @@
 
 from unittest.mock import Mock
 
-from gui.server_browser.components.geolocation_manager import GeolocationManager
+from gui.server_browser.services.geolocation_manager import GeolocationManager
 
 
 class TestGeolocationManager:

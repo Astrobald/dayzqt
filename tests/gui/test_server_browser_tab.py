@@ -1010,7 +1010,7 @@ def left_panel_tab(qapp: QApplication) -> ServerBrowserTab:
     """A full ServerBrowserTab built with stubbed services."""
     return ServerBrowserTab(
         server_source=MagicMock(spec=IServerSource),
-        preferences_controller=_FakePrefs(),  # type: ignore[arg-type]
+        preferences_controller=_FakePrefs(),
         launcher_controller=MagicMock(),
         server_manager_service=MagicMock(),
         a2s_query_service=_make_a2s_mock(),
@@ -1104,7 +1104,7 @@ def _build_tab(prefs: _FakePrefs, qapp: QApplication) -> ServerBrowserTab:
     """Build a ServerBrowserTab with the given preferences stub."""
     return ServerBrowserTab(
         server_source=MagicMock(spec=IServerSource),
-        preferences_controller=prefs,  # type: ignore[arg-type]
+        preferences_controller=prefs,
         launcher_controller=MagicMock(),
         server_manager_service=MagicMock(),
         a2s_query_service=_make_a2s_mock(),
@@ -1151,7 +1151,7 @@ class TestServerBrowserTabCoverage:
         prefs = _FakePrefsDict({})
         tab = _build_tab(prefs, qapp)
         store = RecentVisitsStore(tmp_path / "recent_visits.json")
-        tab.controller._recent_visits_store = store  # type: ignore[attr-defined]
+        tab.controller._recent_visits_store = store
 
         tab._on_server_selected_from_table(dict(self.SERVER), 1)
         assert store.list_recent_ids() == ["srv1"]
@@ -1168,7 +1168,7 @@ class TestServerBrowserTabCoverage:
         assert record["visits"] == 2
 
     def test_non_lazy_loading_loads_all_servers(self, qapp: QApplication) -> None:
-        from gui.server_browser.server_browser_controller import (
+        from gui.server_browser.controller import (
             ServerBrowserController,
         )
 
@@ -1257,7 +1257,7 @@ class TestServerBrowserTabCoverage:
         self, qapp: QApplication, left_panel_tab: ServerBrowserTab
     ) -> None:
         with patch(
-            "gui.server_browser.server_browser_tab.DialogFactory.warning"
+            "gui.server_browser.direct_connect_handler.DialogFactory.warning"
         ) as warn:
             left_panel_tab._on_battlemetrics_subscription_blocked()
         warn.assert_called_once()
@@ -1274,7 +1274,7 @@ class TestServerBrowserTabCoverage:
     def test_update_theme_without_manager_returns(
         self, qapp: QApplication, left_panel_tab: ServerBrowserTab
     ) -> None:
-        left_panel_tab.theme_manager = None  # type: ignore[assignment]
+        left_panel_tab.theme_manager = None
         left_panel_tab.update_theme()  # must not raise
 
     def test_auto_refresh_disabled_skips_timer(self, qapp: QApplication) -> None:
@@ -1314,11 +1314,17 @@ class TestServerBrowserTabCoverage:
         with patch.object(left_panel_tab.controller, "apply_filters") as apply_:
             left_panel_tab._on_filters_changed({"text": "x"})
         apply_.assert_called_once_with({"text": "x"})
-        with patch.object(
-            left_panel_tab.server_filters_widget, "clear_all_filters"
-        ) as clear:
+        with (
+            patch.object(left_panel_tab.controller, "apply_filters") as apply_clear,
+            patch.object(
+                left_panel_tab.server_filters_widget, "clear_all_filters"
+            ) as clear,
+        ):
             left_panel_tab._on_clear_filters_requested()
         clear.assert_called_once()
+        apply_clear.assert_called_once_with(
+            left_panel_tab._search_filters.get_current_filters().to_dict()
+        )
 
     def test_table_panel_clear_signal_clears_filters(
         self, qapp: QApplication, left_panel_tab: ServerBrowserTab
@@ -1399,7 +1405,7 @@ class TestServerBrowserTabCoverage:
         """Patch DirectConnectDialog keeping the real DialogCode enum."""
         from gui.server_browser.direct_connect_dialog import DirectConnectDialog
 
-        patcher = patch("gui.server_browser.server_browser_tab.DirectConnectDialog")
+        patcher = patch("gui.server_browser.direct_connect_handler.DirectConnectDialog")
         cls = patcher.start()
         cls.return_value = dialog
         cls.DialogCode = DirectConnectDialog.DialogCode
@@ -1429,7 +1435,7 @@ class TestServerBrowserTabCoverage:
             patcher = self._patch_dialog(dialog)
             try:
                 with patch(
-                    "gui.server_browser.server_browser_tab.DialogFactory.warning"
+                    "gui.server_browser.direct_connect_handler.DialogFactory.warning"
                 ) as warn:
                     left_panel_tab._on_direct_connect_requested()
             finally:
@@ -1448,7 +1454,7 @@ class TestServerBrowserTabCoverage:
         patcher = self._patch_dialog(dialog)
         try:
             with patch(
-                "gui.server_browser.server_browser_tab.DialogFactory.warning"
+                "gui.server_browser.direct_connect_handler.DialogFactory.warning"
             ) as warn:
                 left_panel_tab._on_direct_connect_requested()
         finally:
@@ -1496,7 +1502,7 @@ class TestServerBrowserTabCoverage:
         try:
             with (
                 patch(
-                    "gui.server_browser.server_browser_tab."
+                    "gui.server_browser.direct_connect_handler."
                     "build_direct_connect_server",
                     return_value=dict(self.SERVER),
                 ) as build,
@@ -1558,7 +1564,7 @@ class TestServerBrowserTabCoverage:
         patcher = self._patch_dialog(dialog)
         try:
             with patch(
-                "gui.server_browser.server_browser_tab.DialogFactory.warning"
+                "gui.server_browser.direct_connect_handler.DialogFactory.warning"
             ) as warn:
                 left_panel_tab._on_direct_connect_requested()
         finally:
@@ -1662,7 +1668,7 @@ class TestRefreshProgressSlots:
         self, qapp: QApplication, left_panel_tab: ServerBrowserTab
     ) -> None:
         """Reconnect resolves the stored identity and selects the server."""
-        left_panel_tab.server_source.get_server_by_id.return_value = {  # type: ignore[attr-defined]
+        left_panel_tab.server_source.get_server_by_id.return_value = {
             "id": "1",
             "name": "Test Server",
             "ip": "1.2.3.4",
@@ -1676,13 +1682,13 @@ class TestRefreshProgressSlots:
             left_panel_tab.reconnect_to_server("1")
 
         update_mock.assert_called_once()
-        left_panel_tab.server_source.get_server_by_id.assert_called_once_with("1")  # type: ignore[attr-defined]
+        left_panel_tab.server_source.get_server_by_id.assert_called_once_with("1")
 
     def test_reconnect_to_server_not_found_shows_dialog(
         self, qapp: QApplication, left_panel_tab: ServerBrowserTab
     ) -> None:
         """When get_server_by_id returns None, an information dialog is shown."""
-        left_panel_tab.server_source.get_server_by_id.return_value = None  # type: ignore[attr-defined]
+        left_panel_tab.server_source.get_server_by_id.return_value = None
 
         with patch(
             "gui.server_browser.server_browser_tab.DialogFactory.information"

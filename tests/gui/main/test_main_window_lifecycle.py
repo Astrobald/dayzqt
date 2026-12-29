@@ -30,7 +30,7 @@ def _make_main_window() -> MainWindow:
             lambda *_: None,
         ),
         patch(
-            "gui.server_browser.server_browser_controller"
+            "gui.server_browser.controller"
             ".server_browser_controller.ServerBrowserController"
             ".refresh_servers",
             lambda *a, **kw: None,
@@ -760,7 +760,7 @@ class TestRemainingBranches:
                 lambda *_: None,
             ),
             patch(
-                "gui.server_browser.server_browser_controller"
+                "gui.server_browser.controller"
                 ".server_browser_controller.ServerBrowserController"
                 ".refresh_servers",
                 lambda *a, **kw: None,

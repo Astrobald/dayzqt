@@ -6,9 +6,9 @@ import pytest
 from PyQt6.QtWidgets import QApplication, QDialog
 
 from core.interfaces.infrastructure_interfaces import IPreferencesController
-from gui.common.theme_manager import ThemeManager
 from gui.main import SettingsWindow
 from gui.theme.colors import build_palette, current_palette, install_palette
+from gui.theming.theme_manager import ThemeManager
 from tests.mock_factories import make_service_mock
 
 

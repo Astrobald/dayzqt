@@ -21,7 +21,7 @@ from core.interfaces.infrastructure_interfaces import (
     IPreferencesController,
     IServerManagerService,
 )
-from gui.server_browser.server_table_widget import ServerTableWidget
+from gui.server_browser.view.server_table_widget import ServerTableWidget
 from tests.mock_factories import make_service_mock
 
 
@@ -429,7 +429,7 @@ class TestContextMenu:
             menus.append(menu)
             return menu
 
-        with patch("gui.server_browser.server_table_widget.QMenu", _menu_factory):
+        with patch("gui.server_browser.view.server_table_widget.QMenu", _menu_factory):
             widget.contextMenuEvent(self._event_at_first_cell(widget))
 
         assert len(menus) == 1
@@ -458,7 +458,7 @@ class TestContextMenu:
             menus.append(menu)
             return menu
 
-        with patch("gui.server_browser.server_table_widget.QMenu", _menu_factory):
+        with patch("gui.server_browser.view.server_table_widget.QMenu", _menu_factory):
             widget.contextMenuEvent(self._event_at_first_cell(widget))
             # Trigger the connected lambda manually
             connect_mock = captured["connect"]
@@ -488,7 +488,7 @@ class TestContextMenu:
             return _Menu(parent)
 
         spy = QSignalSpy(widget.double_clicked)
-        with patch("gui.server_browser.server_table_widget.QMenu", _menu_factory):
+        with patch("gui.server_browser.view.server_table_widget.QMenu", _menu_factory):
             widget.contextMenuEvent(self._event_at_first_cell(widget))
             lambda_fn = captured["connect"].call_args[0][0]
             lambda_fn()
@@ -505,7 +505,7 @@ class TestContextMenu:
         self._show_with_server(widget, qapp)
         far_pos = QPoint(5, widget.height() - 5)
         event = SimpleNamespace(pos=lambda: far_pos, globalPos=lambda: far_pos)
-        with patch("gui.server_browser.server_table_widget.QMenu") as menu_cls:
+        with patch("gui.server_browser.view.server_table_widget.QMenu") as menu_cls:
             widget.contextMenuEvent(event)
         menu_cls.assert_not_called()
 
@@ -552,6 +552,6 @@ class TestRemainingBranches:
         widget.server_table.indexAt.return_value = fake_index
         widget._servers = [{"id": "1"}]
         event = SimpleNamespace(pos=lambda: QPoint(1, 1))
-        with patch("gui.server_browser.server_table_widget.QMenu") as menu_cls:
+        with patch("gui.server_browser.view.server_table_widget.QMenu") as menu_cls:
             widget.contextMenuEvent(event)
         menu_cls.assert_not_called()

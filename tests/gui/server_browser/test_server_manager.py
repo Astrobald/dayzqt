@@ -23,8 +23,8 @@ from core.services.geolocation.geolocation_service.main import (
 from core.services.servers.async_a2s_query_service import (
     AsyncA2SQueryService as A2SQueryService,
 )
-from gui.server_browser.server_manager import ServerManager
-from gui.server_browser.server_sorting_pagination_manager import (
+from gui.server_browser.model.server_manager import ServerManager
+from gui.server_browser.services.server_sorting_pagination_manager import (
     ServerSortingPaginationManager,
 )
 from tests.mock_factories import make_service_mock
@@ -145,7 +145,7 @@ class TestInit:
         mock_geo_service: MagicMock | None,
     ) -> None:
         """ServerManager wires sub-managers from its constructor args."""
-        from gui.server_browser.server_data_manager import ServerDataManager
+        from gui.server_browser.model.server_data_manager import ServerDataManager
 
         m = ServerManager(
             server_source=mock_server_source,

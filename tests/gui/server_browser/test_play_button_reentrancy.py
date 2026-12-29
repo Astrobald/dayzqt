@@ -9,8 +9,6 @@ from pathlib import Path
 
 
 def test_connect_in_progress_guard_present() -> None:
-    source = Path(
-        "gui/server_browser/server_browser_panels/server_mods_panel.py"
-    ).read_text()
+    source = Path("gui/server_browser/view/panels/server_mods_panel.py").read_text()
     assert "_connect_in_progress" in source
     assert "PREPARING" in source

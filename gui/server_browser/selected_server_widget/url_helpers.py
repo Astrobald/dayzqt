@@ -22,7 +22,7 @@ from core.interfaces.infrastructure_interfaces import (
     IExternalLinkService,
     IPreferencesController,
 )
-from core.services.steam.steam_integration_service import build_clean_steam_env
+from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.utils.safe_logging import get_safe_logger
 from gui.common.background_worker import Worker
 from gui.server_browser.input_validator import InputValidator
@@ -47,6 +47,7 @@ class URLHelpers:
         on_url_resolved: Callable[[str], None],
         on_url_resolve_error: Callable[[tuple[type, BaseException, Any]], None],
         current_server_data_getter: Callable[[], dict[str, Any] | None],
+        steam_integration_service: ISteamIntegrationService,
     ) -> None:
         """Initialize URL helpers.
 
@@ -56,6 +57,8 @@ class URLHelpers:
             on_url_resolved: Callback for successful URL resolution
             on_url_resolve_error: Callback for URL resolution errors
             current_server_data_getter: Function to get current server data
+            steam_integration_service: Service providing the clean Steam
+                subprocess environment
 
         """
         self._external_link_service = external_link_service
@@ -63,6 +66,7 @@ class URLHelpers:
         self._on_url_resolved = on_url_resolved
         self._on_url_resolve_error = on_url_resolve_error
         self._current_server_data_getter = current_server_data_getter
+        self._steam_integration_service = steam_integration_service
 
     def resolve_and_open_battlemetrics_url(self, url: str) -> None:
         """Resolve an IP:port BattleMetrics URL to its numeric ID, then open it.
@@ -214,7 +218,7 @@ class URLHelpers:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
-                env=build_clean_steam_env(),
+                env=self._steam_integration_service.build_steam_subprocess_env(),
             )
         else:
             webbrowser.open(url)

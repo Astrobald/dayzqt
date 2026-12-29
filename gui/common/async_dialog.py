@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import QProgressDialog, QWidget
 from core.async_runtime import AsyncRuntime
 from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
-from gui.common.theme_manager import IThemeManager
+from gui.theming.theme_manager import IThemeManager
 
 logger = get_safe_logger(__name__)
 

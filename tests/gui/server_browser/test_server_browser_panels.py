@@ -9,7 +9,7 @@ import pytest
 from PyQt6.QtCore import pyqtSignal as Signal
 from PyQt6.QtWidgets import QApplication, QWidget
 
-from gui.server_browser.server_browser_panels import (
+from gui.server_browser.view.panels import (
     SelectedServerPanel,
     ServerBrowserLeftPanel,
     ServerBrowserTablePanel,
@@ -70,11 +70,11 @@ def left_panel(qapp: QApplication) -> ServerBrowserLeftPanel:
     """Left panel with child widgets patched out."""
     with (
         patch(
-            "gui.server_browser.server_browser_panels.left_panel.ServerSearchWidget",
+            "gui.server_browser.view.panels.left_panel.ServerSearchWidget",
             _FakeSearchWidget,
         ),
         patch(
-            "gui.server_browser.server_browser_panels.left_panel.ServerFiltersWidget",
+            "gui.server_browser.view.panels.left_panel.ServerFiltersWidget",
             _FakeFiltersWidget,
         ),
     ):
@@ -127,7 +127,7 @@ class TestServerBrowserLeftPanel:
 def table_panel(qapp: QApplication) -> ServerBrowserTablePanel:
     """Table panel with the server table patched out."""
     with patch(
-        "gui.server_browser.server_browser_panels.table_panel.ServerTableWidget",
+        "gui.server_browser.view.panels.table_panel.ServerTableWidget",
         _FakeTableWidget,
     ):
         return ServerBrowserTablePanel(
@@ -273,7 +273,7 @@ class TestServerBrowserTablePanel:
 def selected_panel(qapp: QApplication) -> SelectedServerPanel:
     """Selected server panel with the inner widget patched out."""
     with patch(
-        "gui.server_browser.server_browser_panels.selected_server_panel.SelectedServerWidget",
+        "gui.server_browser.view.panels.selected_server_panel.SelectedServerWidget",
         _FakeSelectedServerWidget,
     ):
         return SelectedServerPanel(

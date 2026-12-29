@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from gui.server_browser.server_sorting_pagination_manager import (
+from gui.server_browser.services.server_sorting_pagination_manager import (
     ServerSortingPaginationManager,
 )
 

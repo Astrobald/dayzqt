@@ -3,7 +3,7 @@
 from PyQt6.QtWidgets import QGroupBox, QLabel, QVBoxLayout, QWidget
 
 from core.i18n import _
-from gui.common.font_utils import get_header_font_css
+from gui.theming.font_utils import get_header_font_css
 
 
 class BaseFiltersWidget(QWidget):

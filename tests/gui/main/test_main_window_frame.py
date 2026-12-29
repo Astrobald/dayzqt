@@ -82,7 +82,7 @@ def _make_main_window(qapp: QApplication, use_custom_title_bar: bool) -> Any:
             lambda *_: None,
         ),
         patch(
-            "gui.server_browser.server_browser_controller.server_browser_controller"
+            "gui.server_browser.controller.server_browser_controller"
             ".ServerBrowserController.refresh_servers",
             lambda *a, **kw: None,
         ),

@@ -368,48 +368,6 @@ class TestUpdateSummary:
         assert "mod3" in log_content
 
 
-class TestClassifyProgress:
-    """Tests for LaunchProgressPanel._classify_progress."""
-
-    @staticmethod
-    def _classify(phase: ModDownloadPhase, message: str = "") -> str:
-        from gui.common.launch_progress_panel import LaunchProgressPanel
-
-        return LaunchProgressPanel._classify_progress(
-            ModProgress("m", phase, 0, message=message)
-        )
-
-    def test_error_failed(self) -> None:
-        assert self._classify(ModDownloadPhase.FAILED) == "error"
-
-    def test_error_integrity(self) -> None:
-        assert self._classify(ModDownloadPhase.INTEGRITY_ERROR) == "error"
-
-    def test_warning_marker_in_message(self) -> None:
-        assert (
-            self._classify(ModDownloadPhase.COMPLETED, "\u26a0\ufe0f Structure issues")
-            == "warning"
-        )
-
-    def test_done_completed(self) -> None:
-        assert self._classify(ModDownloadPhase.COMPLETED) == "done"
-
-    def test_active_pending(self) -> None:
-        assert self._classify(ModDownloadPhase.PENDING) == "active"
-
-    def test_active_initializing(self) -> None:
-        assert self._classify(ModDownloadPhase.INITIALIZING) == "active"
-
-    def test_active_downloading(self) -> None:
-        assert self._classify(ModDownloadPhase.DOWNLOADING) == "active"
-
-    def test_active_waiting_for_steam(self) -> None:
-        assert self._classify(ModDownloadPhase.WAITING_FOR_STEAM) == "active"
-
-    def test_active_preparing(self) -> None:
-        assert self._classify(ModDownloadPhase.PREPARING) == "active"
-
-
 class TestSideFlags:
     """Tests for LaunchProgressPanel._side_flags."""
 

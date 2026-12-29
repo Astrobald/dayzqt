@@ -17,7 +17,7 @@ from core.interfaces.infrastructure_interfaces import (
     IServerManagerService,
 )
 from gui.server_browser.selected_server_cache import ISelectedServerCache
-from gui.server_browser.server_table_model import ServerTableModel
+from gui.server_browser.view.server_table_model import ServerTableModel
 from gui.theme.colors import install_favorite_colors
 from tests.mock_factories import make_service_mock
 
@@ -478,7 +478,7 @@ class TestTableDataRoles:
     def test_display_role_map(self, mock_server_manager: MagicMock) -> None:
         """Map column display data (line 302-303)."""
         from core.services.geolocation.country_resolver import CountryResolver
-        from gui.server_browser.server_table_model import ServerTableModel
+        from gui.server_browser.view.server_table_model import ServerTableModel
 
         CountryResolver._instance = None
         resolver = CountryResolver.get_instance()
@@ -495,7 +495,7 @@ class TestTableDataRoles:
     def test_display_role_map_missing(self, mock_server_manager: MagicMock) -> None:
         """Map column with missing map returns N/A."""
         from core.services.geolocation.country_resolver import CountryResolver
-        from gui.server_browser.server_table_model import ServerTableModel
+        from gui.server_browser.view.server_table_model import ServerTableModel
 
         CountryResolver._instance = None
         resolver = CountryResolver.get_instance()
@@ -512,7 +512,7 @@ class TestTableDataRoles:
     def test_display_role_ping_offline(self, mock_server_manager: MagicMock) -> None:
         """Ping column: 9999 displays 'Offline' (line 306-307)."""
         from core.services.geolocation.country_resolver import CountryResolver
-        from gui.server_browser.server_table_model import ServerTableModel
+        from gui.server_browser.view.server_table_model import ServerTableModel
 
         CountryResolver._instance = None
         resolver = CountryResolver.get_instance()
@@ -529,7 +529,7 @@ class TestTableDataRoles:
     def test_display_role_ping_normal(self, mock_server_manager: MagicMock) -> None:
         """Ping column: normal value displays as string (line 308)."""
         from core.services.geolocation.country_resolver import CountryResolver
-        from gui.server_browser.server_table_model import ServerTableModel
+        from gui.server_browser.view.server_table_model import ServerTableModel
 
         CountryResolver._instance = None
         resolver = CountryResolver.get_instance()
@@ -546,7 +546,7 @@ class TestTableDataRoles:
     def test_display_role_ping_none(self, mock_server_manager: MagicMock) -> None:
         """Ping column: None displays 'N/A' (line 308)."""
         from core.services.geolocation.country_resolver import CountryResolver
-        from gui.server_browser.server_table_model import ServerTableModel
+        from gui.server_browser.view.server_table_model import ServerTableModel
 
         CountryResolver._instance = None
         resolver = CountryResolver.get_instance()

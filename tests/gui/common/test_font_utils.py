@@ -10,7 +10,7 @@ from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QApplication
 
 from core.config.default_config import DefaultConfig
-from gui.common.font_utils import (
+from gui.theming.font_utils import (
     FontManager,
     get_console_font_css,
     get_console_font_size,
@@ -101,7 +101,7 @@ class TestInitializeWithQApplication:
         mock_font = _make_mock_qfont(family="Ubuntu", point_size=12)
 
         with (
-            patch("gui.common.font_utils.QFontInfo"),
+            patch("gui.theming.font_utils.QFontInfo"),
             patch("PyQt6.QtGui.QGuiApplication"),
             patch.object(type(qapp), "font", return_value=mock_font),
         ):
@@ -121,7 +121,7 @@ class TestInitializeWithQApplication:
         with (
             patch.object(QApplication, "instance", return_value=fake_app),
             patch("PyQt6.QtGui.QGuiApplication", mock_gui),
-            patch("gui.common.font_utils.QFontInfo"),
+            patch("gui.theming.font_utils.QFontInfo"),
         ):
             font_manager.initialize_with_qapplication()
 
@@ -144,7 +144,7 @@ class TestInitializeWithQApplication:
         with (
             patch.object(QApplication, "instance", side_effect=ImportError("no qt")),
             patch("PyQt6.QtGui.QGuiApplication"),
-            patch("gui.common.font_utils.QFontInfo"),
+            patch("gui.theming.font_utils.QFontInfo"),
         ):
             font_manager.initialize_with_qapplication()
 
@@ -155,7 +155,7 @@ class TestInitializeWithQApplication:
         mock_font = _make_mock_qfont(family="TestFont", point_size=0)
 
         with (
-            patch("gui.common.font_utils.QFontInfo"),
+            patch("gui.theming.font_utils.QFontInfo"),
             patch("PyQt6.QtGui.QGuiApplication"),
             patch.object(type(qapp), "font", return_value=mock_font),
         ):
@@ -171,7 +171,7 @@ class TestInitializeWithQApplication:
         mock_font = _make_mock_qfont(family="", point_size=5)
 
         with (
-            patch("gui.common.font_utils.QFontInfo"),
+            patch("gui.theming.font_utils.QFontInfo"),
             patch("PyQt6.QtGui.QGuiApplication"),
             patch.object(type(qapp), "font", return_value=mock_font),
         ):
@@ -187,7 +187,7 @@ class TestInitializeWithQApplication:
         mock_font = _make_mock_qfont(family="TestFont", point_size=10)
 
         with (
-            patch("gui.common.font_utils.QFontInfo", side_effect=RuntimeError("bad")),
+            patch("gui.theming.font_utils.QFontInfo", side_effect=RuntimeError("bad")),
             patch("PyQt6.QtGui.QGuiApplication"),
             patch.object(type(qapp), "font", return_value=mock_font),
         ):
@@ -265,8 +265,8 @@ class TestDetectMonospaceFonts:
         mock_qapp.font.return_value = _make_mock_qfont()
 
         with (
-            patch("gui.common.font_utils.QFontDatabase") as mock_db,
-            patch("gui.common.font_utils.QFontInfo"),
+            patch("gui.theming.font_utils.QFontDatabase") as mock_db,
+            patch("gui.theming.font_utils.QFontInfo"),
             patch("PyQt6.QtWidgets.QApplication", mock_qapp),
         ):
             mock_db.families.side_effect = RuntimeError("No display")
@@ -283,8 +283,8 @@ class TestDetectMonospaceFonts:
         mock_qapp.font.return_value = _make_mock_qfont()
 
         with (
-            patch("gui.common.font_utils.QFontDatabase") as mock_db,
-            patch("gui.common.font_utils.QFontInfo"),
+            patch("gui.theming.font_utils.QFontDatabase") as mock_db,
+            patch("gui.theming.font_utils.QFontInfo"),
             patch("PyQt6.QtWidgets.QApplication", mock_qapp),
         ):
             mock_db.families.return_value = [
@@ -307,8 +307,8 @@ class TestDetectMonospaceFonts:
         mock_qapp.font.return_value = _make_mock_qfont()
 
         with (
-            patch("gui.common.font_utils.QFontDatabase") as mock_db,
-            patch("gui.common.font_utils.QFontInfo"),
+            patch("gui.theming.font_utils.QFontDatabase") as mock_db,
+            patch("gui.theming.font_utils.QFontInfo"),
             patch("PyQt6.QtWidgets.QApplication", mock_qapp),
         ):
             mock_db.families.return_value = ["Arial", "Times", "Helvetica"]
@@ -324,8 +324,8 @@ class TestDetectMonospaceFonts:
         mock_qapp.font.return_value = _make_mock_qfont()
 
         with (
-            patch("gui.common.font_utils.QFontDatabase") as mock_db,
-            patch("gui.common.font_utils.QFontInfo"),
+            patch("gui.theming.font_utils.QFontDatabase") as mock_db,
+            patch("gui.theming.font_utils.QFontInfo"),
             patch("PyQt6.QtWidgets.QApplication", mock_qapp),
         ):
             mock_db.families.side_effect = TypeError("bad type")
@@ -346,7 +346,7 @@ class TestDetectMonospaceFonts:
             fm = FontManager()
         assert fm._monospace_fonts == FAVORITE_MONOSPACE
 
-        with patch("gui.common.font_utils.QFontDatabase") as mock_db:
+        with patch("gui.theming.font_utils.QFontDatabase") as mock_db:
             mock_db.families.return_value = ["DejaVu Sans Mono", "Arial"]
             fm.initialize_with_qapplication()
 

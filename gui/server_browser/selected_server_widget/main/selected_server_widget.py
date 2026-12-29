@@ -23,9 +23,6 @@ from core.interfaces.mod_interfaces import (
 )
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from gui.common.mod_info_manager import ModInfoManager
-from gui.common.theme_manager import IThemeManager
-from gui.server_browser.components import SelectedServerController
-from gui.server_browser.components.current_server_data import CurrentServerData
 from gui.server_browser.selected_server_cache import (
     ISelectedServerCache,
     SelectedServerCache,
@@ -38,9 +35,13 @@ from gui.server_browser.selected_server_components import (
     ILaunchManager,
     IServerDataRefresher,
     LaunchManager,
+    SelectedServerController,
     ServerDataRefresher,
     ServerDisplayManager,
     ServerModQueryService,
+)
+from gui.server_browser.selected_server_components.current_server_data import (
+    CurrentServerData,
 )
 from gui.server_browser.selected_server_validator import (
     ISelectedServerValidator,
@@ -48,6 +49,7 @@ from gui.server_browser.selected_server_validator import (
 )
 from gui.server_browser.server_browser_services import ServerBrowserServices
 from gui.theme.colors import current_palette
+from gui.theming.theme_manager import IThemeManager
 
 from ..actions_section import ActionsSection
 from ..mod_section import ModSection
@@ -286,6 +288,7 @@ class SelectedServerWidget(
             self._on_battlemetrics_url_resolved,
             self._on_battlemetrics_url_resolve_error,
             lambda: self._current_selected_server_full_data,
+            self.steam_integration_service,
         )
 
         # Set up labels from server info section BEFORE _setup_ui

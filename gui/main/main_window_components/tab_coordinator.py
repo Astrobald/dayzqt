@@ -15,8 +15,8 @@ from core.interfaces.infrastructure_interfaces import IPreferencesController
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.utils.safe_logging import get_safe_logger
 from gui.common.console_widget import ConsoleWidget
-from gui.common.theme_manager import IThemeManager
 from gui.server_browser import ServerBrowserTab
+from gui.theming.theme_manager import IThemeManager
 
 logger = get_safe_logger(__name__)
 

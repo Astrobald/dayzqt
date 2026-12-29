@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from core.types.a2s_data_classes import ServerInfo
-from gui.server_browser.components.a2s_info_prober import A2SInfoProber
+from gui.server_browser.services.a2s_info_prober import A2SInfoProber
 
 
 def _make_server(**overrides: Any) -> dict[str, Any]:

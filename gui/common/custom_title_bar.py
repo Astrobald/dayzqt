@@ -34,11 +34,11 @@ from gui.theme import theme_registry
 from gui.theme.colors import ThemePalette, current_palette
 from gui.theme.palette_engine import PaletteEngine
 
+from ..theming.font_utils import get_font_manager
 from .constants import UIConstants
-from .font_utils import get_font_manager
 
 if TYPE_CHECKING:
-    from .theme_manager import IThemeManager
+    from ..theming.theme_manager import IThemeManager
     from .title_bar_controller import TitleBarController
 
 __all__ = [

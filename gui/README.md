@@ -23,8 +23,9 @@ enforced by tests (`test_architecture_taxonomy.py`,
   `cleanup_unused_mods`), `main_window_components`/`operations`/`settings`,
   `system_menu`, window geometry/resize.
 - `server_browser/` — server browser: controller/services/data manager, table
-  model/widgets, filters, panels, components, selected-server handling, display
-  formatter, `theme_color_manager`.
+  model/widgets (in `view/`), filters, panels (in `view/panels/`),
+  components, selected-server handling, display formatter,
+  `theme_color_manager`.
 - `theme/` — `theme_registry`, `palette_engine`/`palette_factory`,
   `stylesheet_builder`, `system_theme_detector`, `colors`. Themes are JSON data
   (`resources/themes/` or the user theme dir).

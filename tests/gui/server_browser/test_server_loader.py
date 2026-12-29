@@ -1,4 +1,4 @@
-"""Tests for gui.server_browser.components.server_loader.ServerLoader."""
+"""Tests for gui.server_browser.services.server_loader.ServerLoader."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from PyQt6.QtCore import Qt
 
 from core.config.default_config import DefaultConfig
 from core.interfaces.server_interfaces import IServerSource
-from gui.server_browser.components.server_loader import ServerLoader
+from gui.server_browser.services.server_loader import ServerLoader
 
 
 @pytest.fixture
@@ -150,7 +150,7 @@ class TestRefresh:
         loader.refresh(force_refresh=False, is_auto_refresh=True)
         assert mock_controller._pending_refresh == (False, True)
 
-        with patch("gui.server_browser.components.server_loader.Worker") as MockWorker:
+        with patch("gui.server_browser.services.server_loader.Worker") as MockWorker:
             loader._complete_refresh()
 
         MockWorker.assert_called_once()
@@ -175,7 +175,7 @@ class TestRefresh:
         """Completing with nothing queued just resets the flag."""
         mock_controller._is_refreshing = True
 
-        with patch("gui.server_browser.components.server_loader.Worker") as MockWorker:
+        with patch("gui.server_browser.services.server_loader.Worker") as MockWorker:
             loader._complete_refresh()
 
         MockWorker.assert_not_called()
@@ -187,7 +187,7 @@ class TestRefresh:
         """Should create Worker, connect signals and start on threadpool."""
         mock_controller._is_refreshing = False
         mock_controller.threadpool = MagicMock()
-        with patch("gui.server_browser.components.server_loader.Worker") as MockWorker:
+        with patch("gui.server_browser.services.server_loader.Worker") as MockWorker:
             loader.refresh(force_refresh=True, is_auto_refresh=True)
 
         MockWorker.assert_called_once()
@@ -206,7 +206,7 @@ class TestRefresh:
         """Refresh signals dispatch via loaders that drop stale sources."""
         mock_controller._is_refreshing = False
         mock_controller.threadpool = MagicMock()
-        with patch("gui.server_browser.components.server_loader.Worker") as MockWorker:
+        with patch("gui.server_browser.services.server_loader.Worker") as MockWorker:
             loader.refresh(force_refresh=True)
 
         worker = MockWorker.return_value
@@ -271,7 +271,7 @@ class TestRefresh:
         mock_controller._favorites_refreshed = True
         mock_controller._current_page = 5
 
-        with patch("gui.server_browser.components.server_loader.Worker"):
+        with patch("gui.server_browser.services.server_loader.Worker"):
             loader.refresh(force_refresh=True)
 
         assert mock_controller._all_servers == []

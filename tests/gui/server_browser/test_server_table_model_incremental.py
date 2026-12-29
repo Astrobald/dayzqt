@@ -9,7 +9,7 @@ import pytest
 from PyQt6.QtCore import QModelIndex
 
 from core.services.geolocation.country_resolver import CountryResolver
-from gui.server_browser.server_table_model import ServerTableModel
+from gui.server_browser.view.server_table_model import ServerTableModel
 
 
 @pytest.fixture

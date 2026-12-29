@@ -42,7 +42,7 @@ from gui.common.base_dialog import BaseDialog
 from gui.common.gui_thread_safe import single_shot
 
 if TYPE_CHECKING:
-    from gui.common.theme_manager import IThemeManager
+    from gui.theming.theme_manager import IThemeManager
 
 
 class CleanupFetchSignals(QObject):

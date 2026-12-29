@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from core.utils.safe_logging import get_safe_logger
-from gui.common.theme_manager import IThemeManager
+from gui.theming.theme_manager import IThemeManager
 
 logger = get_safe_logger(__name__)
 

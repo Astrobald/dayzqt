@@ -3,7 +3,7 @@
 from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QApplication, QMessageBox, QWidget
 
-from gui.common.theme_manager import IThemeManager
+from gui.theming.theme_manager import IThemeManager
 
 
 def get_active_parent() -> QWidget | None:

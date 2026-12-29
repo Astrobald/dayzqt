@@ -15,7 +15,7 @@ from core.utils.safe_logging import get_safe_logger
 from core.utils.server_details import details_of
 from gui.common.background_worker import Worker
 from gui.common.dialog_factory import DialogFactory
-from gui.server_browser.components import ServerUpdateError
+from gui.server_browser.selected_server_components import ServerUpdateError
 
 from .base_mixin import SelectedServerWidgetBase
 

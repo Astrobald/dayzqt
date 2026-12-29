@@ -8,8 +8,8 @@ from PyQt6.QtWidgets import QFrame, QGroupBox, QHBoxLayout, QLabel, QVBoxLayout,
 
 from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
-from gui.common.font_utils import get_header_font_css
 from gui.server_browser.selected_server_components import ServerDisplayManager
+from gui.theming.font_utils import get_header_font_css
 
 from .base_mixin import SelectedServerWidgetBase
 

@@ -10,7 +10,7 @@ country with the API's missing/None value.
 from typing import Any
 from unittest.mock import MagicMock
 
-from gui.server_browser.server_data_manager import ServerDataManager
+from gui.server_browser.model.server_data_manager import ServerDataManager
 
 
 def _make_manager(

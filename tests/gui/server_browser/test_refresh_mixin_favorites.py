@@ -9,7 +9,7 @@ page immediately.
 from typing import Any
 from unittest.mock import MagicMock
 
-from gui.server_browser.components.server_filter_applier import ServerFilterApplier
+from gui.server_browser.services.server_filter_applier import ServerFilterApplier
 
 
 def _server(ip: str, port: int, name: str = "srv") -> dict[str, Any]:

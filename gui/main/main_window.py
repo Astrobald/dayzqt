@@ -49,7 +49,6 @@ from gui.common.constants import UIConstants
 from gui.common.custom_title_bar import TitleBarController
 from gui.common.dialog_factory import DialogFactory
 from gui.common.gui_thread_safe import gui_thread_safe, single_shot
-from gui.common.theme_manager import IThemeManager
 from gui.common.workers import GenericWorker
 from gui.main.log_display_service import LogDisplayService
 from gui.main.main_window_components.frameless_events import FramelessEventsMixin
@@ -74,6 +73,7 @@ from gui.main.main_window_operations import (
 from gui.main.system_menu import SystemMenuController
 from gui.main.window_geometry_manager import WindowGeometryManager
 from gui.main.window_resize_handler import WindowResizeHandler
+from gui.theming.theme_manager import IThemeManager
 
 if TYPE_CHECKING:
     from core.interfaces.infrastructure_interfaces import IShutdownService

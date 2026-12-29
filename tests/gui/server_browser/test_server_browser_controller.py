@@ -17,8 +17,8 @@ from core.interfaces.infrastructure_interfaces import (
 from core.interfaces.server_interfaces import IServerSource
 from core.services.servers.server_filter_service import ServerFilterService
 from core.types.server import Server
-from gui.server_browser.server_browser_controller import ServerBrowserController
-from gui.server_browser.server_manager import ServerManager
+from gui.server_browser.controller import ServerBrowserController
+from gui.server_browser.model.server_manager import ServerManager
 from tests.mock_factories import make_service_mock
 
 
@@ -44,7 +44,7 @@ def mock_server_manager_service() -> MagicMock:
 @pytest.fixture
 def mock_server_manager(mock_server_manager_service: MagicMock) -> MagicMock:
     """ServerManager mock delegating sort_servers to the real ServerSorter."""
-    from gui.server_browser.server_list_state import ServerSorter
+    from gui.server_browser.model.server_list_state import ServerSorter
 
     mock = MagicMock(spec=ServerManager)
     # Mock ip_geolocation_service to prevent AttributeError
@@ -559,7 +559,7 @@ class TestCountryListRefreshAfterGeolocation:
         the server list (not just favorites that already carried a country).
         """
         from core.services.geolocation.country_resolver import CountryResolver
-        from gui.server_browser.server_sorting_pagination_manager import (
+        from gui.server_browser.services.server_sorting_pagination_manager import (
             ServerSortingPaginationManager,
         )
 
@@ -737,7 +737,7 @@ class TestServerBrowserControllerRefreshError:
             patch.object(controller, "_filter_applier", MagicMock()),
             patch.object(controller, "_pagination", MagicMock()),
             patch(
-                "gui.server_browser.components.server_loader.Worker"
+                "gui.server_browser.services.server_loader.Worker"
             ) as mock_worker_cls,
         ):
             controller._pagination.get_page_info.return_value = "p1"
@@ -771,9 +771,9 @@ class TestServerBrowserControllerRefreshError:
         controller.signals.servers_updated.connect(lambda s: captured.append("servers"))
 
         with (
-            patch("gui.server_browser.components.server_loader.DialogFactory.warning"),
+            patch("gui.server_browser.services.server_loader.DialogFactory.warning"),
             patch(
-                "gui.server_browser.components.server_loader.Worker"
+                "gui.server_browser.services.server_loader.Worker"
             ) as mock_worker_cls,
         ):
             controller._on_refresh_error((KeyError, KeyError("x"), None))
@@ -803,9 +803,9 @@ class TestServerBrowserControllerRefreshError:
         )
 
         with (
-            patch("gui.server_browser.components.server_loader.DialogFactory.warning"),
+            patch("gui.server_browser.services.server_loader.DialogFactory.warning"),
             patch(
-                "gui.server_browser.components.server_loader.Worker"
+                "gui.server_browser.services.server_loader.Worker"
             ) as mock_worker_cls,
         ):
             controller._on_refresh_error((RuntimeError, RuntimeError("bm"), None))
@@ -936,7 +936,7 @@ class TestServerBrowserControllerGeolocation:
         controller._filtered_servers = _as_servers([{"id": "1", "ip": "1.2.3.4"}])
         controller.geolocation_threadpool = MagicMock()
         with patch(
-            "gui.server_browser.components.geolocation_manager.Worker"
+            "gui.server_browser.services.geolocation_manager.Worker"
         ) as mock_worker:
             controller._start_geolocation_for_page_internal()
             mock_worker.assert_called_once()
@@ -1123,7 +1123,7 @@ class TestServerBrowserControllerGeolocation:
         controller._all_servers = _as_servers([authoritative])
 
         with patch(
-            "gui.server_browser.components.geolocation_manager.Worker"
+            "gui.server_browser.services.geolocation_manager.Worker"
         ) as mock_worker:
             controller._start_geolocation_batch_internal()
             _, kwargs = mock_worker.call_args
@@ -1144,7 +1144,7 @@ class TestServerBrowserControllerGeolocation:
         status: list[str] = []
         controller.signals.status_updated.connect(status.append)
         with patch(
-            "gui.server_browser.components.geolocation_manager.Worker"
+            "gui.server_browser.services.geolocation_manager.Worker"
         ) as mock_worker:
             controller._start_geolocation_batch_internal()
             mock_worker.assert_called_once()
@@ -2138,7 +2138,7 @@ class TestRefreshMixinCoverage:
 
         with (
             patch(
-                "gui.server_browser.components.server_loader.Worker"
+                "gui.server_browser.services.server_loader.Worker"
             ) as mock_worker_cls,
             patch("gui.common.toast_notification.show_toast"),
             patch.object(controller, "apply_filters") as mock_apply,
@@ -2272,7 +2272,7 @@ class TestFavoritesMixinRemaining:
         stubs.update_ui.assert_called()
 
     def test_unresolved_key_prefers_ip_port(self) -> None:
-        from gui.server_browser.components.favorites_manager import (
+        from gui.server_browser.services.favorites_manager import (
             FavoritesManager,
         )
 

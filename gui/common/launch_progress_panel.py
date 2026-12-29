@@ -51,7 +51,7 @@ from gui.common.progress_bar_style import apply_primary_progress_colors
 from gui.common.workers import GenericWorker
 from gui.theme.colors import current_palette
 
-from .font_utils import get_console_font_css, get_font_manager
+from ..theming.font_utils import get_console_font_css, get_font_manager
 from .gui_thread_safe import marshal_to_gui_thread
 
 if TYPE_CHECKING:

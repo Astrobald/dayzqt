@@ -4,8 +4,8 @@ from typing import Any
 from unittest.mock import MagicMock
 
 from core.types.server import Server
-from gui.server_browser.components.favorites_manager import FavoritesManager
-from gui.server_browser.server_browser_controller import ServerBrowserController
+from gui.server_browser.controller import ServerBrowserController
+from gui.server_browser.services.favorites_manager import FavoritesManager
 
 
 def _server(ip: str, port: int, **extra: Any) -> Server:

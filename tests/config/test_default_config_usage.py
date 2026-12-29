@@ -32,13 +32,11 @@ class TestDefaultConfigUsage:
             "core/services/servers/steam_api_server_source.py",
             "core/services/servers/battlemetrics_server_source.py",
             "core/services/servers/dayz_sa_launcher_server_source.py",
-            "core/services/infra/game_launcher_service.py",
-            "core/utils/ip_geolocation.py",
+            "core/services/infra/game_launch_service.py",
             "gui/__init__.py",
-            "gui/server_browser/server_browser_controller.py",
-            "gui/server_browser/server_manager.py",
+            "gui/server_browser/controller/server_browser_controller.py",
             "gui/main/main_window.py",
-            "gui/main/main_window_components.py",
+            "gui/main/main_window_components/status_bar.py",
         ]
 
         # DefaultConfig constants that should be used
@@ -111,8 +109,7 @@ class TestDefaultConfigUsage:
             "core/services/servers/steam_api_server_source.py",
             "core/services/servers/battlemetrics_server_source.py",
             "core/services/servers/dayz_sa_launcher_server_source.py",
-            "core/services/infra/game_launcher_service.py",
-            "core/utils/ip_geolocation.py",
+            "core/services/infra/game_launch_service.py",
         ]
 
         # Patterns that should NOT exist (hardcoded defaults in get() calls)

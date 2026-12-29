@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from PyQt6.QtWidgets import QApplication
 
-from gui.common.theme_manager import ThemeManager
+from gui.theming.theme_manager import ThemeManager
 
 
 class TestAvailableThemes:
@@ -18,7 +18,7 @@ class TestAvailableThemes:
 
     def test_get_available_themes_returns_list(self) -> None:
         """Test that get_available_themes returns a list."""
-        from gui.common.theme_manager import get_available_themes
+        from gui.theming.theme_manager import get_available_themes
 
         themes = get_available_themes()
         assert isinstance(themes, list)
@@ -26,7 +26,7 @@ class TestAvailableThemes:
 
     def test_get_available_themes_includes_base_themes(self) -> None:
         """Test that base themes are always included."""
-        from gui.common.theme_manager import get_available_themes
+        from gui.theming.theme_manager import get_available_themes
 
         themes = get_available_themes()
         assert "Native" in themes
@@ -69,7 +69,7 @@ class TestSystemThemeMonitor:
         fake_proc.stdout = _BlockingStream()
         with (
             patch("subprocess.Popen", return_value=fake_proc),
-            patch("gui.common.theme_manager.is_kde_session", return_value=False),
+            patch("gui.theming.theme_manager.is_kde_session", return_value=False),
             patch.object(theme_manager, "_detect_system_dark", return_value=False),
             patch.object(
                 theme_manager, "_detect_system_accent_color", return_value=None
@@ -113,7 +113,7 @@ class TestSystemThemeMonitor:
         fake_proc.stdout = _BlockingStream()
         with (
             patch("subprocess.Popen", return_value=fake_proc),
-            patch("gui.common.theme_manager.is_kde_session", return_value=False),
+            patch("gui.theming.theme_manager.is_kde_session", return_value=False),
             patch.object(theme_manager, "_detect_system_dark", return_value=False),
             patch.object(
                 theme_manager, "_detect_system_accent_color", return_value=None
@@ -148,9 +148,9 @@ class TestSystemThemeMonitor:
             "Native" if key == "theme_mode" else default
         )
         with (
-            patch("gui.common.theme_manager.probe_system_dark", return_value=False),
+            patch("gui.theming.theme_manager.probe_system_dark", return_value=False),
             patch(
-                "gui.common.theme_manager.detect_system_accent_color",
+                "gui.theming.theme_manager.detect_system_accent_color",
                 return_value=None,
             ),
             patch.object(

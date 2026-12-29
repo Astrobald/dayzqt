@@ -16,8 +16,8 @@ from PyQt6.QtWidgets import (
     QStyle,
 )
 
+from ..theming.theme_manager import IThemeManager
 from .base_dialog import BaseDialog
-from .theme_manager import IThemeManager
 
 
 class CustomMessageDialog(BaseDialog):

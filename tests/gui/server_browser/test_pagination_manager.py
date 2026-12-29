@@ -1,11 +1,11 @@
-"""Tests for gui.server_browser.components.pagination_manager.PaginationManager."""
+"""Tests for gui.server_browser.services.pagination_manager.PaginationManager."""
 
 from __future__ import annotations
 
 from typing import Any
 from unittest.mock import MagicMock
 
-from gui.server_browser.components.pagination_manager import PaginationManager
+from gui.server_browser.services.pagination_manager import PaginationManager
 
 
 def _make_controller() -> MagicMock:

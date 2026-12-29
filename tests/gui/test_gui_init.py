@@ -186,7 +186,7 @@ class TestDetectAndConfigureDisplayServer:
         with patch.dict(os.environ, {"QT_QPA_PLATFORM": "wayland"}, clear=True):
             os.environ.pop("DISPLAY", None)
 
-            with patch("gui.DefaultConfig.QT_PLATFORM", None):
+            with patch("gui.qt_display.DefaultConfig.QT_PLATFORM", None):
                 from gui import detect_and_configure_display_server
 
                 detect_and_configure_display_server()
@@ -198,7 +198,7 @@ class TestDetectAndConfigureDisplayServer:
         with patch.dict(
             os.environ, {"DISPLAY": ":0", "QT_QPA_PLATFORM": "auto"}, clear=True
         ):
-            with patch("gui.DefaultConfig.QT_PLATFORM", None):
+            with patch("gui.qt_display.DefaultConfig.QT_PLATFORM", None):
                 from gui import detect_and_configure_display_server
 
                 detect_and_configure_display_server()
@@ -212,7 +212,7 @@ class TestDetectAndConfigureDisplayServer:
             {"QT_QPA_PLATFORM": "xcb", "WAYLAND_DISPLAY": "wayland-0"},
             clear=True,
         ):
-            with patch("gui.DefaultConfig.QT_PLATFORM", None):
+            with patch("gui.qt_display.DefaultConfig.QT_PLATFORM", None):
                 from gui import detect_and_configure_display_server
 
                 with patch("subprocess.run") as mock_run:
@@ -232,7 +232,7 @@ class TestDetectAndConfigureDisplayServer:
             os.environ.pop("WAYLAND_DISPLAY", None)
             os.environ.pop("XDG_SESSION_TYPE", None)
 
-            with patch("gui.DefaultConfig.QT_PLATFORM", None):
+            with patch("gui.qt_display.DefaultConfig.QT_PLATFORM", None):
                 from gui import detect_and_configure_display_server
 
                 with patch("subprocess.run") as mock_run:
@@ -248,7 +248,7 @@ class TestDetectAndConfigureDisplayServer:
             {"QT_QPA_PLATFORM": "xcb", "WAYLAND_DISPLAY": "wayland-0"},
             clear=True,
         ):
-            with patch("gui.DefaultConfig.QT_PLATFORM", None):
+            with patch("gui.qt_display.DefaultConfig.QT_PLATFORM", None):
                 from gui import detect_and_configure_display_server
 
                 with patch("subprocess.run", side_effect=FileNotFoundError):
@@ -265,7 +265,7 @@ class TestDetectAndConfigureDisplayServer:
         ):
             os.environ.pop("WAYLAND_DISPLAY", None)
 
-            with patch("gui.DefaultConfig.QT_PLATFORM", None):
+            with patch("gui.qt_display.DefaultConfig.QT_PLATFORM", None):
                 from gui import detect_and_configure_display_server
 
                 with patch(
@@ -281,7 +281,7 @@ class TestDetectAndConfigureDisplayServer:
         with patch.dict(os.environ, {"DISPLAY": ":0"}, clear=True):
             os.environ["QT_QPA_PLATFORM"] = "invalid"
 
-            with patch("gui.DefaultConfig.QT_PLATFORM", None):
+            with patch("gui.qt_display.DefaultConfig.QT_PLATFORM", None):
                 from gui import detect_and_configure_display_server
 
                 detect_and_configure_display_server()
@@ -623,9 +623,13 @@ def main_qt_env() -> Iterator[SimpleNamespace]:
     env.loop = loop_cls.return_value
 
     stack.enter_context(patch("asyncio.set_event_loop"))
-    stack.enter_context(patch("gui.create_application_context", return_value=env.ctx))
-    stack.enter_context(patch("gui.setup_logging"))
-    env.detect = stack.enter_context(patch("gui.detect_and_configure_display_server"))
+    stack.enter_context(
+        patch("gui.qt_app.create_application_context", return_value=env.ctx)
+    )
+    stack.enter_context(patch("gui.app_logging.setup_logging"))
+    env.detect = stack.enter_context(
+        patch("gui.qt_app.detect_and_configure_display_server")
+    )
     stack.enter_context(
         patch("gui.common.log_handler.QtLogHandler", new=_FakeQtLogHandler)
     )
@@ -637,7 +641,7 @@ def main_qt_env() -> Iterator[SimpleNamespace]:
     stack.enter_context(
         patch("core.utils.global_excepthook.install_global_excepthooks")
     )
-    stack.enter_context(patch("gui.common.initialize_font_manager"))
+    stack.enter_context(patch("gui.theming.font_utils.initialize_font_manager"))
     stack.enter_context(patch("PyQt6.QtGui.QIcon"))
 
     env.maxmind_cls = stack.enter_context(

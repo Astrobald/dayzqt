@@ -57,8 +57,7 @@ class TestNoHardcodedDefaults:
             "core/services/servers/steam_api_server_source.py",
             "core/services/servers/battlemetrics_server_source.py",
             "core/services/servers/dayz_sa_launcher_server_source.py",
-            "core/services/infra/game_launcher_service.py",
-            "core/utils/ip_geolocation.py",
+            "core/services/infra/game_launch_service.py",
         ]
 
         # Patterns that should NOT exist
@@ -87,9 +86,8 @@ class TestNoHardcodedDefaults:
         key_files = [
             "gui/__init__.py",
             "gui/main/main_window.py",
-            "gui/main/main_window_components.py",
-            "gui/server_browser/server_browser_controller.py",
-            "gui/server_browser/server_manager.py",
+            "gui/main/main_window_components/status_bar.py",
+            "gui/server_browser/controller/server_browser_controller.py",
         ]
 
         for file_path in key_files:
@@ -106,9 +104,8 @@ class TestNoHardcodedDefaults:
         """Test that GUI files don't contain hardcoded defaults."""
         gui_files = [
             "gui/main/main_window.py",
-            "gui/main/main_window_components.py",
-            "gui/server_browser/server_browser_controller.py",
-            "gui/server_browser/server_manager.py",
+            "gui/main/main_window_components/status_bar.py",
+            "gui/server_browser/controller/server_browser_controller.py",
         ]
 
         # Patterns that should NOT exist

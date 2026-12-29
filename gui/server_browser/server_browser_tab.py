@@ -7,7 +7,6 @@ Coordinates all server browsing components and provides unified user experience.
 from __future__ import annotations
 
 import contextlib
-import re
 from typing import TYPE_CHECKING, Any
 
 from PyQt6.QtCore import QEvent, QObject, Qt, QTimer
@@ -35,26 +34,27 @@ from core.interfaces.server_interfaces import IServerSource
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.utils.safe_logging import get_safe_logger
 from gui.common.dialog_factory import DialogFactory
-from gui.common.theme_manager import IThemeManager
-from gui.server_browser.server_manager import ServerManager
+from gui.server_browser.model.server_manager import ServerManager
+from gui.theming.theme_manager import IThemeManager
 
-from .direct_connect_dialog import DirectConnectDialog
-from .direct_connect_utils import build_direct_connect_server
+from .controller import IServerBrowserController, ServerBrowserController
+from .direct_connect_handler import DirectConnectHandler
+from .feature_interfaces import IServerModsPanel, IServerSearchFilters
 from .selected_server_widget import SelectedServerWidget
-from .server_browser_controller import IServerBrowserController, ServerBrowserController
+from .server_browser_mediator import ServerBrowserMediator
 from .server_browser_pagination_mixin import ServerBrowserPaginationMixin
-from .server_browser_panels import (
-    SelectedServerPanel,
-    ServerBrowserLeftPanel,
-    ServerBrowserTablePanel,
-    ServerModsPanel,
-)
 from .server_browser_services import ServerBrowserServices
 from .server_browser_window_mixin import ServerBrowserWindowMixin
 from .server_filters_widget import ServerFiltersWidget
 from .server_mods_list_widget import ServerModsListWidget
 from .server_search_widget import ServerSearchWidget
-from .server_table_widget import ServerTableWidget
+from .view.panels import (
+    SelectedServerPanel,
+    ServerBrowserLeftPanel,
+    ServerBrowserTablePanel,
+    ServerModsPanel,
+)
+from .view.server_table_widget import ServerTableWidget
 
 if TYPE_CHECKING:
     from core.interfaces.server_interfaces import (
@@ -113,9 +113,20 @@ class ServerBrowserTab(
             "mods_list_visible", True
         )
 
+        self._direct_connect_handler = DirectConnectHandler(
+            theme_manager=self.theme_manager,
+            preferences_controller=self.preferences_controller,
+            launcher_controller=self.launcher_controller,
+            select_server=lambda server: self.select_server_programmatically(server),
+            parent=self,
+        )
+
         self.controller: IServerBrowserController = self._create_controller()
 
         self._setup_ui()
+        # Narrow feature handles (gui/server_browser/feature_interfaces.py)
+        self._mods_panel: IServerModsPanel = self.mods_panel
+        self._search_filters: IServerSearchFilters = self.left_panel
         self._restore_filters()
         self._connect_controller_callbacks()
         # Connect the server manager to the filters widget for country updates
@@ -192,7 +203,7 @@ class ServerBrowserTab(
     def _restore_filters(self) -> None:
         """Restore filter state from preferences."""
         try:
-            self.server_filters_widget.restore_filters()
+            self._search_filters.restore_filters()
         except (AttributeError, RuntimeError, OSError) as e:
             logger.warning(f"Could not restore filter state: {e}")
 
@@ -209,7 +220,7 @@ class ServerBrowserTab(
     def closeEvent(self, a0: QCloseEvent | None) -> None:
         """Handle the window close event."""
         try:
-            self.server_filters_widget.save_filters()
+            self._search_filters.save_filters()
             self.preferences_controller.save_config()
         except (AttributeError, RuntimeError, OSError) as e:
             logger.warning(f"Could not save filter state: {e}")
@@ -523,24 +534,15 @@ class ServerBrowserTab(
 
         # Wire the launch flow: right panel action button drives preparation
         # and automatic final launch through the selected server widget.
-        self.selected_server_widget.launch_manager.set_progress_view(
-            self.mods_panel.progress_panel
+        self.mods_panel.bind_launch_manager(self.selected_server_widget.launch_manager)
+        self._mediator = ServerBrowserMediator(
+            self.selected_server_widget,
+            self.mods_panel,
+            self.left_panel,
+            self._record_recent_server,
+            self.server_selected.emit,
         )
-        self.selected_server_widget.launch_manager.set_server_mods_widget(
-            self.mods_panel.widget
-        )
-        self.mods_panel.launch_requested.connect(
-            self.selected_server_widget.request_launch_preparation
-        )
-        self.mods_panel.connect_requested.connect(
-            self.selected_server_widget.request_final_connect
-        )
-        self.mods_panel.preparation_cancelled.connect(
-            self.selected_server_widget.cancel_launch_preparation
-        )
-        self.mods_panel.cancel_after_current_download_requested.connect(
-            self.selected_server_widget.request_cancel_after_current_download
-        )
+        self._mediator.bind()
 
     def _update_server_list(self, servers: list[dict[str, Any]]) -> None:
         """Update the server list table with new servers."""
@@ -648,7 +650,8 @@ class ServerBrowserTab(
     @Slot()
     def _on_clear_filters_requested(self) -> None:
         """Handle clear filters request from the filters widget."""
-        self.server_filters_widget.clear_all_filters()
+        self._search_filters.clear_all_filters()
+        self._on_filters_changed(self._search_filters.get_current_filters().to_dict())
 
     def _refresh_tooltip_base(self) -> str:
         """Build the Refresh List tooltip naming the active server source."""
@@ -706,9 +709,7 @@ class ServerBrowserTab(
         store = self._services.recent_visits_store
         if store is not None:
             store.clear()
-        self._on_filters_changed(
-            self.server_filters_widget.get_current_filters().to_dict()
-        )
+        self._on_filters_changed(self._search_filters.get_current_filters().to_dict())
 
     @Slot(dict)
     def _on_server_selected_from_search(self, server: dict[str, Any]) -> None:
@@ -723,38 +724,18 @@ class ServerBrowserTab(
         self, server: dict[str, Any], display_rank: int | None
     ) -> None:
         """Display the selected server details and mod list."""
-        if not self.selected_server_widget.update_selected_server(server, display_rank):
-            return
-        self._record_recent_server(server)
-        self.mods_panel.update_mods(server)
-        server_id = server.get("id", "")
-        server_ip = server.get("ip", "")
-        server_port = server.get("port", 0)
-        self.server_search_widget.update_server_id_field(server_id)
-        self.server_search_widget.update_server_ip_field(server_ip, server_port)
-        self.server_selected.emit(server)
+        self._mediator.activate_server(server, display_rank)
 
     @Slot(dict, object)
     def _on_server_selected_cached(
         self, server: dict[str, Any], display_rank: int
     ) -> None:
         """Display cached details for the selected server."""
-        if not self.selected_server_widget.update_selected_server_cached_only(
-            server, display_rank
-        ):
-            return
-        self._record_recent_server(server)
-        self.mods_panel.update_mods(server)
-        server_id = server.get("id", "")
-        server_ip = server.get("ip", "")
-        server_port = server.get("port", 0)
-        self.server_search_widget.update_server_id_field(server_id)
-        self.server_search_widget.update_server_ip_field(server_ip, server_port)
-        self.server_selected.emit(server)
+        self._mediator.activate_server(server, display_rank, cached_only=True)
 
     def set_services_available(self, available: bool) -> None:
         """Forward Steam services reachability to Steam-dependent actions."""
-        self.mods_panel.set_services_available(available)
+        self._mods_panel.set_services_available(available)
 
     @Slot(dict)
     def _on_server_launch_requested(self, server: dict[str, Any]) -> None:
@@ -767,91 +748,17 @@ class ServerBrowserTab(
         would race with the still-running preparation and emit
         "Launch parameters not available." prematurely.
         """
-        if not self.selected_server_widget.update_selected_server(
-            server, display_rank=None
-        ):
+        if not self._mediator.activate_server(server, None, record_visit=False):
             return
-        self.mods_panel.update_mods(server)
-        self.server_selected.emit(server)
         # Route through the panel state machine: it arms the in-progress
         # guards and emits launch_requested, which is wired to
         # request_launch_preparation.
-        self.mods_panel.start_launch()
+        self._mods_panel.start_launch()
 
     @Slot()
     def _on_direct_connect_requested(self) -> None:
         """Handle direct connect request from the search widget."""
-        logger.debug("Received direct_connect_requested signal in ServerBrowserTab.")
-
-        dialog = DirectConnectDialog(
-            theme_manager=self.theme_manager,
-            preferences_controller=self.preferences_controller,
-            parent=self,
-        )
-        if dialog.exec() == DirectConnectDialog.DialogCode.Accepted:
-            address = dialog.get_address()
-            if not address:
-                DialogFactory.warning(
-                    self,
-                    self.theme_manager,
-                    self.preferences_controller,
-                    _("Direct Connect"),
-                    _("Address cannot be empty."),
-                )
-                return
-
-            match = re.match(r"^(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}):(\d+)$", address)
-            if not match:
-                DialogFactory.warning(
-                    self,
-                    self.theme_manager,
-                    self.preferences_controller,
-                    _("Direct Connect"),
-                    _(
-                        "Invalid address format. Please use IP:Port "
-                        "(e.g., 127.0.0.1:2302)."
-                    ),
-                )
-                return
-
-            ip, port_str = match.groups()
-            try:
-                port = int(port_str)
-                if not 1 <= port <= 65535:
-                    raise ValueError("Port out of range")
-                query_port = dialog.get_query_port()
-                if query_port is not None and not 1 <= query_port <= 65535:
-                    raise ValueError("Query port out of range")
-            except ValueError:
-                DialogFactory.warning(
-                    self,
-                    self.theme_manager,
-                    self.preferences_controller,
-                    _("Direct Connect"),
-                    _("Invalid port number."),
-                )
-                return
-
-            logger.info(f"Attempting direct connect to {ip}:{port}...")
-            # Find the server using the launcher controller
-            server_data = self.launcher_controller.find_server_by_ip_port(ip, port)
-
-            if server_data:
-                logger.info(
-                    f"Server '{server_data.get('name', 'Unknown')}' found. Displaying info."
-                )
-                server_data = dict(server_data)
-                if query_port and not server_data.get("portQuery"):
-                    server_data["portQuery"] = query_port
-                self.select_server_programmatically(server_data)
-            else:
-                logger.info(
-                    f"Server {ip}:{port} unknown to all sources. "
-                    "Building a direct-connect entry and querying it via A2S."
-                )
-                self.select_server_programmatically(
-                    build_direct_connect_server(ip, port, query_port)
-                )
+        self._direct_connect_handler.on_direct_connect_requested()
 
     @Slot(dict)
     def select_server_programmatically(self, server: dict[str, Any]) -> None:
@@ -865,22 +772,7 @@ class ServerBrowserTab(
             server.get("ip"),
             server.get("port"),
         )
-        # Update the selected server widget
-        if not self.selected_server_widget.update_selected_server(
-            server, display_rank=None
-        ):
-            return
-        self.mods_panel.update_mods(server)
-
-        # Update the search fields
-        server_id = server.get("id", "")
-        server_ip = server.get("ip", "")
-        server_port = server.get("port", 0)
-        self.server_search_widget.update_server_id_field(server_id)
-        self.server_search_widget.update_server_ip_field(server_ip, server_port)
-
-        # Emit the signal to notify the main window
-        self.server_selected.emit(server)
+        self._mediator.activate_server(server, None, record_visit=False)
 
     @Slot()
     def _on_server_saved(self) -> None:
@@ -892,13 +784,11 @@ class ServerBrowserTab(
     @Slot(dict)
     def _on_server_data_updated(self, server: dict[str, Any]) -> None:
         """Handle server data updated signal to refresh mods list."""
-        self.mods_panel.update_mods(server)
+        self._mods_panel.update_mods(server)
         if not self._mods_list_visible:
             self._show_mods_list()
 
     @Slot()
     def _on_favorites_changed(self) -> None:
         """Handle favorites changed signal from server table."""
-        self._on_filters_changed(
-            self.server_filters_widget.get_current_filters().to_dict()
-        )
+        self._on_filters_changed(self._search_filters.get_current_filters().to_dict())

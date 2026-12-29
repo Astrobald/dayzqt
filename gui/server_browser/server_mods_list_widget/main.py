@@ -37,10 +37,6 @@ from core.interfaces.infrastructure_interfaces import (
 from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.mod_management_interface import IModManagementController
 from core.interfaces.steam_interfaces import ISteamIntegrationService
-from core.services.mods.required_mods_summary import (
-    build_summary_message,
-    compute_server_mods_summary,
-)
 from core.types.mod_operation_result import InstalledModsTracker, ModOperationResult
 from core.types.mod_status import ModStatus
 from core.utils.async_helpers import safe_create_task
@@ -60,7 +56,10 @@ from gui.common.gui_thread_safe import marshal_to_gui_thread
 from gui.common.mod_info_manager import ModInfoManager
 from gui.common.progress_bar_style import apply_primary_progress_colors
 from gui.common.progress_manager import ProgressManager
-from gui.common.theme_manager import IThemeManager
+from gui.common.required_mods_summary import (
+    build_summary_message,
+    compute_server_mods_summary,
+)
 from gui.server_browser.server_mods_list_widget.empty_state import EmptyStateMixin
 from gui.server_browser.server_mods_list_widget.events import (
     InvalidateEvent,
@@ -81,6 +80,7 @@ from gui.server_browser.server_mods_list_widget.workshop_flow import (
     WorkshopFlowMixin,
 )
 from gui.theme.colors import ThemePalette, current_palette, theme_primary_color
+from gui.theming.theme_manager import IThemeManager
 
 if TYPE_CHECKING:
     from core.interfaces.mod_interfaces import (
@@ -291,7 +291,7 @@ class ServerModsListWidget(
 
     def _header_font_css(self, bold: bool = False) -> str:
         """Return the CSS for the header font."""
-        from gui.common.font_utils import get_header_font_css
+        from gui.theming.font_utils import get_header_font_css
 
         return get_header_font_css(bold=bold)
 

@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import QLabel, QPushButton, QTextEdit, QVBoxLayout
 from core.i18n import _
 
 from ..common.base_dialog import BaseDialog
-from ..common.theme_manager import IThemeManager
+from ..theming.theme_manager import IThemeManager
 
 
 class FirstRunDialog(BaseDialog):
