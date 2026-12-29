@@ -15,6 +15,7 @@ Note:
 """
 
 import re
+from collections.abc import Sequence
 from typing import Any
 
 # Import the generated constants
@@ -124,7 +125,7 @@ class MapFilterService:
         ]
 
     def get_dynamic_filter_options(
-        self, servers: list[dict[str, Any]]
+        self, servers: Sequence[dict[str, Any]]
     ) -> list[tuple[str, str]]:
         """Build map filter options from the maps present in server data.
 
@@ -133,7 +134,7 @@ class MapFilterService:
         the curated names from the static filter options when available.
 
         Args:
-            servers: List of server dictionaries
+            servers: Sequence of server dictionaries
 
         Returns:
             List of (display_name, internal_value) tuples
@@ -166,11 +167,11 @@ class MapFilterService:
                 return self._prettify_map_display(display_name)
         return self._prettify_map_display(normalized_map)
 
-    def get_map_statistics(self, servers: list[dict[str, Any]]) -> dict[str, int]:
+    def get_map_statistics(self, servers: Sequence[dict[str, Any]]) -> dict[str, int]:
         """Get statistics about map usage from server data.
 
         Args:
-            servers: List of server dictionaries
+            servers: Sequence of server dictionaries
 
         Returns:
             Dictionary mapping normalized map names to server counts
@@ -183,6 +184,8 @@ class MapFilterService:
                 continue
 
             normalized_map = self.normalize_map_name(map_name)
+            if not normalized_map:
+                continue
             map_counts[normalized_map] = map_counts.get(normalized_map, 0) + 1
 
         return map_counts

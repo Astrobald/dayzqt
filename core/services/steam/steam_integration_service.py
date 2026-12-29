@@ -258,11 +258,15 @@ class SteamIntegrationService(ISteamIntegrationService):
         # On Linux, DayZ uses the Steam runtime, so we check for the main directory structure
         found_files = []
         if await asyncio.to_thread(dayz_game_path.exists):
-            # Convert synchronous iterdir() to async
-            items = await asyncio.to_thread(lambda: list(dayz_game_path.iterdir()))
-            for item in items:
-                if await asyncio.to_thread(item.is_dir):
-                    found_files.append(item.name)
+            # The directory can vanish or become unreadable between the
+            # accessibility check and this read.
+            try:
+                items = await asyncio.to_thread(lambda: list(dayz_game_path.iterdir()))
+                for item in items:
+                    if await asyncio.to_thread(item.is_dir):
+                        found_files.append(item.name)
+            except OSError:
+                pass
 
         checks["has_content"] = len(found_files) > 0
         if not checks["has_content"]:
@@ -310,7 +314,12 @@ class SteamIntegrationService(ISteamIntegrationService):
                     proc_name = proc.info["name"].lower()
                     if _is_steam_process_name(proc_name):
                         return True
-                except (psutil.NoSuchProcess, psutil.AccessDenied, AttributeError):
+                except (
+                    KeyError,
+                    psutil.NoSuchProcess,
+                    psutil.AccessDenied,
+                    AttributeError,
+                ):
                     continue
             return False
 
