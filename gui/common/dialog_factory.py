@@ -295,7 +295,8 @@ class DialogFactory:
             buttons: Standard buttons to show.
 
         Returns:
-            Dialog result.
+            Dialog result; Ok is returned when the dialog is suppressed
+            by the throttle.
         """
         if not DialogFactory._should_show_dialog(f"warning:{title}:{text}"):
             return int(QMessageBox.StandardButton.Ok)

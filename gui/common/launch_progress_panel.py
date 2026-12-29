@@ -415,11 +415,6 @@ class LaunchProgressPanel(QWidget):
             # No event loop available, keep the fallback names
             logger.warning("No event loop for mod info update, using basic mod names")
 
-    @staticmethod
-    def _classify_progress(progress: ModProgress) -> str:
-        """Map a typed progress event to a coarse logging category."""
-        return ModDownloadTracker.classify(progress)
-
     def _side_flags(self, mod_id: str) -> set[str]:
         """Return (creating if needed) the side-flag set for a mod."""
         return self._tracker.side_flags.setdefault(mod_id, set())
