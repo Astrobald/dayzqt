@@ -19,7 +19,6 @@ import shlex
 import subprocess
 import sys
 import time
-from collections.abc import MutableMapping
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -31,8 +30,6 @@ from core.config.app_config import TimeoutConfig
 from core.config.default_config import DefaultConfig
 from core.constants.env_vars import (
     GDK_BACKEND,
-    LOADER_ENV_VAR_PREFIXES,
-    LOADER_ENV_VARS,
     QT_QPA_PLATFORM,
     SDL_VIDEODRIVER,
 )
@@ -48,6 +45,11 @@ from core.services.path_auto_detector import is_path_accessible
 from core.services.steam.steam_path_resolver import SteamPathResolver
 from core.utils.cancellation import CancellationToken
 from core.utils.display_detection import is_wayland_session
+from core.utils.steam_env import (
+    build_clean_steam_env,
+    filter_appimage_ld_paths,
+    strip_loader_env_vars,
+)
 
 # Export the interface for external modules
 __all__ = ["ISteamIntegrationService", "SteamIntegrationService"]
@@ -92,50 +94,6 @@ class ModScanMetrics:
             "mods_found": self.mods_found,
             "errors": dict(self.errors),
         }
-
-
-def _strip_loader_env_vars(env: dict[str, str]) -> None:
-    """Remove inherited loader variables from ``env`` in place."""
-    for key in list(env):
-        if key in LOADER_ENV_VARS or key.startswith(LOADER_ENV_VAR_PREFIXES):
-            del env[key]
-
-
-def filter_appimage_ld_paths(env: MutableMapping[str, str]) -> None:
-    """Drop AppImage-internal ``LD_LIBRARY_PATH`` entries from ``env``.
-
-    An AppImage runtime points ``LD_LIBRARY_PATH`` at its own bundled
-    libraries (e.g. ``<appdir>/usr/share/dayzqt/_internal``). Forwarding them
-    into helper processes breaks shell wrappers (foreign libreadline makes
-    ``/bin/sh`` fail with ``undefined symbol``) before the command is
-    delivered. Genuine GPU/driver setups outside the AppImage are kept.
-    """
-    appdir = os.environ.get("APPDIR") or ""
-    ld_path = env.get("LD_LIBRARY_PATH")
-    if not ld_path:
-        return
-    kept: list[str] = []
-    for entry in ld_path.split(os.pathsep):
-        entry = entry.strip()
-        if not entry:
-            continue
-        if appdir and (entry == appdir or entry.startswith(appdir + os.sep)):
-            continue
-        if "/tmp/.mount_" in entry:
-            continue
-        kept.append(entry)
-    if kept:
-        env["LD_LIBRARY_PATH"] = os.pathsep.join(kept)
-    else:
-        env.pop("LD_LIBRARY_PATH", None)
-
-
-def build_clean_steam_env() -> dict[str, str]:
-    """Return a Steam subprocess environment without AppImage-internal paths."""
-    env = os.environ.copy()
-    _strip_loader_env_vars(env)
-    filter_appimage_ld_paths(env)
-    return env
 
 
 class SteamIntegrationService(ISteamIntegrationService):
@@ -503,13 +461,7 @@ class SteamIntegrationService(ISteamIntegrationService):
         # the Steam subprocess (and from there into the game) even when
         # they only existed for the shell DayZQt was launched from.
         # Variables set explicitly via Launch Options are unaffected.
-        for key in list(env):
-            if key in LOADER_ENV_VARS or key.startswith(LOADER_ENV_VAR_PREFIXES):
-                logger.debug(
-                    "Stripping inherited loader variable %s from Steam environment",
-                    key,
-                )
-                del env[key]
+        strip_loader_env_vars(env)
 
         if not sys.platform.startswith("linux"):
             return env

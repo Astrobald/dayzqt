@@ -28,12 +28,9 @@ import requests
 
 from core.interfaces.infrastructure_interfaces import IExternalLinkService
 from core.interfaces.steam_interfaces import ISteamExecutableFinder
-from core.services.steam.steam_integration_service import (
-    build_clean_steam_env,
-    filter_appimage_ld_paths,
-)
 from core.utils.exceptions import EXPECTED_ERRORS
 from core.utils.safe_logging import get_safe_logger
+from core.utils.steam_env import build_clean_steam_env, filter_appimage_ld_paths
 
 # Create a module-level logger
 logger = get_safe_logger(__name__)
