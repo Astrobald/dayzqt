@@ -459,11 +459,11 @@ class CleanupUnusedModsDialog(BaseDialog):
             f"_update_display called: {len(self._unused_mods)} unused mods, {len(self._mod_details)} with details"
         )
 
-        total_size = sum(
-            int(details.get("file_size", 0))
-            for details in self._mod_details.values()
-            if isinstance(details, dict)
-        )
+        total_size = 0
+        for mod_id in self._unused_mods:
+            details = self._mod_details.get(mod_id)
+            if isinstance(details, dict):
+                total_size += int(details.get("file_size", 0))
         size_mb = total_size / (1024 * 1024)
         size_str = f"{size_mb:.1f}"
         self._info_label.setText(

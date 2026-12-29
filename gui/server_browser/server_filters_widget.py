@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from typing import Any, ClassVar
 
 from PyQt6.QtCore import QStringListModel, Qt, QTimer
@@ -322,6 +323,7 @@ class ServerFiltersWidget(BaseFiltersWidget):
                 _("Min players cannot exceed Max players."),
                 ToastLevel.WARNING,
             )
+            return
         self._save_timer.start(300)
         self._filter_timer.start(300)
 
@@ -439,7 +441,7 @@ class ServerFiltersWidget(BaseFiltersWidget):
             self.country_combo.setCurrentIndex(index)
         self.country_combo.blockSignals(False)
 
-    def update_map_list(self, all_servers: list[dict[str, Any]]) -> None:
+    def update_map_list(self, all_servers: Sequence[dict[str, Any]]) -> None:
         """Refresh the map filter options from the loaded servers."""
         options = (
             self.map_filter_service.get_dynamic_filter_options(all_servers)
