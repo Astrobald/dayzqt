@@ -306,6 +306,13 @@ class DownloadCoordinator(
 
             await self._ensure_mods_subscribed(mods_to_trigger, subscribed_mods)
 
+            # Announce the whole batch upfront: mods download one at a
+            # time, so without these events the UI only ever sees the mod
+            # currently in flight and cannot aggregate batch progress.
+            self._emit_batch_pending(
+                mods_to_trigger, mod_sizes, monitored_progress_callback
+            )
+
             downloaded = await self._download_mods_sequentially(
                 mods_to_trigger,
                 library_paths,
@@ -366,6 +373,30 @@ class DownloadCoordinator(
             time.time() - global_start_time,
         )
         return successfully_downloaded
+
+    @staticmethod
+    def _emit_batch_pending(
+        mod_ids: list[str],
+        mod_sizes: dict[str, int],
+        callback: Callable[[ModProgress], None] | None,
+    ) -> None:
+        """Report every mod of the batch as pending before downloads start.
+
+        Mods are downloaded one at a time, so the monitor only reports the
+        mod in flight; these events are the only way consumers learn the
+        whole batch and can aggregate its progress.
+        """
+        if callback is None:
+            return
+        for mod_id in mod_ids:
+            callback(
+                ModProgress(
+                    mod_id=mod_id,
+                    phase=ModDownloadPhase.PENDING,
+                    percent=0,
+                    total=mod_sizes.get(mod_id, 0),
+                )
+            )
 
     async def _prepare_attempt(
         self,

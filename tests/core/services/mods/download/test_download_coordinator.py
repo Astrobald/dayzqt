@@ -1793,6 +1793,84 @@ class TestAuditRegression:
         assert calls == ["trigger:111", "monitor:111", "trigger:222", "monitor:222"]
 
     @pytest.mark.asyncio
+    async def test_batch_pending_events_cover_every_mod(
+        self,
+        mock_existence_checker: IModExistenceChecker,
+        mock_download_trigger: IDownloadTrigger,
+        mock_download_monitor: IDownloadMonitor,
+        mock_path_resolver: IPathResolver,
+        mock_metadata_provider: IModMetadataProvider,
+    ) -> None:
+        """Every mod of the batch is announced before the sequential loop.
+
+        Mods download one at a time, so the monitor only reports the mod in
+        flight; the upfront PENDING events are the only way the UI learns
+        the whole batch and can aggregate its progress.
+        """
+        mock_path_resolver.get_library_paths = AsyncMock(  # type: ignore[method-assign]
+            return_value=[Path("/tmp/steam")]
+        )
+        mock_existence_checker.check_mod_exists = AsyncMock(return_value=False)  # type: ignore[method-assign]
+        mock_metadata_provider.get_workshop_mod_details = AsyncMock(  # type: ignore[method-assign]
+            return_value={mod_id: {"file_size": 100} for mod_id in ("111", "222")}
+        )
+
+        async def monitor_side_effect(
+            mod_ids: list[str],
+            library_paths: list[Path],
+            mod_sizes: dict[str, int],
+            status_callback: Any = None,
+            mod_progress_callback: Any = None,
+            cancellation_token: Any = None,
+            deadline: float | None = None,
+        ) -> list[str]:
+            if mod_progress_callback is not None:
+                for monitored_mod_id in mod_ids:
+                    mod_progress_callback(
+                        ModProgress(
+                            mod_id=monitored_mod_id,
+                            phase=ModDownloadPhase.DOWNLOADING,
+                            percent=50,
+                        )
+                    )
+            return list(mod_ids)
+
+        monitor = MagicMock(spec=IDownloadMonitor)
+        monitor.monitor_downloads = AsyncMock(side_effect=monitor_side_effect)
+
+        coordinator = DownloadCoordinator(
+            existence_checker=mock_existence_checker,
+            download_trigger=mock_download_trigger,
+            download_monitor=monitor,
+            path_resolver=mock_path_resolver,
+            mod_metadata_provider=mock_metadata_provider,
+        )
+
+        events: list[ModProgress] = []
+        await coordinator.download_mods(
+            mod_ids=["111", "222"],
+            mod_progress_callback=events.append,
+            max_retries=1,
+        )
+
+        pending_ids = {
+            e.mod_id
+            for e in events
+            if e.phase == ModDownloadPhase.PENDING and e.percent == 0
+        }
+        assert pending_ids == {"111", "222"}
+        # The roster is announced before the first real download event.
+        first_real_index = next(
+            i for i, e in enumerate(events) if e.phase == ModDownloadPhase.DOWNLOADING
+        )
+        pending_indexes = [
+            i
+            for i, e in enumerate(events)
+            if e.phase == ModDownloadPhase.PENDING and e.percent == 0
+        ]
+        assert max(pending_indexes) < first_real_index
+
+    @pytest.mark.asyncio
     @patch("asyncio.sleep", new_callable=AsyncMock)
     async def test_r5_reports_a_blocked_mod_as_failed(
         self,
