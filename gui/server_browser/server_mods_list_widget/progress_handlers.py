@@ -8,6 +8,7 @@ This module owns:
 
 from __future__ import annotations
 
+import contextlib
 import time
 from typing import TYPE_CHECKING
 
@@ -280,6 +281,7 @@ class ProgressHandlers:
         if progress is None:
             return
 
+        parent.progress_bar.setVisible(True)
         parent.progress_bar.setRange(0, 100)
         parent.progress_bar.setValue(progress)
         parent.progress_bar.setFormat(_("Global: {}%").format(progress))
@@ -594,9 +596,16 @@ class ProgressHandlers:
 
     def restore_all_mod_statuses(self) -> None:
         """Restore all mod status cells to their original state."""
+        self.parent.progress_bar.setVisible(False)
         for mod_id in list(self._progress_widgets.keys()):
             self.restore_mod_status(mod_id)
         self._model.clear()
+
+    def restyle_progress_widgets(self) -> None:
+        """Re-apply the current theme colors on every active progress cell."""
+        for widget in self._progress_widgets.values():
+            with contextlib.suppress(RuntimeError):
+                widget.refresh_colors()
 
     def show_no_updates_message(self) -> None:
         """Show message box for no updates needed."""

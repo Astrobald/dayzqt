@@ -181,35 +181,15 @@ class DownloadProgressModel:
                 total += max(0, min(_PERCENT_MAX, entry.percentage))
         return int(total / len(counted))
 
-    def global_average(self, active_ids: Collection[str]) -> int | None:
-        """Mean progress over the batch, or ``None`` when nothing counts."""
-        counted = self._counted_entries(active_ids)
-        if not counted:
-            return None
-        return self._mean_percent(counted)
-
     def global_progress(self, active_ids: Collection[str]) -> int | None:
-        """Batch progress weighted by downloaded bytes.
+        """Batch progress as the mean of per-mod percentages.
 
-        Mods have wildly different sizes, so an unweighted mean of
-        percentages overstates progress while a large mod still downloads.
-        When every counted mod reports a known total size, the result is
-        ``sum(downloaded) / sum(total)``; otherwise it falls back to the
-        per-mod mean.
+        Mods download sequentially, so each mod of the batch occupies an
+        equal share: the bar walks one slice per mod. Mods without a
+        reported entry count as 0%; errored mods are excluded; completed
+        mods keep counting as 100% even after their cell widget is removed.
         """
         counted = self._counted_entries(active_ids)
         if not counted:
             return None
-        if all(entry is not None and entry.total_size > 0 for entry in counted):
-            downloaded = sum(
-                (
-                    entry.total_size
-                    if entry.completed
-                    else min(max(entry.current_size, 0), entry.total_size)
-                )
-                for entry in counted
-                if entry is not None
-            )
-            total_bytes = sum(entry.total_size for entry in counted if entry)
-            return int(downloaded * _PERCENT_MAX / total_bytes)
         return self._mean_percent(counted)

@@ -348,6 +348,36 @@ class TestRestoreAllModStatuses:
         assert mock_restore.call_count == 3
 
 
+class TestRestyleProgressWidgets:
+    """Tests for restyle_progress_widgets."""
+
+    def test_restyle_calls_refresh_colors_on_each_widget(
+        self, handlers: ProgressHandlers
+    ) -> None:
+        """Every active progress widget gets its theme colors re-applied."""
+        w1 = MagicMock(spec=ProgressCellWidget)
+        w2 = MagicMock(spec=ProgressCellWidget)
+        handlers._progress_widgets["mod1"] = cast(ProgressCellWidget, w1)
+        handlers._progress_widgets["mod2"] = cast(ProgressCellWidget, w2)
+
+        handlers.restyle_progress_widgets()
+
+        w1.refresh_colors.assert_called_once_with()
+        w2.refresh_colors.assert_called_once_with()
+
+    def test_restyle_survives_deleted_widget(self, handlers: ProgressHandlers) -> None:
+        """A widget already deleted by Qt does not break the restyle loop."""
+        dead = MagicMock(spec=ProgressCellWidget)
+        dead.refresh_colors.side_effect = RuntimeError("wrapped C/C++ object")
+        alive = MagicMock(spec=ProgressCellWidget)
+        handlers._progress_widgets["dead"] = cast(ProgressCellWidget, dead)
+        handlers._progress_widgets["alive"] = cast(ProgressCellWidget, alive)
+
+        handlers.restyle_progress_widgets()
+
+        alive.refresh_colors.assert_called_once_with()
+
+
 class TestProgressWidgetTracking:
     """Tests for progress widget tracking."""
 
@@ -910,6 +940,16 @@ class TestGlobalProgressAggregation:
         """Empty widget dict leaves the global bar untouched."""
         handlers._update_global_progress()
         mock_parent.progress_bar.setValue.assert_not_called()
+        mock_parent.progress_bar.setVisible.assert_not_called()
+
+    def test_global_progress_shows_bar_when_aggregate_exists(
+        self, handlers: ProgressHandlers, mock_parent: MagicMock
+    ) -> None:
+        """The global bar becomes visible once an aggregate is computed."""
+        handlers._progress_widgets["active"] = _make_widget_mock()
+        handlers._model.record("active", 50, "", 0, 0)
+        handlers._update_global_progress()
+        mock_parent.progress_bar.setVisible.assert_called_once_with(True)
 
     def test_completed_mods_count_toward_average(
         self, handlers: ProgressHandlers, mock_parent: MagicMock

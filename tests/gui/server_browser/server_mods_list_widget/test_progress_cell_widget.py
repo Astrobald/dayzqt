@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import pytest
+from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication
 
 from gui.server_browser.server_mods_list_widget.progress_cell_widget import (
     ProgressCellWidget,
     format_size,
 )
+from gui.theme.colors import action_button_color, current_palette
 
 
 @pytest.fixture
@@ -120,3 +122,21 @@ class TestProgressCellWidget:
         widget.update_progress(-1, "Integrity Error")
         assert widget.progress_bar.value() == 0
         assert "Error: Integrity Error" in widget.progress_bar.text()
+
+    def test_refresh_colors_restores_primary(self, widget: ProgressCellWidget) -> None:
+        """refresh_colors re-applies the theme fill on a normal bar."""
+        palette = widget.progress_bar.palette()
+        palette.setColor(QPalette.ColorRole.Highlight, QColor("#123456"))
+        widget.progress_bar.setPalette(palette)
+        widget.refresh_colors()
+        highlight = widget.progress_bar.palette().color(QPalette.ColorRole.Highlight)
+        assert highlight.name() == QColor(action_button_color()).name()
+
+    def test_refresh_colors_preserves_error_state(
+        self, widget: ProgressCellWidget
+    ) -> None:
+        """refresh_colors keeps the error fill while the error is active."""
+        widget.update_progress(-1, "Integrity Error")
+        widget.refresh_colors()
+        highlight = widget.progress_bar.palette().color(QPalette.ColorRole.Highlight)
+        assert highlight.name() == QColor(current_palette().TEXT_COLOR_RED).name()

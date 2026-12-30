@@ -106,78 +106,68 @@ class TestThrottle:
         assert entry.last_seen_size == 100
 
 
-class TestGlobalAverage:
+class TestGlobalProgress:
     def test_nothing_to_count_returns_none(self) -> None:
         model = DownloadProgressModel()
-        assert model.global_average(set()) is None
+        assert model.global_progress(set()) is None
 
     def test_active_mod_without_entry_counts_zero(self) -> None:
         model = DownloadProgressModel()
-        assert model.global_average({"m1"}) == 0
+        assert model.global_progress({"m1"}) == 0
 
     def test_mean_over_active_entries(self) -> None:
         model = DownloadProgressModel()
         model.record("a", 50, "", 0, 0)
         model.record("b", 100, "", 0, 0)
-        assert model.global_average({"a", "b"}) == 75
+        assert model.global_progress({"a", "b"}) == 75
 
     def test_completed_mod_counts_100_without_widget(self) -> None:
         model = DownloadProgressModel()
         model.record("a", 50, "", 0, 0)
         model.mark_completed("done")
-        assert model.global_average({"a"}) == 75
+        assert model.global_progress({"a"}) == 75
 
     def test_error_mods_excluded(self) -> None:
         model = DownloadProgressModel()
         model.record("ok", 80, "", 0, 0)
         model.record("bad", -1, "Error", 0, 0)
-        assert model.global_average({"ok", "bad"}) == 80
+        assert model.global_progress({"ok", "bad"}) == 80
 
     def test_percentage_clamped(self) -> None:
         model = DownloadProgressModel()
         model.record("a", 150, "", 0, 0)
         model.record("b", -5, "", 0, 0)  # negative => error, excluded
-        assert model.global_average({"a", "b"}) == 100
+        assert model.global_progress({"a", "b"}) == 100
 
     def test_all_errors_returns_none(self) -> None:
         model = DownloadProgressModel()
         model.record("bad", -1, "Error", 0, 0)
-        assert model.global_average({"bad"}) is None
+        assert model.global_progress({"bad"}) is None
 
-
-class TestGlobalProgress:
-    def test_weighted_by_downloaded_bytes(self) -> None:
-        """A large mod dominates the global progress over small ones."""
-        model = DownloadProgressModel()
-        model.record("small", 100, "", 100, 100)
-        model.record("big", 50, "", 450, 900)
-        # Bytes: (100 + 450) / (100 + 900) = 55 %, not the 75 % mean.
-        assert model.global_progress({"small", "big"}) == 55
-        assert model.global_average({"small", "big"}) == 75
-
-    def test_completed_mod_counts_full_size(self) -> None:
-        model = DownloadProgressModel()
-        model.record("done", 100, "", 900, 900)
-        model.mark_completed("done")
-        model.record("active", 50, "", 50, 100)
-        # (900 + 50) / (900 + 100) = 95 %.
-        assert model.global_progress({"active"}) == 95
-
-    def test_falls_back_to_mean_when_size_unknown(self) -> None:
-        model = DownloadProgressModel()
-        model.record("sized", 50, "", 500, 1000)
-        model.record("unsized", 100, "", 0, 0)
-        # "unsized" has no total: the byte weighting cannot apply.
-        assert model.global_progress({"sized", "unsized"}) == 75
-
-    def test_active_mod_without_entry_falls_back(self) -> None:
+    def test_missing_entry_counts_as_zero_share(self) -> None:
+        """Queued mods without a report still occupy their batch slice."""
         model = DownloadProgressModel()
         model.record("a", 50, "", 500, 1000)
         assert model.global_progress({"a", "pending"}) == 25
 
-    def test_nothing_to_count_returns_none(self) -> None:
+    def test_equal_share_per_mod_regardless_of_size(self) -> None:
+        """Each mod occupies 1/N of the bar, not a byte-weighted share."""
         model = DownloadProgressModel()
-        assert model.global_progress(set()) is None
+        model.record("small", 100, "", 100, 100)
+        model.mark_completed("small")
+        model.record("big", 50, "", 450, 900)
+        # (100 + 50) / 2 = 75, not the byte-weighted 55 %.
+        assert model.global_progress({"small", "big"}) == 75
+
+    def test_sequential_batch_walks_equal_slices(self) -> None:
+        """4 mods: the bar advances one quarter per mod, in order."""
+        model = DownloadProgressModel()
+        batch = {"m1", "m2", "m3", "m4"}
+        model.record("m1", 50, "", 0, 0)
+        assert model.global_progress(batch) == 12
+        model.mark_completed("m1")
+        model.record("m2", 50, "", 0, 0)
+        assert model.global_progress(batch) == 37
 
 
 class TestLifecycle:

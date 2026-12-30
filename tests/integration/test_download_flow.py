@@ -350,4 +350,4 @@ class TestDownloadFlowIntegration:
         assert last.percent == 100
         # The completed mod's cell text comes from the unified display rule.
         assert last.display_text
-        assert model.global_average({mod_id}) == 100
+        assert model.global_progress({mod_id}) == 100

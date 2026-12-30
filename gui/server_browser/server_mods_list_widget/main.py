@@ -538,6 +538,7 @@ class ServerModsListWidget(
         self._init_theme_colors()
         self._update_empty_state_colors()
         apply_primary_progress_colors(self.progress_bar)
+        self._progress_handlers.restyle_progress_widgets()
         # If the table is already populated with full mod metadata, re-render
         # it with the new theme. Skip if using fallback data (different schema).
         if self._current_mods and "mod_name" in self._current_mods[0]:
