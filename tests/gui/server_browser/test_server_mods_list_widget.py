@@ -451,6 +451,34 @@ class TestAutoRefresh:
         assert _drain_widget_queue(widget) == []
         widget.mod_info_manager.invalidate_installed_mods_cache.assert_not_called()
 
+    def test_request_refresh_from_non_gui_thread_marshals(
+        self, qapp: QApplication
+    ) -> None:
+        """request_refresh marshals the enqueue when off the GUI thread."""
+        widget = ServerModsListWidget(
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
+        )
+        _stub_widget_actor(widget)
+
+        with (
+            patch("gui.server_browser.server_mods_list_widget.main.QThread"),
+            patch(
+                "gui.server_browser.server_mods_list_widget.main."
+                "marshal_to_gui_thread"
+            ) as mock_marshal,
+        ):
+            widget.request_refresh(["123"], reason="worker")
+
+        mock_marshal.assert_called_once()
+        assert _drain_widget_queue(widget) == []
+
+        callback = mock_marshal.call_args.args[0]
+        callback()
+        events = _drain_widget_queue(widget)
+        assert len(events) == 1
+        assert isinstance(events[0], RefreshEvent)
+        assert list(events[0].mod_ids) == ["123"]
+
 
 class TestDeleteModRefresh:
     """Tests for automatic refresh after internal mod deletion."""

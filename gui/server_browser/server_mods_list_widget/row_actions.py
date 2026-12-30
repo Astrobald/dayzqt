@@ -6,6 +6,7 @@ delete button container placed in the Actions column of each mod row.
 
 from __future__ import annotations
 
+import html
 from typing import TYPE_CHECKING, Any
 
 from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QWidget
@@ -121,10 +122,12 @@ class RowActionsMixin:
                         "<b>" + _("Action: Ensure mod is up-to-date") + "</b>"
                     )
 
-                tooltip_parts.insert(0, f"<b>{mod_name}</b>")
-                tooltip_parts.append(f"<b>Workshop ID: {mod_id}</b>")
+                tooltip_parts.insert(0, f"<b>{html.escape(str(mod_name))}</b>")
+                tooltip_parts.append(f"<b>Workshop ID: {html.escape(str(mod_id))}</b>")
                 tooltip_parts.append(
-                    "<b>" + _("Status: {}").format(status_text) + "</b>"
+                    "<b>"
+                    + _("Status: {}").format(html.escape(str(status_text)))
+                    + "</b>"
                 )
 
                 if file_size:
@@ -143,8 +146,8 @@ class RowActionsMixin:
                 break
         else:
             tooltip_parts = [
-                "<b>" + _("Mod {}").format(mod_id) + "</b>",
-                f"<b>Workshop ID: {mod_id}</b>",
+                "<b>" + _("Mod {}").format(html.escape(str(mod_id))) + "</b>",
+                f"<b>Workshop ID: {html.escape(str(mod_id))}</b>",
                 "<b>" + _("Action: Install or update") + "</b>",
             ]
 

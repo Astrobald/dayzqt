@@ -219,8 +219,13 @@ class ServerModsPanel(QWidget):
         for the Play state. The launch progress panel is refreshed too.
         """
         self._set_state(self._state)
-        with contextlib.suppress(Exception):
+        try:
             self.progress_panel._apply_theme_colors()
+        except Exception:
+            logger.debug(
+                "Failed to apply theme colors to launch progress panel",
+                exc_info=True,
+            )
 
     @property
     def _launch_in_progress(self) -> bool:

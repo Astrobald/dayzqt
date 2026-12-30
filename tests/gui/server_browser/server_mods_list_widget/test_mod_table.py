@@ -762,6 +762,49 @@ class TestPopulateWithDataTooltips:
         assert item is not None
         tooltip = item.toolTip()
         assert "img src" in tooltip
+        assert 'width="350"' in tooltip
+
+    def test_populate_escapes_html_in_tooltip(self, qapp: QApplication) -> None:
+        """populate_with_data escapes HTML in mod name and description."""
+        widget = self._make_widget(qapp)
+        mods = [
+            {
+                "mod_id": "1",
+                "mod_name": "Evil <script>alert(1)</script>",
+                "status": "installed",
+                "status_text": "Installed",
+                "status_tooltip": "",
+                "description": "desc <b>bold</b>",
+                "file_size": 0,
+                "time_updated": 0,
+            }
+        ]
+        widget._table_builder.populate_with_data(mods)
+        item = widget.mod_table.item(0, 0)
+        assert item is not None
+        tooltip = item.toolTip()
+        assert "<script>" not in tooltip
+        assert "&lt;script&gt;" in tooltip
+        assert "<b>bold</b>" not in tooltip
+        assert "&lt;b&gt;bold&lt;/b&gt;" in tooltip
+
+    def test_populate_tolerates_non_string_mod_name(self, qapp: QApplication) -> None:
+        """populate_with_data does not crash on a non-string mod name."""
+        widget = self._make_widget(qapp)
+        mods = [
+            {
+                "mod_id": 12345,
+                "mod_name": None,
+                "status": "installed",
+                "status_text": "Installed",
+                "status_tooltip": "",
+                "file_size": 0,
+                "time_updated": 0,
+            }
+        ]
+        widget._table_builder.populate_with_data(mods)
+        item = widget.mod_table.item(0, 0)
+        assert item is not None
 
     def test_populate_with_long_description(self, qapp: QApplication) -> None:
         """populate_with_data truncates long descriptions (lines 315-321)."""

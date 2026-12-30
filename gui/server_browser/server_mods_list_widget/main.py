@@ -12,12 +12,13 @@ from __future__ import annotations
 import asyncio
 import contextlib
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import QThread, QTimer
 from PyQt6.QtCore import pyqtSignal as Signal
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import (
+    QApplication,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -372,11 +373,22 @@ class ServerModsListWidget(
 
         Posts a ``RefreshEvent`` to the actor queue. The actor is the sole
         writer; calls from any thread/task are safe and naturally serialised.
+
+        ``asyncio.Queue`` is not thread-safe and must be touched only from
+        its owning event-loop thread. When already on the GUI thread we
+        enqueue directly; otherwise we marshal through
+        :func:`marshal_to_gui_thread` so worker-thread callers are safe.
         """
         self._ensure_actor()
-        self._event_queue.put_nowait(
-            RefreshEvent.from_list(mod_ids, force_refresh, reason)
-        )
+        event = RefreshEvent.from_list(mod_ids, force_refresh, reason)
+
+        app = cast(QApplication | None, QApplication.instance())
+        if app is not None and QThread.currentThread() == app.thread():
+            # Already on the GUI thread: enqueue directly (avoids re-entering
+            # the marshal helper when it is patched in tests).
+            self._event_queue.put_nowait(event)
+        else:
+            marshal_to_gui_thread(lambda: self._event_queue.put_nowait(event))
 
     def request_invalidate(self, reason: str = "") -> None:
         """Invalidate the next refresh's cache without forcing an immediate fetch."""

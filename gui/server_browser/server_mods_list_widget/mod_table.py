@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import html
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
@@ -290,8 +291,8 @@ class ModTableBuilder:
             mod_description = mod.get("description")
 
             tooltip_parts = [
-                f"<b>{mod['mod_name']}</b>",
-                f"<b>Workshop ID: {mod_id_str}</b>",
+                f"<b>{html.escape(str(mod['mod_name']))}</b>",
+                f"<b>Workshop ID: {html.escape(mod_id_str)}</b>",
             ]
 
             file_size = mod.get("file_size", 0)
@@ -317,29 +318,37 @@ class ModTableBuilder:
 
             preview_image_data_uri = mod.get("preview_image_data_uri")
             if preview_image_data_uri:
-                tooltip_parts.insert(
-                    1, f'<img src="{preview_image_data_uri}" width="350">'
+                tooltip_parts.append(
+                    f'<img src="{html.escape(str(preview_image_data_uri))}" '
+                    'width="350">'
                 )
 
             if mod_description:
-                mod_description = clean_mod_description(mod_description)
-                description_lines = mod_description.splitlines()
-                if len(description_lines) > 15:
-                    truncated_description = "<br>".join(description_lines[:15])
-                    tooltip_parts.append(
-                        '<table width="350"><tr><td style="text-align: justify;">'
-                        + _("Description: {}").format(truncated_description)
-                        + "<br>"
-                        + _("... ({} more lines)").format(len(description_lines) - 15)
-                        + "</td></tr></table>"
-                    )
-                else:
-                    html_description = "<br>".join(description_lines)
-                    tooltip_parts.append(
-                        '<table width="350"><tr><td style="text-align: justify;">'
-                        + _("Description: {}").format(html_description)
-                        + "</td></tr></table>"
-                    )
+                cleaned_description = clean_mod_description(mod_description)
+                if cleaned_description.strip():
+                    description_lines = cleaned_description.splitlines()
+                    if len(description_lines) > 15:
+                        truncated_description = "<br>".join(
+                            html.escape(line) for line in description_lines[:15]
+                        )
+                        tooltip_parts.append(
+                            '<table width="350"><tr><td style="text-align: justify;">'
+                            + _("Description: {}").format(truncated_description)
+                            + "<br>"
+                            + _("... ({} more lines)").format(
+                                len(description_lines) - 15
+                            )
+                            + "</td></tr></table>"
+                        )
+                    else:
+                        html_description = "<br>".join(
+                            html.escape(line) for line in description_lines
+                        )
+                        tooltip_parts.append(
+                            '<table width="350"><tr><td style="text-align: justify;">'
+                            + _("Description: {}").format(html_description)
+                            + "</td></tr></table>"
+                        )
 
             name_item.setToolTip("<br>".join(tooltip_parts))
 
