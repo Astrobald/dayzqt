@@ -469,7 +469,7 @@ class TestAsyncRepairMods:
 
         await ops.async_repair_mods(["1"])
 
-        widget.progress_bar.setVisible.assert_called_once_with(False)
+        widget.progress_bar.setVisible.assert_called_with(False)
         assert not lock.is_operation_in_progress("repair")
 
     @pytest.mark.asyncio

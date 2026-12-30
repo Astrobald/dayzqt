@@ -87,7 +87,7 @@ class ActionsSection:
                 "required-mods computation used for launches and downloads.</div>"
             ),
             on_save_clicked,
-            True,
+            False,
         )
         mods_buttons_layout.addWidget(self.save_server_button)
 

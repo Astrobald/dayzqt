@@ -160,7 +160,8 @@ class FavoritesManager(IFavoritesManager):
     def update_favorite_button_state(
         self, button: QPushButton, server_data: dict[str, Any] | None
     ) -> None:
-        """Update favorite button text and tooltip."""
+        """Update favorite button text, tooltip and enabled state."""
+        button.setEnabled(server_data is not None)
         if not server_data:
             button.setText("\u2b50 " + _("Add to Favorite"))
             button.setToolTip(

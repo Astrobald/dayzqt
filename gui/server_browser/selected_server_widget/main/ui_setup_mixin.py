@@ -141,7 +141,9 @@ class UISetupMixin(SelectedServerWidgetBase):
         """Re-enable all buttons and notify parent tabs."""
         self._mod_section._set_query_buttons_state(True)
         if self.save_server_button:
-            self.save_server_button.setEnabled(True)
+            self.save_server_button.setEnabled(
+                bool(self._current_selected_server_full_data)
+            )
         # Reset refresh button text
         if self.refresh_infos_button:
             self.refresh_infos_button.setText(

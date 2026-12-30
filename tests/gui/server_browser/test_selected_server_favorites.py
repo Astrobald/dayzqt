@@ -167,6 +167,19 @@ class TestUpdateFavoriteButtonState:
         manager.update_favorite_button_state(button, None)
         assert "Add to Favorite" in button.text()
         assert "favorites" in button.toolTip()
+        assert not button.isEnabled()
+
+    def test_server_enables_button(
+        self,
+        manager: FavoritesManager,
+        mock_server_manager_service: MagicMock,
+        qapp: QApplication,
+    ) -> None:
+        mock_server_manager_service.is_favorite.return_value = False
+        button = QPushButton()
+        button.setEnabled(False)
+        manager.update_favorite_button_state(button, _server())
+        assert button.isEnabled()
 
     def test_favorited_server_shows_remove_state(
         self,
