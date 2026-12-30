@@ -1953,7 +1953,7 @@ class TestProductionRecommendations:
 
         assert reported
         assert all(pct <= 99 for _, pct in reported)
-        assert all(status == ModDownloadStatus.DOWNLOADING for status, _ in reported)
+        assert all(status == ModDownloadStatus.FINALIZING for status, _ in reported)
 
     @pytest.mark.asyncio
     async def test_r22_reports_waiting_for_steam_on_a_stale_acf(
@@ -2104,9 +2104,82 @@ class TestProductionRecommendations:
             )
 
         phases = [event.phase for event in events]
-        assert ModDownloadPhase.DOWNLOADING in phases
+        assert ModDownloadPhase.FINALIZING in phases
         assert phases[-1] == ModDownloadPhase.INSTALLING
         assert events[-1].display_text == ModDownloadStatus.INSTALLING
+
+    @pytest.mark.asyncio
+    async def test_reports_finalizing_at_99_percent(
+        self,
+        existence_checker: Mock,
+        path_resolver: Mock,
+        tmp_path: Path,
+    ) -> None:
+        """A nearly transferred temp folder reports FINALIZING, not DOWNLOADING."""
+        path_resolver.resolve_mod_path = AsyncMock(return_value=None)
+        existence_checker.check_mod_exists = AsyncMock(return_value=False)
+
+        monitor = DownloadMonitorService(
+            existence_checker=existence_checker,
+            path_resolver=path_resolver,
+            timeout=0.3,
+            acf_manager=None,
+        )
+        monitor.validator.get_download_progress_from_temp_folders = MagicMock(  # type: ignore[method-assign]
+            return_value=(9900, 10000, 99)
+        )
+
+        events: list[ModProgress] = []
+
+        await monitor.monitor_downloads(
+            ["12345"], [tmp_path], {"12345": 10000}, None, events.append, None
+        )
+
+        assert events
+        assert all(event.phase == ModDownloadPhase.FINALIZING for event in events)
+        assert events[0].display_text == ModDownloadStatus.FINALIZING
+
+    @pytest.mark.asyncio
+    async def test_reports_finalizing_under_stale_acf_at_99_percent(
+        self,
+        existence_checker: Mock,
+        path_resolver: Mock,
+        tmp_path: Path,
+    ) -> None:
+        """Stale-ACF path also reports FINALIZING near completion."""
+        path_resolver.resolve_mod_path = AsyncMock(return_value=None)
+        existence_checker.check_mod_exists = AsyncMock(return_value=False)
+
+        acf_manager = Mock()
+        acf_manager.get_mod_download_progress = AsyncMock(
+            return_value={
+                "is_downloading": False,
+                "total": 10000,
+                "downloaded": 10000,
+                "progress_percent": 100,
+                "status": "Completed",
+            }
+        )
+
+        monitor = DownloadMonitorService(
+            existence_checker=existence_checker,
+            path_resolver=path_resolver,
+            timeout=0.3,
+            acf_manager=acf_manager,
+        )
+        monitor.validator.get_download_progress_from_temp_folders = MagicMock(  # type: ignore[method-assign]
+            return_value=(9900, 10000, 99)
+        )
+
+        events: list[ModProgress] = []
+
+        await monitor.monitor_downloads(
+            ["12345"], [tmp_path], {"12345": 10000}, None, events.append, None
+        )
+
+        assert events
+        assert all(event.phase == ModDownloadPhase.FINALIZING for event in events)
+        assert events[0].display_text == ModDownloadStatus.FINALIZING
 
     @pytest.mark.asyncio
     async def test_reports_installing_under_stale_acf_at_full_temp_size(

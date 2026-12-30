@@ -212,6 +212,50 @@ class TestUpdateModProgress:
             99, "Downloading", 400 * 1024, 1000
         )
 
+    def test_finalizing_message_sticks_when_bytes_resume(
+        self, handlers: ProgressHandlers
+    ) -> None:
+        """Once finalizing is shown, a slow byte growth keeps the label."""
+        import time as _time
+
+        widget = _make_widget_mock(maximum=100)
+        handlers._progress_widgets["m1"] = cast(ProgressCellWidget, widget)
+        handlers.update_mod_progress("m1", 99, "Downloading", 1000, 1000)
+        entry = handlers._model.get("m1")
+        assert entry is not None
+        entry.last_size_change_time = _time.monotonic() - 4.0
+        handlers.update_mod_progress("m1", 99, "Downloading", 1000, 1000)
+        widget.update_progress.reset_mock()
+
+        handlers.update_mod_progress("m1", 99, "Downloading", 2 * 1024 * 1024, 1000)
+        widget.update_progress.assert_called_once_with(
+            99, "Finalizing...", 2 * 1024 * 1024, 1000
+        )
+
+    def test_finalizing_flag_clears_on_phase_change(
+        self, handlers: ProgressHandlers
+    ) -> None:
+        """Reaching 100% in another phase clears the sticky finalizing label."""
+        import time as _time
+
+        widget = _make_widget_mock(maximum=100)
+        handlers._progress_widgets["m1"] = cast(ProgressCellWidget, widget)
+        handlers.update_mod_progress("m1", 99, "", 1000, 1000)
+        entry = handlers._model.get("m1")
+        assert entry is not None
+        entry.last_size_change_time = _time.monotonic() - 4.0
+        handlers.update_mod_progress("m1", 99, "", 1000, 1000)
+        widget.update_progress.reset_mock()
+
+        handlers.update_mod_progress("m1", 100, "Installing...", 1000, 1000)
+        widget.update_progress.assert_called_once_with(100, "Installing...", 1000, 1000)
+        widget.update_progress.reset_mock()
+
+        # Back to 99% with fresh bytes must not resurrect the old label.
+        entry.last_size_change_time = _time.monotonic()
+        handlers.update_mod_progress("m1", 99, "", 3 * 1024 * 1024, 1000)
+        widget.update_progress.assert_called_once_with(99, "", 3 * 1024 * 1024, 1000)
+
     def test_r17_unchanged_zero_percentage_is_emitted_once(
         self, handlers: ProgressHandlers
     ) -> None:

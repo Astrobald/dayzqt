@@ -151,15 +151,28 @@ class ProgressHandlers:
         # display boundary.
         message = translate_download_status(message)
         entry = self._model.get(mod_id)
-        if (
-            entry is not None
-            and percentage == 99
-            and time.monotonic() - entry.last_size_change_time
-            > _FINALIZING_STALL_SECONDS
-        ):
+        if entry is not None:
+            finalizing_label = translate_download_status(ModDownloadStatus.FINALIZING)
+            downloading_label = translate_download_status(ModDownloadStatus.DOWNLOADING)
+            if message == finalizing_label:
+                entry.finalizing = True
+            elif percentage != 99 or message not in ("", downloading_label):
+                entry.finalizing = False
             # The last percent has not moved for a while: tell the user the
             # download is being finalized instead of leaving 99 % frozen.
-            message = translate_download_status(ModDownloadStatus.FINALIZING)
+            # Once shown, the label sticks until the percentage or phase
+            # changes: the temp folder may still grow by a few megabytes
+            # while Steam finishes writing.
+            if percentage == 99 and (
+                entry.finalizing
+                or (
+                    message in ("", downloading_label)
+                    and time.monotonic() - entry.last_size_change_time
+                    > _FINALIZING_STALL_SECONDS
+                )
+            ):
+                entry.finalizing = True
+                message = finalizing_label
         if (
             self._model.record(
                 mod_id,

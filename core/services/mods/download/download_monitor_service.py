@@ -44,6 +44,7 @@ REMAINING_TIME_STATUS_THROTTLE_SECONDS = 5.0
 INITIALIZING_STATUS_DURATION = 30.0
 TEMP_PROGRESS_PROBE_INTERVAL = 1.0
 INSTALL_STABLE_SECONDS = 5.0
+FINALIZING_PERCENT = 99
 STEAM_UNRESPONSIVE_TIMEOUT = 300.0
 # A cold-started Steam client swallows the first download URL for a while
 # and may spend tens of seconds in its initial file verification before
@@ -999,8 +1000,7 @@ class DownloadMonitorService:
                     # every expected byte was transferred.
                     downloaded = temp_progress[0]
                     progress = temp_progress[2]
-                    if self._is_installing(state):
-                        phase = ModDownloadPhase.INSTALLING
+                    phase = self._progress_phase(state, progress)
                 else:
                     # No temporary folder: the ACF describes a
                     # previous installation, not the download
@@ -1044,11 +1044,7 @@ class DownloadMonitorService:
             return _ModCycleOutcome(
                 event=ModProgress(
                     mod_id=mod_id,
-                    phase=(
-                        ModDownloadPhase.INSTALLING
-                        if self._is_installing(state)
-                        else ModDownloadPhase.DOWNLOADING
-                    ),
+                    phase=self._progress_phase(state, progress),
                     percent=progress,
                     downloaded=downloaded,
                     total=total,
@@ -1060,7 +1056,7 @@ class DownloadMonitorService:
             return _ModCycleOutcome(
                 event=ModProgress(
                     mod_id=mod_id,
-                    phase=ModDownloadPhase.DOWNLOADING,
+                    phase=self._progress_phase(state, progress),
                     percent=progress,
                     downloaded=current_size,
                     total=total_size,
@@ -1478,6 +1474,27 @@ class DownloadMonitorService:
             state.temp_plateau_since is not None
             and time.time() - state.temp_plateau_since >= INSTALL_STABLE_SECONDS
         )
+
+    def _progress_phase(
+        self, state: _ModMonitorState, percent: int
+    ) -> ModDownloadPhase:
+        """Return the phase for an in-progress download.
+
+        Args:
+            state: Monitoring state of the mod.
+            percent: Progress percentage reported for the mod.
+
+        Returns:
+            ``INSTALLING`` once the transfer has been full and stable,
+            ``FINALIZING`` when the last bytes are still being written or
+            Steam has not started moving them yet, ``DOWNLOADING`` otherwise.
+
+        """
+        if self._is_installing(state):
+            return ModDownloadPhase.INSTALLING
+        if percent >= FINALIZING_PERCENT:
+            return ModDownloadPhase.FINALIZING
+        return ModDownloadPhase.DOWNLOADING
 
     def _emit_remaining_time(
         self,

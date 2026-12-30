@@ -37,6 +37,10 @@ class TestClassify:
         progress = ModProgress("1", ModDownloadPhase.VALIDATING, 90)
         assert ModDownloadTracker.classify(progress) == "active"
 
+    def test_finalizing_is_active(self) -> None:
+        progress = ModProgress("1", ModDownloadPhase.FINALIZING, 99)
+        assert ModDownloadTracker.classify(progress) == "active"
+
 
 class TestProcess:
     def test_first_active_logs_start_and_bar(self) -> None:

@@ -43,7 +43,11 @@ _QUEUE_PHASES = (
     ModDownloadPhase.PREPARING,
 )
 
-_TRANSFER_PHASES = (ModDownloadPhase.DOWNLOADING, ModDownloadPhase.INSTALLING)
+_TRANSFER_PHASES = (
+    ModDownloadPhase.DOWNLOADING,
+    ModDownloadPhase.FINALIZING,
+    ModDownloadPhase.INSTALLING,
+)
 
 
 class ModDownloadTracker:

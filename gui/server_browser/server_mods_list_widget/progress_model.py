@@ -33,6 +33,7 @@ class ModProgressEntry:
     total_size: int = 0
     is_error: bool = False
     completed: bool = False
+    finalizing: bool = False
     reported: bool = False
     last_emitted_percentage: int | None = None
     last_emitted_size: int = 0
@@ -120,7 +121,9 @@ class DownloadProgressModel:
 
     def mark_completed(self, mod_id: str) -> None:
         """Mark ``mod_id`` as completed; it keeps counting as 100%."""
-        self.entry(mod_id).completed = True
+        entry = self.entry(mod_id)
+        entry.completed = True
+        entry.finalizing = False
 
     def clear_error(self, mod_id: str) -> None:
         """Clear the error flag of ``mod_id`` if it has an entry."""

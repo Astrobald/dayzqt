@@ -27,6 +27,8 @@ class ModDownloadPhase(Enum):
         PREPARING: A non-download operation step (e.g. deleting local files
             before a repair); ``message`` carries the display text.
         DOWNLOADING: Download or staging activity was observed.
+        FINALIZING: The transfer is nearly complete (or complete) but Steam
+            has not started moving the files into the content folder yet.
         INSTALLING: The transfer is complete; Steam is verifying the
             files and moving them into the workshop content folder.
         COMPLETED: The mod was validated and installed.
@@ -41,6 +43,7 @@ class ModDownloadPhase(Enum):
     VALIDATING = "validating"
     PREPARING = "preparing"
     DOWNLOADING = "downloading"
+    FINALIZING = "finalizing"
     INSTALLING = "installing"
     COMPLETED = "completed"
     FAILED = "failed"
@@ -54,6 +57,7 @@ _PHASE_STATUS: dict[ModDownloadPhase, str] = {
     ModDownloadPhase.VALIDATING: ModDownloadStatus.VERIFYING_FILES,
     ModDownloadPhase.PREPARING: "",
     ModDownloadPhase.DOWNLOADING: ModDownloadStatus.DOWNLOADING,
+    ModDownloadPhase.FINALIZING: ModDownloadStatus.FINALIZING,
     ModDownloadPhase.INSTALLING: ModDownloadStatus.INSTALLING,
     ModDownloadPhase.COMPLETED: ModDownloadStatus.COMPLETED,
     ModDownloadPhase.FAILED: ModDownloadStatus.FAILED,

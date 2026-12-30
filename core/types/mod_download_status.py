@@ -22,8 +22,9 @@ class ModDownloadStatus:
         VERIFYING_FILES: The Steam client is verifying installed files
             before it stages the download.
         DOWNLOADING: The download is in progress.
-        FINALIZING: The bytes are on disk but the last percent is still
-            being written; shown when progress stalls near completion.
+        FINALIZING: The download is at its final percent; the last bytes
+            may still be written or Steam has not started moving the
+            files into the content folder yet.
         INSTALLING: The bytes are transferred; Steam is verifying and
             moving the files into the workshop content folder.
         COMPLETED: The download finished and the mod was validated.
