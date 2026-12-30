@@ -228,7 +228,7 @@ class SteamLogMonitor:
         cancel_reason: str | None = None
         delayed = False
 
-        for _ts, match in cls._iter_entries(lines, _WORKSHOP_LINE_RE, since):
+        for ts, match in cls._iter_entries(lines, _WORKSHOP_LINE_RE, since):
             if int(match.group(2)) != app_id:
                 continue
             text = match.group(3)
@@ -248,11 +248,16 @@ class SteamLogMonitor:
             elif (result := _JOB_RESULT_RE.search(text)) is not None:
                 outcome = result.group(1).strip()
                 verifying = False
-                if outcome.lower() != "no error":
+                # Failures must postdate the session: the skewed window
+                # exists for state detection, but replaying an earlier
+                # attempt's failure would abort every retry at once.
+                # Log timestamps have one-second resolution, so the
+                # comparison happens at second granularity.
+                if outcome.lower() != "no error" and int(ts) >= int(since):
                     job_failure = outcome
             elif (item := _ITEM_RESULT_RE.search(text)) is not None:
                 outcome = item.group(2).strip()
-                if outcome != "OK":
+                if outcome != "OK" and int(ts) >= int(since):
                     failed[item.group(1)] = outcome
             elif (req := _DOWNLOAD_ITEM_RE.search(text)) is not None:
                 acked.add(req.group(1))

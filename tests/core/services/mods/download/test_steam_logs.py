@@ -229,6 +229,26 @@ class TestSteamLogMonitorWorkshopLog:
         snapshot = monitor.probe(APP_ID, now.timestamp() - 60)
         assert snapshot.failed_mods.get("12345") == "Failure"
 
+    def test_failure_before_session_is_not_replayed(self, tmp_path: Path) -> None:
+        now = datetime.now()
+        log = _write_workshop_log(
+            tmp_path / "logs" / "workshop_log.txt",
+            [
+                (
+                    now - timedelta(seconds=100),
+                    "Download item 12345 result : No Connection",
+                ),
+                (
+                    now - timedelta(seconds=100),
+                    "Finished Workshop download job : No Connection",
+                ),
+            ],
+        )
+        monitor = _monitor(log, None)
+        snapshot = monitor.probe(APP_ID, now.timestamp() - 60)
+        assert snapshot.failed_mods == {}
+        assert snapshot.job_failure is None
+
     def test_ok_item_result_is_not_a_failure(self, tmp_path: Path) -> None:
         now = datetime.now()
         log = _write_workshop_log(
