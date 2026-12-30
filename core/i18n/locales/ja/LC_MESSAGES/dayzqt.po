@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 00:10+0100\n"
+"POT-Creation-Date: 2026-12-30 17:54+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -618,13 +618,13 @@ msgstr "DayZ の所有権確認に失敗しました: ownership_verifier が利�
 #: gui/main/main_window_operations/acf_repair_handler.py:112
 #: gui/main/main_window_operations/acf_repair_state.py:582
 #: gui/main/settings/cache_settings_page.py:381
-#: gui/server_browser/server_mods_list_widget/main.py:687
+#: gui/server_browser/server_mods_list_widget/main.py:699
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:489
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:505
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:533
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:308
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:468
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:321
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:481
 #: gui/server_browser/server_mods_list_widget/workshop_flow.py:112
 msgid "Error"
 msgstr "エラー"
@@ -786,7 +786,7 @@ msgstr "このサーバーに必要な MOD はありません"
 
 #: core/services/infra/game_launch_service.py:745
 #: core/services/infra/launch/launch_downloader.py:50
-#: gui/server_browser/server_mods_list_widget/main.py:340
+#: gui/server_browser/server_mods_list_widget/main.py:341
 msgid "No mods required"
 msgstr "MOD は不要です"
 
@@ -1121,31 +1121,31 @@ msgstr "✅ MOD {} をダウンロードし、検証しました"
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ MOD {} が完了しませんでした - 再試行します"
 
-#: core/services/mods/download/download_monitor_service.py:584
+#: core/services/mods/download/download_monitor_service.py:585
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
 msgstr "⚠️ MOD {} のダウンロードが開始されていません — ダウンロードを再トリガーします"
 
-#: core/services/mods/download/download_monitor_service.py:599
+#: core/services/mods/download/download_monitor_service.py:600
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ MOD {}: {:.0f} 分後に Steam が応答しませんでした - 中止します"
 
-#: core/services/mods/download/download_monitor_service.py:1281
+#: core/services/mods/download/download_monitor_service.py:1277
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Steam ダウンロードエラー: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1319
+#: core/services/mods/download/download_monitor_service.py:1315
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "MOD {}: Steam がダウンロードリクエストを確認していません"
 
-#: core/services/mods/download/download_monitor_service.py:1330
+#: core/services/mods/download/download_monitor_service.py:1326
 msgid "Steam postponed the next workshop update"
 msgstr "Steam が次のワークショップ更新を延期しました"
 
-#: core/services/mods/download/download_monitor_service.py:1506
+#: core/services/mods/download/download_monitor_service.py:1523
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "MOD {}: 残り約 {}分{}秒"
@@ -1179,7 +1179,7 @@ msgid "Installing..."
 msgstr "インストール中"
 
 #: core/types/mod_download_status.py:90
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:324
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:337
 msgid "Completed"
 msgstr "完了"
 
@@ -1398,9 +1398,9 @@ msgstr "ディレクトリを選択"
 #: gui/server_browser/server_mods_list_widget/helpers.py:50
 #: gui/server_browser/server_mods_list_widget/helpers.py:55
 #: gui/server_browser/server_mods_list_widget/helpers.py:57
-#: gui/server_browser/server_mods_list_widget/row_actions.py:95
+#: gui/server_browser/server_mods_list_widget/row_actions.py:96
 #: gui/server_browser/server_search_widget.py:187
-#: gui/server_browser/view/panels/server_mods_panel.py:407
+#: gui/server_browser/view/panels/server_mods_panel.py:412
 #: gui/server_browser/view/server_tooltip.py:183
 msgid "Unknown"
 msgstr "不明"
@@ -1542,12 +1542,12 @@ msgstr "🔄 更新予定 {}: {}"
 
 #: gui/common/launch_progress_panel.py:404
 #: gui/common/launch_progress_panel.py:666
-#: gui/common/mod_download_tracker.py:112 gui/common/mod_info_manager.py:277
-#: gui/server_browser/server_mods_list_widget/main.py:660
-#: gui/server_browser/server_mods_list_widget/mod_table.py:383
-#: gui/server_browser/server_mods_list_widget/mod_table.py:413
-#: gui/server_browser/server_mods_list_widget/row_actions.py:93
-#: gui/server_browser/server_mods_list_widget/row_actions.py:146
+#: gui/common/mod_download_tracker.py:116 gui/common/mod_info_manager.py:277
+#: gui/server_browser/server_mods_list_widget/main.py:672
+#: gui/server_browser/server_mods_list_widget/mod_table.py:393
+#: gui/server_browser/server_mods_list_widget/mod_table.py:423
+#: gui/server_browser/server_mods_list_widget/row_actions.py:94
+#: gui/server_browser/server_mods_list_widget/row_actions.py:147
 #, python-brace-format
 msgid "Mod {}"
 msgstr "MOD {}"
@@ -1722,46 +1722,46 @@ msgstr "⚠️ Steamステータスチェックを送信できませんでした
 msgid "⚠️ Steam status check could not be started."
 msgstr "⚠️ Steamステータスチェックを開始できませんでした。"
 
-#: gui/common/mod_download_tracker.py:121
+#: gui/common/mod_download_tracker.py:125
 #, python-brace-format
 msgid "❌ Error with {}: {}"
 msgstr "❌ {} でエラー: {}"
 
-#: gui/common/mod_download_tracker.py:131
+#: gui/common/mod_download_tracker.py:135
 #, python-brace-format
 msgid "⚠️ Warning for {}: {}"
 msgstr "⚠️ {} の警告: {}"
 
-#: gui/common/mod_download_tracker.py:149
+#: gui/common/mod_download_tracker.py:153
 #, python-brace-format
 msgid "✅ Completed: {}{}"
 msgstr "✅ 完了: {}{}"
 
-#: gui/common/mod_download_tracker.py:174
+#: gui/common/mod_download_tracker.py:178
 msgid "Unknown size"
 msgstr "サイズ不明"
 
-#: gui/common/mod_download_tracker.py:177
+#: gui/common/mod_download_tracker.py:181
 #, python-brace-format
 msgid "⬇️ {} ({})"
 msgstr "⬇️ {} ({})"
 
-#: gui/common/mod_download_tracker.py:241
+#: gui/common/mod_download_tracker.py:245
 #, python-brace-format
 msgid " · ~{}s left"
 msgstr " · 残り約{}秒"
 
-#: gui/common/mod_download_tracker.py:243
+#: gui/common/mod_download_tracker.py:247
 #, python-brace-format
 msgid " · ~{}m {}s left"
 msgstr " · 残り約{}分{}秒"
 
-#: gui/common/mod_download_tracker.py:246
+#: gui/common/mod_download_tracker.py:250
 #, python-brace-format
 msgid "📥 {} {}/{} · {}%{}"
 msgstr "📥 {} {}/{} · {}%{}"
 
-#: gui/common/mod_download_tracker.py:250
+#: gui/common/mod_download_tracker.py:254
 #, python-brace-format
 msgid "📥 {} · {}%"
 msgstr "📥 {} · {}%"
@@ -5417,11 +5417,11 @@ msgstr "バニラ"
 msgid "N/A"
 msgstr "N/A"
 
-#: gui/server_browser/server_browser_tab.py:587
+#: gui/server_browser/server_browser_tab.py:591
 msgid "BattleMetrics API Unavailable"
 msgstr "BattleMetrics API が利用できません"
 
-#: gui/server_browser/server_browser_tab.py:589
+#: gui/server_browser/server_browser_tab.py:593
 msgid ""
 "Your BattleMetrics API key was rejected (HTTP 403).\n"
 "\n"
@@ -5439,22 +5439,22 @@ msgstr ""
 "サーバーの閲覧を続けるには、設定でサーバーリストソースを Steam または DayZSA に切り替えるか、BattleMetrics API "
 "プランに加入してください。"
 
-#: gui/server_browser/server_browser_tab.py:604
+#: gui/server_browser/server_browser_tab.py:608
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ A2S クエリ実行中..."
 
-#: gui/server_browser/server_browser_tab.py:667
+#: gui/server_browser/server_browser_tab.py:688
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
 "immediately."
 msgstr "{}, からサーバーリストを再取得します。キャッシュをバイパスして最新データを即座に取得します。"
 
-#: gui/server_browser/server_browser_tab.py:698
+#: gui/server_browser/server_browser_tab.py:719
 msgid "Server not found"
 msgstr "サーバーが見つかりません"
 
-#: gui/server_browser/server_browser_tab.py:700
+#: gui/server_browser/server_browser_tab.py:721
 msgid ""
 "The last visited server is no longer in the cache. Refresh the server "
 "list."
@@ -6298,15 +6298,15 @@ msgstr "サーバー詳細を更新"
 msgid "Loading…"
 msgstr "読み込み中…"
 
-#: gui/server_browser/server_mods_list_widget/main.py:242
+#: gui/server_browser/server_mods_list_widget/main.py:243
 msgid "Server Mods"
 msgstr "サーバー MOD"
 
-#: gui/server_browser/server_mods_list_widget/main.py:251
+#: gui/server_browser/server_mods_list_widget/main.py:252
 msgid "Refresh"
 msgstr "更新"
 
-#: gui/server_browser/server_mods_list_widget/main.py:254
+#: gui/server_browser/server_mods_list_widget/main.py:255
 msgid ""
 "<div><b>Refresh mod status</b><br>Re-checks the <b>displayed</b> mod "
 "list: fetches fresh metadata from the Steam Workshop (ignoring cache) and"
@@ -6319,11 +6319,11 @@ msgstr ""
 "を検出します。<br>サーバーは再クエリしません — それには選択中サーバーパネルの <b>MOD を検索</b> "
 "を使用してください。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:266
+#: gui/server_browser/server_mods_list_widget/main.py:267
 msgid "Repair"
 msgstr "修復"
 
-#: gui/server_browser/server_mods_list_widget/main.py:269
+#: gui/server_browser/server_mods_list_widget/main.py:270
 msgid ""
 "<div><b>Repair server mods</b><br>Targets the server mods most recently "
 "updated on the Workshop (the usual cause of a version mismatch "
@@ -6335,56 +6335,56 @@ msgstr ""
 " を対象にします: ローカルファイルと Steam ACF "
 "エントリを削除し、再ダウンロードしてクリーンな再検証を強制します。<br>ローカルに欠けているサーバー MOD もインストールします。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:282
+#: gui/server_browser/server_mods_list_widget/main.py:283
 msgid "Search mods..."
 msgstr "MOD を検索..."
 
-#: gui/server_browser/server_mods_list_widget/main.py:284
+#: gui/server_browser/server_mods_list_widget/main.py:285
 msgid "<div><b>Search mods</b><br>Filter the mod list by name or ID.</div>"
 msgstr "<div><b>MOD を検索</b><br>名前または ID で MOD リストをフィルターします。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:308
+#: gui/server_browser/server_mods_list_widget/main.py:309
 msgid "Loading mods..."
 msgstr "MOD を読み込み中..."
 
-#: gui/server_browser/server_mods_list_widget/main.py:325
+#: gui/server_browser/server_mods_list_widget/main.py:326
 msgid "Mods unknown (server unreachable)"
 msgstr "MOD 不明 (サーバーに到達できません)"
 
-#: gui/server_browser/server_mods_list_widget/main.py:329
+#: gui/server_browser/server_mods_list_widget/main.py:330
 msgid "mod"
 msgid_plural "mods"
 msgstr[0] "MOD"
 
-#: gui/server_browser/server_mods_list_widget/main.py:336
+#: gui/server_browser/server_mods_list_widget/main.py:337
 #, python-brace-format
 msgid "Mod metadata unavailable{} (A2S did not provide workshop IDs)"
 msgstr "MOD メタデータ利用不可{} (A2S が Workshop ID を提供しませんでした)"
 
-#: gui/server_browser/server_mods_list_widget/main.py:358
+#: gui/server_browser/server_mods_list_widget/main.py:359
 #, python-brace-format
 msgid "Loading {} mod…"
 msgid_plural "Loading {} mods…"
 msgstr[0] "{} 個の MOD を読み込み中…"
 
-#: gui/server_browser/server_mods_list_widget/main.py:626
-#: gui/server_browser/server_mods_list_widget/mod_table.py:238
+#: gui/server_browser/server_mods_list_widget/main.py:638
+#: gui/server_browser/server_mods_list_widget/mod_table.py:239
 msgid "No Server Selected"
 msgstr "サーバーが選択されていません"
 
-#: gui/server_browser/server_mods_list_widget/main.py:651
+#: gui/server_browser/server_mods_list_widget/main.py:663
 msgid "Not Installed"
 msgstr "未インストール"
 
-#: gui/server_browser/server_mods_list_widget/main.py:654
+#: gui/server_browser/server_mods_list_widget/main.py:666
 msgid "Status: Not Installed"
 msgstr "状態: 未インストール"
 
-#: gui/server_browser/server_mods_list_widget/main.py:654
+#: gui/server_browser/server_mods_list_widget/main.py:666
 msgid "This mod is not installed locally"
 msgstr "この MOD はローカルにインストールされていません"
 
-#: gui/server_browser/server_mods_list_widget/main.py:688
+#: gui/server_browser/server_mods_list_widget/main.py:700
 #, python-brace-format
 msgid "An error occurred: {}"
 msgstr "エラーが発生しました: {}"
@@ -6525,44 +6525,44 @@ msgid "{} {} mod..."
 msgid_plural "{} {} mods..."
 msgstr[0] "{} 個の {} MOD..."
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:184
+#: gui/server_browser/server_mods_list_widget/mod_table.py:185
 msgid "Mod Name"
 msgstr "MOD 名"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:184
+#: gui/server_browser/server_mods_list_widget/mod_table.py:185
 #: gui/server_browser/view/server_tooltip.py:73
 msgid "Status"
 msgstr "状態"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:184
+#: gui/server_browser/server_mods_list_widget/mod_table.py:185
 msgid "Actions"
 msgstr "アクション"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:244
+#: gui/server_browser/server_mods_list_widget/mod_table.py:245
 msgid "Select a server from the list to view and manage its mods"
 msgstr "リストからサーバーを選択して、その MOD を表示・管理します"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:254
+#: gui/server_browser/server_mods_list_widget/mod_table.py:255
 msgid "Tip: Click on a server in the browser to see its mods"
 msgstr "ヒント: ブラウザーでサーバーをクリックするとその MOD が表示されます"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:314
+#: gui/server_browser/server_mods_list_widget/mod_table.py:315
 #, python-brace-format
 msgid "Size: {} • Last update: {}"
 msgstr "サイズ: {} • 最終更新: {}"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:331
-#: gui/server_browser/server_mods_list_widget/mod_table.py:340
+#: gui/server_browser/server_mods_list_widget/mod_table.py:337
+#: gui/server_browser/server_mods_list_widget/mod_table.py:350
 #, python-brace-format
 msgid "Description: {}"
 msgstr "説明: {}"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:333
+#: gui/server_browser/server_mods_list_widget/mod_table.py:339
 #, python-brace-format
 msgid "... ({} more lines)"
 msgstr "... (さらに {} 行)"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:434
+#: gui/server_browser/server_mods_list_widget/mod_table.py:444
 #, python-brace-format
 msgid "<b>{}</b><br><b>Workshop ID: {}</b>"
 msgstr "<b>{}</b><br><b>Workshop ID：{}</b>"
@@ -6572,196 +6572,196 @@ msgstr "<b>{}</b><br><b>Workshop ID：{}</b>"
 msgid "Downloading..."
 msgstr "ダウンロード中..."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:251
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:264
 msgid "Installed"
 msgstr "インストール済み"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:254
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:267
 msgid "Status: Installed"
 msgstr "状態: インストール済み"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:256
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:269
 msgid "The mod was just downloaded and installed"
 msgstr "MOD がダウンロードされ、インストールされました"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:272
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:285
 #, python-brace-format
 msgid "Global: {}%"
 msgstr "全体: {}%"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:309
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:322
 #, python-brace-format
 msgid "Download error: {}"
 msgstr "ダウンロードエラー: {}"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:346
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:592
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:359
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:605
 msgid "No Updates Needed"
 msgstr "更新は不要です"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:347
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:593
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:360
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:606
 msgid "All server mods are already installed and up-to-date."
 msgstr "すべてのサーバー MOD は既にインストール済みで最新です。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:354
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:527
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:540
 #, python-brace-format
 msgid "Successfully installed/updated {} mod"
 msgid_plural "Successfully installed/updated {} mods"
 msgstr[0] "{} 個の MOD を正常にインストール/更新しました"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:360
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:373
 msgid "Installed/Updated Mods:"
 msgstr "インストール/更新された MOD:"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:380
 msgid "All mods are ready to use with this server."
 msgstr "すべての MOD はこのサーバーで使用する準備ができています。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:371
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:384
 msgid "Update Complete"
 msgstr "更新完了"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:383
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:406
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:396
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:419
 msgid "Update Partially Failed"
 msgstr "更新が一部失敗しました"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:385
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:398
 msgid "Some mods failed to download:"
 msgstr "一部の MOD のダウンロードに失敗しました:"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:386
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:399
 msgid "Unknown error occurred"
 msgstr "不明なエラーが発生しました"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:388
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:401
 msgid "Successfully installed/updated:"
 msgstr "正常にインストール/更新:"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:395
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:408
 msgid "None"
 msgstr "なし"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:400
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:413
 msgid "Please check your Steam connection and try again."
 msgstr "Steam 接続を確認してもう一度お試しください。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:469
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:482
 msgid "Mod operation aborted. Check disk space and try again."
 msgstr "MOD 操作が中止されました。ディスク容量を確認してもう一度お試しください。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:504
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:517
 #, python-brace-format
 msgid "All {} mod failed"
 msgid_plural "All {} mods failed"
 msgstr[0] "すべての {} 個の MOD が失敗しました"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:510
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:523
 #, python-brace-format
 msgid "{} succeeded, {} failed"
 msgstr "{} 個成功、{} 個失敗"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:524
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:537
 msgid "No mods were updated"
 msgstr "MOD は更新されませんでした"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:533
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:546
 #, python-brace-format
 msgid "All {} mod failed to install"
 msgid_plural "All {} mods failed to install"
 msgstr[0] "すべての {} 個の MOD のインストールに失敗しました"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:539
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:552
 #, python-brace-format
 msgid "Completed: {} mod installed"
 msgid_plural "Completed: {} mods installed"
 msgstr[0] "完了: {} 個の MOD をインストール"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:544
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:557
 #, python-brace-format
 msgid "Failed: {} mod"
 msgid_plural "Failed: {} mods"
 msgstr[0] "失敗: {} 個の MOD"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:552
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:565
 #, python-brace-format
 msgid "Requested: {} mod"
 msgid_plural "Requested: {} mods"
 msgstr[0] "要求: {} 個の MOD"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:64
+#: gui/server_browser/server_mods_list_widget/row_actions.py:65
 msgid "Steam services unreachable"
 msgstr "Steam サービスに到達できません"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:66
+#: gui/server_browser/server_mods_list_widget/row_actions.py:67
 msgid "Mod download is disabled until connectivity returns."
 msgstr "接続が回復するまで MOD ダウンロードは無効です。"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:79
+#: gui/server_browser/server_mods_list_widget/row_actions.py:80
 #, python-brace-format
 msgid "<div>Open mod {} in Steam Workshop</div>"
 msgstr "<div>MOD {} を Steam Workshop で開く</div>"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:86
+#: gui/server_browser/server_mods_list_widget/row_actions.py:87
 #, python-brace-format
 msgid "Open mod {} in Steam Workshop"
 msgstr "MOD {} を Steam Workshop で開く"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:108
+#: gui/server_browser/server_mods_list_widget/row_actions.py:109
 msgid "Action: Install new mod"
 msgstr "アクション: 新規 MOD をインストール"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:111
+#: gui/server_browser/server_mods_list_widget/row_actions.py:112
 msgid "Action: Update to latest version"
 msgstr "アクション: 最新バージョンに更新"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:116
+#: gui/server_browser/server_mods_list_widget/row_actions.py:117
 msgid "Action: No update required (mod is up-to-date)"
 msgstr "アクション: 更新不要 (MOD は最新)"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:121
+#: gui/server_browser/server_mods_list_widget/row_actions.py:122
 msgid "Action: Ensure mod is up-to-date"
 msgstr "アクション: MOD が最新であることを確認"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:127
+#: gui/server_browser/server_mods_list_widget/row_actions.py:128
 #, python-brace-format
 msgid "Status: {}"
 msgstr "状態: {}"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:132
+#: gui/server_browser/server_mods_list_widget/row_actions.py:133
 #, python-brace-format
 msgid "Download size: {}"
 msgstr "ダウンロードサイズ: {}"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:135
+#: gui/server_browser/server_mods_list_widget/row_actions.py:136
 msgid "Download via Steam Workshop"
 msgstr "Steam Workshop 経由でダウンロード"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:137
+#: gui/server_browser/server_mods_list_widget/row_actions.py:138
 msgid "Automatic validation (SHA-256 + structure)"
 msgstr "自動検証 (SHA-256 + 構造)"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:140
+#: gui/server_browser/server_mods_list_widget/row_actions.py:141
 msgid "Save to Steam workshop directory"
 msgstr "Steam Workshop ディレクトリに保存"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:148
+#: gui/server_browser/server_mods_list_widget/row_actions.py:149
 msgid "Action: Install or update"
 msgstr "アクション: インストールまたは更新"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:160
+#: gui/server_browser/server_mods_list_widget/row_actions.py:161
 #, python-brace-format
 msgid "Install or update mod {}"
 msgstr "mod {} をインストールまたは更新"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:165
+#: gui/server_browser/server_mods_list_widget/row_actions.py:166
 #, python-brace-format
 msgid "<div>Delete mod {}</div>"
 msgstr "<div>MOD {} を削除</div>"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:173
+#: gui/server_browser/server_mods_list_widget/row_actions.py:174
 #, python-brace-format
 msgid "Delete mod {}"
 msgstr "MOD {} を削除"
@@ -7063,7 +7063,7 @@ msgstr ""
 "ダウンロード、前提条件チェックなど) "
 "に<br>詳細な進行状況パネルが表示されます。<br><br><i>より速い起動のためデフォルトではオフです。</i></div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:306
+#: gui/server_browser/view/panels/server_mods_panel.py:311
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
@@ -7071,11 +7071,11 @@ msgstr ""
 "<b>⚠️ バージョン警告:</b><br>一部の MOD "
 "にバージョン警告があります。<br>サーバーはまだ古いバージョンで動作している可能性があります。"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:361
+#: gui/server_browser/view/panels/server_mods_panel.py:366
 msgid "Cancel preparation"
 msgstr "準備をキャンセル"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:363
+#: gui/server_browser/view/panels/server_mods_panel.py:368
 msgid ""
 "Steam does not allow interrupting a workshop download\n"
 "once it has started.\n"
@@ -7088,27 +7088,27 @@ msgstr ""
 "\n"
 "現在ダウンロード中の Mod が終了次第、起動準備はキャンセルされます。ゲームは起動されません。"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:369
+#: gui/server_browser/view/panels/server_mods_panel.py:374
 msgid "Do not show this message again"
 msgstr "このメッセージを再度表示しない"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:419
-#: gui/server_browser/view/panels/server_mods_panel.py:556
+#: gui/server_browser/view/panels/server_mods_panel.py:424
+#: gui/server_browser/view/panels/server_mods_panel.py:561
 msgid "🚀 Connecting..."
 msgstr "🚀 接続中..."
 
-#: gui/server_browser/view/panels/server_mods_panel.py:527
-#: gui/server_browser/view/panels/server_mods_panel.py:539
+#: gui/server_browser/view/panels/server_mods_panel.py:532
+#: gui/server_browser/view/panels/server_mods_panel.py:544
 msgid "🎮 Play DayZ"
 msgstr "🎮 DayZ をプレイ"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:530
+#: gui/server_browser/view/panels/server_mods_panel.py:535
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 DayZ をプレイ</b><br><br><i>先にリストからサーバーを選択してください</i></div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:541
+#: gui/server_browser/view/panels/server_mods_panel.py:546
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -7119,15 +7119,15 @@ msgstr ""
 "をプレイ</b><br><br><b>実行内容:</b><br>• Steam と DayZ の前提条件を確認します<br>• サーバーに必要な "
 "Mod をインストール/更新します (必要な場合)<br>• DayZ を起動し、サーバーに接続します"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:557
+#: gui/server_browser/view/panels/server_mods_panel.py:562
 msgid "<div><b>Connecting...</b></div>"
 msgstr "<div><b>接続...</b></div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:561
+#: gui/server_browser/view/panels/server_mods_panel.py:566
 msgid "⏳ Cancelling after current download…"
 msgstr "⏳ 現在のダウンロード後にキャンセル…"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:564
+#: gui/server_browser/view/panels/server_mods_panel.py:569
 msgid ""
 "<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
 "stops as soon as the mod currently downloading from Steam has "
@@ -7136,21 +7136,21 @@ msgstr ""
 "<div><b>⏳ 現在のダウンロード後にキャンセル…</b><br><br>Steam から現在ダウンロード中の Mod "
 "が終了次第、準備は停止します。</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:577
+#: gui/server_browser/view/panels/server_mods_panel.py:582
 msgid "⏳ Preparing launch..."
 msgstr "⏳ 起動の準備中..."
 
-#: gui/server_browser/view/panels/server_mods_panel.py:580
+#: gui/server_browser/view/panels/server_mods_panel.py:585
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
 msgstr "<div><b>⏳ 起動の準備中...</b><br><br>前提条件を確認し、Modをダウンロードしています。<br>お待ちください。</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:590
+#: gui/server_browser/view/panels/server_mods_panel.py:595
 msgid "❌ Cancel preparation"
 msgstr "❌ 準備をキャンセル"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:593
+#: gui/server_browser/view/panels/server_mods_panel.py:598
 msgid ""
 "<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
 "and downloading mods.<br>The launch will not start.</div>"
@@ -7158,15 +7158,15 @@ msgstr ""
 "<div><b>❌ 準備をキャンセル</b><br><br>前提条件の確認と Mod "
 "のダウンロードをキャンセルします。<br>ゲームは起動されません。</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:603
+#: gui/server_browser/view/panels/server_mods_panel.py:608
 msgid "🛑 Stop DayZ"
 msgstr "🛑 DayZ を停止"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:606
+#: gui/server_browser/view/panels/server_mods_panel.py:611
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 DayZ を停止</b><br><br>実行中の DayZ プロセスを終了します。</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:636
+#: gui/server_browser/view/panels/server_mods_panel.py:641
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "

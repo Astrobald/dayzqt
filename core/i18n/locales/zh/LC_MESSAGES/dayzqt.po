@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 00:10+0100\n"
+"POT-Creation-Date: 2026-12-30 17:54+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -616,13 +616,13 @@ msgstr "DayZ 所有权验证失败：ownership_verifier 不可用。"
 #: gui/main/main_window_operations/acf_repair_handler.py:112
 #: gui/main/main_window_operations/acf_repair_state.py:582
 #: gui/main/settings/cache_settings_page.py:381
-#: gui/server_browser/server_mods_list_widget/main.py:687
+#: gui/server_browser/server_mods_list_widget/main.py:699
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:489
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:505
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:533
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:308
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:468
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:321
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:481
 #: gui/server_browser/server_mods_list_widget/workshop_flow.py:112
 msgid "Error"
 msgstr "错误"
@@ -784,7 +784,7 @@ msgstr "此服务器无需模组"
 
 #: core/services/infra/game_launch_service.py:745
 #: core/services/infra/launch/launch_downloader.py:50
-#: gui/server_browser/server_mods_list_widget/main.py:340
+#: gui/server_browser/server_mods_list_widget/main.py:341
 msgid "No mods required"
 msgstr "无需模组"
 
@@ -1108,31 +1108,31 @@ msgstr "✅ 模组 {} 已下载并验证"
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ 模组 {} 未完成 - 将重试"
 
-#: core/services/mods/download/download_monitor_service.py:584
+#: core/services/mods/download/download_monitor_service.py:585
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
 msgstr "⚠️ 模组 {} 尚未开始下载 — 重新触发下载"
 
-#: core/services/mods/download/download_monitor_service.py:599
+#: core/services/mods/download/download_monitor_service.py:600
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ 模组 {}：{:.0f} 分钟后 Steam 无响应 - 正在中止"
 
-#: core/services/mods/download/download_monitor_service.py:1281
+#: core/services/mods/download/download_monitor_service.py:1277
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Steam 下载错误：{}"
 
-#: core/services/mods/download/download_monitor_service.py:1319
+#: core/services/mods/download/download_monitor_service.py:1315
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "Mod {}：Steam 尚未确认下载请求"
 
-#: core/services/mods/download/download_monitor_service.py:1330
+#: core/services/mods/download/download_monitor_service.py:1326
 msgid "Steam postponed the next workshop update"
 msgstr "Steam 推迟了下次创意工坊更新"
 
-#: core/services/mods/download/download_monitor_service.py:1506
+#: core/services/mods/download/download_monitor_service.py:1523
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "模组 {}：约剩 {}m {}s"
@@ -1166,7 +1166,7 @@ msgid "Installing..."
 msgstr "安装中"
 
 #: core/types/mod_download_status.py:90
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:324
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:337
 msgid "Completed"
 msgstr "已完成"
 
@@ -1385,9 +1385,9 @@ msgstr "选择目录"
 #: gui/server_browser/server_mods_list_widget/helpers.py:50
 #: gui/server_browser/server_mods_list_widget/helpers.py:55
 #: gui/server_browser/server_mods_list_widget/helpers.py:57
-#: gui/server_browser/server_mods_list_widget/row_actions.py:95
+#: gui/server_browser/server_mods_list_widget/row_actions.py:96
 #: gui/server_browser/server_search_widget.py:187
-#: gui/server_browser/view/panels/server_mods_panel.py:407
+#: gui/server_browser/view/panels/server_mods_panel.py:412
 #: gui/server_browser/view/server_tooltip.py:183
 msgid "Unknown"
 msgstr "未知"
@@ -1529,12 +1529,12 @@ msgstr "{} 待更新：{}"
 
 #: gui/common/launch_progress_panel.py:404
 #: gui/common/launch_progress_panel.py:666
-#: gui/common/mod_download_tracker.py:112 gui/common/mod_info_manager.py:277
-#: gui/server_browser/server_mods_list_widget/main.py:660
-#: gui/server_browser/server_mods_list_widget/mod_table.py:383
-#: gui/server_browser/server_mods_list_widget/mod_table.py:413
-#: gui/server_browser/server_mods_list_widget/row_actions.py:93
-#: gui/server_browser/server_mods_list_widget/row_actions.py:146
+#: gui/common/mod_download_tracker.py:116 gui/common/mod_info_manager.py:277
+#: gui/server_browser/server_mods_list_widget/main.py:672
+#: gui/server_browser/server_mods_list_widget/mod_table.py:393
+#: gui/server_browser/server_mods_list_widget/mod_table.py:423
+#: gui/server_browser/server_mods_list_widget/row_actions.py:94
+#: gui/server_browser/server_mods_list_widget/row_actions.py:147
 #, python-brace-format
 msgid "Mod {}"
 msgstr "模组 {}"
@@ -1709,46 +1709,46 @@ msgstr "⚠️ 无法提交 Steam 状态检查。启动可能在未经 Steam 验
 msgid "⚠️ Steam status check could not be started."
 msgstr "⚠️ Steam 状态检查无法启动。"
 
-#: gui/common/mod_download_tracker.py:121
+#: gui/common/mod_download_tracker.py:125
 #, python-brace-format
 msgid "❌ Error with {}: {}"
 msgstr "{} 出错：{}"
 
-#: gui/common/mod_download_tracker.py:131
+#: gui/common/mod_download_tracker.py:135
 #, python-brace-format
 msgid "⚠️ Warning for {}: {}"
 msgstr "{} 警告：{}"
 
-#: gui/common/mod_download_tracker.py:149
+#: gui/common/mod_download_tracker.py:153
 #, python-brace-format
 msgid "✅ Completed: {}{}"
 msgstr "已完成：{}{}"
 
-#: gui/common/mod_download_tracker.py:174
+#: gui/common/mod_download_tracker.py:178
 msgid "Unknown size"
 msgstr "大小未知"
 
-#: gui/common/mod_download_tracker.py:177
+#: gui/common/mod_download_tracker.py:181
 #, python-brace-format
 msgid "⬇️ {} ({})"
 msgstr "⬇️ {}（{}）"
 
-#: gui/common/mod_download_tracker.py:241
+#: gui/common/mod_download_tracker.py:245
 #, python-brace-format
 msgid " · ~{}s left"
 msgstr " · 约剩 {} 秒"
 
-#: gui/common/mod_download_tracker.py:243
+#: gui/common/mod_download_tracker.py:247
 #, python-brace-format
 msgid " · ~{}m {}s left"
 msgstr " · 约剩 {} 分 {} 秒"
 
-#: gui/common/mod_download_tracker.py:246
+#: gui/common/mod_download_tracker.py:250
 #, python-brace-format
 msgid "📥 {} {}/{} · {}%{}"
 msgstr "{} {}/{} · {}%{}"
 
-#: gui/common/mod_download_tracker.py:250
+#: gui/common/mod_download_tracker.py:254
 #, python-brace-format
 msgid "📥 {} · {}%"
 msgstr "{} · {}%"
@@ -5328,11 +5328,11 @@ msgstr "原版"
 msgid "N/A"
 msgstr "不适用"
 
-#: gui/server_browser/server_browser_tab.py:587
+#: gui/server_browser/server_browser_tab.py:591
 msgid "BattleMetrics API Unavailable"
 msgstr "BattleMetrics API 不可用"
 
-#: gui/server_browser/server_browser_tab.py:589
+#: gui/server_browser/server_browser_tab.py:593
 msgid ""
 "Your BattleMetrics API key was rejected (HTTP 403).\n"
 "\n"
@@ -5348,22 +5348,22 @@ msgstr ""
 "\n"
 "要继续浏览服务器，请在设置中将服务器列表源切换为 Steam 或 DayZSA，或订阅 BattleMetrics API 套餐。"
 
-#: gui/server_browser/server_browser_tab.py:604
+#: gui/server_browser/server_browser_tab.py:608
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ A2S 查询进行中……"
 
-#: gui/server_browser/server_browser_tab.py:667
+#: gui/server_browser/server_browser_tab.py:688
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
 "immediately."
 msgstr "绕过缓存重新从 {} 获取服务器列表，以立即获得最新数据。"
 
-#: gui/server_browser/server_browser_tab.py:698
+#: gui/server_browser/server_browser_tab.py:719
 msgid "Server not found"
 msgstr "未找到服务器"
 
-#: gui/server_browser/server_browser_tab.py:700
+#: gui/server_browser/server_browser_tab.py:721
 msgid ""
 "The last visited server is no longer in the cache. Refresh the server "
 "list."
@@ -6195,15 +6195,15 @@ msgstr "刷新服务器详情"
 msgid "Loading…"
 msgstr "加载中……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:242
+#: gui/server_browser/server_mods_list_widget/main.py:243
 msgid "Server Mods"
 msgstr "服务器模组"
 
-#: gui/server_browser/server_mods_list_widget/main.py:251
+#: gui/server_browser/server_mods_list_widget/main.py:252
 msgid "Refresh"
 msgstr "刷新"
 
-#: gui/server_browser/server_mods_list_widget/main.py:254
+#: gui/server_browser/server_mods_list_widget/main.py:255
 msgid ""
 "<div><b>Refresh mod status</b><br>Re-checks the <b>displayed</b> mod "
 "list: fetches fresh metadata from the Steam Workshop (ignoring cache) and"
@@ -6215,11 +6215,11 @@ msgstr ""
 "获取最新元数据（忽略缓存），并检测在 DayZQt 之外更新或安装的模组。<br>不会重新查询服务器——请在已选服务器面板中使用 <b>Find "
 "Mods</b>。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:266
+#: gui/server_browser/server_mods_list_widget/main.py:267
 msgid "Repair"
 msgstr "修复"
 
-#: gui/server_browser/server_mods_list_widget/main.py:269
+#: gui/server_browser/server_mods_list_widget/main.py:270
 msgid ""
 "<div><b>Repair server mods</b><br>Targets the server mods most recently "
 "updated on the Workshop (the usual cause of a version mismatch "
@@ -6230,56 +6230,56 @@ msgstr ""
 "<div><b>修复服务器模组</b><br>针对 Workshop 上最近更新的服务器模组（版本不匹配拒绝的常见原因）：删除其本地文件和 "
 "Steam ACF 条目，然后重新下载以强制干净的重新验证。<br>同时安装本地缺失的服务器模组。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:282
+#: gui/server_browser/server_mods_list_widget/main.py:283
 msgid "Search mods..."
 msgstr "搜索模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:284
+#: gui/server_browser/server_mods_list_widget/main.py:285
 msgid "<div><b>Search mods</b><br>Filter the mod list by name or ID.</div>"
 msgstr "<div><b>搜索模组</b><br>按名称或 ID 筛选模组列表。</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:308
+#: gui/server_browser/server_mods_list_widget/main.py:309
 msgid "Loading mods..."
 msgstr "正在加载模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:325
+#: gui/server_browser/server_mods_list_widget/main.py:326
 msgid "Mods unknown (server unreachable)"
 msgstr "模组未知（服务器不可达）"
 
-#: gui/server_browser/server_mods_list_widget/main.py:329
+#: gui/server_browser/server_mods_list_widget/main.py:330
 msgid "mod"
 msgid_plural "mods"
 msgstr[0] "模组"
 
-#: gui/server_browser/server_mods_list_widget/main.py:336
+#: gui/server_browser/server_mods_list_widget/main.py:337
 #, python-brace-format
 msgid "Mod metadata unavailable{} (A2S did not provide workshop IDs)"
 msgstr "模组元数据不可用{}（A2S 未提供 workshop ID）"
 
-#: gui/server_browser/server_mods_list_widget/main.py:358
+#: gui/server_browser/server_mods_list_widget/main.py:359
 #, python-brace-format
 msgid "Loading {} mod…"
 msgid_plural "Loading {} mods…"
 msgstr[0] "正在加载 {} 个模组……"
 
-#: gui/server_browser/server_mods_list_widget/main.py:626
-#: gui/server_browser/server_mods_list_widget/mod_table.py:238
+#: gui/server_browser/server_mods_list_widget/main.py:638
+#: gui/server_browser/server_mods_list_widget/mod_table.py:239
 msgid "No Server Selected"
 msgstr "未选择服务器"
 
-#: gui/server_browser/server_mods_list_widget/main.py:651
+#: gui/server_browser/server_mods_list_widget/main.py:663
 msgid "Not Installed"
 msgstr "未安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:654
+#: gui/server_browser/server_mods_list_widget/main.py:666
 msgid "Status: Not Installed"
 msgstr "状态：未安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:654
+#: gui/server_browser/server_mods_list_widget/main.py:666
 msgid "This mod is not installed locally"
 msgstr "此模组未在本地安装"
 
-#: gui/server_browser/server_mods_list_widget/main.py:688
+#: gui/server_browser/server_mods_list_widget/main.py:700
 #, python-brace-format
 msgid "An error occurred: {}"
 msgstr "发生错误：{}"
@@ -6420,44 +6420,44 @@ msgid "{} {} mod..."
 msgid_plural "{} {} mods..."
 msgstr[0] "{} {} 个模组……"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:184
+#: gui/server_browser/server_mods_list_widget/mod_table.py:185
 msgid "Mod Name"
 msgstr "模组名称"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:184
+#: gui/server_browser/server_mods_list_widget/mod_table.py:185
 #: gui/server_browser/view/server_tooltip.py:73
 msgid "Status"
 msgstr "状态"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:184
+#: gui/server_browser/server_mods_list_widget/mod_table.py:185
 msgid "Actions"
 msgstr "操作"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:244
+#: gui/server_browser/server_mods_list_widget/mod_table.py:245
 msgid "Select a server from the list to view and manage its mods"
 msgstr "从列表中选择服务器以查看和管理其模组"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:254
+#: gui/server_browser/server_mods_list_widget/mod_table.py:255
 msgid "Tip: Click on a server in the browser to see its mods"
 msgstr "提示：点击浏览器中的服务器查看其模组"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:314
+#: gui/server_browser/server_mods_list_widget/mod_table.py:315
 #, python-brace-format
 msgid "Size: {} • Last update: {}"
 msgstr "大小：{} • 上次更新：{}"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:331
-#: gui/server_browser/server_mods_list_widget/mod_table.py:340
+#: gui/server_browser/server_mods_list_widget/mod_table.py:337
+#: gui/server_browser/server_mods_list_widget/mod_table.py:350
 #, python-brace-format
 msgid "Description: {}"
 msgstr "描述：{}"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:333
+#: gui/server_browser/server_mods_list_widget/mod_table.py:339
 #, python-brace-format
 msgid "... ({} more lines)"
 msgstr "……（还有 {} 行）"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:434
+#: gui/server_browser/server_mods_list_widget/mod_table.py:444
 #, python-brace-format
 msgid "<b>{}</b><br><b>Workshop ID: {}</b>"
 msgstr "<b>{}</b><br><b> ID：{}</b>"
@@ -6467,196 +6467,196 @@ msgstr "<b>{}</b><br><b> ID：{}</b>"
 msgid "Downloading..."
 msgstr "正在下载……"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:251
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:264
 msgid "Installed"
 msgstr "已安装"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:254
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:267
 msgid "Status: Installed"
 msgstr "状态：已安装"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:256
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:269
 msgid "The mod was just downloaded and installed"
 msgstr "该模组刚刚下载并安装"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:272
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:285
 #, python-brace-format
 msgid "Global: {}%"
 msgstr "全局：{}%"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:309
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:322
 #, python-brace-format
 msgid "Download error: {}"
 msgstr "下载错误：{}"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:346
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:592
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:359
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:605
 msgid "No Updates Needed"
 msgstr "无需更新"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:347
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:593
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:360
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:606
 msgid "All server mods are already installed and up-to-date."
 msgstr "所有服务器模组均已安装且为最新。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:354
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:527
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:540
 #, python-brace-format
 msgid "Successfully installed/updated {} mod"
 msgid_plural "Successfully installed/updated {} mods"
 msgstr[0] "已成功安装/更新 {} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:360
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:373
 msgid "Installed/Updated Mods:"
 msgstr "已安装/更新的模组："
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:380
 msgid "All mods are ready to use with this server."
 msgstr "所有模组已可用于此服务器。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:371
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:384
 msgid "Update Complete"
 msgstr "更新完成"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:383
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:406
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:396
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:419
 msgid "Update Partially Failed"
 msgstr "更新部分失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:385
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:398
 msgid "Some mods failed to download:"
 msgstr "部分模组下载失败："
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:386
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:399
 msgid "Unknown error occurred"
 msgstr "发生未知错误"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:388
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:401
 msgid "Successfully installed/updated:"
 msgstr "已成功安装/更新："
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:395
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:408
 msgid "None"
 msgstr "无"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:400
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:413
 msgid "Please check your Steam connection and try again."
 msgstr "请检查您的 Steam 连接后重试。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:469
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:482
 msgid "Mod operation aborted. Check disk space and try again."
 msgstr "模组操作已中止。请检查磁盘空间后重试。"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:504
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:517
 #, python-brace-format
 msgid "All {} mod failed"
 msgid_plural "All {} mods failed"
 msgstr[0] "全部 {} 个模组失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:510
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:523
 #, python-brace-format
 msgid "{} succeeded, {} failed"
 msgstr "{} 个成功，{} 个失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:524
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:537
 msgid "No mods were updated"
 msgstr "没有模组被更新"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:533
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:546
 #, python-brace-format
 msgid "All {} mod failed to install"
 msgid_plural "All {} mods failed to install"
 msgstr[0] "全部 {} 个模组安装失败"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:539
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:552
 #, python-brace-format
 msgid "Completed: {} mod installed"
 msgid_plural "Completed: {} mods installed"
 msgstr[0] "完成：已安装 {} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:544
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:557
 #, python-brace-format
 msgid "Failed: {} mod"
 msgid_plural "Failed: {} mods"
 msgstr[0] "失败：{} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:552
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:565
 #, python-brace-format
 msgid "Requested: {} mod"
 msgid_plural "Requested: {} mods"
 msgstr[0] "请求：{} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:64
+#: gui/server_browser/server_mods_list_widget/row_actions.py:65
 msgid "Steam services unreachable"
 msgstr "Steam 服务不可达"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:66
+#: gui/server_browser/server_mods_list_widget/row_actions.py:67
 msgid "Mod download is disabled until connectivity returns."
 msgstr "在连接恢复前模组下载已禁用。"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:79
+#: gui/server_browser/server_mods_list_widget/row_actions.py:80
 #, python-brace-format
 msgid "<div>Open mod {} in Steam Workshop</div>"
 msgstr "<div>在 Steam Workshop 中打开模组 {}</div>"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:86
+#: gui/server_browser/server_mods_list_widget/row_actions.py:87
 #, python-brace-format
 msgid "Open mod {} in Steam Workshop"
 msgstr "在 Steam Workshop 中打开模组 {}"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:108
+#: gui/server_browser/server_mods_list_widget/row_actions.py:109
 msgid "Action: Install new mod"
 msgstr "操作：安装新模组"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:111
+#: gui/server_browser/server_mods_list_widget/row_actions.py:112
 msgid "Action: Update to latest version"
 msgstr "操作：更新到最新版本"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:116
+#: gui/server_browser/server_mods_list_widget/row_actions.py:117
 msgid "Action: No update required (mod is up-to-date)"
 msgstr "操作：无需更新（模组已是最新）"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:121
+#: gui/server_browser/server_mods_list_widget/row_actions.py:122
 msgid "Action: Ensure mod is up-to-date"
 msgstr "操作：确保模组为最新"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:127
+#: gui/server_browser/server_mods_list_widget/row_actions.py:128
 #, python-brace-format
 msgid "Status: {}"
 msgstr "状态：{}"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:132
+#: gui/server_browser/server_mods_list_widget/row_actions.py:133
 #, python-brace-format
 msgid "Download size: {}"
 msgstr "下载大小：{}"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:135
+#: gui/server_browser/server_mods_list_widget/row_actions.py:136
 msgid "Download via Steam Workshop"
 msgstr "通过 Steam Workshop 下载"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:137
+#: gui/server_browser/server_mods_list_widget/row_actions.py:138
 msgid "Automatic validation (SHA-256 + structure)"
 msgstr "自动验证（SHA-256 + 结构）"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:140
+#: gui/server_browser/server_mods_list_widget/row_actions.py:141
 msgid "Save to Steam workshop directory"
 msgstr "保存到 Steam workshop 目录"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:148
+#: gui/server_browser/server_mods_list_widget/row_actions.py:149
 msgid "Action: Install or update"
 msgstr "操作：安装或更新"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:160
+#: gui/server_browser/server_mods_list_widget/row_actions.py:161
 #, python-brace-format
 msgid "Install or update mod {}"
 msgstr "安装或更新 mod {}"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:165
+#: gui/server_browser/server_mods_list_widget/row_actions.py:166
 #, python-brace-format
 msgid "<div>Delete mod {}</div>"
 msgstr "<div>删除模组 {}</div>"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:173
+#: gui/server_browser/server_mods_list_widget/row_actions.py:174
 #, python-brace-format
 msgid "Delete mod {}"
 msgstr "删除模组 {}"
@@ -6955,17 +6955,17 @@ msgid ""
 "launch.</i></div>"
 msgstr "<div><b>显示启动进度</b><br><br>勾选此框以在游戏启动期间显示<br>详细的进度面板（模组下载、前置条件检查等）。<br><br><i>默认不勾选，以获得更快的启动。</i></div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:306
+#: gui/server_browser/view/panels/server_mods_panel.py:311
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
 msgstr "<b>⚠️ 版本警告：</b><br>部分模组存在版本警告。<br>服务器可能仍在运行旧版本。"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:361
+#: gui/server_browser/view/panels/server_mods_panel.py:366
 msgid "Cancel preparation"
 msgstr "取消准备"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:363
+#: gui/server_browser/view/panels/server_mods_panel.py:368
 msgid ""
 "Steam does not allow interrupting a workshop download\n"
 "once it has started.\n"
@@ -6978,27 +6978,27 @@ msgstr ""
 "\n"
 "当前模组下载完成后，启动准备将被取消。游戏不会启动。"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:369
+#: gui/server_browser/view/panels/server_mods_panel.py:374
 msgid "Do not show this message again"
 msgstr "不再显示此消息"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:419
-#: gui/server_browser/view/panels/server_mods_panel.py:556
+#: gui/server_browser/view/panels/server_mods_panel.py:424
+#: gui/server_browser/view/panels/server_mods_panel.py:561
 msgid "🚀 Connecting..."
 msgstr "🚀 正在连接……"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:527
-#: gui/server_browser/view/panels/server_mods_panel.py:539
+#: gui/server_browser/view/panels/server_mods_panel.py:532
+#: gui/server_browser/view/panels/server_mods_panel.py:544
 msgid "🎮 Play DayZ"
 msgstr "🎮 游玩 DayZ"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:530
+#: gui/server_browser/view/panels/server_mods_panel.py:535
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 游玩 DayZ</b><br><br><i>请先从列表中选择服务器</i></div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:541
+#: gui/server_browser/view/panels/server_mods_panel.py:546
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -7008,50 +7008,50 @@ msgstr ""
 "<div style=\"text-align: left;\"><b>🎮 玩 DayZ</b><br><br><b>功能说明：</b><br>•"
 " 检查 Steam 和 DayZ 的前提条件<br>• 安装/更新服务器所需模组（如有）<br>• 启动 DayZ 并连接到服务器"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:557
+#: gui/server_browser/view/panels/server_mods_panel.py:562
 msgid "<div><b>Connecting...</b></div>"
 msgstr "<div><b>连接...</b></div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:561
+#: gui/server_browser/view/panels/server_mods_panel.py:566
 msgid "⏳ Cancelling after current download…"
 msgstr "⏳ 当前下载完成后取消…"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:564
+#: gui/server_browser/view/panels/server_mods_panel.py:569
 msgid ""
 "<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
 "stops as soon as the mod currently downloading from Steam has "
 "finished.</div>"
 msgstr "<div><b>⏳ 当前下载完成后取消…</b><br><br>Steam 当前下载的模组完成后，准备工作将停止。</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:577
+#: gui/server_browser/view/panels/server_mods_panel.py:582
 msgid "⏳ Preparing launch..."
 msgstr "⏳ 正在准备启动..."
 
-#: gui/server_browser/view/panels/server_mods_panel.py:580
+#: gui/server_browser/view/panels/server_mods_panel.py:585
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
 msgstr "<div><b>⏳ 正在准备启动...</b><br><br>正在验证先决条件并下载模组。<br>请稍候。</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:590
+#: gui/server_browser/view/panels/server_mods_panel.py:595
 msgid "❌ Cancel preparation"
 msgstr "❌ 取消准备"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:593
+#: gui/server_browser/view/panels/server_mods_panel.py:598
 msgid ""
 "<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
 "and downloading mods.<br>The launch will not start.</div>"
 msgstr "<div><b>❌ 取消准备</b><br><br>取消检查先决条件和下载模组。<br>游戏不会启动。</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:603
+#: gui/server_browser/view/panels/server_mods_panel.py:608
 msgid "🛑 Stop DayZ"
 msgstr "🛑 停止 DayZ"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:606
+#: gui/server_browser/view/panels/server_mods_panel.py:611
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 停止 DayZ</b><br><br>终止正在运行的 DayZ 进程。</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:636
+#: gui/server_browser/view/panels/server_mods_panel.py:641
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "

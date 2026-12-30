@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 00:10+0100\n"
+"POT-Creation-Date: 2026-12-30 17:54+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -625,13 +625,13 @@ msgstr "فشل التحقق من ملكية DayZ: ownership_verifier غير مت
 #: gui/main/main_window_operations/acf_repair_handler.py:112
 #: gui/main/main_window_operations/acf_repair_state.py:582
 #: gui/main/settings/cache_settings_page.py:381
-#: gui/server_browser/server_mods_list_widget/main.py:687
+#: gui/server_browser/server_mods_list_widget/main.py:699
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:489
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:505
 #: gui/server_browser/server_mods_list_widget/mod_operations.py:533
 #: gui/server_browser/server_mods_list_widget/progress_cell_widget.py:92
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:308
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:468
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:321
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:481
 #: gui/server_browser/server_mods_list_widget/workshop_flow.py:112
 msgid "Error"
 msgstr "خطأ"
@@ -793,7 +793,7 @@ msgstr "لا توجد إضافات مطلوبة لهذا الخادم"
 
 #: core/services/infra/game_launch_service.py:745
 #: core/services/infra/launch/launch_downloader.py:50
-#: gui/server_browser/server_mods_list_widget/main.py:340
+#: gui/server_browser/server_mods_list_widget/main.py:341
 msgid "No mods required"
 msgstr "لا تتطلب إضافات"
 
@@ -1128,31 +1128,31 @@ msgstr "✅ تم تنزيل الإضافة {} والتحقق منها"
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ لم تكتمل الوحدة {} — سيتم إعادة المحاولة"
 
-#: core/services/mods/download/download_monitor_service.py:584
+#: core/services/mods/download/download_monitor_service.py:585
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
 msgstr "⚠️ لم يبدأ Mod {} في التنزيل — تتم إعادة تشغيل مشغّل التنزيل"
 
-#: core/services/mods/download/download_monitor_service.py:599
+#: core/services/mods/download/download_monitor_service.py:600
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ الوحدة {}: لم تستجب Steam بعد {:.0f} دقيقة - جارٍ الإلغاء"
 
-#: core/services/mods/download/download_monitor_service.py:1281
+#: core/services/mods/download/download_monitor_service.py:1277
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "خطأ في تنزيل Steam: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1319
+#: core/services/mods/download/download_monitor_service.py:1315
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "المود {}: لم يؤكد Steam طلب التنزيل"
 
-#: core/services/mods/download/download_monitor_service.py:1330
+#: core/services/mods/download/download_monitor_service.py:1326
 msgid "Steam postponed the next workshop update"
 msgstr "أجل Steam تحديث الورشة التالي"
 
-#: core/services/mods/download/download_monitor_service.py:1506
+#: core/services/mods/download/download_monitor_service.py:1523
 #, python-brace-format
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "الإضافة {}: المتبقي ~{} د {} ث"
@@ -1186,7 +1186,7 @@ msgid "Installing..."
 msgstr "جارٍ التثبيت..."
 
 #: core/types/mod_download_status.py:90
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:324
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:337
 msgid "Completed"
 msgstr "مكتمل"
 
@@ -1411,9 +1411,9 @@ msgstr "تحديد مجلد"
 #: gui/server_browser/server_mods_list_widget/helpers.py:50
 #: gui/server_browser/server_mods_list_widget/helpers.py:55
 #: gui/server_browser/server_mods_list_widget/helpers.py:57
-#: gui/server_browser/server_mods_list_widget/row_actions.py:95
+#: gui/server_browser/server_mods_list_widget/row_actions.py:96
 #: gui/server_browser/server_search_widget.py:187
-#: gui/server_browser/view/panels/server_mods_panel.py:407
+#: gui/server_browser/view/panels/server_mods_panel.py:412
 #: gui/server_browser/view/server_tooltip.py:183
 msgid "Unknown"
 msgstr "غير معروف"
@@ -1557,12 +1557,12 @@ msgstr "🔄 {} للتحديث: {}"
 
 #: gui/common/launch_progress_panel.py:404
 #: gui/common/launch_progress_panel.py:666
-#: gui/common/mod_download_tracker.py:112 gui/common/mod_info_manager.py:277
-#: gui/server_browser/server_mods_list_widget/main.py:660
-#: gui/server_browser/server_mods_list_widget/mod_table.py:383
-#: gui/server_browser/server_mods_list_widget/mod_table.py:413
-#: gui/server_browser/server_mods_list_widget/row_actions.py:93
-#: gui/server_browser/server_mods_list_widget/row_actions.py:146
+#: gui/common/mod_download_tracker.py:116 gui/common/mod_info_manager.py:277
+#: gui/server_browser/server_mods_list_widget/main.py:672
+#: gui/server_browser/server_mods_list_widget/mod_table.py:393
+#: gui/server_browser/server_mods_list_widget/mod_table.py:423
+#: gui/server_browser/server_mods_list_widget/row_actions.py:94
+#: gui/server_browser/server_mods_list_widget/row_actions.py:147
 #, python-brace-format
 msgid "Mod {}"
 msgstr "إضافة {}"
@@ -1757,46 +1757,46 @@ msgstr "⚠️ تعذر إرسال فحص حالة Steam. قد يستمر الإ
 msgid "⚠️ Steam status check could not be started."
 msgstr "⚠️ تعذر بدء فحص حالة Steam."
 
-#: gui/common/mod_download_tracker.py:121
+#: gui/common/mod_download_tracker.py:125
 #, python-brace-format
 msgid "❌ Error with {}: {}"
 msgstr "❌ خطأ في {}: {}"
 
-#: gui/common/mod_download_tracker.py:131
+#: gui/common/mod_download_tracker.py:135
 #, python-brace-format
 msgid "⚠️ Warning for {}: {}"
 msgstr "⚠️ تحذير بشأن {}: {}"
 
-#: gui/common/mod_download_tracker.py:149
+#: gui/common/mod_download_tracker.py:153
 #, python-brace-format
 msgid "✅ Completed: {}{}"
 msgstr "✅ اكتمل: {}{}"
 
-#: gui/common/mod_download_tracker.py:174
+#: gui/common/mod_download_tracker.py:178
 msgid "Unknown size"
 msgstr "حجم غير معروف"
 
-#: gui/common/mod_download_tracker.py:177
+#: gui/common/mod_download_tracker.py:181
 #, python-brace-format
 msgid "⬇️ {} ({})"
 msgstr "⬇️ {} ({})"
 
-#: gui/common/mod_download_tracker.py:241
+#: gui/common/mod_download_tracker.py:245
 #, python-brace-format
 msgid " · ~{}s left"
 msgstr " · متبقٍ ~{} ث"
 
-#: gui/common/mod_download_tracker.py:243
+#: gui/common/mod_download_tracker.py:247
 #, python-brace-format
 msgid " · ~{}m {}s left"
 msgstr " · متبقٍ ~{} د {} ث"
 
-#: gui/common/mod_download_tracker.py:246
+#: gui/common/mod_download_tracker.py:250
 #, python-brace-format
 msgid "📥 {} {}/{} · {}%{}"
 msgstr "📥 {} {}/{} · {}%{}"
 
-#: gui/common/mod_download_tracker.py:250
+#: gui/common/mod_download_tracker.py:254
 #, python-brace-format
 msgid "📥 {} · {}%"
 msgstr "📥 {} · {}%"
@@ -5660,11 +5660,11 @@ msgstr "فانيليا"
 msgid "N/A"
 msgstr "غير متاح"
 
-#: gui/server_browser/server_browser_tab.py:587
+#: gui/server_browser/server_browser_tab.py:591
 msgid "BattleMetrics API Unavailable"
 msgstr "BattleMetrics API غير متاحة"
 
-#: gui/server_browser/server_browser_tab.py:589
+#: gui/server_browser/server_browser_tab.py:593
 msgid ""
 "Your BattleMetrics API key was rejected (HTTP 403).\n"
 "\n"
@@ -5682,11 +5682,11 @@ msgstr ""
 "لمواصلة تصفح الخوادم، بدّل مصدر قائمة الخوادم إلى Steam أو DayZSA في "
 "الإعدادات، أو اشترك في خطة BattleMetrics API."
 
-#: gui/server_browser/server_browser_tab.py:604
+#: gui/server_browser/server_browser_tab.py:608
 msgid "⏳ A2S query in progress..."
 msgstr "⏳ استعلام A2S قيد التنفيذ..."
 
-#: gui/server_browser/server_browser_tab.py:667
+#: gui/server_browser/server_browser_tab.py:688
 #, python-brace-format
 msgid ""
 "Re-fetch the server list from {}, bypassing the cache to get fresh data "
@@ -5695,11 +5695,11 @@ msgstr ""
 "إعادة جلب قائمة الخوادم من {}، متجاوزًا ذاكرة التخزين المؤقت للحصول على "
 "بيانات جديدة فورًا."
 
-#: gui/server_browser/server_browser_tab.py:698
+#: gui/server_browser/server_browser_tab.py:719
 msgid "Server not found"
 msgstr "الخادم غير موجود"
 
-#: gui/server_browser/server_browser_tab.py:700
+#: gui/server_browser/server_browser_tab.py:721
 msgid ""
 "The last visited server is no longer in the cache. Refresh the server "
 "list."
@@ -6559,15 +6559,15 @@ msgstr "تحديث تفاصيل الخادم"
 msgid "Loading…"
 msgstr "جارٍ التحميل…"
 
-#: gui/server_browser/server_mods_list_widget/main.py:242
+#: gui/server_browser/server_mods_list_widget/main.py:243
 msgid "Server Mods"
 msgstr "إضافات الخادم"
 
-#: gui/server_browser/server_mods_list_widget/main.py:251
+#: gui/server_browser/server_mods_list_widget/main.py:252
 msgid "Refresh"
 msgstr "تحديث"
 
-#: gui/server_browser/server_mods_list_widget/main.py:254
+#: gui/server_browser/server_mods_list_widget/main.py:255
 msgid ""
 "<div><b>Refresh mod status</b><br>Re-checks the <b>displayed</b> mod "
 "list: fetches fresh metadata from the Steam Workshop (ignoring cache) and"
@@ -6581,11 +6581,11 @@ msgstr ""
 "DayZQt.<br>لا يعيد استعلام الخادم — استخدم <b>البحث عن إضافات</b> في لوحة"
 " الخادم المحدد لذلك.</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:266
+#: gui/server_browser/server_mods_list_widget/main.py:267
 msgid "Repair"
 msgstr "إصلاح"
 
-#: gui/server_browser/server_mods_list_widget/main.py:269
+#: gui/server_browser/server_mods_list_widget/main.py:270
 msgid ""
 "<div><b>Repair server mods</b><br>Targets the server mods most recently "
 "updated on the Workshop (the usual cause of a version mismatch "
@@ -6598,25 +6598,25 @@ msgstr ""
 "المحلية وإدخالات ACF في Steam، ثم يعيد تنزيلها لفرض إعادة تحقق "
 "نظيفة.<br>كما يثبّت أي إضافات خادم مفقودة محليًا.</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:282
+#: gui/server_browser/server_mods_list_widget/main.py:283
 msgid "Search mods..."
 msgstr "بحث في الإضافات..."
 
-#: gui/server_browser/server_mods_list_widget/main.py:284
+#: gui/server_browser/server_mods_list_widget/main.py:285
 msgid "<div><b>Search mods</b><br>Filter the mod list by name or ID.</div>"
 msgstr ""
 "<div><b>البحث في الإضافات</b><br>تصفية قائمة الإضافات بالاسم أو "
 "المعرّف.</div>"
 
-#: gui/server_browser/server_mods_list_widget/main.py:308
+#: gui/server_browser/server_mods_list_widget/main.py:309
 msgid "Loading mods..."
 msgstr "جارٍ تحميل الإضافات..."
 
-#: gui/server_browser/server_mods_list_widget/main.py:325
+#: gui/server_browser/server_mods_list_widget/main.py:326
 msgid "Mods unknown (server unreachable)"
 msgstr "الإضافات غير معروفة (الخادم غير متصل)"
 
-#: gui/server_browser/server_mods_list_widget/main.py:329
+#: gui/server_browser/server_mods_list_widget/main.py:330
 msgid "mod"
 msgid_plural "mods"
 msgstr[0] "إضافة"
@@ -6626,12 +6626,12 @@ msgstr[3] "إضافات"
 msgstr[4] "إضافات"
 msgstr[5] "إضافات"
 
-#: gui/server_browser/server_mods_list_widget/main.py:336
+#: gui/server_browser/server_mods_list_widget/main.py:337
 #, python-brace-format
 msgid "Mod metadata unavailable{} (A2S did not provide workshop IDs)"
 msgstr "بيانات وصفية للإضافة غير متوفرة{} (لم توفر A2S معرّفات الورشة)"
 
-#: gui/server_browser/server_mods_list_widget/main.py:358
+#: gui/server_browser/server_mods_list_widget/main.py:359
 #, python-brace-format
 msgid "Loading {} mod…"
 msgid_plural "Loading {} mods…"
@@ -6642,24 +6642,24 @@ msgstr[3] "جارٍ تحميل {} إضافات…"
 msgstr[4] "جارٍ تحميل {} إضافة…"
 msgstr[5] "جارٍ تحميل {} إضافة…"
 
-#: gui/server_browser/server_mods_list_widget/main.py:626
-#: gui/server_browser/server_mods_list_widget/mod_table.py:238
+#: gui/server_browser/server_mods_list_widget/main.py:638
+#: gui/server_browser/server_mods_list_widget/mod_table.py:239
 msgid "No Server Selected"
 msgstr "لم يتم تحديد خادم"
 
-#: gui/server_browser/server_mods_list_widget/main.py:651
+#: gui/server_browser/server_mods_list_widget/main.py:663
 msgid "Not Installed"
 msgstr "غير مثبَّتة"
 
-#: gui/server_browser/server_mods_list_widget/main.py:654
+#: gui/server_browser/server_mods_list_widget/main.py:666
 msgid "Status: Not Installed"
 msgstr "الحالة: غير مثبَّتة"
 
-#: gui/server_browser/server_mods_list_widget/main.py:654
+#: gui/server_browser/server_mods_list_widget/main.py:666
 msgid "This mod is not installed locally"
 msgstr "هذه الإضافة غير مثبَّتة محليًا"
 
-#: gui/server_browser/server_mods_list_widget/main.py:688
+#: gui/server_browser/server_mods_list_widget/main.py:700
 #, python-brace-format
 msgid "An error occurred: {}"
 msgstr "حدث خطأ: {}"
@@ -6812,44 +6812,44 @@ msgstr[3] "{} {} إضافات..."
 msgstr[4] "{} {} إضافة..."
 msgstr[5] "{} {} إضافة..."
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:184
+#: gui/server_browser/server_mods_list_widget/mod_table.py:185
 msgid "Mod Name"
 msgstr "اسم الإضافة"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:184
+#: gui/server_browser/server_mods_list_widget/mod_table.py:185
 #: gui/server_browser/view/server_tooltip.py:73
 msgid "Status"
 msgstr "الحالة"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:184
+#: gui/server_browser/server_mods_list_widget/mod_table.py:185
 msgid "Actions"
 msgstr "الإجراءات"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:244
+#: gui/server_browser/server_mods_list_widget/mod_table.py:245
 msgid "Select a server from the list to view and manage its mods"
 msgstr "حدد خادمًا من القائمة لعرض إضافاته وإدارتها"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:254
+#: gui/server_browser/server_mods_list_widget/mod_table.py:255
 msgid "Tip: Click on a server in the browser to see its mods"
 msgstr "نصيحة: انقر على خادم في المتصفح لعرض إضافاته"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:314
+#: gui/server_browser/server_mods_list_widget/mod_table.py:315
 #, python-brace-format
 msgid "Size: {} • Last update: {}"
 msgstr "الحجم: {} • آخر تحديث: {}"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:331
-#: gui/server_browser/server_mods_list_widget/mod_table.py:340
+#: gui/server_browser/server_mods_list_widget/mod_table.py:337
+#: gui/server_browser/server_mods_list_widget/mod_table.py:350
 #, python-brace-format
 msgid "Description: {}"
 msgstr "الوصف: {}"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:333
+#: gui/server_browser/server_mods_list_widget/mod_table.py:339
 #, python-brace-format
 msgid "... ({} more lines)"
 msgstr "... ({} أسطر أخرى)"
 
-#: gui/server_browser/server_mods_list_widget/mod_table.py:434
+#: gui/server_browser/server_mods_list_widget/mod_table.py:444
 #, python-brace-format
 msgid "<b>{}</b><br><b>Workshop ID: {}</b>"
 msgstr "<b>{}</b><br><b>معرّف الورشة: {}</b>"
@@ -6859,40 +6859,40 @@ msgstr "<b>{}</b><br><b>معرّف الورشة: {}</b>"
 msgid "Downloading..."
 msgstr "جارٍ التنزيل..."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:251
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:264
 msgid "Installed"
 msgstr "مثبَّتة"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:254
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:267
 msgid "Status: Installed"
 msgstr "الحالة: مثبَّتة"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:256
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:269
 msgid "The mod was just downloaded and installed"
 msgstr "تم تنزيل الإضافة وتثبيتها للتو"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:272
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:285
 #, python-brace-format
 msgid "Global: {}%"
 msgstr "الإجمالي: {}%"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:309
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:322
 #, python-brace-format
 msgid "Download error: {}"
 msgstr "خطأ في التنزيل: {}"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:346
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:592
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:359
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:605
 msgid "No Updates Needed"
 msgstr "لا حاجة لتحديثات"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:347
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:593
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:360
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:606
 msgid "All server mods are already installed and up-to-date."
 msgstr "جميع إضافات الخادم مثبتة ومحدّثة بالفعل."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:354
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:527
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:540
 #, python-brace-format
 msgid "Successfully installed/updated {} mod"
 msgid_plural "Successfully installed/updated {} mods"
@@ -6903,48 +6903,48 @@ msgstr[3] "تم تثبيت/تحديث {} إضافات بنجاح"
 msgstr[4] "تم تثبيت/تحديث {} إضافة بنجاح"
 msgstr[5] "تم تثبيت/تحديث {} إضافة بنجاح"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:360
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:373
 msgid "Installed/Updated Mods:"
 msgstr "الإضافات المثبَّتة/المحدَّثة:"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:367
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:380
 msgid "All mods are ready to use with this server."
 msgstr "جميع الإضافات جاهزة للاستخدام مع هذا الخادم."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:371
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:384
 msgid "Update Complete"
 msgstr "اكتمل التحديث"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:383
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:406
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:396
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:419
 msgid "Update Partially Failed"
 msgstr "فشل التحديث جزئيًا"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:385
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:398
 msgid "Some mods failed to download:"
 msgstr "فشلت بعض الإضافات في التنزيل:"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:386
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:399
 msgid "Unknown error occurred"
 msgstr "حدث خطأ غير معروف"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:388
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:401
 msgid "Successfully installed/updated:"
 msgstr "تم تثبيت/تحديث بنجاح:"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:395
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:408
 msgid "None"
 msgstr "لا شيء"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:400
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:413
 msgid "Please check your Steam connection and try again."
 msgstr "يرجى التحقق من اتصال Steam والمحاولة مرة أخرى."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:469
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:482
 msgid "Mod operation aborted. Check disk space and try again."
 msgstr "أُجهضت عملية الإضافة. تحقق من مساحة القرص وحاول مرة أخرى."
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:504
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:517
 #, python-brace-format
 msgid "All {} mod failed"
 msgid_plural "All {} mods failed"
@@ -6955,16 +6955,16 @@ msgstr[3] "فشلت {} إضافات"
 msgstr[4] "فشلت {} إضافة"
 msgstr[5] "فشلت {} إضافة"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:510
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:523
 #, python-brace-format
 msgid "{} succeeded, {} failed"
 msgstr "{} نجحت، {} فشلت"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:524
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:537
 msgid "No mods were updated"
 msgstr "لم يتم تحديث أي إضافات"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:533
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:546
 #, python-brace-format
 msgid "All {} mod failed to install"
 msgid_plural "All {} mods failed to install"
@@ -6975,7 +6975,7 @@ msgstr[3] "فشل تثبيت {} إضافات"
 msgstr[4] "فشل تثبيت {} إضافة"
 msgstr[5] "فشل تثبيت {} إضافة"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:539
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:552
 #, python-brace-format
 msgid "Completed: {} mod installed"
 msgid_plural "Completed: {} mods installed"
@@ -6986,7 +6986,7 @@ msgstr[3] "مكتمل: تم تثبيت {} إضافات"
 msgstr[4] "مكتمل: تم تثبيت {} إضافة"
 msgstr[5] "مكتمل: تم تثبيت {} إضافة"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:544
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:557
 #, python-brace-format
 msgid "Failed: {} mod"
 msgid_plural "Failed: {} mods"
@@ -6997,7 +6997,7 @@ msgstr[3] "فشل: {} إضافات"
 msgstr[4] "فشل: {} إضافة"
 msgstr[5] "فشل: {} إضافة"
 
-#: gui/server_browser/server_mods_list_widget/progress_handlers.py:552
+#: gui/server_browser/server_mods_list_widget/progress_handlers.py:565
 #, python-brace-format
 msgid "Requested: {} mod"
 msgid_plural "Requested: {} mods"
@@ -7008,77 +7008,77 @@ msgstr[3] "مطلوب: {} إضافات"
 msgstr[4] "مطلوب: {} إضافة"
 msgstr[5] "مطلوب: {} إضافة"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:64
+#: gui/server_browser/server_mods_list_widget/row_actions.py:65
 msgid "Steam services unreachable"
 msgstr "خدمات Steam غير متاحة"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:66
+#: gui/server_browser/server_mods_list_widget/row_actions.py:67
 msgid "Mod download is disabled until connectivity returns."
 msgstr "تنزيل الإضافة معطَّل حتى عودة الاتصال."
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:79
+#: gui/server_browser/server_mods_list_widget/row_actions.py:80
 #, python-brace-format
 msgid "<div>Open mod {} in Steam Workshop</div>"
 msgstr "<div>فتح الإضافة {} في Steam Workshop</div>"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:86
+#: gui/server_browser/server_mods_list_widget/row_actions.py:87
 #, python-brace-format
 msgid "Open mod {} in Steam Workshop"
 msgstr "فتح الإضافة {} في Steam Workshop"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:108
+#: gui/server_browser/server_mods_list_widget/row_actions.py:109
 msgid "Action: Install new mod"
 msgstr "الإجراء: تثبيت إضافة جديدة"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:111
+#: gui/server_browser/server_mods_list_widget/row_actions.py:112
 msgid "Action: Update to latest version"
 msgstr "الإجراء: التحديث إلى أحدث إصدار"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:116
+#: gui/server_browser/server_mods_list_widget/row_actions.py:117
 msgid "Action: No update required (mod is up-to-date)"
 msgstr "الإجراء: لا تحديث مطلوب (الإضافة محدّثة)"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:121
+#: gui/server_browser/server_mods_list_widget/row_actions.py:122
 msgid "Action: Ensure mod is up-to-date"
 msgstr "الإجراء: التأكد من أن الإضافة محدّثة"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:127
+#: gui/server_browser/server_mods_list_widget/row_actions.py:128
 #, python-brace-format
 msgid "Status: {}"
 msgstr "الحالة: {}"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:132
+#: gui/server_browser/server_mods_list_widget/row_actions.py:133
 #, python-brace-format
 msgid "Download size: {}"
 msgstr "حجم التنزيل: {}"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:135
+#: gui/server_browser/server_mods_list_widget/row_actions.py:136
 msgid "Download via Steam Workshop"
 msgstr "التنزيل عبر Steam Workshop"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:137
+#: gui/server_browser/server_mods_list_widget/row_actions.py:138
 msgid "Automatic validation (SHA-256 + structure)"
 msgstr "تحقق تلقائي (SHA-256 + البنية)"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:140
+#: gui/server_browser/server_mods_list_widget/row_actions.py:141
 msgid "Save to Steam workshop directory"
 msgstr "الحفظ في مجلد ورشة Steam"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:148
+#: gui/server_browser/server_mods_list_widget/row_actions.py:149
 msgid "Action: Install or update"
 msgstr "الإجراء: تثبيت أو تحديث"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:160
+#: gui/server_browser/server_mods_list_widget/row_actions.py:161
 #, python-brace-format
 msgid "Install or update mod {}"
 msgstr "تثبيت أو تحديث التعديل {}"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:165
+#: gui/server_browser/server_mods_list_widget/row_actions.py:166
 #, python-brace-format
 msgid "<div>Delete mod {}</div>"
 msgstr "<div>حذف الإضافة {}</div>"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:173
+#: gui/server_browser/server_mods_list_widget/row_actions.py:174
 #, python-brace-format
 msgid "Delete mod {}"
 msgstr "حذف الإضافة {}"
@@ -7390,7 +7390,7 @@ msgstr ""
 "التفصيلية<br>أثناء إطلاق اللعبة (تنزيل الإضافات، فحوصات المتطلبات، "
 "إلخ).<br><br><i>غير محدد افتراضيًا لإطلاق أسرع.</i></div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:306
+#: gui/server_browser/view/panels/server_mods_panel.py:311
 msgid ""
 "<b>⚠️ Version Warning:</b><br>Some mods have version warnings.<br>The "
 "server might still be running an older version."
@@ -7398,11 +7398,11 @@ msgstr ""
 "<b>⚠️ تحذير إصدار:</b><br>بعض الإضافات بها تحذيرات إصدار.<br>قد يكون "
 "الخادم لا يزال يعمل بإصدار أقدم."
 
-#: gui/server_browser/view/panels/server_mods_panel.py:361
+#: gui/server_browser/view/panels/server_mods_panel.py:366
 msgid "Cancel preparation"
 msgstr "إلغاء التحضير"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:363
+#: gui/server_browser/view/panels/server_mods_panel.py:368
 msgid ""
 "Steam does not allow interrupting a workshop download\n"
 "once it has started.\n"
@@ -7416,27 +7416,27 @@ msgstr ""
 "سيتم إلغاء تحضير الإطلاق بمجرد انتهاء تنزيل المود الحالي. لن يتم تشغيل "
 "اللعبة."
 
-#: gui/server_browser/view/panels/server_mods_panel.py:369
+#: gui/server_browser/view/panels/server_mods_panel.py:374
 msgid "Do not show this message again"
 msgstr "عدم عرض هذه الرسالة مرة أخرى"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:419
-#: gui/server_browser/view/panels/server_mods_panel.py:556
+#: gui/server_browser/view/panels/server_mods_panel.py:424
+#: gui/server_browser/view/panels/server_mods_panel.py:561
 msgid "🚀 Connecting..."
 msgstr "🚀 جارٍ الاتصال..."
 
-#: gui/server_browser/view/panels/server_mods_panel.py:527
-#: gui/server_browser/view/panels/server_mods_panel.py:539
+#: gui/server_browser/view/panels/server_mods_panel.py:532
+#: gui/server_browser/view/panels/server_mods_panel.py:544
 msgid "🎮 Play DayZ"
 msgstr "🎮 لعب DayZ"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:530
+#: gui/server_browser/view/panels/server_mods_panel.py:535
 msgid ""
 "<div><b>🎮 Play DayZ</b><br><br><i>Select a server from the list "
 "first</i></div>"
 msgstr "<div><b>🎮 لعب DayZ</b><br><br><i>حدد خادمًا من القائمة أولًا</i></div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:541
+#: gui/server_browser/view/panels/server_mods_panel.py:546
 msgid ""
 "<div style=\"text-align: left;\"><b>🎮 Play DayZ</b><br><br><b>What it "
 "does:</b><br>• Verifies Steam and DayZ prerequisites<br>• "
@@ -7447,15 +7447,15 @@ msgstr ""
 "يفعله:</b><br>• يتحقق من متطلبات Steam وDayZ<br>• يثبّت/يحدّث مودات "
 "الخادم المطلوبة (إن وُجدت)<br>• يشغّل DayZ ويتصل بالخادم"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:557
+#: gui/server_browser/view/panels/server_mods_panel.py:562
 msgid "<div><b>Connecting...</b></div>"
 msgstr "<div><b>الاتصال...</b></div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:561
+#: gui/server_browser/view/panels/server_mods_panel.py:566
 msgid "⏳ Cancelling after current download…"
 msgstr "⏳ سيتم الإلغاء بعد التنزيل الحالي…"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:564
+#: gui/server_browser/view/panels/server_mods_panel.py:569
 msgid ""
 "<div><b>⏳ Cancelling after current download…</b><br><br>The preparation "
 "stops as soon as the mod currently downloading from Steam has "
@@ -7464,11 +7464,11 @@ msgstr ""
 "<div><b>⏳ سيتم الإلغاء بعد التنزيل الحالي…</b><br><br>سيتوقف التحضير "
 "بمجرد انتهاء تنزيل المود الذي يقوم Steam بتنزيله حاليًا.</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:577
+#: gui/server_browser/view/panels/server_mods_panel.py:582
 msgid "⏳ Preparing launch..."
 msgstr "⏳ جارٍ تجهيز التشغيل..."
 
-#: gui/server_browser/view/panels/server_mods_panel.py:580
+#: gui/server_browser/view/panels/server_mods_panel.py:585
 msgid ""
 "<div><b>⏳ Preparing launch...</b><br><br>Verifying prerequisites and "
 "downloading mods.<br>Please wait.</div>"
@@ -7476,11 +7476,11 @@ msgstr ""
 "<div><b>⏳ جارٍ تجهيز التشغيل...</b><br><br>التحقق من المتطلبات الأساسية "
 "وتنزيل المودات.<br>يرجى الانتظار.</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:590
+#: gui/server_browser/view/panels/server_mods_panel.py:595
 msgid "❌ Cancel preparation"
 msgstr "❌ إلغاء التحضير"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:593
+#: gui/server_browser/view/panels/server_mods_panel.py:598
 msgid ""
 "<div><b>❌ Cancel preparation</b><br><br>Cancel verifying prerequisites "
 "and downloading mods.<br>The launch will not start.</div>"
@@ -7488,15 +7488,15 @@ msgstr ""
 "<div><b>❌ إلغاء التحضير</b><br><br>إلغاء التحقق من المتطلبات وتنزيل "
 "المودات.<br>لن يتم تشغيل اللعبة.</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:603
+#: gui/server_browser/view/panels/server_mods_panel.py:608
 msgid "🛑 Stop DayZ"
 msgstr "🛑 إيقاف DayZ"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:606
+#: gui/server_browser/view/panels/server_mods_panel.py:611
 msgid "<div><b>🛑 Stop DayZ</b><br><br>Terminate the running DayZ process.</div>"
 msgstr "<div><b>🛑 إيقاف DayZ</b><br><br>إنهاء عملية DayZ الجارية.</div>"
 
-#: gui/server_browser/view/panels/server_mods_panel.py:636
+#: gui/server_browser/view/panels/server_mods_panel.py:641
 msgid ""
 "<div style=\"text-align: left;\"><b>⚠ Steam services "
 "unreachable</b><br><br>No internet connection or Steam services are "
