@@ -37,9 +37,9 @@ class ModTimeoutInfo:
 class TimeoutManagementService:
     """Manages adaptive timeouts for mod downloads with reset logic.
 
-    Tracks each mod's download progress and resets the timeout when
-    significant progress is detected (configurable threshold). This
-    prevents premature timeout for large mods with variable speed.
+    Tracks each mod's download progress and resets the timeout whenever
+    progress advances. This prevents premature timeout for large mods
+    with variable speed while still bounding stalled downloads.
     """
 
     def __init__(self) -> None:
@@ -80,12 +80,14 @@ class TimeoutManagementService:
         timeout_info = self.mod_timeouts[mod_id]
         elapsed = time.time() - timeout_info.start_time
 
-        # Reset timeout if significant progress detected
-        progress_diff = current_progress - timeout_info.last_progress
-        progress_threshold = TimeoutConfig.TIMEOUT_RESET_THRESHOLD * 100
+        # Any forward progress refreshes the inactivity window. The
+        # tracked value follows the reported progress so a regression
+        # (e.g. Steam restarting a download) does not block future
+        # resets.
+        previous_progress = timeout_info.last_progress
+        timeout_info.last_progress = current_progress
 
-        if progress_diff >= progress_threshold:
-            timeout_info.last_progress = current_progress
+        if current_progress > previous_progress:
             timeout_info.start_time = time.time()
             timeout_info.last_reset_time = time.time()
 
@@ -96,7 +98,8 @@ class TimeoutManagementService:
 
             logger.info(
                 f"\U0001f504 Timeout reset for {mod_id}: {new_timeout:.1f}s "
-                f"(progress: +{progress_diff:.1f}%, remaining: {100 - current_progress}%)"
+                f"(progress: {current_progress}%, "
+                f"remaining: {100 - current_progress}%)"
             )
             return False
 

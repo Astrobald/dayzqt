@@ -80,49 +80,29 @@ class TestShouldTimeout:
 
         assert service.should_timeout("mod1", 0) is True
 
-    def test_progress_below_threshold_does_not_reset(
+    def test_small_progress_resets_timeout(
         self, service: TimeoutManagementService
     ) -> None:
         service.setup_mod_timeout("mod1", 1024 * 1024 * 1024)
         info = service.mod_timeouts["mod1"]
         original_start = info.start_time
 
-        threshold = int(TimeoutConfig.TIMEOUT_RESET_THRESHOLD * 100)
-        progress_below = threshold - 1
-        service.should_timeout("mod1", progress_below)
+        service.should_timeout("mod1", 1)
 
-        # last_progress is NOT updated when below threshold (code only
-        # updates it inside the >= branch)
-        assert info.last_progress == 0
-        assert info.start_time == original_start
-
-    def test_progress_meets_threshold_resets_timeout(
-        self, service: TimeoutManagementService
-    ) -> None:
-        service.setup_mod_timeout("mod1", 1024 * 1024 * 1024)
-        info = service.mod_timeouts["mod1"]
-        original_start = info.start_time
-
-        threshold = int(TimeoutConfig.TIMEOUT_RESET_THRESHOLD * 100)
-        service.should_timeout("mod1", threshold)
-
-        assert info.last_progress == threshold
+        assert info.last_progress == 1
         assert info.start_time > original_start
-        new_timeout = TimeoutConfig.calculate_adaptive_timeout(
-            info.total_size, threshold
-        )
-        assert info.timeout == new_timeout
 
-    def test_progress_above_threshold_resets_timeout(
-        self, service: TimeoutManagementService
-    ) -> None:
+    def test_progress_resets_timeout(self, service: TimeoutManagementService) -> None:
         service.setup_mod_timeout("mod1", 1024 * 1024 * 1024)
-
-        result = service.should_timeout("mod1", 15)
-
-        assert result is False
         info = service.mod_timeouts["mod1"]
+        original_start = info.start_time
+
+        service.should_timeout("mod1", 15)
+
         assert info.last_progress == 15
+        assert info.start_time > original_start
+        new_timeout = TimeoutConfig.calculate_adaptive_timeout(info.total_size, 15)
+        assert info.timeout == new_timeout
 
     def test_progress_reset_does_not_timeout_even_if_elapsed_large(
         self, service: TimeoutManagementService
@@ -135,16 +115,27 @@ class TestShouldTimeout:
         result = service.should_timeout("mod1", 15)
         assert result is False
 
-    def test_negative_progress_diff_does_not_reset(self) -> None:
+    def test_regressed_progress_does_not_reset_but_is_tracked(
+        self, service: TimeoutManagementService
+    ) -> None:
         service = TimeoutManagementService()
         service.setup_mod_timeout("mod1", 1024 * 1024 * 1024)
         service.should_timeout("mod1", 50)  # sets last_progress to 50
 
-        # Now progress goes backwards (50 -> 30), diff is -20
+        # Now progress goes backwards (50 -> 30): no reset, but the
+        # tracked value follows so renewed growth can reset again.
         info = service.mod_timeouts["mod1"]
         result = service.should_timeout("mod1", 30)
         assert result is False
-        assert info.last_progress == 50  # unchanged
+        assert info.last_progress == 30
+
+        # Renewed progress past the regression point resets again.
+        original_start = info.start_time
+        info.start_time = time.time() - 999999
+        result = service.should_timeout("mod1", 31)
+        assert result is False
+        assert info.last_progress == 31
+        assert info.start_time > original_start
 
 
 class TestGetRemainingTime:

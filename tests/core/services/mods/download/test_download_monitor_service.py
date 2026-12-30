@@ -341,13 +341,42 @@ class TestDownloadMonitorService:
         should_timeout_1 = monitor.timeout_tracker.should_timeout(mod_id, 0)
         assert not should_timeout_1
 
-        # Second call: 15% progress (>10% threshold) -> should reset and not timeout
+        # Second call: 15% progress -> should reset and not timeout
         should_timeout_2 = monitor.timeout_tracker.should_timeout(mod_id, 15)
         assert not should_timeout_2
 
         new_info = monitor.timeout_tracker.get_timeout_info(mod_id)
         assert new_info is not None
         assert new_info.last_progress == 15
+
+    def test_temp_progress_counts_toward_adaptive_timeout(
+        self, monitor: DownloadMonitorService
+    ) -> None:
+        """Temp-folder progress must feed the timeout: the content
+        directory stays empty while Steam downloads into its staging
+        folder, so a content-only progress would never reset the
+        timeout and kill healthy downloads."""
+        mod_id = "12345"
+        total_size = 1000
+        monitor.timeout_tracker.setup_mod_timeout(mod_id, total_size)
+        info = monitor.timeout_tracker.mod_timeouts[mod_id]
+        info.start_time = time.time() - info.timeout - 1.0
+
+        # 50% reported by the temp-folder probe, empty content dir.
+        state = monitor._mod_state(mod_id)
+        state.last_temp_progress = (500, total_size, 50)
+        assert (
+            monitor._mod_timed_out_by_progress(mod_id, {mod_id: total_size}, {})
+            is False
+        )
+
+        # No temp progress and no content: the timeout applies once
+        # the inactivity window has elapsed again.
+        state.last_temp_progress = None
+        info.start_time = time.time() - info.timeout - 1.0
+        assert (
+            monitor._mod_timed_out_by_progress(mod_id, {mod_id: total_size}, {}) is True
+        )
 
     @pytest.mark.asyncio
     async def test_early_stage_initializing_message(

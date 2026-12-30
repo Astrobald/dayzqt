@@ -97,7 +97,6 @@ class TimeoutConfig:
         MOD_DOWNLOAD_BASE_TIMEOUT (int): Base download timeout per mod or per GB (300s = 5 minutes).
         MOD_DOWNLOAD_MINIMUM (int): Minimum download timeout (300s = 5 minutes).
         MOD_DOWNLOAD_MAXIMUM (int): Maximum download timeout (14400s = 4 hours).
-        TIMEOUT_RESET_THRESHOLD (float): Progress threshold to reset timeout (0.1 = 10%).
         DEFAULT_SERVICE_TIMEOUT (int): Default timeout for general operations (900s = 15 minutes).
         A2S_QUERY_TIMEOUT (int): Timeout for A2S server queries (5 seconds).
         A2S_FALLBACK_TIMEOUT (int): Timeout for A2S fallback queries (6 seconds).
@@ -130,9 +129,6 @@ class TimeoutConfig:
     MOD_DOWNLOAD_BASE_TIMEOUT: int = 300  # 5 minutes per mod
     MOD_DOWNLOAD_MINIMUM: int = 300  # 5 minutes minimum
     MOD_DOWNLOAD_MAXIMUM: int = 14400  # 4 hours maximum
-    # Progress threshold for resetting timeout (used by TimeoutManagementService)
-    TIMEOUT_RESET_THRESHOLD: float = 0.1  # Reset if 10% progress made
-
     # Service timeouts
     DEFAULT_SERVICE_TIMEOUT: int = 900  # 15 minutes for general operations
     A2S_QUERY_TIMEOUT: int = 5  # 5 seconds for server queries

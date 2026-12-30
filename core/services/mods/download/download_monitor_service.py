@@ -634,13 +634,19 @@ class DownloadMonitorService:
     ) -> bool:
         """Tell whether the adaptive timeout reached the given mod."""
         current_progress = 0
-        if mod_id in mod_sizes:
-            total_size = mod_sizes[mod_id]
-            mod_scan = scans.get(mod_id)
-            if mod_scan is not None:
-                current_progress = (
-                    int((mod_scan.size / total_size) * 100) if total_size > 0 else 0
-                )
+        total_size = mod_sizes.get(mod_id, 0)
+        mod_scan = scans.get(mod_id)
+        if mod_scan is not None and total_size > 0:
+            current_progress = int((mod_scan.size / total_size) * 100)
+
+        # Steam writes the download into a temporary folder first: the
+        # content scan stays empty until the files are moved, so the
+        # temp-folder progress must feed the timeout as well.
+        state = self._mod_states.get(mod_id)
+        temp_progress = state.last_temp_progress if state is not None else None
+        if temp_progress is not None:
+            current_progress = max(current_progress, temp_progress[2])
+
         return self.timeout_tracker.should_timeout(mod_id, current_progress)
 
     async def _stale_acf_timed_out(

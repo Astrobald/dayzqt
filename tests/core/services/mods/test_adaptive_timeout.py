@@ -22,7 +22,6 @@ class TestAdaptiveTimeout:
         assert TimeoutConfig.MOD_DOWNLOAD_BASE_TIMEOUT == 300  # 5 minutes per mod
         assert TimeoutConfig.MOD_DOWNLOAD_MINIMUM == 300  # 5 minutes minimum
         assert TimeoutConfig.MOD_DOWNLOAD_MAXIMUM == 14400  # 4 hours maximum
-        assert TimeoutConfig.TIMEOUT_RESET_THRESHOLD == 0.1  # 10% progress threshold
 
     def test_calculate_adaptive_timeout_small_mod(self) -> None:
         """Test timeout calculation for small mod."""
