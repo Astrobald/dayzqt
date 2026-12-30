@@ -55,7 +55,7 @@ def test_lowercase_key_migration_preserves_values(
         "server_ip": "192.168.1.1",
         "server_port": 27016,
         "player_name": "TestPlayer",
-        "main_window_width": 1280,
+        "main_window_width": 1368,
     }
     config_file.write_text(json.dumps(original_config))
 
@@ -68,7 +68,7 @@ def test_lowercase_key_migration_preserves_values(
     assert loaded_config["SERVER_IP"] == "192.168.1.1"
     assert loaded_config["SERVER_PORT"] == 27016
     assert loaded_config["PLAYER_NAME"] == "TestPlayer"
-    assert loaded_config["MAIN_WINDOW_WIDTH"] == 1280
+    assert loaded_config["MAIN_WINDOW_WIDTH"] == 1368
 
 
 def test_api_key_rotation(mocker: MockerFixture, tmp_path: Path) -> None:

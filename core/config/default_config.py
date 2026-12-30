@@ -596,32 +596,32 @@ class DefaultConfig:
     VERIFY_OWNERSHIP_ENABLED: Final[bool] = True
 
     # Window Settings
-    MAIN_WINDOW_WIDTH: Final[int] = 1280
-    MAIN_WINDOW_HEIGHT: Final[int] = 720
+    MAIN_WINDOW_WIDTH: Final[int] = 1368
+    MAIN_WINDOW_HEIGHT: Final[int] = 768
     MAIN_WINDOW_CENTERED: Final[bool] = True
     MAIN_WINDOW_MAXIMIZED: Final[bool] = False
-    MAIN_WINDOW_MIN_WIDTH: Final[int] = 1280
-    MAIN_WINDOW_MIN_HEIGHT: Final[int] = 720
+    MAIN_WINDOW_MIN_WIDTH: Final[int] = 1368
+    MAIN_WINDOW_MIN_HEIGHT: Final[int] = 768
 
     # About Settings
-    ABOUT_WINDOW_MAX_WIDTH: Final[int] = 720
-    ABOUT_WINDOW_MAX_HEIGHT: Final[int] = 720
-    ABOUT_WINDOW_MIN_WIDTH: Final[int] = 720
-    ABOUT_WINDOW_MIN_HEIGHT: Final[int] = 720
+    ABOUT_WINDOW_MAX_WIDTH: Final[int] = 768
+    ABOUT_WINDOW_MAX_HEIGHT: Final[int] = 768
+    ABOUT_WINDOW_MIN_WIDTH: Final[int] = 768
+    ABOUT_WINDOW_MIN_HEIGHT: Final[int] = 768
 
     # Window Geometry Persistence
     WINDOW_GEOMETRY_KEY: Final[str] = "window_geometry"
     WINDOW_STATE_KEY: Final[str] = "window_state"
     WINDOW_SCREEN_INDEX_KEY: Final[str] = "window_screen_index"
 
-    SETTINGS_WINDOW_MAX_WIDTH: Final[int] = 720
-    SETTINGS_WINDOW_MAX_HEIGHT: Final[int] = 720
-    SETTINGS_WINDOW_MIN_WIDTH: Final[int] = 720
-    SETTINGS_WINDOW_MIN_HEIGHT: Final[int] = 720
+    SETTINGS_WINDOW_MAX_WIDTH: Final[int] = 768
+    SETTINGS_WINDOW_MAX_HEIGHT: Final[int] = 768
+    SETTINGS_WINDOW_MIN_WIDTH: Final[int] = 768
+    SETTINGS_WINDOW_MIN_HEIGHT: Final[int] = 768
 
     # Dialog Size Constraints
-    CLEANUP_UNUSED_MODS_DIALOG_WIDTH: Final[int] = 720
-    CLEANUP_UNUSED_MODS_DIALOG_HEIGHT: Final[int] = 720
+    CLEANUP_UNUSED_MODS_DIALOG_WIDTH: Final[int] = 768
+    CLEANUP_UNUSED_MODS_DIALOG_HEIGHT: Final[int] = 768
 
     # Widget Dimensions
     WIDGET_BUTTON_SMALL_SIZE: Final[int] = 24  # Small square buttons (icons)
