@@ -34,7 +34,21 @@ class TestUpdateServerName:
         }
         ServerDisplayFormatter.update_server_name(label, server)
         label.setText.assert_called_once_with(
-            '<a href="https://www.battlemetrics.com/servers/dayz/192.168.1.1:2302" style="color: #007acc;">Test Server</a>'
+            '<a href="192.168.1.1:2302" style="color: #007acc;">Test Server</a>'
+        )
+
+    def test_with_direct_connect_id_uses_ip_port_url(self) -> None:
+        """direct_ ids link to the ip:port placeholder, not a BattleMetrics URL."""
+        label = MagicMock(spec=QLabel)
+        server: dict[str, Any] = {
+            "name": "Test Server",
+            "id": "direct_192.168.1.1_2302",
+            "ip": "192.168.1.1",
+            "port": 2302,
+        }
+        ServerDisplayFormatter.update_server_name(label, server)
+        label.setText.assert_called_once_with(
+            '<a href="192.168.1.1:2302" style="color: #007acc;">Test Server</a>'
         )
 
     def test_with_steam_id_no_ip_port(self) -> None:
@@ -92,8 +106,7 @@ class TestUpdateServerName:
         }
         ServerDisplayFormatter.update_server_name(label, server)
         label.setText.assert_called_once_with(
-            '<a href="https://www.battlemetrics.com/servers/dayz/'
-            '1.2.3.4&quot;&gt;&lt;svg onload=alert(1)&gt;:2302" style="color: #007acc;">'
+            '<a href="1.2.3.4&quot;&gt;&lt;svg onload=alert(1)&gt;:2302" style="color: #007acc;">'
             "Test Server</a>"
         )
 
@@ -174,6 +187,19 @@ class TestUpdateAddresses:
         game_label = MagicMock(spec=QLabel)
         query_label = MagicMock(spec=QLabel)
         server: dict[str, Any] = {"ip": "192.168.1.1", "port": 2302}
+        ServerDisplayFormatter.update_addresses(game_label, query_label, server)
+        game_label.setText.assert_called_once_with("192.168.1.1:2302")
+        query_label.setText.assert_called_once_with("192.168.1.1:2302")
+
+    def test_none_query_port_falls_back_to_game_port(self) -> None:
+        """An explicit portQuery=None also falls back to the game port."""
+        game_label = MagicMock(spec=QLabel)
+        query_label = MagicMock(spec=QLabel)
+        server: dict[str, Any] = {
+            "ip": "192.168.1.1",
+            "port": 2302,
+            "portQuery": None,
+        }
         ServerDisplayFormatter.update_addresses(game_label, query_label, server)
         game_label.setText.assert_called_once_with("192.168.1.1:2302")
         query_label.setText.assert_called_once_with("192.168.1.1:2302")

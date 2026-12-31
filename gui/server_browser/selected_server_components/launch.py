@@ -20,7 +20,7 @@ from core.interfaces.infrastructure_interfaces import (
 )
 from core.interfaces.steam_interfaces import ISteamIntegrationService
 from core.types.mod_progress import ModDownloadPhase, ModProgress
-from core.utils.safe_logging import get_safe_logger
+from core.utils.safe_logging import get_safe_logger, sanitize_error_message
 from gui.common.dialog_factory import DialogFactory  # pylint: disable=ungrouped-imports
 from gui.common.launch_coordinator import (
     LaunchCoordinator,
@@ -118,7 +118,7 @@ class LaunchManager(ILaunchManager):
                 None,
                 self.preferences_controller,
                 _("Launch Failed"),
-                _("Failed to launch Steam: {}").format(e),
+                _("Failed to launch Steam: {}").format(sanitize_error_message(str(e))),
             )
 
     def launch_dayz_preparation(
@@ -194,7 +194,9 @@ class LaunchManager(ILaunchManager):
                 None,
                 self.preferences_controller,
                 _("Preparation Failed"),
-                _("Failed to start preparation: {}").format(e),
+                _("Failed to start preparation: {}").format(
+                    sanitize_error_message(str(e))
+                ),
             )
             self.fail_preparation(_("Preparation Failed"))
             return False

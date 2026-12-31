@@ -70,7 +70,3 @@ class SelectedServerPanel(QWidget):
     ) -> bool:
         """Update selected server from cache only. Returns False when invalid."""
         return self.widget.update_selected_server_cached_only(server, display_rank)
-
-    def on_favorites_changed(self) -> None:
-        """Handle favorites changed signal."""
-        self.widget.on_favorites_changed()

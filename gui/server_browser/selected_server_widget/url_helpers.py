@@ -33,6 +33,10 @@ from gui.server_browser.input_validator import InputValidator
 _BM_IP_PORT_RE = re.compile(
     r"^https://www\.battlemetrics\.com/servers/dayz/(\d+(?:\.\d+){1,3}):(\d+)$"
 )
+# Bare "<IP>:<port>" href emitted for steam_/dzsa_/direct_ servers; it is
+# normalized to the full placeholder URL before resolution.
+_BM_IP_PORT_BARE_RE = re.compile(r"^(\d+(?:\.\d+){1,3}):(\d+)$")
+_BM_IP_PORT_BASE = "https://www.battlemetrics.com/servers/dayz/"
 
 logger = get_safe_logger(__name__)
 
@@ -79,6 +83,8 @@ class URLHelpers:
             url: The BattleMetrics URL to resolve
 
         """
+        if _BM_IP_PORT_BARE_RE.match(url):
+            url = f"{_BM_IP_PORT_BASE}{url}"
         resolver = getattr(
             self._external_link_service, "get_battlemetrics_id_for_server", None
         )
@@ -234,4 +240,7 @@ class URLHelpers:
             True if URL matches BattleMetrics IP:port pattern
 
         """
-        return _BM_IP_PORT_RE.match(url) is not None
+        return (
+            _BM_IP_PORT_RE.match(url) is not None
+            or _BM_IP_PORT_BARE_RE.match(url) is not None
+        )

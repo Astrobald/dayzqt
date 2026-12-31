@@ -117,6 +117,7 @@ class ModQueryMixin(SelectedServerWidgetBase):
             self._final_mod_ids = server_mod_ids if server_mod_ids else None
 
             # Prompt for manual API fallback if mods are missing
+            fallback_started = False
             if not server_mod_ids and (
                 DialogFactory.question(
                     self,
@@ -134,16 +135,18 @@ class ModQueryMixin(SelectedServerWidgetBase):
                 == QMessageBox.StandardButton.Ok
             ):
                 self._on_find_mods_clicked()
+                fallback_started = True
 
-            # Restore button state after query
-            if self.find_mods_button:
-                self.find_mods_button.setText("\U0001f50d " + _("Find Mods"))
-                self.find_mods_button.setEnabled(True)
-                self.find_mods_button.setToolTip(_("Query mods"))
+            # Restore button state only when no fallback query took over the UI
+            if not fallback_started:
+                if self.find_mods_button:
+                    self.find_mods_button.setText("\U0001f50d " + _("Find Mods"))
+                    self.find_mods_button.setEnabled(True)
+                    self.find_mods_button.setToolTip(_("Query mods"))
 
-            # Re-enable query buttons
-            self._mod_section._set_query_buttons_state(True)
-            self.a2s_lock_state_changed.emit(False)
+                # Re-enable query buttons
+                self._mod_section._set_query_buttons_state(True)
+                self.a2s_lock_state_changed.emit(False)
             # Emit updated server data so the table refresh the Mods column
             self.server_data_updated.emit(current_server_data)
 
@@ -309,14 +312,6 @@ class ModQueryMixin(SelectedServerWidgetBase):
             _("Mod Query Error"),
             f"{_('An error occurred while querying mods:')}\n{value}",
         )
-
-    def on_favorites_changed(self) -> None:
-        """Refresh the favorite button state when favorites change."""
-        if self._current_selected_server_full_data and self.save_server_button:
-            self.favorites_manager.update_favorite_button_state(
-                self.save_server_button, self._current_selected_server_full_data
-            )
-            self._apply_favorite_style(self._current_selected_server_full_data)
 
     @Slot(str, str)
     def _on_mod_query_progress(self, status: str, message: str) -> None:

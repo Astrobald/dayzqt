@@ -291,6 +291,27 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
             self._controller.select_server(server)
             distance_text = server.pop("_distance_text", _("N/A"))
 
+            server_name = server.get("name", "Unknown")
+            # If A2S failed, the ping sentinel (9999) is set. Ensure the
+            # status reflects the offline state even if it was overwritten
+            # by a cached API response, before rendering the display.
+            if server.get("ping") == 9999:
+                server["status"] = "offline"
+                server["data_stale"] = True
+                logger.warning(
+                    f"Server '{server_name}' is unreachable via A2S: "
+                    f"displaying last known API data (status: Offline)"
+                )
+            elif str(server.get("status", "")).lower() == "offline":
+                server["data_stale"] = True
+                logger.warning(
+                    f"Server '{server_name}' is unreachable via A2S: "
+                    f"displaying last known API data (status: Offline)"
+                )
+            else:
+                server["data_stale"] = False
+                logger.info(f"Server '{server_name}' updated with fresh data.")
+
             if self.display_manager:
                 self.display_manager.update_server_display(server, display_rank)
             self.distance_label.setText(distance_text)
@@ -328,27 +349,6 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
                         f"Server {server_id} mods unchanged, skipping cache invalidation"
                     )
 
-            server_name = server.get("name", "Unknown")
-            # If A2S failed, the ping sentinel (9999) is set. Ensure the
-            # status reflects the offline state even if it was overwritten
-            # by a cached API response.
-            if server.get("ping") == 9999:
-                server["status"] = "offline"
-                server["data_stale"] = True
-                logger.warning(
-                    f"Server '{server_name}' is unreachable via A2S: "
-                    f"displaying last known API data (status: Offline)"
-                )
-            elif str(server.get("status", "")).lower() == "offline":
-                server["data_stale"] = True
-                logger.warning(
-                    f"Server '{server_name}' is unreachable via A2S: "
-                    f"displaying last known API data (status: Offline)"
-                )
-            else:
-                server["data_stale"] = False
-                logger.info(f"Server '{server_name}' updated with fresh data.")
-
             self.server_data_updated.emit(server)
 
             if self._current_selected_server_full_data and self.save_server_button:
@@ -381,6 +381,10 @@ class ServerSelectionMixin(SelectedServerWidgetBase):
                 server["players"] = 0
                 server["ping"] = 9999
                 server["data_stale"] = True
+                if self.display_manager:
+                    self.display_manager.update_server_display(
+                        server, self._last_display_rank
+                    )
                 self.server_data_updated.emit(server)
         try:
             sanitized_error = self._validator.sanitize_error_message(value)

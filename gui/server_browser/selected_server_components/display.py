@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, Any
 
 from PyQt6.QtWidgets import QLabel
 
-from core.i18n import _
 from core.interfaces.infrastructure_interfaces import (
     IPreferencesController,
 )
@@ -34,10 +33,6 @@ class IServerDisplayManager(ABC):
         self, server: dict[str, Any], display_rank: int | None = None
     ) -> None:
         """Update all display elements with server information."""
-
-    @abstractmethod
-    def clear_server_display(self) -> None:
-        """Clear all display elements."""
 
 
 class ServerDisplayManager(IServerDisplayManager):
@@ -123,30 +118,6 @@ class ServerDisplayManager(IServerDisplayManager):
             ping_int,
             status,
         )
-
-    def clear_server_display(self) -> None:
-        """Clear all display elements."""
-        self.server_name_label.setText(_("No server selected"))
-        self.rank_label.setText("-")
-        self.player_count_label.setText("-")
-        self.game_address_label.setText("-")
-        self.query_address_label.setText("-")
-        self.mods_label.setText("-")
-        self.map_label.setText("-")
-        self.version_label.setText("-")
-        self.environment_label.setText("-")
-        self.environment_label.setStyleSheet("")  # Reset status color
-        self.environment_label.setToolTip("")
-        self.vac_label.setText("-")
-        self.vac_label.setStyleSheet("")  # Reset VAC color
-        self.password_label.setText("-")
-        self.password_label.setStyleSheet("")  # Reset password color
-        self.distance_label.setText("-")
-        self.time_label.setText("-")
-        self.time_label.setStyleSheet("")  # Reset time color
-        self.motd_label.setText("")
-        self.motd_label.setVisible(False)
-        self.motd_caption_label.setVisible(False)
 
     def update_theme(self) -> None:
         """Update colors when theme changes."""

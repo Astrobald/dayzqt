@@ -349,20 +349,23 @@ class ServerModQueryService(QObject):
     ) -> None:
         """Merge a live A2S INFO response into the server dict."""
         server_id = server.get("id")
-        server["name"] = server_info.name
-        server["map"] = server_info.map_name
+        if server_info.name:
+            server["name"] = server_info.name
+        if server_info.map_name:
+            server["map"] = server_info.map_name
         server["players"] = server_info.players
         server["maxPlayers"] = server_info.max_players
         server["password"] = server_info.visibility
         server["vac"] = server_info.vac
-        server["version"] = server_info.version
-        server["environment"] = server_info.environment
+        if server_info.version:
+            server["version"] = server_info.version
+        if server_info.environment:
+            server["environment"] = server_info.environment
         server["ping"] = server_info.ping
-        server["keywords"] = server_info.keywords
+        if server_info.keywords:
+            server["keywords"] = server_info.keywords
         server["modded"] = bool(server.get("mods", []))
-        if isinstance(server_info.description, str):
-            # Rules-sourced MOTD: present (possibly empty) only when this
-            # fetch actually queried the server rules.
+        if isinstance(server_info.description, str) and server_info.description.strip():
             server["motd"] = server_info.description.strip()
 
         current_status = server.get("status", "").lower()

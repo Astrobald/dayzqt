@@ -281,21 +281,6 @@ class TestServerDisplayManager:
         display_manager.update_server_display(server_data)
         mock_labels["environment"].setText.assert_called_with("Unknown")
 
-    def test_clear_server_display(
-        self, display_manager: ServerDisplayManager, mock_labels: dict[str, MagicMock]
-    ) -> None:
-        """Test clearing all display labels."""
-        display_manager.clear_server_display()
-
-        # All labels except server_name should be reset to "-"
-        # (the MOTD row is hidden instead of showing a placeholder).
-        for name, label in mock_labels.items():
-            if name not in ("server_name", "motd", "motd_caption"):
-                label.setText.assert_called_with("-")
-
-        # server_name has a specific default text
-        mock_labels["server_name"].setText.assert_called_with("No server selected")
-
 
 class TestPingDisplay:
     """Tests for the ping/offline sentinel display."""

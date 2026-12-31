@@ -45,18 +45,12 @@ class ServerDisplayFormatter:
             )
             link_text = f'<a href="{url}" style="color: {action_button_color()};">{server_name}</a>'
         elif server_id:
-            if str(server_id).startswith("steam_") or str(server_id).startswith(
-                "dzsa_"
-            ):
-                # For Steam and DZSA servers, use IP:port as link - the click handler will resolve to BattleMetrics ID
+            if str(server_id).startswith(("steam_", "dzsa_", "direct_")):
+                # For steam_/dzsa_/direct_ servers, use IP:port as link - the click handler will resolve to BattleMetrics ID
                 server_ip = server.get("ip")
                 server_port = server.get("port")
                 if server_ip and server_port:
-                    url = html.escape(
-                        "https://www.battlemetrics.com/servers/dayz/"
-                        f"{server_ip}:{server_port}",
-                        quote=True,
-                    )
+                    url = html.escape(f"{server_ip}:{server_port}", quote=True)
                     link_text = f'<a href="{url}" style="color: {action_button_color()};">{server_name}</a>'
                 else:
                     link_text = server_name
@@ -112,7 +106,7 @@ class ServerDisplayFormatter:
         """
         server_ip = server.get("ip")
         game_port = server.get("port")
-        query_port = server.get("portQuery", game_port)
+        query_port = server.get("portQuery") or game_port
 
         def _format(ip: Any, port: Any) -> str:
             if ip and port:
@@ -180,8 +174,8 @@ class ServerDisplayFormatter:
     @staticmethod
     def update_version(label: QLabel, server: dict[str, Any]) -> None:
         """Update server version display."""
-        version = server.get("version", "Unknown")
-        label.setText(version)
+        version = server.get("version")
+        label.setText(version if isinstance(version, str) and version else _("Unknown"))
 
     @staticmethod
     def update_motd(
@@ -388,7 +382,8 @@ class ServerDisplayFormatter:
     ) -> None:
         """Save server state to preferences for theme updates.
 
-        Optimized: only saves on actual value changes to avoid disk I/O.
+        Saves once per selected server, skipping writes when that server is
+        already recorded.
         """
         server_id = server.get("id")
 

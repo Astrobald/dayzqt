@@ -278,6 +278,14 @@ class ModSection:
             preferences_controller=preferences_controller,
         )
 
+    def reset_find_mods_button(self) -> None:
+        """Restore the default Find Mods label and tooltip after a query."""
+        if self.find_mods_button is None:
+            return
+        self.find_mods_button.setText("\U0001f50d " + _("Find Mods"))
+        self.find_mods_button.setEnabled(True)
+        self.find_mods_button.setToolTip(_("Query mods"))
+
     def _set_query_buttons_state(self, enabled: bool) -> None:
         """Enable or disable query buttons based on A2S query state.
 

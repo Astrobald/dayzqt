@@ -260,6 +260,15 @@ def test_on_server_name_link_clicked_battlemetrics(
     m.assert_called_once_with(bm_url)
 
 
+def test_on_server_name_link_clicked_bare_ip_port(
+    widget: SelectedServerWidget,
+) -> None:
+    """Bare ip:port hrefs (steam_/dzsa_/direct_ servers) resolve via BattleMetrics."""
+    with patch.object(widget._url_helpers, "resolve_and_open_battlemetrics_url") as m:
+        widget._on_server_name_link_clicked("1.2.3.4:27015")
+    m.assert_called_once_with("1.2.3.4:27015")
+
+
 def test_resolve_battlemetrics_url_fallback_no_resolver(
     widget: SelectedServerWidget,
 ) -> None:
@@ -1144,6 +1153,47 @@ def test_on_server_update_error(widget: SelectedServerWidget) -> None:
     mock_warning.assert_called_once()
 
 
+def test_on_server_update_finished_renders_offline_after_ping_sentinel(
+    widget: SelectedServerWidget,
+) -> None:
+    """Ping sentinel normalization is applied before the display is rendered."""
+    server: dict[str, Any] = {
+        "id": "1",
+        "name": "srv",
+        "status": "online",
+        "ping": 9999,
+    }
+    server["_display_rank"] = None
+    server["_distance_text"] = "N/A"
+    widget._current_server_data.set(None)
+    cast(Any, widget._cache).set_server_info = MagicMock()
+    with patch.object(widget.display_manager, "update_server_display") as upd:
+        widget._on_server_update_finished(server)
+    upd.assert_called()
+    rendered = upd.call_args[0][0]
+    assert rendered["status"] == "offline"
+    assert rendered["data_stale"] is True
+
+
+def test_on_server_update_error_refreshes_display(widget: SelectedServerWidget) -> None:
+    """A timeout error updates the selected-server display to offline."""
+    widget._current_selected_server_full_data = {
+        "id": "1",
+        "name": "srv",
+        "status": "online",
+    }
+    error_tuple = (TimeoutError, TimeoutError("timeout"), None)
+    with (
+        patch.object(widget.display_manager, "update_server_display") as upd,
+        patch(
+            "gui.server_browser.selected_server_widget.main.server_selection_mixin."
+            "DialogFactory.warning"
+        ),
+    ):
+        widget._on_server_update_error(error_tuple)
+    upd.assert_called_once()
+
+
 # Mod query callbacks (928-1111)
 
 
@@ -1273,20 +1323,6 @@ def test_on_mods_api_query_finished_no_server(widget: SelectedServerWidget) -> N
 # Favorites, progress, and deprecated methods (1106-1187)
 
 
-def test_on_favorites_changed(widget: SelectedServerWidget) -> None:
-    widget._current_selected_server_full_data = {"id": "1"}
-    with (
-        patch.object(widget.favorites_manager, "update_favorite_button_state"),
-        patch.object(widget, "_apply_favorite_style"),
-    ):
-        widget.on_favorites_changed()
-
-
-def test_on_favorites_changed_no_server(widget: SelectedServerWidget) -> None:
-    widget._current_selected_server_full_data = None
-    widget.on_favorites_changed()
-
-
 def test_on_mod_query_progress(widget: SelectedServerWidget) -> None:
     widget._mod_section.on_mod_query_progress("Downloading", "50%")
 
@@ -1398,9 +1434,11 @@ def test_on_mods_query_finished_fallback_accepted(
             return_value=QMessageBox.StandardButton.Ok,
         ),
         patch.object(type(widget._cache), "set_server_info", create=True),
+        patch.object(widget._mod_section, "_set_query_buttons_state") as set_state,
     ):
         widget._on_mods_query_finished(server)
     fallback.assert_called_once()
+    set_state.assert_not_called()
 
 
 def test_on_mods_query_error_shows_warning(

@@ -146,9 +146,9 @@ class UISetupMixin(SelectedServerWidgetBase):
             )
         # Reset refresh button text
         if self.refresh_infos_button:
-            self.refresh_infos_button.setText(
-                "\U0001f504 " + _("Refresh Server Details")
-            )
+            self.refresh_infos_button.setText("\U0001f504 " + _("Refresh Infos"))
+        # Restore the Find Mods label if an A2S progress update replaced it
+        self._mod_section.reset_find_mods_button()
         # Notify parent tabs that the A2S lock has been released so they can
         # re-enable their own buttons (e.g. Refresh List, Manage Mods in
         # server_browser_tab).
