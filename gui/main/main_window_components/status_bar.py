@@ -282,6 +282,7 @@ class StatusBarManager(IStatusBarManager, QObject):
                 self.thread_monitor.worker_count_changed.connect(
                     self.update_worker_count
                 )
+            self._refresh_worker_count()
 
         # Retry timer for the initial status checks: a plain QTimer instance
         # (not QTimer.singleShot) so tests patching the static singleShot

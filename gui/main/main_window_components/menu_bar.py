@@ -131,6 +131,7 @@ class MenuBarManager(IMenuBarManager):
         self.reconnect_handler: Callable[[str], None] | None = None
         self.clear_recent_handler: Callable[[], None] | None = None
         self._recent_menu: QMenu | None = None
+        self._diagnostic_report_action: QAction | None = None
         self.theme_action_group: QActionGroup | None = None
         self.show_console_tab_action: QAction | None = None
         self.preferences_controller = preferences_controller
@@ -446,6 +447,7 @@ class MenuBarManager(IMenuBarManager):
 
             diagnostic_action = help_menu.addAction(_("Save Diagnostic Report"))
             if diagnostic_action is not None:
+                self._diagnostic_report_action = diagnostic_action
                 diagnostic_action.setStatusTip(_("Save a diagnostic report to a file"))
                 diagnostic_action.setToolTip(
                     _(
@@ -609,6 +611,11 @@ class MenuBarManager(IMenuBarManager):
     def connect_keyboard_shortcuts_handler(self, handler: Callable[[], None]) -> None:
         """Connect the keyboard shortcuts action handler."""
         self.keyboard_shortcuts_handler = handler
+
+    def set_diagnostic_report_action_enabled(self, enabled: bool) -> None:
+        """Enable or disable the Save Diagnostic Report menu action."""
+        if self._diagnostic_report_action is not None:
+            self._diagnostic_report_action.setEnabled(enabled)
 
     def connect_diagnostic_report_handler(self, handler: Callable[[], None]) -> None:
         """Connect the diagnostic report action handler."""

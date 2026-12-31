@@ -935,6 +935,7 @@ class TestStatusBarIndicators:
             mgr.thread_monitor.worker_count_changed.connect.assert_called_once_with(
                 mgr.update_worker_count
             )
+            mgr.thread_monitor.update.assert_called()
         finally:
             mgr.cleanup()
 

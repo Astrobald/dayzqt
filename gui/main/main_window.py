@@ -42,6 +42,7 @@ from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.mod_management_interface import IModManagementController
 from core.interfaces.server_interfaces import IA2SQueryService, IServerSource
 from core.interfaces.steam_interfaces import ISteamIntegrationService
+from core.utils.dayz_log_analyzer import translate_signature
 from core.utils.safe_logging import get_safe_logger
 from gui.common.background_tasks import schedule_and_track
 from gui.common.background_worker import ThreadMonitor
@@ -148,6 +149,7 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         self._ctx = ctx
         self._shutdown_started: bool = False
         self._shutdown_completed: bool = False
+        self._diagnostic_report_busy: bool = False
         # Endregion
 
         self._resolve_core_services(
@@ -410,6 +412,16 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
 
     def _create_settings_handlers(self) -> None:
         """Create the server-source and settings-applier handlers."""
+        # Record the source the browser was built with so the first change
+        # made in Settings is detected and applied at runtime.
+        if self.preferences_controller.get("_previous_server_source", None) is None:
+            self.preferences_controller.set(
+                "_previous_server_source",
+                self.preferences_controller.get(
+                    "server_source", DefaultConfig.SERVER_SOURCE
+                ),
+            )
+
         # Initialize server source handler (needs tab_coordinator)
         self._server_source_handler = ServerSourceHandler(
             preferences_controller=self.preferences_controller,
@@ -1000,6 +1012,8 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         self.preferences_controller.save_config()
         if self.tab_coordinator is not None:
             self.tab_coordinator.toggle_console_tab_visibility(self.tabs, checked)
+            if checked:
+                self._flush_log_queue()
         logger.info("Console tab visibility set to: %s", checked)
 
     @Slot(str)
@@ -1069,8 +1083,12 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             return
 
         output_path = Path(file_path)
+        self._diagnostic_report_busy = True
+        self.menu_bar_manager.set_diagnostic_report_action_enabled(False)
 
         def _on_report_done(success: bool) -> None:
+            self._diagnostic_report_busy = False
+            self.menu_bar_manager.set_diagnostic_report_action_enabled(True)
             if success:
                 DialogFactory.information(
                     self,
@@ -1135,8 +1153,9 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
                 lines: list[str] = []
                 for sig in signatures:
                     title = titles.get(sig.name, sig.name)
-                    lines.append(f"• {title} ({sig.severity}): {sig.explanation}")
-                    lines.append(f"  {_('Fix')}: {sig.fix_suggestion}")
+                    explanation, fix_suggestion = translate_signature(sig)
+                    lines.append(f"\u2022 {title} ({sig.severity}): {explanation}")
+                    lines.append(f"  {_('Fix')}: {fix_suggestion}")
                 text = "\n".join(lines)
 
         DialogFactory.information(

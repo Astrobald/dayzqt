@@ -373,6 +373,25 @@ class TestOnToggleConsoleTab:
         mock_prefs.set.assert_any_call("show_console_tab", True)
         mock_prefs.save_config.assert_called_once()
 
+    def test_flushes_buffered_logs_when_shown(
+        self, launcher_window: MainWindow, qtbot: Any
+    ) -> None:
+        mock_prefs = launcher_window._ctx.mocks["preferences_controller"]
+        mock_prefs.get.return_value = True
+
+        with (
+            patch.object(
+                launcher_window.tab_coordinator, "toggle_console_tab_visibility"
+            ),
+            patch.object(launcher_window, "_flush_log_queue") as mock_flush,
+        ):
+            launcher_window.on_toggle_console_tab(True)
+            mock_flush.assert_called_once()
+
+            mock_flush.reset_mock()
+            launcher_window.on_toggle_console_tab(False)
+            mock_flush.assert_not_called()
+
     def test_calls_tab_coordinator_when_available(
         self, launcher_window: MainWindow, qtbot: Any
     ) -> None:
