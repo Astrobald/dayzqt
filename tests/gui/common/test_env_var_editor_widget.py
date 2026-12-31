@@ -90,6 +90,22 @@ def test_remove_selected_rows(env_var_widget: EnvVarEditorWidget) -> None:
     assert combo.currentText() == "VAR1"
 
 
+def test_duplicate_validation_after_row_removal(
+    env_var_widget: EnvVarEditorWidget,
+) -> None:
+    """Validation still targets the right row after rows shift up."""
+    widget = env_var_widget
+    widget._add_row("VAR1", "value1")
+    widget._add_row("VAR2", "value2")
+    widget._add_row("VAR3", "value3")
+    widget._table.removeRow(0)
+
+    combo = cast(QComboBox, widget._table.cellWidget(0, 0))
+    combo.setEditText("VAR3")
+
+    assert widget._row_errors.get(0) is not None
+
+
 def test_text_setText_getText(env_var_widget: EnvVarEditorWidget) -> None:
     """Test text() and setText() round-trip."""
     widget = env_var_widget

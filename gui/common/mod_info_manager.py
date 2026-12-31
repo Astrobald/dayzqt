@@ -120,13 +120,18 @@ class ModInfoManager:
         self._stale_check_maxsize: int = 1000
 
     async def get_mod_status_info(
-        self, mod_ids: list[str], force_refresh: bool = False
+        self,
+        mod_ids: list[str],
+        force_refresh: bool = False,
+        mod_details: dict[str, Any] | None = None,
     ) -> dict[str, ModStatusData]:
         """Get comprehensive status information for a list of mods.
 
         Args:
             mod_ids: List of mod IDs to check
             force_refresh: If True, bypass cache to get fresh data.
+            mod_details: Optional pre-fetched mod details to reuse instead
+                of calling the metadata provider again.
 
         Returns:
             Dictionary mapping mod_id to ModStatusData
@@ -139,7 +144,10 @@ class ModInfoManager:
         # every refresh pay a full workshop disk rescan, bypassing both the
         # display-service cache and the Steam-integration scan cache.
         local_timestamps = self._get_local_timestamps()
-        mod_details = await self._get_mod_details(mod_ids, force_refresh=force_refresh)
+        if mod_details is None:
+            mod_details = await self._get_mod_details(
+                mod_ids, force_refresh=force_refresh
+            )
         installed_mods = await self._get_installed_mods()
 
         # Detect potentially stale cache entries: when the local timestamp
@@ -319,7 +327,7 @@ class ModInfoManager:
                 mod_ids, force_refresh=force_refresh
             )
         status_info = await self.get_mod_status_info(
-            mod_ids, force_refresh=force_refresh
+            mod_ids, force_refresh=force_refresh, mod_details=mod_details
         )
 
         mod_info_list = []

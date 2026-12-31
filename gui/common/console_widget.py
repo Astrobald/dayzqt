@@ -69,6 +69,7 @@ class ConsoleWidget(QWidget):
         self._max_stored_logs = 10000
         self._trim_batch = 1000
         self._resume_timer: QTimer | None = None
+        self._pending_resume_logs: list[str] = []
         self._selection_timer: QTimer | None = None
         self._filter_timer: QTimer | None = None
         # Palette the stored HTML was painted with, as ``level -> hex``. Kept
@@ -89,7 +90,7 @@ class ConsoleWidget(QWidget):
         self.pause_button.setToolTip(
             _(
                 "<div><b>Pause / Resume</b><br>"
-                "Toggle automatic scrolling of the console output.</div>"
+                "Buffer new console lines and show them again on resume.</div>"
             )
         )
         self.pause_button.toggled.connect(self._on_pause_toggled)
@@ -298,6 +299,9 @@ class ConsoleWidget(QWidget):
 
     def _clear_console(self) -> None:
         """Clear the console output."""
+        if self._resume_timer is not None:
+            self._resume_timer.stop()
+        self._pending_resume_logs = []
         self.terminal.clear()
         self._all_logs.clear()
         self._paused_logs.clear()
@@ -397,7 +401,7 @@ class ConsoleWidget(QWidget):
             return
 
         mapping = {
-            old_hex: current[level]
+            old_hex.lower(): current[level]
             for level, old_hex in previous.items()
             if level in current and old_hex != current[level]
         }
@@ -448,9 +452,13 @@ class ConsoleWidget(QWidget):
         self._pending_resume_logs = []
 
         self.terminal.clear()
+        rendered = False
         for line in visible_logs:
             if not needle or self._line_matches(line, needle):
                 self.terminal.append(line)
+                rendered = True
+        if needle and not rendered:
+            self.terminal.append(_("No log lines match the filter."))
         self._enforce_terminal_cap()
 
         if scrollbar is not None and getattr(self, "autoscroll_checkbox", None):

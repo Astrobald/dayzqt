@@ -28,6 +28,7 @@ from PyQt6.QtCore import (
     Qt,
     QThread,
     QThreadPool,
+    QTimer,
     pyqtSignal,
 )
 from PyQt6.QtWidgets import (
@@ -89,6 +90,8 @@ class LaunchProgressPanel(QWidget):
         self._tracker = ModDownloadTracker()
         self._downloads_started = False
         self._action_status_countdown = False
+        self._action_status_done_emitted = False
+        self._cancel_timer: QTimer | None = None
         self._phase_start: float = time.perf_counter()
         self._last_log_message: str | None = None
         self._steam_integration_service = steam_integration_service
@@ -200,6 +203,10 @@ class LaunchProgressPanel(QWidget):
         self._tracker.reset()
         self._downloads_started = False
         self._action_status_countdown = False
+        self._action_status_done_emitted = False
+        if self._cancel_timer is not None:
+            self._cancel_timer.stop()
+            self._cancel_timer = None
         self._phase_start = time.perf_counter()
 
         self._update_header()
@@ -334,14 +341,26 @@ class LaunchProgressPanel(QWidget):
             return
         cancel_template = _("Cancelling game launch in {seconds} seconds...")
         cancel_pattern = re.compile(
-            re.escape(cancel_template).replace(re.escape("{seconds}"), r"\d+")
+            re.escape(cancel_template).replace(re.escape("{seconds}"), r"(\d+)")
         )
-        if cancel_pattern.fullmatch(stripped):
+        match = cancel_pattern.fullmatch(stripped)
+        if match is not None:
             self._action_status_countdown = True
+            self._action_status_done_emitted = False
             self.action_button_status.emit(stripped)
+            seconds = int(match.group(1))
+            if self._cancel_timer is not None:
+                self._cancel_timer.stop()
+            self._cancel_timer = QTimer(self)
+            self._cancel_timer.setSingleShot(True)
+            self._cancel_timer.setInterval(max(0, seconds) * 1000)
+            self._cancel_timer.timeout.connect(self._on_action_status_countdown_done)
+            self._cancel_timer.start()
         elif self._action_status_countdown:
-            self._action_status_countdown = False
-            self.action_button_status_done.emit()
+            if not self._action_status_done_emitted:
+                self._action_status_countdown = False
+                self._action_status_done_emitted = True
+                self.action_button_status_done.emit()
         if percentage is None:
             self._set_progress_text(stripped)
         else:
@@ -353,6 +372,13 @@ class LaunchProgressPanel(QWidget):
                 _("{} {} · {}%").format(emoji, stripped, percentage)
             )
         self._append_log(stripped)
+
+    def _on_action_status_countdown_done(self) -> None:
+        """Emit the done signal once the countdown has elapsed."""
+        if not self._action_status_done_emitted:
+            self._action_status_countdown = False
+            self._action_status_done_emitted = True
+            self.action_button_status_done.emit()
 
     @staticmethod
     def _get_progress_emoji(percentage: int) -> str:

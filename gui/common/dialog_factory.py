@@ -116,6 +116,11 @@ class CustomMessageDialog(BaseDialog):
                 button_box.addButton(QDialogButtonBox.StandardButton.No)
             if self._buttons & QMessageBox.StandardButton.Close:
                 button_box.addButton(QDialogButtonBox.StandardButton.Close)
+            if self._buttons & QMessageBox.StandardButton.No:
+                no_button = button_box.button(QDialogButtonBox.StandardButton.No)
+                if no_button is not None:
+                    no_button.setDefault(True)
+                    no_button.setAutoDefault(True)
 
         if self._checkbox_text:
             from PyQt6.QtWidgets import QCheckBox

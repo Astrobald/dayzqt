@@ -60,7 +60,7 @@ class PasswordLineEdit(QWidget):
             DefaultConfig.WIDGET_BUTTON_SMALL_SIZE,
             DefaultConfig.WIDGET_BUTTON_SMALL_SIZE,
         )
-        self.toggle_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.toggle_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.toggle_button.clicked.connect(self._toggle_visibility)
 
         # Style the button

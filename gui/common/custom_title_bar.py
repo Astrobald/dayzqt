@@ -330,8 +330,9 @@ class CustomTitleBar(QWidget, ITitleBarController):
             - Unexpected errors: Catches generic Exception with traceback
         """
         # Default fallback colors (always applied first for safety)
-        default_bg = "#2d2d2d"
-        default_text = "#ffffff"
+        palette = current_palette()
+        default_bg = palette.BASE
+        default_text = palette.TEXT
 
         try:
             # Validate theme_manager has required method
@@ -357,13 +358,10 @@ class CustomTitleBar(QWidget, ITitleBarController):
                     # Fallback to WCAG 2.1 contrast calculation if text color not available
                     text_color = PaletteEngine.get_contrasting_text_color(primary_color)
             else:
-                # Fallback colors based on theme type
-                is_dark = self._is_dark_theme()
-                bg_color = "#2d2d2d" if is_dark else "#f0f0f0"
+                # Fallback colors from the active palette
+                bg_color = palette.BASE
                 # Take it from the theme for consistency
-                text_color = (
-                    self._palette.PURE_WHITE if is_dark else self._palette.PURE_BLACK
-                )
+                text_color = palette.TEXT
 
             # Apply styles
             self._apply_styles(bg_color, text_color)
@@ -548,6 +546,9 @@ class CustomTitleBar(QWidget, ITitleBarController):
         self._is_maximized = maximized
         # Update button text
         self.maximize_button.setText("\u2750" if maximized else "\u25a1")
+        label = _("Restore") if maximized else _("Maximize")
+        self.maximize_button.setToolTip(label)
+        self.maximize_button.setAccessibleName(label)
 
     def _on_close_clicked(self) -> None:
         """Handle close button click."""

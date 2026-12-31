@@ -6,11 +6,12 @@ import pytest
 from PyQt6.QtWidgets import QApplication, QWidget
 
 from gui.common.toast_notification import (
-    LEVEL_STYLES,
     ToastLevel,
     ToastManager,
+    _readable_foreground,
     show_toast,
 )
+from gui.theme.colors import current_palette
 
 
 @pytest.fixture
@@ -37,14 +38,21 @@ def test_default_level_is_info(fresh_manager: ToastManager, qapp: object) -> Non
 
 
 @pytest.mark.qt_test
-def test_each_level_has_icon_and_color(
+def test_each_level_uses_palette_background(
     fresh_manager: ToastManager, qapp: object
 ) -> None:
+    palette = current_palette()
+    expected = {
+        ToastLevel.INFO: palette.BASE,
+        ToastLevel.SUCCESS: palette.TEXT_COLOR_GREEN,
+        ToastLevel.WARNING: palette.TEXT_COLOR_ORANGE,
+        ToastLevel.ERROR: palette.TEXT_COLOR_RED,
+    }
     for level in ToastLevel:
         toast = fresh_manager.show(f"msg-{level.name}", level)
         assert toast is not None
-        # The stylesheet must contain the level's background color
-        assert LEVEL_STYLES[level]["bg"] in toast.styleSheet()
+        assert expected[level] in toast.styleSheet()
+        assert f"color: {_readable_foreground(expected[level])};" in toast.styleSheet()
 
 
 @pytest.mark.qt_test

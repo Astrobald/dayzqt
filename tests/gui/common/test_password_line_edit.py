@@ -209,7 +209,7 @@ class TestPasswordLineEdit:
         """Test tab order between components."""
         # The line edit should be first in tab order
         assert password_widget.line_edit.focusPolicy() == Qt.FocusPolicy.StrongFocus
-        assert password_widget.toggle_button.focusPolicy() == Qt.FocusPolicy.NoFocus
+        assert password_widget.toggle_button.focusPolicy() == Qt.FocusPolicy.TabFocus
 
     def test_password_widget_keyboard_shortcuts(
         self, password_widget: PasswordLineEdit, qtbot: Any

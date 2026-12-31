@@ -71,6 +71,7 @@ class EnvVarEditorWidget(QWidget):
             suggestions: Tuple of variable suggestions for autocomplete.
         """
         super().__init__(parent)
+        self._apply_focus_style()
         self._placeholder_text = placeholder_text
         self._suggestions = suggestions or ()
         self._var_names = self._extract_var_names(self._suggestions)
@@ -241,10 +242,18 @@ class EnvVarEditorWidget(QWidget):
     def changeEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, event: QEvent | None
     ) -> None:
-        """Refresh the placeholder colour when the app palette changes."""
+        """Refresh theme-driven styles when the app palette changes."""
         if event is not None and event.type() == QEvent.Type.PaletteChange:
             self._update_placeholder_style()
+            self._apply_focus_style()
         super().changeEvent(event)
+
+    def _apply_focus_style(self) -> None:
+        """Apply the focus border colour from the current theme palette."""
+        self.setStyleSheet(
+            "QLineEdit:focus, NoAccidentWheelComboBox:focus { border: 2px solid "
+            f"{current_palette().PRIMARY}; }}"
+        )
 
     def _update_placeholder_visibility(self) -> None:
         """Show the format hint only while the table has no rows."""
@@ -375,11 +384,17 @@ class EnvVarEditorWidget(QWidget):
 
         combo.currentTextChanged.connect(self._on_variable_changed)
         if row >= 0:
-            combo.currentTextChanged.connect(
-                lambda _text: self._apply_row_validation(row)
-            )
+            combo.currentTextChanged.connect(self._on_variable_change_validate)
 
         return combo
+
+    def _on_variable_change_validate(self, _text: str) -> None:
+        """Re-validate the row of the combo that emitted the change."""
+        sender = self.sender()
+        for row in range(self._table.rowCount()):
+            if self._table.cellWidget(row, 0) is sender:
+                self._apply_row_validation(row)
+                return
 
     def _on_variable_changed(self, _text: str) -> None:
         """Refresh value widget when the variable name changes."""

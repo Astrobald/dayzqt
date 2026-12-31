@@ -113,22 +113,14 @@ The DayZQt project meets all CC BY 4.0 requirements:
 
 ```
 gui/
-├── vendor/                       # Original vendor directory (minimal now)
-│   ├── README.md                 # This file
-│   ├── __init__.py               # Package initialization
-│   └── licenses/                 # Original license files
-│       ├── python-a2s_LICENSE    # python-a2s MIT license
-│       ├── dayzquery_LICENSE    # dayzquery MIT license
-│       ├── DB-IP_LICENSE        # DB-IP Creative Commons Attribution 4.0 license
-│       └── IP-API_LICENSE        # IP-API.com Terms of Service
-├── common/                       # Common GUI components
-│   └── theme_manager.py         # Theme management system
-├── theme/                        # Theme engine
-│   ├── theme_registry.py        # Theme discovery and resolution
-│   ├── colors.py                # ThemePalette color definitions
-│   └── ...                      # Palette engine, factory, stylesheet builder
-└── resources/themes/            # Bundled color themes (JSON)
-    └── *.json                   # e.g. brume.json
+└── vendor/                       # Original vendor directory (minimal now)
+    ├── README.md                 # This file
+    ├── __init__.py               # Package initialization
+    └── licenses/                 # Original license files
+        ├── python-a2s_LICENSE    # python-a2s MIT license
+        ├── dayzquery_LICENSE    # dayzquery MIT license
+        ├── DB-IP_LICENSE        # DB-IP Creative Commons Attribution 4.0 license
+        └── IP-API_LICENSE        # IP-API.com Terms of Service
 ```
 
 ## Maintenance

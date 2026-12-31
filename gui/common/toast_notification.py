@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QWidget
 from core.utils.safe_logging import get_safe_logger
 from gui.common.constants import UIConstants
 from gui.common.gui_thread_safe import marshal_to_gui_thread
+from gui.theme.colors import current_palette
 
 logger = get_safe_logger(__name__)
 
@@ -38,17 +39,34 @@ class ToastLevel(Enum):
     ERROR = "error"
 
 
-LEVEL_STYLES: dict[ToastLevel, dict[str, str]] = {
-    ToastLevel.INFO: {"bg": "#2563eb", "fg": "#ffffff", "icon": "[i]"},
-    ToastLevel.SUCCESS: {"bg": "#16a34a", "fg": "#ffffff", "icon": "\u2713"},
-    ToastLevel.WARNING: {"bg": "#d97706", "fg": "#ffffff", "icon": "\u26a0"},
-    ToastLevel.ERROR: {"bg": "#dc2626", "fg": "#ffffff", "icon": "\u2715"},
+TOAST_ICONS: dict[ToastLevel, str] = {
+    ToastLevel.INFO: "[i]",
+    ToastLevel.SUCCESS: "\u2713",
+    ToastLevel.WARNING: "\u26a0",
+    ToastLevel.ERROR: "\u2715",
 }
 
 _DEFAULT_DURATION_MS = 3000
 _STACK_OFFSET_PX = 8
 _TOAST_MIN_WIDTH_PX = 140
 _TOAST_MAX_WIDTH_PX = 320
+
+
+def _readable_foreground(bg: str) -> str:
+    """Return a readable foreground for the given background colour.
+
+    Chooses white or black from the background luminance so the toast
+    text stays visible on it.
+    """
+    from gui.theme.palette_engine import PaletteEngine
+
+    hex_value = bg.lstrip("#")
+    red = int(hex_value[0:2], 16)
+    green = int(hex_value[2:4], 16)
+    blue = int(hex_value[4:6], 16)
+    if PaletteEngine.relative_luminance(red, green, blue) < 0.5:
+        return "#ffffff"
+    return "#000000"
 
 
 def _read_time_ms(message: str) -> int:
@@ -87,22 +105,29 @@ class _ToastWidget(QFrame):
         self._timer.setInterval(max(500, duration_ms, _read_time_ms(message)))
         self._timer.timeout.connect(self.deleteLater)
 
-        style = LEVEL_STYLES[level]
+        palette = current_palette()
+        bg = {
+            ToastLevel.INFO: palette.BASE,
+            ToastLevel.SUCCESS: palette.TEXT_COLOR_GREEN,
+            ToastLevel.WARNING: palette.TEXT_COLOR_ORANGE,
+            ToastLevel.ERROR: palette.TEXT_COLOR_RED,
+        }[level]
+        fg = _readable_foreground(bg)
         self.setStyleSheet(
             f"QFrame#dayzqt-toast {{"
-            f"  background-color: {style['bg']};"
-            f"  color: {style['fg']};"
+            f"  background-color: {bg};"
+            f"  color: {fg};"
             f"  border-radius: 6px;"
             f"  padding: 8px 12px;"
             f"}}"
-            f"QLabel {{ color: {style['fg']}; }}"
+            f"QLabel {{ color: {fg}; }}"
         )
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(8, 4, 8, 4)
         layout.setSpacing(8)
 
-        icon_label = QLabel(style["icon"])
+        icon_label = QLabel(TOAST_ICONS[level])
         icon_label.setStyleSheet("font-size: 16px; font-weight: bold;")
         layout.addWidget(icon_label)
         layout.setAlignment(icon_label, Qt.AlignmentFlag.AlignTop)
@@ -245,8 +270,8 @@ class ToastManager:
             frame = anchor.frameGeometry()
             x = frame.center().x() - toast.width() // 2
             x = max(frame.left() + 16, min(x, frame.right() - toast.width() - 16))
-            # Sit just below the custom title bar so the toast never covers it.
-            y = frame.top() + UIConstants.TITLE_BAR_HEIGHT + 8
+            # Position the toast 18px above the custom title bar bottom.
+            y = frame.top() + UIConstants.TITLE_BAR_HEIGHT - 18
             for sibling in self._stack:
                 if (
                     sibling is not toast

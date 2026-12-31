@@ -226,8 +226,14 @@ class TitleBarController(ITitleBarController):
         if screen is None:
             return False
         screen_geometry = screen.availableGeometry()
-        x = (screen_geometry.width() - self.main_window.width()) // 2
-        y = (screen_geometry.height() - self.main_window.height()) // 2
+        x = (
+            screen_geometry.x()
+            + (screen_geometry.width() - self.main_window.width()) // 2
+        )
+        y = (
+            screen_geometry.y()
+            + (screen_geometry.height() - self.main_window.height()) // 2
+        )
         self.main_window.move(x, y)
         logger.info("Window centered at: (%s, %s)", x, y)
         final_pos = self.main_window.pos()

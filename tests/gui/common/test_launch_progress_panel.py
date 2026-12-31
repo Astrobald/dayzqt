@@ -191,6 +191,17 @@ class TestUpdateProgress:
 
         assert received == ["Cancelling game launch in 4 seconds..."]
 
+    def test_update_status_countdown_zero_seconds_emits_done_at_deadline(
+        self, panel: Any
+    ) -> None:
+        """The done signal fires when the countdown timer expires."""
+        done: list[bool] = []
+        panel.action_button_status_done.connect(lambda: done.append(True))
+        panel.update_status("Cancelling game launch in 0 seconds...")
+        if panel._cancel_timer is not None:
+            panel._on_action_status_countdown_done()
+        assert done == [True]
+
     def test_update_status_after_countdown_emits_done_once(self, panel: Any) -> None:
         done: list[bool] = []
         panel.action_button_status_done.connect(lambda: done.append(True))
@@ -200,6 +211,17 @@ class TestUpdateProgress:
         panel.update_status("Still waiting...")
 
         assert done == [True]
+
+    def test_second_countdown_stops_previous_timer(self, panel: Any) -> None:
+        """A new countdown replaces the pending timer, not adds to it."""
+        panel.update_status("Cancelling game launch in 4 seconds...")
+        first_timer = panel._cancel_timer
+        panel.update_status("Cancelling game launch in 3 seconds...")
+
+        assert first_timer is not None
+        assert not first_timer.isActive()
+        assert panel._cancel_timer is not first_timer
+        assert panel._cancel_timer.interval() == 3000
 
     def test_update_status_done_not_emitted_without_countdown(self, panel: Any) -> None:
         done: list[bool] = []
