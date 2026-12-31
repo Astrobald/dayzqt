@@ -137,6 +137,22 @@ class TestServerListManagement:
         assert widget.server_model.rowCount() == 2
         assert widget._servers == servers
 
+    def test_set_servers_refreshes_rows_without_reset(
+        self, widget: ServerTableWidget
+    ) -> None:
+        """Same identities in same order use dataChanged, not modelReset."""
+        widget.set_servers([_server("1"), _server("2")])
+        reset_spy = QSignalSpy(widget.server_model.modelReset)
+        data_spy = QSignalSpy(widget.server_model.dataChanged)
+
+        widget.set_servers([_server("1", name="Updated"), _server("2")])
+
+        assert len(reset_spy) == 0
+        assert len(data_spy) == 1
+        first = widget.server_model.get_server(0)
+        assert first is not None
+        assert first["name"] == "Updated"
+
     def test_update_servers_incremental_replaces_list(
         self, widget: ServerTableWidget
     ) -> None:

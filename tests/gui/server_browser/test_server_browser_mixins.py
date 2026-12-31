@@ -115,23 +115,6 @@ class TestServerBrowserPaginationMixin:
 class TestServerBrowserWindowMixin:
     """Tests for window-management methods extracted to ServerBrowserWindowMixin."""
 
-    def test_panel_toggle_delta_with_spacing(self) -> None:
-        host = _window_host()
-        host.layout = Mock()
-        host.layout().spacing = Mock(return_value=10)
-        assert host._panel_toggle_delta(200) == 210
-
-    def test_panel_toggle_delta_zero_spacing(self) -> None:
-        host = _window_host()
-        host.layout = Mock()
-        host.layout().spacing = Mock(return_value=0)
-        assert host._panel_toggle_delta(200) == 200
-
-    def test_panel_toggle_delta_none_layout(self) -> None:
-        host = _window_host()
-        host.layout = Mock(return_value=None)
-        assert host._panel_toggle_delta(200) == 200
-
     def test_adjust_window_width_skips_maximized(self) -> None:
         host = _window_host()
         window = Mock()

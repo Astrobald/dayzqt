@@ -286,13 +286,11 @@ class ServerLoader:
 
     def _on_refresh_result(self, seq: int, source: Any, result: Any) -> None:
         """Dispatch a fetch result, discarding it if superseded."""
-        if seq != self._refresh_seq or (
-            source is not self._controller.server_manager.server_source
-        ):
+        if seq != self._refresh_seq:
             logger.info("Discarding stale refresh result")
-            # A superseded fetch still owns the refreshing flag and the
-            # disabled UI: release them so the chain can terminate, then
-            # replay any refresh queued behind it.
+            return
+        if source is not self._controller.server_manager.server_source:
+            logger.info("Discarding stale refresh result")
             with contextlib.suppress(Exception):
                 self._controller.signals.refresh_finished.emit()
             self._complete_refresh()
@@ -301,9 +299,10 @@ class ServerLoader:
 
     def _on_refresh_failure(self, seq: int, source: Any, error: Any) -> None:
         """Dispatch a fetch error, discarding it if superseded."""
-        if seq != self._refresh_seq or (
-            source is not self._controller.server_manager.server_source
-        ):
+        if seq != self._refresh_seq:
+            logger.info("Discarding stale refresh error")
+            return
+        if source is not self._controller.server_manager.server_source:
             logger.info("Discarding stale refresh error")
             with contextlib.suppress(Exception):
                 self._controller.signals.refresh_finished.emit()

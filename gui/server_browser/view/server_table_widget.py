@@ -199,18 +199,19 @@ class ServerTableWidget(QWidget):  # pylint: disable=too-many-instance-attribute
         main_layout.addWidget(self._error_state_widget)
 
     def set_servers(self, servers: list[dict[str, Any]]) -> None:
-        """Set the list of servers and populates with local data."""
-        self._servers = servers
-        self.server_model.set_servers(servers)
-        self._has_error = False
-        self._update_empty_state()
+        """Set the list of servers and populate with local data.
+
+        Uses the row-level diff so selection and scroll survive refreshes
+        with the same server identities.
+        """
+        self.update_servers_incremental(servers)
 
     def update_servers_incremental(self, servers: list[dict[str, Any]]) -> None:
         """Replace the server list using row-level diffs (preserves view state).
 
         See :meth:`ServerTableModel.update_servers_incremental` for details.
-        Prefer this over :meth:`set_servers` on page refreshes — the view
-        does not lose its selection / scroll position.
+        The view does not lose its selection / scroll position when the
+        identities stay the same.
 
         Args:
             servers: The new full list of server dicts.

@@ -612,7 +612,11 @@ class ServerBrowserTab(
             self.refresh_button.setToolTip(self._refresh_tooltip_base())
 
     def update_theme(self) -> None:
-        """Update UI components when the theme changes."""
+        """Theme change hook for the tab.
+
+        The tab does not refresh its panels itself; each panel's
+        registered theme change callbacks apply the theme.
+        """
         if not self.theme_manager:
             return  # Early exit: no theme manager to drive updates
 

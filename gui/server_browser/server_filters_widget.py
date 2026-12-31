@@ -323,6 +323,11 @@ class ServerFiltersWidget(BaseFiltersWidget):
                 _("Min players cannot exceed Max players."),
                 ToastLevel.WARNING,
             )
+            sender = self.sender()
+            if sender is self.min_players_spin and max_players > 0:
+                self.max_players_spin.setValue(min_players)
+            elif sender is self.max_players_spin and min_players > 0:
+                self.min_players_spin.setValue(max_players)
             return
         self._save_timer.start(300)
         self._filter_timer.start(300)

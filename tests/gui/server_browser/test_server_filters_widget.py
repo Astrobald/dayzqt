@@ -417,13 +417,25 @@ class TestMinMaxPlayersValidation:
         self, widget: ServerFiltersWidget
     ) -> None:
         """min_players > max_players triggers a warning toast."""
+        widget.min_players_spin.blockSignals(True)
+        widget.max_players_spin.blockSignals(True)
         widget.min_players_spin.setValue(30)
         widget.max_players_spin.setValue(10)
+        widget.min_players_spin.blockSignals(False)
+        widget.max_players_spin.blockSignals(False)
         with patch("gui.common.toast_notification.show_toast") as toast:
             widget._on_filters_changed()
         toast.assert_called_once()
         args = toast.call_args.args
         assert "Min players" in args[0]
+
+    def test_invalid_range_clamps_the_other_control(
+        self, widget: ServerFiltersWidget
+    ) -> None:
+        """Raising Min above Max pulls Max up instead of keeping a dead range."""
+        widget.max_players_spin.setValue(50)
+        widget.min_players_spin.setValue(100)
+        assert widget.max_players_spin.value() == 100
 
     def test_min_not_greater_no_toast(self, widget: ServerFiltersWidget) -> None:
         widget.min_players_spin.setValue(5)

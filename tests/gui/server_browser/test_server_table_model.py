@@ -176,6 +176,12 @@ class TestDataRoles:
         idx = _make_index(model, 0, rank_col)
         assert model.data(idx, Qt.ItemDataRole.DisplayRole) == "10"
 
+    def test_display_role_rank_none_shows_na(self, model: ServerTableModel) -> None:
+        model.set_servers([{"rank": None}])
+        rank_col = model._headers.index("Rank")
+        idx = _make_index(model, 0, rank_col)
+        assert model.data(idx, Qt.ItemDataRole.DisplayRole) == "N/A"
+
     def test_display_role_rank_from_favorites(self, model: ServerTableModel) -> None:
         model.set_servers([{"_from_favorites": True}])
         rank_col = model._headers.index("Rank")

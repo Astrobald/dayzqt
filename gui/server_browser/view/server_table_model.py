@@ -141,7 +141,7 @@ class ServerTableModel(QAbstractTableModel):
             if is_favorited and header != "Fav":
                 return self._theme_colors["fav_fg"]
             if header == "Fav" and is_favorited:
-                return QBrush(QColor("#FFD700"))  # Gold for favorite star
+                return QBrush(QColor(self._palette.TEXT_COLOR_YELLOW))
             # Return None to let Qt use system palette for normal text
             return None
 
@@ -246,7 +246,8 @@ class ServerTableModel(QAbstractTableModel):
             is_from_favorites = server.get("_from_favorites", False)
             if is_from_favorites:
                 return _("N/A")
-            return str(server.get("rank", _("N/A")))
+            rank = server.get("rank")
+            return str(rank) if rank is not None else _("N/A")
         elif header == "Name":
             name = str(server.get("name", _("N/A")))
             if is_server_passworded(server):
@@ -312,6 +313,6 @@ class ServerTableModel(QAbstractTableModel):
                 return tooltip
             return _(
                 "\u25cb Not a favorite server\n\n"
-                "Click to add this server to your favorites."
+                "Use the favorite button in the server details panel to add it."
             )
         return build_server_tooltip(server, self._country_resolver)

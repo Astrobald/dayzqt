@@ -20,21 +20,8 @@ class ServerBrowserWindowMixin:
 
     Requires the host class to provide: ``left_widget``, ``right_widget``,
     ``table_panel``, ``mods_panel``, ``_left_panel_visible``,
-    ``_mods_list_visible``, ``preferences_controller``, and ``_panel_toggle_delta``.
+    ``_mods_list_visible``, and ``preferences_controller``.
     """
-
-    def _panel_toggle_delta(self, panel_width: int) -> int:
-        """Compute the window width delta for a side panel toggle.
-
-        Args:
-            panel_width: Fixed width of the toggled panel.
-
-        Returns:
-            Panel width plus the horizontal layout spacing.
-        """
-        layout = self.layout()  # type: ignore[attr-defined]
-        spacing = layout.spacing() if layout is not None else 0
-        return panel_width + max(0, spacing)
 
     def _adjust_window_width(self, delta: int) -> None:
         """Resize the top-level window width when a side panel is toggled.

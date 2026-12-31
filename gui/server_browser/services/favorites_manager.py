@@ -29,7 +29,7 @@ from core.interfaces.server_interfaces import (
 from core.types.server import Server
 from core.types.server_filters import ServerFilters
 from core.utils.exceptions import ServerFetchError
-from core.utils.safe_logging import get_safe_logger
+from core.utils.safe_logging import get_safe_logger, sanitize_error_message
 from core.utils.server_details import details_of, ensure_details
 from gui.common.background_worker import SignalManager, Worker
 from gui.server_browser.services.favorite_server_data import (
@@ -550,15 +550,18 @@ class FavoritesManager:
         if needs_update or stale_changed:
             controller._update_ui()
 
-    def handle_refresh_error(self, error: str) -> None:
+    def handle_refresh_error(self, error: object) -> None:
         """Handle a favorite refresh worker failure."""
         self._controller._favorites_refresh_in_progress = False
-        logger.error(f"Error refreshing favorites: {error}")
+        if isinstance(error, tuple) and len(error) >= 2:
+            error = error[1]
+        message = sanitize_error_message(str(error))
+        logger.error(f"Error refreshing favorites: {message}")
 
         from gui.common.toast_notification import ToastLevel, show_toast
 
         show_toast(
-            _("Error refreshing favorites: {}").format(error),
+            _("Error refreshing favorites: {}").format(message),
             ToastLevel.ERROR,
         )
 

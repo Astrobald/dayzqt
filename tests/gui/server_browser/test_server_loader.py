@@ -157,6 +157,20 @@ class TestRefresh:
         assert mock_controller._pending_refresh is None
         assert mock_controller._is_refreshing is True
 
+    def test_superseded_result_keeps_current_refresh_active(
+        self, loader: ServerLoader, mock_controller: MagicMock
+    ) -> None:
+        """An older fetch finishing must not clear the newer fetch's flag."""
+        loader._refresh_seq = 2
+        mock_controller._is_refreshing = True
+        mock_controller.server_manager.server_source = "source"
+        mock_controller.signals.refresh_finished.emit.reset_mock()
+
+        loader._on_refresh_result(1, "source", [{"id": "old"}])
+
+        mock_controller.signals.refresh_finished.emit.assert_not_called()
+        assert mock_controller._is_refreshing is True
+
     def test_stale_sort_result_discarded(
         self, loader: ServerLoader, mock_controller: MagicMock
     ) -> None:

@@ -307,10 +307,3 @@ class TestSelectedServerPanel:
         selected_panel.update_selected_server_cached_only(server, 2)
         widget = cast(Any, selected_panel.widget)
         widget.update_selected_server_cached_only.assert_called_once_with(server, 2)
-
-    def test_on_favorites_changed_delegates(
-        self, selected_panel: SelectedServerPanel
-    ) -> None:
-        selected_panel.on_favorites_changed()
-        widget = cast(Any, selected_panel.widget)
-        widget.on_favorites_changed.assert_called_once()

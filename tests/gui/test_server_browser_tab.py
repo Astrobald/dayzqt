@@ -814,28 +814,6 @@ class TestPanelToggleWindowResize:
 
         ServerBrowserTab._adjust_window_width(tab, -self.PANEL_DELTA)
 
-    def test_panel_toggle_delta_includes_layout_spacing(self) -> None:
-        """Delta is the panel width plus the horizontal layout spacing."""
-        tab = MagicMock()
-        layout = MagicMock()
-        layout.spacing.return_value = self.LAYOUT_SPACING
-        tab.layout.return_value = layout
-
-        delta = ServerBrowserTab._panel_toggle_delta(
-            tab, DefaultConfig.PANEL_LEFT_MIN_WIDTH
-        )
-        assert delta == DefaultConfig.PANEL_LEFT_MIN_WIDTH + self.LAYOUT_SPACING
-
-    def test_panel_toggle_delta_without_layout(self) -> None:
-        """Delta falls back to the panel width when no layout is set."""
-        tab = MagicMock()
-        tab.layout.return_value = None
-
-        delta = ServerBrowserTab._panel_toggle_delta(
-            tab, DefaultConfig.PANEL_RIGHT_MIN_WIDTH
-        )
-        assert delta == DefaultConfig.PANEL_RIGHT_MIN_WIDTH
-
     def test_empty_server_list_handling(self) -> None:
         """Test handling of completely empty server list."""
         all_servers: list[dict[str, Any]] = []
