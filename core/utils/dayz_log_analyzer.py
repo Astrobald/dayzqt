@@ -10,8 +10,9 @@ The analyzer is deliberately side-effect free: it only reads log files and
 returns structured results. It is used by the crash diagnostic flow and can
 also be invoked on demand from the doctor or a GUI "analyze logs" button.
 
-English is the source language for explanations and hints; this module is
-back-end only and is not part of the UI i18n perimeter.
+English is the source language for explanations and hints; their runtime
+translations live in :func:`translate_signature` as literal ``_()`` msgids
+so the catalogs can extract them automatically.
 """
 
 from __future__ import annotations
@@ -205,6 +206,113 @@ _SIGNATURES: tuple[DayzLogSignature, ...] = (
         severity="medium",
     ),
 )
+
+
+def translate_signature(signature: DayzLogSignature) -> tuple[str, str]:
+    """Return the translated explanation and fix hint for a signature.
+
+    Literal ``_()`` strings keep the msgids extractable by ``make i18n``.
+    Unknown signature names fall back to their original English text.
+
+    Args:
+        signature: Matched crash signature.
+
+    Returns:
+        Tuple of ``(explanation, fix_suggestion)`` text in the active locale.
+
+    """
+    from core.i18n import _
+
+    translations: dict[str, tuple[str, str]] = {
+        "access_violation": (
+            _(
+                "DayZ tried to read or write a memory address it does not own "
+                "(access violation). This is commonly caused by an incompatible "
+                "Proton version, a broken mod framework, or corrupted game files."
+            ),
+            _(
+                "Verify DayZ game files via Steam, switch to a different Proton "
+                "version in the launch options, or disable recently installed mods."
+            ),
+        ),
+        "out_of_memory": (
+            _(
+                "DayZ ran out of memory while running. This can happen with many "
+                "mods, high view distance settings, or insufficient system RAM."
+            ),
+            _(
+                "Close other applications, lower the view distance in game "
+                "settings, or disable some mods before relaunching."
+            ),
+        ),
+        "d3d_device_lost": (
+            _(
+                "The graphics device was lost or reset while DayZ was running. "
+                "This is typically a driver crash, GPU overheating, or an "
+                "unsupported graphics setting under Proton."
+            ),
+            _(
+                "Update your graphics drivers, lower graphics settings, or try a "
+                "different Proton/GE-Proton version for the game."
+            ),
+        ),
+        "stack_overflow": (
+            _(
+                "DayZ exceeded its call-stack limit, usually due to a recursive "
+                "script or a mod with deeply nested event calls."
+            ),
+            _(
+                "Disable recently added mods, especially script-heavy ones, and "
+                "relaunch with a minimal mod set."
+            ),
+        ),
+        "missing_mod": (
+            _(
+                "A mod required by the server is not installed locally. The game "
+                "may fail to connect or crash shortly after joining."
+            ),
+            _(
+                "Use the mod manager to download the missing mods listed by the "
+                "server, then relaunch."
+            ),
+        ),
+        "connection_timeout": (
+            _(
+                "DayZ could not establish or maintain a connection to the game "
+                "server. This is usually a network issue or the server being "
+                "temporarily unreachable."
+            ),
+            _(
+                "Check your internet connection, verify the server is online, and "
+                "try reconnecting after a few minutes."
+            ),
+        ),
+        "file_not_found": (
+            _(
+                "DayZ tried to load a file that does not exist. This can indicate "
+                "a corrupted installation or a mod referencing a missing asset."
+            ),
+            _(
+                "Verify DayZ game files via Steam, or remove recently added mods "
+                "that may reference missing assets."
+            ),
+        ),
+        "assertion_failure": (
+            _(
+                "An internal DayZ assertion failed, indicating an unexpected "
+                "internal state. This is often triggered by a mod or a specific "
+                "game situation."
+            ),
+            _(
+                "Note what you were doing when the crash happened, disable mods "
+                "one at a time to isolate the culprit, and report persistent "
+                "assertions with the .rpt log attached."
+            ),
+        ),
+    }
+    return translations.get(
+        signature.name, (signature.explanation, signature.fix_suggestion)
+    )
 
 
 @dataclass(frozen=True)

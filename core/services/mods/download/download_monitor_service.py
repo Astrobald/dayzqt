@@ -1492,8 +1492,9 @@ class DownloadMonitorService:
 
         Returns:
             ``INSTALLING`` once the transfer has been full and stable,
-            ``FINALIZING`` when the last bytes are still being written or
-            Steam has not started moving them yet, ``DOWNLOADING`` otherwise.
+            ``FINALIZING`` from 99% upward (the last percent keeps the
+            finalizing phase even if bytes resume), ``DOWNLOADING``
+            otherwise.
 
         """
         if self._is_installing(state):

@@ -11,7 +11,32 @@ from core.utils.dayz_log_analyzer import (
     DayzLogAnalyzer,
     DayzLogSignature,
     analyze_dayz_logs,
+    translate_signature,
 )
+
+
+def test_translate_signature_translates_known_name() -> None:
+    sig = DayzLogSignature(
+        name="access_violation",
+        pattern=re.compile("x"),
+        explanation="raw",
+        fix_suggestion="raw",
+        severity="high",
+    )
+    explanation, fix = translate_signature(sig)
+    assert "memory address" in explanation
+    assert "Verify DayZ game files" in fix
+
+
+def test_translate_signature_falls_back_for_unknown_name() -> None:
+    sig = DayzLogSignature(
+        name="unknown",
+        pattern=re.compile("x"),
+        explanation="raw explanation",
+        fix_suggestion="raw fix",
+        severity="low",
+    )
+    assert translate_signature(sig) == ("raw explanation", "raw fix")
 
 
 def _write_log(tmp_path: Path, name: str, content: str) -> Path:
