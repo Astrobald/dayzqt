@@ -166,6 +166,24 @@ class CleanupUnusedModsDialog(BaseDialog):
         self._result_signal.result_ready.connect(self._on_cleanup_finished)
         self._result_signal.progress_ready.connect(self._on_cleanup_progress)
 
+    def keyPressEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, event: QKeyEvent | None
+    ) -> None:
+        """Ignore Escape while the cleanup is running."""
+        if self._is_cleaning and event is not None and event.key() == Qt.Key.Key_Escape:
+            event.ignore()
+            return
+        super().keyPressEvent(event)
+
+    def closeEvent(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, a0: Any
+    ) -> None:
+        """Ignore the window close request while the cleanup is running."""
+        if self._is_cleaning and a0 is not None:
+            a0.ignore()
+            return
+        super().closeEvent(a0)
+
     @pyqtSlot(int)
     def _on_cleanup_progress(self, percent: int) -> None:
         """Update the progress bar during the cleanup (Qt main thread).
@@ -662,6 +680,7 @@ class CleanupUnusedModsDialog(BaseDialog):
             cancel_btn = self.button_box.button(QDialogButtonBox.StandardButton.Cancel)
             if ok_btn:
                 ok_btn.setEnabled(True)
+                ok_btn.clicked.connect(self.accept)
             if cancel_btn:
                 cancel_btn.setEnabled(True)
             if self._lock_release_func:

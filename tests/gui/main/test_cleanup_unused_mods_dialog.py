@@ -345,6 +345,27 @@ class TestCleanupUnusedModsDialogConfirm:
         )
         assert dialog._progress_bar.value() == 0
 
+    def test_run_cleanup_runtime_error_ok_button_dismisses(self, qapp: Any) -> None:
+        theme_manager = MagicMock()
+        dialog = CleanupUnusedModsDialog(theme_manager, preferences_controller=None)
+
+        async def task(progress: Any = None) -> dict[str, Any]:
+            return {"total_cleaned": 0}
+
+        dialog._cleanup_task = task
+
+        with patch(
+            "core.async_runtime.async_runtime.submit_coroutine",
+            side_effect=RuntimeError("AsyncRuntime not available"),
+        ):
+            dialog._run_cleanup()
+
+        ok = dialog.button_box.button(QDialogButtonBox.StandardButton.Ok)
+        assert ok is not None
+        assert ok.isEnabled()
+        ok.click()
+        assert dialog.result() == QDialog.DialogCode.Accepted
+
     def test_run_cleanup_refusal_never_invokes_task_factory(self, qapp: Any) -> None:
         """A refused runtime submission must not instantiate the coroutine.
 
