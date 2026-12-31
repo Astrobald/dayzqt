@@ -510,16 +510,19 @@ class EnvironmentSettingsPage(BaseSettingsPage):
             "custom": 4,
         }
         index = preset_map.get(audio_preset, 0)
-        self.audio_preset_combo.setCurrentIndex(index)
+        # Block the preset handler: loading the page must not re-parse or
+        # rewrite the custom variables field.
+        self.audio_preset_combo.blockSignals(True)
+        try:
+            self.audio_preset_combo.setCurrentIndex(index)
+        finally:
+            self.audio_preset_combo.blockSignals(False)
 
         pipewire_low_latency = preferences_controller.get(
             PIPEWIRE_LOW_LATENCY, DefaultConfig.PIPEWIRE_LOW_LATENCY
         )
         self.pipewire_low_latency_checkbox.setChecked(pipewire_low_latency)
 
-        pipewire_quantum = preferences_controller.get(PIPEWIRE_QUANTUM, None)
-        if pipewire_quantum is None:
-            preferences_controller.set(PIPEWIRE_QUANTUM, DefaultConfig.PIPEWIRE_QUANTUM)
         self.pipewire_quantum_spinbox.setValue(
             pref_int(
                 preferences_controller, PIPEWIRE_QUANTUM, DefaultConfig.PIPEWIRE_QUANTUM

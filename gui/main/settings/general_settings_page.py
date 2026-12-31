@@ -390,20 +390,16 @@ class GeneralSettingsPage(BaseSettingsPage):
         is_debug_mode = level in ("DEBUG", "TRACE")
         self.log_redact_paths_checkbox.setEnabled(is_debug_mode)
 
-        # Update the sanitization setting based on log level and checkbox state
+    def _on_redact_paths_toggled(self, checked: bool) -> None:
+        """Keep the redaction checkbox state; applied on save."""
+
+    def _apply_log_redaction(self) -> None:
+        """Apply the runtime log path redaction matching the current UI."""
+        is_debug_mode = self.log_level_combo.currentText() in ("DEBUG", "TRACE")
         effective_redact = (
             not is_debug_mode
         ) or self.log_redact_paths_checkbox.isChecked()
         set_redact_paths_setting(effective_redact)
-
-    def _on_redact_paths_toggled(self, checked: bool) -> None:
-        """Apply the sanitization setting when the checkbox is toggled.
-
-        Only reachable in DEBUG mode (the checkbox is disabled otherwise),
-        where the user controls whether sensitive paths are redacted.
-        """
-        is_debug_mode = self.log_level_combo.currentText() in ("DEBUG", "TRACE")
-        set_redact_paths_setting((not is_debug_mode) or checked)
 
     def _select_qt_platform(self, qt_platform: str) -> None:
         """Select the Qt platform combo entry matching ``qt_platform``.
@@ -568,6 +564,7 @@ class GeneralSettingsPage(BaseSettingsPage):
         preferences_controller.set(
             "LOG_REDACT_PATHS", self.log_redact_paths_checkbox.isChecked()
         )
+        self._apply_log_redaction()
 
         # Save DayZ Launch Options
         preferences_controller.set(

@@ -173,6 +173,10 @@ class EnvVarsSection:
                     parent.audio_latency_spinbox.setValue(latency_ms)
                 finally:
                     parent.audio_latency_spinbox.blockSignals(False)
+                parent.audio_latency_spinbox.setEnabled(
+                    parent.enable_pulse_latency_checkbox.isEnabled()
+                    and parent.enable_pulse_latency_checkbox.isChecked()
+                )
                 return
             except ValueError:
                 pass
@@ -189,3 +193,4 @@ class EnvVarsSection:
             parent.audio_latency_spinbox.setValue(0)
         finally:
             parent.audio_latency_spinbox.blockSignals(False)
+        parent.audio_latency_spinbox.setEnabled(False)

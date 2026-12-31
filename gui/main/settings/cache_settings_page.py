@@ -205,6 +205,12 @@ class CacheSettingsPage(BaseSettingsPage):
             preferences_controller: Controller for reading configuration values.
 
         """
+        cache_available = self._servers_cache_service is not None
+        self.clear_cache_button.setEnabled(cache_available)
+        if not cache_available:
+            self.clear_cache_button.setToolTip(
+                _("The server cache service is not available.")
+            )
         # Server cache settings
         self.server_cache_checkbox.setChecked(
             preferences_controller.get(

@@ -325,6 +325,11 @@ class GeolocationSettingsPage(BaseSettingsPage):
         )
         self.on_server_source_changed(str(server_source))
 
+    def validate_inputs(self) -> list[str]:
+        """Return coordinate validation errors before the window saves."""
+        is_valid, error_msg = self._validate_coordinates()
+        return [] if is_valid else [error_msg]
+
     def save_config(self, preferences_controller: "IPreferencesController") -> None:
         """Save configuration values from the UI controls.
 

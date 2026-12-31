@@ -79,32 +79,41 @@ def test_load_config_debug_respects_checkbox(qtbot: Any) -> None:
         mock_set.assert_called_once_with(True)
 
 
-def test_on_log_level_changed_warning_enables_redaction(qtbot: Any) -> None:
-    page, _ = _make_page(qtbot)
+def test_on_log_level_changed_warning_applies_redaction_on_save(qtbot: Any) -> None:
+    page, prefs = _make_page(qtbot)
+    page.log_level_combo.setCurrentText("WARNING")
     with patch(
         "gui.main.settings.general_settings_page.set_redact_paths_setting"
     ) as mock_set:
         page._on_log_level_changed("WARNING")
+        mock_set.assert_not_called()
+        page.save_config(prefs)
         mock_set.assert_called_once_with(True)
 
 
-def test_on_log_level_changed_debug_unchecked_disables(qtbot: Any) -> None:
-    page, _ = _make_page(qtbot)
+def test_on_log_level_changed_debug_unchecked_applies_on_save(qtbot: Any) -> None:
+    page, prefs = _make_page(qtbot)
+    page.log_level_combo.setCurrentText("DEBUG")
     page.log_redact_paths_checkbox.setChecked(False)
     with patch(
         "gui.main.settings.general_settings_page.set_redact_paths_setting"
     ) as mock_set:
         page._on_log_level_changed("DEBUG")
+        mock_set.assert_not_called()
+        page.save_config(prefs)
         mock_set.assert_called_once_with(False)
 
 
-def test_on_log_level_changed_debug_checked_enables(qtbot: Any) -> None:
-    page, _ = _make_page(qtbot)
+def test_on_log_level_changed_debug_checked_applies_on_save(qtbot: Any) -> None:
+    page, prefs = _make_page(qtbot)
+    page.log_level_combo.setCurrentText("DEBUG")
     page.log_redact_paths_checkbox.setChecked(True)
     with patch(
         "gui.main.settings.general_settings_page.set_redact_paths_setting"
     ) as mock_set:
         page._on_log_level_changed("DEBUG")
+        mock_set.assert_not_called()
+        page.save_config(prefs)
         mock_set.assert_called_once_with(True)
 
 

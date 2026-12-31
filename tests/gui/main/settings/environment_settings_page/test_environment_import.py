@@ -438,6 +438,21 @@ def test_custom_vars_with_latency_updates_latency_controls(
     assert env_page.audio_latency_spinbox.value() == 100
 
 
+def test_custom_vars_with_pulse_backend_and_latency_enables_spinbox(
+    env_page: EnvironmentSettingsPage,
+) -> None:
+    """PulseAudio backend + latency in custom vars keeps the spinbox usable."""
+    env_page.audio_vars_edit.setText(
+        "SDL_AUDIODRIVER=pulseaudio PULSE_LATENCY_MSEC=100"
+    )
+
+    env_page._env_vars.on_custom_vars_changed()
+
+    assert env_page.enable_pulse_latency_checkbox.isChecked()
+    assert env_page.audio_latency_spinbox.value() == 100
+    assert env_page.audio_latency_spinbox.isEnabled()
+
+
 def test_custom_vars_without_latency_resets_latency_controls(
     env_page: EnvironmentSettingsPage,
 ) -> None:

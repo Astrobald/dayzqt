@@ -265,8 +265,9 @@ def test_filter_hides_section_headers(
     # Some are now hidden
     assert any(not _is_shown(h) for h in headers)
     # Headers + containers stay in sync
-    for idx, container in enumerate(settings_window._section_containers):
-        assert _is_shown(container) == _is_shown(headers[idx])
+    for name, header in settings_window.section_widgets.items():
+        container = settings_window._section_containers[name]
+        assert _is_shown(container) == _is_shown(header)
 
 
 def _dark_theme_manager() -> ThemeManager:

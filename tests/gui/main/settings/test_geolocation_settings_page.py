@@ -163,6 +163,21 @@ class TestValidateCoordinates:
         assert valid is expected
 
 
+class TestValidateInputs:
+    def test_invalid_coordinates_block_save(
+        self, page: GeolocationSettingsPage
+    ) -> None:
+        page.user_latitude_edit.setText("999")
+        errors = page.validate_inputs()
+        assert errors
+        assert "latitude" in errors[0].lower() or "99" in errors[0]
+
+    def test_valid_coordinates_allow_save(self, page: GeolocationSettingsPage) -> None:
+        page.user_latitude_edit.setText("48.85")
+        page.user_longitude_edit.setText("2.35")
+        assert page.validate_inputs() == []
+
+
 class TestCoordinatesChanged:
     def test_invalid_marks_error_class(self, page: GeolocationSettingsPage) -> None:
         page.user_latitude_edit.setText("999")

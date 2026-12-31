@@ -376,7 +376,7 @@ class SettingsWindow(BaseDialog):
 
         self.section_widgets: dict[str, QLabel] = {}
         self._category_buttons: list[QPushButton] = []
-        self._section_containers: list[QWidget] = []
+        self._section_containers: dict[str, QWidget] = {}
 
         for i, (category_name, icon, page_widget) in enumerate(categories):
             button = QPushButton(f"{icon} {category_name}")
@@ -405,7 +405,7 @@ class SettingsWindow(BaseDialog):
             section_layout.addWidget(page_widget)
 
             self.content_layout.addWidget(section_container)
-            self._section_containers.append(section_container)
+            self._section_containers[category_name] = section_container
 
         self._filter_edit = QLineEdit()
         self._filter_edit.setPlaceholderText("\U0001f50d " + _("Filter categories…"))
@@ -414,6 +414,11 @@ class SettingsWindow(BaseDialog):
         self.categories_layout.insertWidget(0, self._filter_edit)
 
         self.categories_layout.addStretch()
+
+        self._no_match_label = QLabel(_("No category matches this filter."))
+        self._no_match_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._no_match_label.setVisible(False)
+        self.content_layout.addWidget(self._no_match_label)
 
         spacer = DynamicSpacer(self.scroll_area)
         self.content_layout.addWidget(spacer)
@@ -495,13 +500,17 @@ class SettingsWindow(BaseDialog):
 
         """
         needle = text.strip().lower()
-        for idx, button in enumerate(self._category_buttons):
+        any_visible = False
+        for button, (category_name, section_header) in zip(
+            self._category_buttons, self.section_widgets.items(), strict=True
+        ):
             label = button.text().split(" ", 1)[-1].lower()
             visible = not needle or needle in label
+            any_visible = any_visible or visible
             button.setVisible(visible)
-            section_header = list(self.section_widgets.values())[idx]
             section_header.setVisible(visible)
-            self._section_containers[idx].setVisible(visible)
+            self._section_containers[category_name].setVisible(visible)
+        self._no_match_label.setVisible(bool(needle) and not any_visible)
 
     def _load_config_to_ui(self) -> None:
         """Load configuration into all settings pages."""
@@ -601,10 +610,10 @@ class SettingsWindow(BaseDialog):
                 _(
                     "This will reset ALL settings to their default values.\n\n"
                     "\u26a0\ufe0f Warning: This action cannot be undone!\n\n"
-                    "• All your current configuration will be lost\n"
-                    "• API keys will be cleared\n"
-                    "• Custom paths will be reset\n"
-                    "• All preferences will return to initial values\n\n"
+                    "\u2022 All your current configuration will be lost\n"
+                    "\u2022 API keys will be cleared\n"
+                    "\u2022 Custom paths will be reset\n"
+                    "\u2022 All preferences will return to initial values\n\n"
                     "Are you sure you want to continue?"
                 ),
                 self,
