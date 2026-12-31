@@ -268,14 +268,24 @@ class ModTableBuilder:
 
         parent.mod_table.setVisible(False)
 
-    def populate_with_data(self, mod_data: list[dict[str, Any]]) -> None:
-        """Populate the table using fetched mod metadata."""
+    def populate_with_data(
+        self, mod_data: list[dict[str, Any]], update_model: bool = True
+    ) -> None:
+        """Populate the table using fetched mod metadata.
+
+        Args:
+            mod_data: Mod metadata rows to display.
+            update_model: When False, the call only fills the table rows
+                and leaves ``parent._current_mods`` untouched (used for
+                search-filtered displays).
+        """
         parent = self.parent
         # Default sort: action-needed first (not_installed, needs_update),
         # then version_warning, then everything else; alphabetical within
         # each group. User can still click column headers to re-sort.
         sorted_mods = sort_mods_for_display(mod_data)
-        parent._current_mods = list(sorted_mods)
+        if update_model:
+            parent._current_mods = list(sorted_mods)
         parent.mod_table.setRowCount(len(sorted_mods))
         for _r in range(parent.mod_table.rowCount()):
             parent.mod_table.setCellWidget(_r, 2, None)

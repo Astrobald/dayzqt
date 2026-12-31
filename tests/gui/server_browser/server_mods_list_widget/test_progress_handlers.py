@@ -212,6 +212,21 @@ class TestUpdateModProgress:
             99, "Downloading", 400 * 1024, 1000
         )
 
+    def test_precreated_entry_not_finalizing_while_bytes_move(
+        self, handlers: ProgressHandlers
+    ) -> None:
+        """An entry created at setup is not considered stalled on first bytes."""
+        widget = _make_widget_mock(maximum=100)
+        handlers._progress_widgets["m1"] = cast(ProgressCellWidget, widget)
+        handlers._model.entry("m1")
+
+        handlers.update_mod_progress(
+            "m1", 99, "Downloading", 5 * 1024 * 1024, 10 * 1024 * 1024
+        )
+
+        widget.update_progress.assert_called_once()
+        assert widget.update_progress.call_args[0][1] == "Downloading"
+
     def test_finalizing_message_sticks_when_bytes_resume(
         self, handlers: ProgressHandlers
     ) -> None:
@@ -871,6 +886,26 @@ class TestControllerUpdateFinished:
             self._run_async(handlers.async_controller_update_finished(result, ["mod1"]))
         mock_parent.installed_mods_tracker.extend.assert_called_once_with({"mod1"})
         mock_parent.request_invalidate.assert_not_called()
+
+    def test_controller_update_partial_failure_reports_failure(
+        self, handlers: ProgressHandlers, mock_parent: MagicMock
+    ) -> None:
+        """A batch with successes and failures must not report full success."""
+        mock_parent._current_mod_ids = ["mod1", "mod2"]
+        result = self._make_result(
+            success_count=1, fail_count=1, succeeded_ids={"mod1"}
+        )
+        with (
+            patch.object(handlers, "_finish_operation_ui"),
+            patch(
+                "gui.server_browser.server_mods_list_widget.progress_handlers.show_toast"
+            ),
+        ):
+            self._run_async(
+                handlers.async_controller_update_finished(result, ["mod1", "mod2"])
+            )
+        mock_parent._show_completion_message.assert_called_once()
+        assert mock_parent._show_completion_message.call_args[0][0] is False
 
 
 class TestShowNoUpdatesMessage:

@@ -22,6 +22,7 @@ class EmptyStateMixin(QWidget):
 
     # Type-only attribute contracts provided by ServerModsListWidget.
     repair_button: Any
+    refresh_button: Any
     empty_title: Any
     empty_description: Any
     empty_hint: Any
@@ -66,9 +67,17 @@ class EmptyStateMixin(QWidget):
         }
         return mapping.get(status, palette.GRAY)
 
-    def _show_empty_state(self, message: str) -> None:
-        """Show empty state with message."""
-        self.repair_button.setEnabled(False)
+    def _show_empty_state(self, message: str, keep_buttons: bool = False) -> None:
+        """Show empty state with message.
+
+        Args:
+            message: Message shown in the empty state title.
+            keep_buttons: When True, keep the refresh and repair buttons
+                enabled (used for search-filter empty states).
+        """
+        if not keep_buttons:
+            self.repair_button.setEnabled(False)
+            self.refresh_button.setEnabled(False)
         self.empty_title.setText(message)
         self._reset_empty_icon()
         self.empty_description.setText("")

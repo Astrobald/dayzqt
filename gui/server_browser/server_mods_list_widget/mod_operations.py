@@ -97,10 +97,12 @@ class ModOperations:
             return
 
         self._cancellation_token = CancellationToken()
+        parent.set_current_cancellation_token(self._cancellation_token)
         self.setup_install_progress(mod_id)
         self._supervised_task(
             parent._async_install_update_mod(mod_id, self._cancellation_token),
             OPERATION_LOCK_INSTALL,
+            cancellation_token=self._cancellation_token,
         )
 
     async def async_install_update(
@@ -136,12 +138,22 @@ class ModOperations:
         finally:
             self._release_lock(OPERATION_LOCK_INSTALL)
 
-    def _supervised_task(self, coro: Coroutine[Any, Any, Any], lock_name: str) -> None:
+    def _supervised_task(
+        self,
+        coro: Coroutine[Any, Any, Any],
+        lock_name: str,
+        cancellation_token: CancellationToken | None = None,
+    ) -> None:
         """Create a supervised asyncio task for a mod operation.
 
         The task is monitored for unhandled exceptions. If task creation
         fails or the task ends in error, the UI is notified and the lock
         is released so the widget does not stay permanently disabled.
+
+        ``cancellation_token`` identifies the operation owning the shared
+        cancel slot: the slot is cleared only when this task's token is
+        still the current one, so a finishing operation cannot break the
+        cancel button of a concurrent one.
         """
         parent = self.parent
         task = safe_create_task(coro)
@@ -149,6 +161,11 @@ class ModOperations:
             logger.error("Failed to create task for mod operation '%s'", lock_name)
             parent._on_worker_error(_("Failed to start operation (no event loop)"))
             self._release_lock(lock_name)
+            if (
+                cancellation_token is not None
+                and parent._current_cancellation_token is cancellation_token
+            ):
+                parent.set_current_cancellation_token(None)
             return
 
         background_tasks.add(task)
@@ -156,6 +173,15 @@ class ModOperations:
         task.add_done_callback(
             lambda finished: self._handle_task_exception(finished, parent, lock_name)
         )
+
+        def _reset_cancel_button(finished: asyncio.Task[Any]) -> None:
+            if cancellation_token is None:
+                return
+            if parent._current_cancellation_token is not cancellation_token:
+                return
+            parent.set_current_cancellation_token(None)
+
+        task.add_done_callback(_reset_cancel_button)
 
     def _handle_task_exception(
         self, task: asyncio.Task[Any], parent: Any, lock_name: str
@@ -251,8 +277,6 @@ class ModOperations:
             progress_bar=parent.progress_bar,
             button=None,
             initial_message=_("Preparing to install/update mod {}...").format(mod_id),
-            cancel_button=getattr(parent, "cancel_button", None),
-            cancellation_token=getattr(self, "_cancellation_token", None),
         )
         parent.progress_bar.setVisible(True)
         parent.progress_bar.setRange(0, 100)
@@ -364,7 +388,11 @@ class ModOperations:
             QMessageBox.Icon.Question,
             _("Repair Mods"),
             "\n".join(lines),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            (
+                QMessageBox.StandardButton.Yes
+                | QMessageBox.StandardButton.No
+                | QMessageBox.StandardButton.Cancel
+            ),
         ).exec()
         if reply != QMessageBox.StandardButton.Yes:
             return
@@ -379,17 +407,15 @@ class ModOperations:
 
         mod_ids = [str(mod["mod_id"]) for mod in candidates + missing]
         cancellation_token = CancellationToken()
-        parent.setup_repair_progress(mod_ids, cancellation_token)
+        parent.set_current_cancellation_token(cancellation_token)
+        parent.setup_repair_progress(mod_ids)
         self._supervised_task(
             parent._async_repair_mods(mod_ids, cancellation_token),
             OPERATION_LOCK_REPAIR,
+            cancellation_token=cancellation_token,
         )
 
-    def setup_repair_progress(
-        self,
-        mod_ids: list[str],
-        cancellation_token: CancellationToken | None = None,
-    ) -> None:
+    def setup_repair_progress(self, mod_ids: list[str]) -> None:
         """Set up progress UI before starting the repair."""
         parent = self.parent
         parent.installed_mods_tracker.reset()
@@ -407,8 +433,6 @@ class ModOperations:
                 "Preparing to repair {} mods...",
                 len(mod_ids),
             ).format(len(mod_ids)),
-            cancel_button=getattr(parent, "cancel_button", None),
-            cancellation_token=cancellation_token,
         )
         parent.progress_bar.setVisible(True)
         parent.progress_bar.setRange(0, 100)
@@ -458,13 +482,26 @@ class ModOperations:
             single_shot(1000, parent._refresh_mod_list_after_operation)
             return
 
+        mod_name = next(
+            (
+                str(mod.get("mod_name"))
+                for mod in (getattr(parent, "_current_mods", None) or [])
+                if str(mod.get("mod_id")) == str(mod_id) and mod.get("mod_name")
+            ),
+            "",
+        )
+        mod_label = f"{mod_name} (ID: {mod_id})" if mod_name else str(mod_id)
         reply = parent._create_message_box(
             QMessageBox.Icon.Question,
             _("Delete Mod"),
-            _("Are you sure you want to delete mod {}?").format(mod_id)
+            _("Are you sure you want to delete mod {}?").format(mod_label)
             + "\n"
             + _("The mod files will be permanently deleted."),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            (
+                QMessageBox.StandardButton.Yes
+                | QMessageBox.StandardButton.No
+                | QMessageBox.StandardButton.Cancel
+            ),
         ).exec()
         if reply != QMessageBox.StandardButton.Yes:
             return
@@ -671,17 +708,18 @@ class ModOperations:
             return
 
         cancellation_token = CancellationToken()
-        self._prepare_batch_ui(mod_ids, ui_action, cancellation_token)
+        parent.set_current_cancellation_token(cancellation_token)
+        self._prepare_batch_ui(mod_ids, ui_action)
         self._supervised_task(
             self._async_batch_operation(mod_ids, operation_name, cancellation_token),
             OPERATION_LOCK_INSTALL,
+            cancellation_token=cancellation_token,
         )
 
     def _prepare_batch_ui(
         self,
         mod_ids: list[str],
         action: str,
-        cancellation_token: CancellationToken | None = None,
     ) -> None:
         """Set up progress UI for a batch install/update operation."""
         parent = self.parent
@@ -695,8 +733,6 @@ class ModOperations:
             initial_message=ngettext(
                 "{} {} mod...", "{} {} mods...", len(mod_ids)
             ).format(action, len(mod_ids)),
-            cancel_button=getattr(parent, "cancel_button", None),
-            cancellation_token=cancellation_token,
         )
         parent.progress_bar.setVisible(True)
         parent.progress_bar.setRange(0, 100)

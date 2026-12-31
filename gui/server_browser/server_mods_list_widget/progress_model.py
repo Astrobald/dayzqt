@@ -52,7 +52,7 @@ class DownloadProgressModel:
         """Return the entry for ``mod_id``, creating it if needed."""
         entry = self._entries.get(mod_id)
         if entry is None:
-            entry = ModProgressEntry()
+            entry = ModProgressEntry(last_size_change_time=time.monotonic())
             self._entries[mod_id] = entry
         return entry
 

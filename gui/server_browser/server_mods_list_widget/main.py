@@ -61,6 +61,7 @@ from gui.common.required_mods_summary import (
     build_summary_message,
     compute_server_mods_summary,
 )
+from gui.common.toast_notification import ToastLevel, show_toast
 from gui.server_browser.server_mods_list_widget.empty_state import EmptyStateMixin
 from gui.server_browser.server_mods_list_widget.events import (
     InvalidateEvent,
@@ -170,6 +171,8 @@ class ServerModsListWidget(
         """
         super().__init__(parent)
         self._palette = palette if palette is not None else current_palette()
+        self._current_cancellation_token: CancellationToken | None = None
+        self._cancellation_requested = False
         self.mod_metadata_provider = mod_metadata_provider
         self.steam_integration_service = steam_integration_service
         self.workshop_display_service = workshop_display_service
@@ -278,6 +281,17 @@ class ServerModsListWidget(
         self.repair_button.setEnabled(False)
         self.repair_button.clicked.connect(self._on_repair_recent_mods)
         buttons_layout.addWidget(self.repair_button)
+
+        self.cancel_button = QPushButton(_("Cancel"))
+        self.cancel_button.setEnabled(False)
+        self.cancel_button.setToolTip(
+            _(
+                "<div><b>Cancel current operation</b><br>"
+                "Cancels the mod operation currently running, if any.</div>"
+            )
+        )
+        self.cancel_button.clicked.connect(self._on_cancel_clicked)
+        buttons_layout.addWidget(self.cancel_button)
 
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText(_("Search mods..."))
@@ -496,6 +510,10 @@ class ServerModsListWidget(
             logger.warning("Failed to fetch mod data (%s): %s", reason, e)
             names = await self._fetch_workshop_names(mod_ids)
             self._table_builder.populate_fallback(mod_ids, names=names)
+            show_toast(
+                _("Metadata fetch failed; showing raw mod IDs."),
+                ToastLevel.WARNING,
+            )
             # Mirror the fallback rows so the search filter operates on
             # what is actually displayed instead of resurrecting the
             # previous server's ``_all_mods``.
@@ -516,7 +534,21 @@ class ServerModsListWidget(
         # gallery is core feedback, and a non-forced refresh (the usual
         # path) would otherwise never fetch them.
         await self._table_builder.fetch_preview_images(mod_data)
-        self._table_builder.populate_with_data(mod_data)
+        displayed_mods = (
+            filter_mods_by_text(mod_data, self._current_search_text)
+            if self._current_search_text
+            else mod_data
+        )
+        if self._current_search_text and not displayed_mods:
+            self._show_empty_state(
+                _('No mods match "{}"').format(self._current_search_text),
+                keep_buttons=True,
+            )
+            return
+        self._table_builder.populate_with_data(
+            displayed_mods,
+            update_model=not bool(self._current_search_text),
+        )
         self._all_mods = list(mod_data)
         # ``populate_with_data`` only fills the rows; the empty/loading
         # container must be hidden here so the new data is actually
@@ -585,6 +617,30 @@ class ServerModsListWidget(
         """Publish the pre-launch summary text (displayed by the main window)."""
         self.summary_message_changed.emit(msg)
 
+    def set_current_cancellation_token(self, token: CancellationToken | None) -> None:
+        """Set the token of the running cancellable operation, if any."""
+        self._current_cancellation_token = token
+        self._sync_cancel_button()
+
+    def _sync_cancel_button(self) -> None:
+        """Reflect the cancellable-operation state on the Cancel button."""
+        if self._current_cancellation_token is None:
+            self._cancellation_requested = False
+        active = self._current_cancellation_token is not None
+        self.cancel_button.setEnabled(active and not self._cancellation_requested)
+        self.cancel_button.setText(
+            _("Cancelling...") if self._cancellation_requested else _("Cancel")
+        )
+
+    def _on_cancel_clicked(self) -> None:
+        """Cancel the operation currently running, if any."""
+        token = self._current_cancellation_token
+        if token is None:
+            return
+        token.cancel()
+        self._cancellation_requested = True
+        self._sync_cancel_button()
+
     def _on_mod_search_changed(self, text: str) -> None:
         """Filter the mod list by name or ID."""
         self._current_search_text = text.strip().lower()
@@ -593,9 +649,14 @@ class ServerModsListWidget(
         if not self._current_search_text:
             self._table_builder.populate_with_data(self._all_mods)
             return
-        self._table_builder.populate_with_data(
-            filter_mods_by_text(self._all_mods, text)
-        )
+        filtered_mods = filter_mods_by_text(self._all_mods, text)
+        if not filtered_mods:
+            self._show_empty_state(
+                _('No mods match "{}"').format(self._current_search_text),
+                keep_buttons=True,
+            )
+            return
+        self._table_builder.populate_with_data(filtered_mods, update_model=False)
 
     def _on_unused_mods_cleaned(self) -> None:
         """Handle unused mods cleaned signal by enqueuing a refresh.
@@ -747,13 +808,9 @@ class ServerModsListWidget(
                 self._current_mod_ids, force_refresh=True, reason="manual_refresh"
             )
 
-    def setup_repair_progress(
-        self,
-        mod_ids: list[str],
-        cancellation_token: CancellationToken | None = None,
-    ) -> None:
+    def setup_repair_progress(self, mod_ids: list[str]) -> None:
         """Initialize the repair progress display for the given mods."""
-        self._mod_operations.setup_repair_progress(mod_ids, cancellation_token)
+        self._mod_operations.setup_repair_progress(mod_ids)
 
     async def _async_repair_mods(
         self,

@@ -6,7 +6,7 @@ import asyncio
 import contextlib
 from concurrent.futures import Future
 from typing import Any, ClassVar, cast
-from unittest.mock import ANY, AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
 import pytest
@@ -1052,7 +1052,7 @@ class TestRepairRecentMods:
         ):
             widget._on_repair_recent_mods()
 
-        mock_setup.assert_called_once_with(["1"], ANY)
+        mock_setup.assert_called_once_with(["1"])
         mock_task.assert_called_once()
 
     def test_repair_button_includes_missing_mods(self, qapp: QApplication) -> None:
@@ -1088,7 +1088,7 @@ class TestRepairRecentMods:
         ):
             widget._on_repair_recent_mods()
 
-        mock_setup.assert_called_once_with(["1", "2"], ANY)
+        mock_setup.assert_called_once_with(["1", "2"])
         mock_task.assert_called_once()
 
     def test_repair_button_installs_missing_only(self, qapp: QApplication) -> None:
@@ -1110,7 +1110,7 @@ class TestRepairRecentMods:
         ):
             widget._on_repair_recent_mods()
 
-        mock_setup.assert_called_once_with(["2"], ANY)
+        mock_setup.assert_called_once_with(["2"])
         mock_task.assert_called_once()
 
     def test_repair_button_cancelled_confirmation(self, qapp: QApplication) -> None:
@@ -2334,8 +2334,8 @@ class TestLifecycleAndDelegates:
             MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
         )
         widget._mod_operations = MagicMock()
-        widget.setup_repair_progress(["m1"], None)
-        widget._mod_operations.setup_repair_progress.assert_called_once()
+        widget.setup_repair_progress(["m1"])
+        widget._mod_operations.setup_repair_progress.assert_called_once_with(["m1"])
 
     def test_services_available_no_viewport(self, qapp: QApplication) -> None:
         """A missing viewport is tolerated when toggling availability."""
@@ -2567,3 +2567,52 @@ class TestRemainingBranches:
             {"mod_id": "m2", "status": "installed"},
         ]
         assert widget.get_mods_needing_update() == ["m1"]
+
+
+class TestCancelButton:
+    """Lifecycle of the Cancel button bound to the cancellable operation."""
+
+    def _make_widget(self) -> ServerModsListWidget:
+        return ServerModsListWidget(
+            MagicMock(), MagicMock(), MagicMock(), MagicMock(), MagicMock()
+        )
+
+    def test_disabled_at_rest(self, qapp: QApplication) -> None:
+        widget = self._make_widget()
+        assert not widget.cancel_button.isEnabled()
+        assert widget.cancel_button.text() == "Cancel"
+
+    def test_enabled_while_operation_runs(self, qapp: QApplication) -> None:
+        from core.utils.cancellation import CancellationToken
+
+        widget = self._make_widget()
+        widget.set_current_cancellation_token(CancellationToken())
+        assert widget.cancel_button.isEnabled()
+        assert widget.cancel_button.text() == "Cancel"
+
+    def test_click_cancels_and_shows_cancelling(self, qapp: QApplication) -> None:
+        from core.utils.cancellation import CancellationToken
+
+        widget = self._make_widget()
+        token = CancellationToken()
+        widget.set_current_cancellation_token(token)
+
+        widget._on_cancel_clicked()
+
+        assert token.is_cancelled
+        assert not widget.cancel_button.isEnabled()
+        assert widget.cancel_button.text() == "Cancelling..."
+
+    def test_reset_restores_idle_state(self, qapp: QApplication) -> None:
+        from core.utils.cancellation import CancellationToken
+
+        widget = self._make_widget()
+        token = CancellationToken()
+        widget.set_current_cancellation_token(token)
+        widget._on_cancel_clicked()
+
+        widget.set_current_cancellation_token(None)
+
+        assert widget._current_cancellation_token is None
+        assert not widget.cancel_button.isEnabled()
+        assert widget.cancel_button.text() == "Cancel"

@@ -9,6 +9,7 @@ This module owns:
 from __future__ import annotations
 
 import contextlib
+import html
 import time
 from typing import TYPE_CHECKING
 
@@ -164,10 +165,12 @@ class ProgressHandlers:
             # Once shown, the label sticks until the percentage or phase
             # changes: the temp folder may still grow by a few megabytes
             # while Steam finishes writing.
+            bytes_moved = current_size != entry.last_seen_size
             if percentage == 99 and (
                 entry.finalizing
                 or (
                     message in ("", downloading_label)
+                    and not bytes_moved
                     and time.monotonic() - entry.last_size_change_time
                     > _FINALIZING_STALL_SECONDS
                 )
@@ -376,7 +379,9 @@ class ProgressHandlers:
         ]
         for i, mod_id in enumerate(mods_installed, 1):
             mod_name = self._lookup_mod_name(parent, mod_id)
-            lines.append(f"{i}. {mod_name} (ID: {mod_id})")
+            lines.append(
+                f"{i}. {html.escape(str(mod_name))} (ID: {html.escape(str(mod_id))})"
+            )
 
         lines.append("")
         lines.append("<i>" + _("All mods are ready to use with this server.") + "</i>")
@@ -398,14 +403,17 @@ class ProgressHandlers:
             "<b>\u26a0\ufe0f " + _("Update Partially Failed") + "</b>",
             "",
             "<b>" + _("Some mods failed to download:") + "</b>",
-            message if message else _("Unknown error occurred"),
+            html.escape(message) if message else _("Unknown error occurred"),
             "",
             "<b>" + _("Successfully installed/updated:") + "</b>",
         ]
         if mods_installed:
             for i, mod_id in enumerate(mods_installed, 1):
                 mod_name = self._lookup_mod_name(parent, mod_id)
-                lines.append(f"{i}. {mod_name} (ID: {mod_id})")
+                lines.append(
+                    f"{i}. {html.escape(str(mod_name))} "
+                    f"(ID: {html.escape(str(mod_id))})"
+                )
         else:
             lines.append("<i>" + _("None") + "</i>")
 
@@ -508,7 +516,7 @@ class ProgressHandlers:
 
         # Show completion dialog - _finish_operation_ui is called in finally block
         parent._show_completion_message(
-            result.success_count > 0 or not result.fail_count,
+            not result.fail_count,
             message,
         )
 
