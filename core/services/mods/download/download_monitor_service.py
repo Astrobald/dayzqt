@@ -20,7 +20,7 @@ import asyncio
 import shutil
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 
 from core.config.app_config import TimeoutConfig
@@ -28,6 +28,12 @@ from core.i18n import _
 from core.interfaces.download_interfaces import IModExistenceChecker, IPathResolver
 from core.interfaces.mod_interfaces import IACFManager
 from core.interfaces.steam_interfaces import ISteamIntegrationService
+from core.services.mods.download.mod_cycle_evaluator import (
+    ModCycleEvaluator,
+    ModCycleOutcome,
+    ModDirScan,
+    ModMonitorState,
+)
 from core.services.mods.download.steam_logs import (
     SteamLogMonitor,
     SteamLogSnapshot,
@@ -41,7 +47,6 @@ from core.utils.cancellation import CancellationToken, sleep_with_cancellation
 from core.utils.safe_logging import get_safe_logger
 
 REMAINING_TIME_STATUS_THROTTLE_SECONDS = 5.0
-INITIALIZING_STATUS_DURATION = 30.0
 TEMP_PROGRESS_PROBE_INTERVAL = 1.0
 INSTALL_STABLE_SECONDS = 5.0
 FINALIZING_PERCENT = 99
@@ -79,75 +84,6 @@ _TERMINAL_PHASES = frozenset(
 STEAM_ACK_GRACE_SECONDS = 90.0
 
 logger = get_safe_logger(__name__)
-
-
-@dataclass(frozen=True)
-class ModDirScan:
-    """Snapshot of a mod directory collected during a single filesystem walk.
-
-    Attributes:
-        exists: Whether the mod directory exists on disk.
-        entry_count: Number of entries found in the directory tree.
-        file_count: Number of regular files found in the directory tree.
-        size: Total size in bytes of the regular files found.
-
-    """
-
-    exists: bool
-    entry_count: int
-    file_count: int
-    size: int
-
-    @property
-    def is_empty(self) -> bool:
-        """Whether the directory holds no entry at all."""
-        return not self.entry_count
-
-    @property
-    def has_files(self) -> bool:
-        """Whether the directory holds at least one regular file."""
-        return self.file_count > 0
-
-
-@dataclass
-class _ModMonitorState:
-    """Mutable per-mod monitoring state, dropped at terminal phases.
-
-    Consolidates the bookkeeping that used to live in parallel dicts so a
-    mod's lifecycle has a single owner and a single cleanup point.
-    """
-
-    last_remaining_status_time: float = 0.0
-    last_temp_probe_time: float = 0.0
-    last_temp_progress: tuple[int, int, int] | None = None
-    last_reported_progress: int | None = None
-    steam_busy_since: float | None = None
-    steam_busy_logged: bool = False
-    consecutive_no_activity: int = 0
-    ever_had_activity: bool = False
-    acf_stale_since: float | None = None
-    temp_plateau_since: float | None = None
-    last_content_size: int = 0
-    verifying_logged: bool = False
-    ack_warned: bool = False
-    steam_failure_logged: bool = False
-
-
-@dataclass(frozen=True)
-class _ModCycleOutcome:
-    """Result of evaluating one mod for one monitoring cycle.
-
-    Attributes:
-        event: The progress event to emit, or None to stay silent (reserved
-            for cycles where no report carries information).
-        succeeded: The mod completed and must be recorded as downloaded.
-        failed: The mod reached a terminal failure and leaves monitoring.
-
-    """
-
-    event: ModProgress | None
-    succeeded: bool = False
-    failed: bool = False
 
 
 class DownloadMonitorService:
@@ -206,17 +142,32 @@ class DownloadMonitorService:
         self._session_started_at: float | None = None
         self._delay_notified: bool = False
 
-        self._mod_states: dict[str, _ModMonitorState] = {}
+        self._mod_states: dict[str, ModMonitorState] = {}
 
         # Track when a mod first showed ACF 100% but no files on disk,
         # so we can detect stale ACF data and trigger a retry sooner.
-        # (State now lives in _ModMonitorState.acf_stale_since.)
+        # (State now lives in ModMonitorState.acf_stale_since.)
 
-    def _mod_state(self, mod_id: str) -> _ModMonitorState:
+        self._mod_cycle_evaluator = ModCycleEvaluator(
+            timeout_tracker=self.timeout_tracker,
+            existence_checker=self.existence_checker,
+            acf_manager=self.acf_manager,
+            validator=self.validator,
+            mod_states=self._mod_states,
+            acf_error_counts=self._acf_error_counts,
+            get_mod_state=self._mod_state,
+            remove_failed_mod=self._remove_failed_mod,
+            download_in_progress=self._download_in_progress,
+            probe_temp_progress=self._probe_temp_progress,
+            progress_phase=self._progress_phase,
+            log_progress_change=self._log_progress_change,
+        )
+
+    def _mod_state(self, mod_id: str) -> ModMonitorState:
         """Return the monitoring state of a mod, creating it if needed."""
         state = self._mod_states.get(mod_id)
         if state is None:
-            state = _ModMonitorState()
+            state = ModMonitorState()
             self._mod_states[mod_id] = state
         return state
 
@@ -488,7 +439,7 @@ class DownloadMonitorService:
             if outcome.failed:
                 mods_to_monitor.discard(mod_id)
 
-    def _update_mod_activity(self, state: _ModMonitorState, scan: ModDirScan) -> bool:
+    def _update_mod_activity(self, state: ModMonitorState, scan: ModDirScan) -> bool:
         """Update the inactivity counters for a mod directory snapshot.
 
         Growth of the content directory counts as activity too: Steam can
@@ -519,7 +470,7 @@ class DownloadMonitorService:
     def _track_steam_busy(
         self,
         mod_id: str,
-        state: _ModMonitorState,
+        state: ModMonitorState,
         has_activity: bool,
         total_size: int,
         steam_snapshot: SteamLogSnapshot | None,
@@ -618,7 +569,7 @@ class DownloadMonitorService:
     def _emit_mod_remaining_time(
         self,
         mod_id: str,
-        state: _ModMonitorState,
+        state: ModMonitorState,
         status_callback: Callable[[str], None] | None,
     ) -> None:
         """Emit the estimated remaining time for a mod, throttled per mod."""
@@ -633,21 +584,11 @@ class DownloadMonitorService:
         scans: dict[str, ModDirScan],
     ) -> bool:
         """Tell whether the adaptive timeout reached the given mod."""
-        current_progress = 0
-        total_size = mod_sizes.get(mod_id, 0)
-        mod_scan = scans.get(mod_id)
-        if mod_scan is not None and total_size > 0:
-            current_progress = int((mod_scan.size / total_size) * 100)
-
-        # Steam writes the download into a temporary folder first: the
-        # content scan stays empty until the files are moved, so the
-        # temp-folder progress must feed the timeout as well.
-        state = self._mod_states.get(mod_id)
-        temp_progress = state.last_temp_progress if state is not None else None
-        if temp_progress is not None:
-            current_progress = max(current_progress, temp_progress[2])
-
-        return self.timeout_tracker.should_timeout(mod_id, current_progress)
+        return self._mod_cycle_evaluator._mod_timed_out_by_progress(
+            mod_id,
+            mod_sizes,
+            scans,
+        )
 
     async def _stale_acf_timed_out(
         self,
@@ -656,66 +597,13 @@ class DownloadMonitorService:
         mod_sizes: dict[str, int],
         now: float,
     ) -> bool:
-        """Tell whether a stale-ACF mod must be dropped.
-
-        A stale ACF (reports 100% with no files on disk) is only
-        dropped when no download is in progress and the mod has shown
-        sustained inactivity.
-
-        Args:
-            mod_id: Mod being evaluated.
-            library_paths: Steam library paths.
-            mod_sizes: Expected sizes per mod ID.
-            now: Current timestamp.
-
-        Returns:
-            True when the mod must be timed out.
-
-        """
-        state = self._mod_state(mod_id)
-        if state.acf_stale_since is None:
-            return False
-        stale_duration = now - state.acf_stale_since
-        if stale_duration < TimeoutConfig.ACF_STALE_GRACE_PERIOD:
-            return False
-        # Distinguish the two cases: Steam validating files
-        # (temp folder has data) vs Steam ignoring the URL
-        # (no temp folder at all).
-        download_in_progress = await self._download_in_progress(
-            mod_id, library_paths, mod_sizes, state
+        """Tell whether a stale-ACF mod must be dropped."""
+        return await self._mod_cycle_evaluator._stale_acf_timed_out(
+            mod_id,
+            library_paths,
+            mod_sizes,
+            now,
         )
-        no_activity_cycles = state.consecutive_no_activity
-        if download_in_progress:
-            # Steam is validating/moving files: the ACF is stale
-            # but the download is progressing.  Keep monitoring.
-            logger.info(
-                "Mod %s: ACF is stale but the download is in "
-                "progress (%d consecutive cycles without new "
-                "files) — Steam is validating/moving files, "
-                "keeping the monitoring",
-                mod_id,
-                no_activity_cycles,
-            )
-            return False
-        # No temp folder activity at all: Steam may be ignoring
-        # the URL.  Require sustained inactivity before abandoning.
-        if no_activity_cycles < 5:
-            logger.debug(
-                "Mod %s: ACF is stale but only %d consecutive "
-                "cycles without activity — waiting before "
-                "concluding",
-                mod_id,
-                no_activity_cycles,
-            )
-            return False
-        logger.warning(
-            f"\u23f0 Stale ACF for {mod_id}: reports 100%% "
-            f"but no files on disk for {stale_duration:.0f}s "
-            f"(grace={TimeoutConfig.ACF_STALE_GRACE_PERIOD}s, "
-            f"{no_activity_cycles} cycles without activity) — "
-            f"Steam appears to be ignoring the download URL"
-        )
-        return True
 
     def _log_cancellation(
         self,
@@ -740,38 +628,19 @@ class DownloadMonitorService:
         total_size: int,
         library_paths: list[Path],
         start_time: float,
-        state: _ModMonitorState,
+        state: ModMonitorState,
         cancellation_token: CancellationToken | None,
-    ) -> _ModCycleOutcome:
-        """Evaluate one mod for the current cycle and pick its phase.
-
-        Exactly one :class:`ModProgress` event is produced per call: the
-        reporting path is exhaustive, so a pending mod can never go silent.
-
-        """
-        if (
-            mod_path is not None
-            and scan.exists
-            and not scan.is_empty
-            and scan.has_files
-        ):
-            return await self._evaluate_files_present(
-                mod_id,
-                mod_path,
-                scan,
-                total_size,
-                library_paths,
-                start_time,
-                state,
-                cancellation_token,
-            )
-        return await self._evaluate_no_files(
+    ) -> ModCycleOutcome:
+        """Evaluate one mod for the current cycle and pick its phase."""
+        return await self._mod_cycle_evaluator._evaluate_mod_cycle(
             mod_id,
+            mod_path,
             scan,
             total_size,
             library_paths,
             start_time,
             state,
+            cancellation_token,
         )
 
     async def _evaluate_files_present(
@@ -782,183 +651,19 @@ class DownloadMonitorService:
         total_size: int,
         library_paths: list[Path],
         start_time: float,
-        state: _ModMonitorState,
+        state: ModMonitorState,
         cancellation_token: CancellationToken | None,
-    ) -> _ModCycleOutcome:
-        """Handle a mod whose directory holds usable files.
-
-        The files may be complete (validation runs) or still arriving
-        (Steam is downloading directly into the content folder).
-        """
-        logger.debug(
-            f"\U0001f4c2 Mod {mod_id} found in directory: "
-            f"{mod_path} ({scan.file_count} files, {scan.size} bytes)"
-        )
-
-        # Determine download status from ACF if available
-        acf_downloading = False
-        acf_total = 0
-
-        if self.acf_manager is not None:
-            try:
-                acf_status = await self.acf_manager.get_mod_download_progress(mod_id)
-                acf_downloading = (
-                    acf_status.get("is_downloading", False) if acf_status else False
-                )
-                acf_total = acf_status.get("total", 0) if acf_status else 0
-            except (KeyError, ValueError, TypeError, OSError) as e:
-                self._acf_error_counts[mod_id] = (
-                    self._acf_error_counts.get(mod_id, 0) + 1
-                )
-                logger.warning(
-                    f"\u26a0\ufe0f Could not get ACF status for {mod_id} "
-                    f"(attempt {self._acf_error_counts[mod_id]}): {e}"
-                )
-                acf_downloading = False
-                acf_total = 0
-
-        # Edge case: Steam may report 0/0 for already-installed mods
-        if (
-            acf_downloading
-            and not acf_total
-            and (time.time() - start_time) > 25
-            and await self.existence_checker.check_mod_exists(mod_id, library_paths)
-        ):
-            logger.info(
-                f"\u2705 Mod {mod_id} exists physically, Steam reports 0/0: considered complete"
-            )
-            return _ModCycleOutcome(
-                event=ModProgress(
-                    mod_id=mod_id,
-                    phase=ModDownloadPhase.COMPLETED,
-                    percent=100,
-                    downloaded=total_size,
-                    total=total_size,
-                ),
-                succeeded=True,
-            )
-
-        # Still downloading via Steam?  Report the on-disk growth instead of
-        # staying silent: files materializing in the content folder are real
-        # download activity.
-        if acf_downloading:
-            progress = (
-                min(int((scan.size / total_size) * 100), 99) if total_size > 0 else 0
-            )
-            logger.debug(
-                f"\u23f3 Mod {mod_id} present but Steam still downloading, waiting..."
-            )
-            return _ModCycleOutcome(
-                event=ModProgress(
-                    mod_id=mod_id,
-                    phase=ModDownloadPhase.DOWNLOADING,
-                    percent=progress,
-                    downloaded=scan.size,
-                    total=total_size,
-                )
-            )
-
-        # Download appears complete: validate
-        if not await self.existence_checker.check_mod_exists(mod_id, library_paths):
-            # Files are present but the existence checker disagrees: keep
-            # reporting the observed growth rather than going silent.
-            progress = (
-                min(int((scan.size / total_size) * 100), 99) if total_size > 0 else 0
-            )
-            return _ModCycleOutcome(
-                event=ModProgress(
-                    mod_id=mod_id,
-                    phase=ModDownloadPhase.DOWNLOADING,
-                    percent=progress,
-                    downloaded=scan.size,
-                    total=total_size,
-                )
-            )
-
-        (
-            is_valid,
-            integrity_msg,
-            sha256_hash,
-        ) = await self.validator.validate_integrity_async(
-            mod_path, total_size, cancellation_token
-        )
-        if not is_valid:
-            # If integrity check fails due to empty download, retry instead of giving up
-            if "got 0" in integrity_msg or "(0.0%)" in integrity_msg:
-                logger.warning(
-                    f"\u26a0\ufe0f Integrity check for {mod_id} shows empty download, retrying..."
-                )
-                # Don't mark as completed, let it retry in next cycle
-                return _ModCycleOutcome(
-                    event=ModProgress(
-                        mod_id=mod_id,
-                        phase=ModDownloadPhase.DOWNLOADING,
-                        percent=0,
-                        downloaded=scan.size,
-                        total=total_size,
-                    )
-                )
-
-            logger.error(f"\u274c Integrity check FAILED for {mod_id}: {integrity_msg}")
-            await self._remove_failed_mod(mod_id, mod_path)
-            return _ModCycleOutcome(
-                event=ModProgress(
-                    mod_id=mod_id,
-                    phase=ModDownloadPhase.INTEGRITY_ERROR,
-                    percent=-1,
-                    total=total_size,
-                ),
-                failed=True,
-            )
-
-        is_valid_structure, structure_issues = await asyncio.to_thread(
-            self.validator.validate_structure, mod_path
-        )
-        warning_message = ""
-        if not is_valid_structure:
-            logger.warning(
-                f"\u26a0\ufe0f Structure issues for {mod_id}: {structure_issues}"
-            )
-            warning_message = f"\u26a0 {structure_issues[:60]}"
-
-        if sha256_hash is None:
-            logger.error(f"SHA-256 is None for {mod_id}, unexpected")
-            return _ModCycleOutcome(
-                event=ModProgress(
-                    mod_id=mod_id,
-                    phase=ModDownloadPhase.DOWNLOADING,
-                    percent=(
-                        min(int((scan.size / total_size) * 100), 99)
-                        if total_size > 0
-                        else 0
-                    ),
-                    downloaded=scan.size,
-                    total=total_size,
-                )
-            )
-
-        # Cleanup temp folders
-        await asyncio.to_thread(
-            self.validator.cleanup_temporary_folders,
+    ) -> ModCycleOutcome:
+        """Handle a mod whose directory holds usable files."""
+        return await self._mod_cycle_evaluator._evaluate_files_present(
             mod_id,
+            mod_path,
+            scan,
+            total_size,
             library_paths,
-            self.validator.app_id,
-        )
-
-        logger.info(
-            f"\u2705 Download completed and validated: {mod_id} "
-            f"(SHA-256: {sha256_hash[:16]}...)"
-        )
-        return _ModCycleOutcome(
-            event=ModProgress(
-                mod_id=mod_id,
-                phase=ModDownloadPhase.COMPLETED,
-                percent=100,
-                downloaded=total_size,
-                total=total_size,
-                message=warning_message,
-            ),
-            succeeded=True,
+            start_time,
+            state,
+            cancellation_token,
         )
 
     async def _evaluate_no_files(
@@ -968,120 +673,16 @@ class DownloadMonitorService:
         total_size: int,
         library_paths: list[Path],
         start_time: float,
-        state: _ModMonitorState,
-    ) -> _ModCycleOutcome:
-        """Report progress while the mod directory holds no usable file.
-
-        Covers every pending state: ACF-reported progress (possibly stale),
-        Steam temporary/staging folders, and the pre-activity initializing
-        phase.  Always returns an event — this is the reporting path.
-        """
-        acf_progress = None
-        if self.acf_manager is not None:
-            try:
-                acf_progress = await self.acf_manager.get_mod_download_progress(mod_id)
-            except (KeyError, ValueError, TypeError, OSError) as e:
-                logger.warning(f"Could not get ACF progress for {mod_id}: {e}")
-
-        if acf_progress and acf_progress.get("total", 0) > 0:
-            downloaded = acf_progress.get("downloaded", 0)
-            total = acf_progress.get("total", 0)
-            progress = acf_progress.get("progress_percent", 0)
-            # This branch is only reached while the mod directory
-            # holds no file: the download is therefore not
-            # complete, whatever the ACF reports.  Completion is
-            # still decided by the file validation, so a stale ACF
-            # alone never reports more than 99 %.
-            acf_reports_full = progress == 100
-            if acf_reports_full:
-                progress = 99
-                phase = ModDownloadPhase.DOWNLOADING
-                temp_progress = await self._probe_temp_progress(
-                    mod_id, library_paths, total, state
-                )
-                if temp_progress is not None and temp_progress[0] > 0:
-                    # The ACF describes the previous installation;
-                    # the real progress comes from Steam's
-                    # temporary folders and may reach 100 % once
-                    # every expected byte was transferred.
-                    downloaded = temp_progress[0]
-                    progress = temp_progress[2]
-                    phase = self._progress_phase(state, progress)
-                else:
-                    # No temporary folder: the ACF describes a
-                    # previous installation, not the download
-                    # being started.  Steam queues the batch and
-                    # validates the files it just wrote, so the
-                    # download may not have started yet.
-                    progress = 0
-                    downloaded = 0
-                    phase = ModDownloadPhase.WAITING_FOR_STEAM
-                if state.acf_stale_since is None:
-                    state.acf_stale_since = time.time()
-            else:
-                phase = ModDownloadPhase.DOWNLOADING
-                state.acf_stale_since = None
-
-            if self._log_progress_change(state, progress):
-                label = "Stale-ACF" if acf_reports_full else "ACF"
-                logger.info(
-                    f"\U0001f4ca {label} progress {mod_id}: "
-                    f"{progress}% ({downloaded}/{total})"
-                )
-            return _ModCycleOutcome(
-                event=ModProgress(
-                    mod_id=mod_id,
-                    phase=phase,
-                    percent=progress,
-                    downloaded=downloaded,
-                    total=total,
-                )
-            )
-
-        temp_progress = await self._probe_temp_progress(
-            mod_id, library_paths, total_size, state
-        )
-        if temp_progress:
-            downloaded, total, progress = temp_progress
-            if self._log_progress_change(state, progress):
-                logger.info(
-                    f"\U0001f4c1 Temp progress {mod_id}: {progress}% ({downloaded}/{total})"
-                )
-            return _ModCycleOutcome(
-                event=ModProgress(
-                    mod_id=mod_id,
-                    phase=self._progress_phase(state, progress),
-                    percent=progress,
-                    downloaded=downloaded,
-                    total=total,
-                )
-            )
-        if total_size > 0 and scan.exists:
-            current_size = scan.size
-            progress = int((current_size / total_size) * 100) if total_size > 0 else 0
-            return _ModCycleOutcome(
-                event=ModProgress(
-                    mod_id=mod_id,
-                    phase=self._progress_phase(state, progress),
-                    percent=progress,
-                    downloaded=current_size,
-                    total=total_size,
-                )
-            )
-        # Steam has not reported any activity yet: tell
-        # the user the download is being prepared, then
-        # fall back to a neutral pending state.
-        if total_size > 0 and time.time() - start_time < INITIALIZING_STATUS_DURATION:
-            phase = ModDownloadPhase.INITIALIZING
-        else:
-            phase = ModDownloadPhase.PENDING
-        return _ModCycleOutcome(
-            event=ModProgress(
-                mod_id=mod_id,
-                phase=phase,
-                percent=0,
-                total=total_size,
-            )
+        state: ModMonitorState,
+    ) -> ModCycleOutcome:
+        """Report progress while the mod directory holds no usable file."""
+        return await self._mod_cycle_evaluator._evaluate_no_files(
+            mod_id,
+            scan,
+            total_size,
+            library_paths,
+            start_time,
+            state,
         )
 
     async def _remove_failed_mod(self, mod_id: str, mod_path: Path) -> None:
@@ -1233,15 +834,15 @@ class DownloadMonitorService:
 
     def _apply_steam_log_state(
         self,
-        outcome: _ModCycleOutcome,
+        outcome: ModCycleOutcome,
         event: ModProgress,
         mod_id: str,
         total_size: int,
-        state: _ModMonitorState,
+        state: ModMonitorState,
         snapshot: SteamLogSnapshot | None,
         start_time: float,
         status_callback: Callable[[str], None] | None,
-    ) -> tuple[_ModCycleOutcome, ModProgress]:
+    ) -> tuple[ModCycleOutcome, ModProgress]:
         """Relabel or fail a pending mod from the Steam log snapshot.
 
         Steam-reported failures produce an early FAILED outcome so the
@@ -1338,7 +939,7 @@ class DownloadMonitorService:
         mod_id: str,
         library_paths: list[Path],
         mod_sizes: dict[str, int],
-        state: _ModMonitorState,
+        state: ModMonitorState,
     ) -> bool:
         """Tell whether a download is currently running for a mod.
 
@@ -1362,7 +963,7 @@ class DownloadMonitorService:
         )
         return progress is not None and progress[0] > 0
 
-    def _log_progress_change(self, state: _ModMonitorState, progress: int) -> bool:
+    def _log_progress_change(self, state: ModMonitorState, progress: int) -> bool:
         """Tell whether the progress of a mod changed since the last report.
 
         The progress of a mod often stalls (the download is complete but the
@@ -1387,7 +988,7 @@ class DownloadMonitorService:
         mod_id: str,
         library_paths: list[Path],
         expected_size: int,
-        state: _ModMonitorState,
+        state: ModMonitorState,
     ) -> tuple[int, int, int] | None:
         """Read the download progress from Steam's temporary folders.
 
@@ -1428,7 +1029,7 @@ class DownloadMonitorService:
 
     @staticmethod
     def _update_install_plateau(
-        state: _ModMonitorState,
+        state: ModMonitorState,
         progress: tuple[int, int, int] | None,
         previous: tuple[int, int, int] | None,
         expected_size: int,
@@ -1465,7 +1066,7 @@ class DownloadMonitorService:
             return None
         return state.temp_plateau_since if state.temp_plateau_since is not None else now
 
-    def _is_installing(self, state: _ModMonitorState) -> bool:
+    def _is_installing(self, state: ModMonitorState) -> bool:
         """Whether Steam is finalizing a fully transferred download.
 
         Args:
@@ -1482,7 +1083,7 @@ class DownloadMonitorService:
         )
 
     def _progress_phase(
-        self, state: _ModMonitorState, percent: int
+        self, state: ModMonitorState, percent: int
     ) -> ModDownloadPhase:
         """Return the phase for an in-progress download.
 
@@ -1507,7 +1108,7 @@ class DownloadMonitorService:
         self,
         mod_id: str,
         remaining: float,
-        state: _ModMonitorState,
+        state: ModMonitorState,
         status_callback: Callable[[str], None],
     ) -> None:
         """Emit the estimated remaining time, throttled per mod.

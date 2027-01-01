@@ -19,6 +19,7 @@
 ./core/services/mods/acf/services/unsubscribe_service.py
 ./core/services/mods/download/download_coordinator.py
 ./core/services/mods/download/download_monitor_service.py
+./core/services/mods/download/mod_cycle_evaluator.py
 ./core/services/mods/download/validation_service.py
 ./core/services/mods/hybrid_mod_metadata_provider.py
 ./core/services/mods/mod_business_logic_service/cleanup_section.py

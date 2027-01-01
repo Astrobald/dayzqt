@@ -14,8 +14,8 @@ import pytest
 from core.config.app_config import TimeoutConfig
 from core.services.mods.download.download_monitor_service import (
     DownloadMonitorService,
-    ModDirScan,
 )
+from core.services.mods.download.mod_cycle_evaluator import ModDirScan
 from core.services.mods.download.timeout_management_service import (
     TimeoutManagementService,
 )
@@ -1843,7 +1843,7 @@ class TestProductionRecommendations:
         )
 
         with patch(
-            "core.services.mods.download.download_monitor_service.INITIALIZING_STATUS_DURATION",
+            "core.services.mods.download.mod_cycle_evaluator.INITIALIZING_STATUS_DURATION",
             new=0.0,
         ):
             await monitor.monitor_downloads(
