@@ -17,10 +17,19 @@ Public surface:
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from enum import Enum
+from typing import Any
 
 from PyQt6.QtCore import QCoreApplication, QPoint, Qt, QThread, QTimer
-from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QWidget,
+)
 
 from core.utils.safe_logging import get_safe_logger
 from gui.common.constants import UIConstants
@@ -82,8 +91,18 @@ class _ToastWidget(QFrame):
         message: str,
         level: ToastLevel,
         duration_ms: int,
+        action_text: str | None = None,
+        action_callback: Callable[[], Any] | None = None,
     ) -> None:
-        """Initialize the _ToastWidget."""
+        """Initialize the _ToastWidget.
+
+        Args:
+            message: Text to display.
+            level: Visual severity.
+            duration_ms: Auto-dismiss delay in ms.
+            action_text: Optional text for action button (e.g., "Retry").
+            action_callback: Optional callback when action button is clicked.
+        """
         super().__init__()
         self.setObjectName("dayzqt-toast")
         self.setFrameShape(QFrame.Shape.StyledPanel)
@@ -121,6 +140,15 @@ class _ToastWidget(QFrame):
             f"  padding: 8px 12px;"
             f"}}"
             f"QLabel {{ color: {fg}; }}"
+            f"QPushButton {{"
+            f"  background-color: transparent;"
+            f"  color: {fg};"
+            f"  border: 1px solid {fg};"
+            f"  border-radius: 4px;"
+            f"  padding: 2px 8px;"
+            f"  font-size: 12px;"
+            f"}}"
+            f"QPushButton:hover {{ background-color: {fg}; color: {bg}; }}"
         )
 
         layout = QHBoxLayout(self)
@@ -139,6 +167,13 @@ class _ToastWidget(QFrame):
         text_label.setWordWrap(True)
         text_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         layout.addWidget(text_label, 1)
+
+        if action_text and action_callback:
+            action_btn = QPushButton(action_text)
+            action_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            action_btn.clicked.connect(action_callback)
+            action_btn.clicked.connect(self.stop)
+            layout.addWidget(action_btn)
 
         # Adaptive width: fit the content, but never smaller than MIN nor
         # wider than MAX (a wider message wraps and grows vertically).
@@ -192,6 +227,8 @@ class ToastManager:
         level: ToastLevel = ToastLevel.INFO,
         duration_ms: int = _DEFAULT_DURATION_MS,
         parent: QWidget | None = None,
+        action_text: str | None = None,
+        action_callback: Callable[[], Any] | None = None,
     ) -> _ToastWidget | None:
         """Show a toast notification.
 
@@ -203,6 +240,8 @@ class ToastManager:
             parent: Widget to attach the toast to. If None, the active window
                 is used; if no active window, the toast is positioned at the
                 top-center of the primary screen.
+            action_text: Optional text for action button (e.g., "Retry").
+            action_callback: Optional callback when action button is clicked.
 
         Returns:
             The :class:`_ToastWidget` instance (kept alive by Qt parent chain),
@@ -215,11 +254,13 @@ class ToastManager:
             # Widgets must be created on the GUI thread; marshal the whole
             # show instead of aborting the process from a worker thread.
             def _show_on_gui_thread() -> None:
-                self.show(message, level, duration_ms, parent)
+                self.show(
+                    message, level, duration_ms, parent, action_text, action_callback
+                )
 
             marshal_to_gui_thread(_show_on_gui_thread)
             return None
-        toast = _ToastWidget(message, level, duration_ms)
+        toast = _ToastWidget(message, level, duration_ms, action_text, action_callback)
         # Determine the target widget. A toast is a top-level Tool window, so it
         # must be anchored to the target's *window*, never to an inner widget:
         # parenting it to a child widget makes it float over that widget's own
@@ -302,9 +343,13 @@ def show_toast(
     level: ToastLevel = ToastLevel.INFO,
     duration_ms: int = _DEFAULT_DURATION_MS,
     parent: QWidget | None = None,
+    action_text: str | None = None,
+    action_callback: Callable[[], Any] | None = None,
 ) -> _ToastWidget | None:
     """Show a toast notification via :meth:`ToastManager.show`."""
-    return ToastManager.instance().show(message, level, duration_ms, parent)
+    return ToastManager.instance().show(
+        message, level, duration_ms, parent, action_text, action_callback
+    )
 
 
 __all__ = ["ToastLevel", "ToastManager", "show_toast"]

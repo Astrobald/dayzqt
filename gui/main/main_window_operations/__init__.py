@@ -6,6 +6,7 @@ from gui.common.text_input_dialog import TextInputDialog
 from gui.main.main_window_operations.acf_management_handler import AcfManagementHandler
 from gui.main.main_window_operations.acf_repair_handler import AcfRepairHandler
 from gui.main.main_window_operations.cleanup_fetch_state import CleanupFetchState
+from gui.main.main_window_operations.connectivity_handler import ConnectivityHandler
 from gui.main.main_window_operations.game_verification_handler import (
     GameVerificationHandler,
 )
@@ -25,6 +26,7 @@ __all__ = [
     "AcfManagementHandler",
     "AcfRepairHandler",
     "CleanupFetchState",
+    "ConnectivityHandler",
     "DialogFactory",
     "GameVerificationHandler",
     "KeyboardShortcutHandler",

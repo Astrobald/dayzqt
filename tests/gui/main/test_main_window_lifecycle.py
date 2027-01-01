@@ -36,7 +36,11 @@ def _make_main_window() -> MainWindow:
             lambda *a, **kw: None,
         ),
     ):
-        return MainWindow(ctx=create_application_context())
+        window = MainWindow(ctx=create_application_context())
+    # Real reachability flips would launch live connectivity diagnostics
+    # (network + toasts) against the shared window; keep them mocked.
+    window._connectivity_handler.run_diagnostics_and_notify = MagicMock()  # type: ignore[method-assign]
+    return window
 
 
 @pytest.fixture(scope="module")
@@ -84,7 +88,11 @@ class TestStatusBarWiring:
 
     def test_on_services_availability_changed(self, window: MainWindow) -> None:
         window._services_available = None
-        window._on_services_availability_changed(False)
+        with patch.object(
+            window._connectivity_handler, "run_diagnostics_and_notify"
+        ) as mock_diag:
+            window._on_services_availability_changed(False)
+        mock_diag.assert_called_once()
         assert window._services_available is False
         assert not window._offline_banner.isHidden()
 

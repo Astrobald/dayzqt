@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from PyQt6.QtWidgets import QApplication, QWidget
+from PyQt6.QtWidgets import QApplication, QPushButton, QWidget
 
 from gui.common.toast_notification import (
     ToastLevel,
@@ -175,3 +175,52 @@ def test_falls_back_to_screen_when_no_parent(
     assert toast is not None
     # The widget was added to the manager stack
     assert toast in fresh_manager._stack
+
+
+@pytest.mark.qt_test
+def test_action_button_invokes_callback_and_dismisses(
+    fresh_manager: ToastManager, qapp: QApplication
+) -> None:
+    """An action toast shows a button that runs the callback and dismisses."""
+    calls: list[int] = []
+    toast = fresh_manager.show(
+        "Retry?",
+        ToastLevel.WARNING,
+        action_text="Retry",
+        action_callback=lambda: calls.append(1),
+    )
+    assert toast is not None
+    buttons = toast.findChildren(QPushButton)
+    assert len(buttons) == 1
+    assert buttons[0].text() == "Retry"
+    buttons[0].click()
+    qapp.processEvents()
+    assert calls == [1]
+    assert toast._timer.isActive() is False
+
+
+@pytest.mark.qt_test
+def test_no_action_button_without_callback(
+    fresh_manager: ToastManager, qapp: object
+) -> None:
+    """Without a callback, no action button is rendered."""
+    toast = fresh_manager.show("plain", ToastLevel.INFO, action_text="Retry")
+    assert toast is not None
+    assert toast.findChildren(QPushButton) == []
+
+
+@pytest.mark.qt_test
+def test_show_toast_forwards_action(fresh_manager: ToastManager, qapp: object) -> None:
+    """show_toast forwards the action parameters to the manager."""
+    calls: list[int] = []
+    toast = show_toast(
+        "action",
+        ToastLevel.WARNING,
+        action_text="Retry",
+        action_callback=lambda: calls.append(1),
+    )
+    assert toast is not None
+    buttons = toast.findChildren(QPushButton)
+    assert len(buttons) == 1
+    buttons[0].click()
+    assert calls == [1]

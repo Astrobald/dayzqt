@@ -42,6 +42,9 @@ from core.interfaces.mod_interfaces import IModMetadataProvider
 from core.interfaces.mod_management_interface import IModManagementController
 from core.interfaces.server_interfaces import IA2SQueryService, IServerSource
 from core.interfaces.steam_interfaces import ISteamIntegrationService
+from core.services.infra.connectivity_diagnostics import (
+    ConnectivityDiagnostics,
+)
 from core.utils.dayz_log_analyzer import translate_signature
 from core.utils.safe_logging import get_safe_logger
 from gui.common.background_tasks import schedule_and_track
@@ -63,6 +66,7 @@ from gui.main.main_window_components.main import (
 from gui.main.main_window_operations import (
     AcfManagementHandler,
     AcfRepairHandler,
+    ConnectivityHandler,
     GameVerificationHandler,
     KeyboardShortcutHandler,
     ModOperationsHandler,
@@ -304,6 +308,12 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             servers_cache_service=getattr(self, "servers_cache_service", None),
         )
         self.status_bar_manager.setParent(self)
+
+        # Connectivity diagnostics for enriched degraded-state feedback
+        self._connectivity_diagnostics = ConnectivityDiagnostics()
+        self._connectivity_handler = ConnectivityHandler(
+            self._connectivity_diagnostics, self
+        )
 
     def _create_menu_and_theme_controllers(self) -> None:
         """Create the menu bar and theme component managers."""
@@ -865,6 +875,8 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
 
         Shows/hides the offline banner and forwards the state to the server
         browser tab so Steam-dependent actions can be disabled.
+        Runs connectivity diagnostics when services become unavailable to
+        provide detailed feedback via toasts.
         """
         self._services_available = available
         self._offline_banner.setVisible(not available)
@@ -872,6 +884,9 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             server_browser_tab = self.tab_coordinator.get_server_browser_tab()
             if server_browser_tab is not None:
                 server_browser_tab.set_services_available(available)
+
+        if not available:
+            self._connectivity_handler.run_diagnostics_and_notify()
 
     def _update_status_bar_cache_freshness(self) -> None:
         """Refresh the cache freshness indicator from the active server source."""
