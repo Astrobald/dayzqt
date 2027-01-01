@@ -582,7 +582,7 @@ class AppConfig:
         try:
             with open(cls.get_config_path(), encoding="utf-8") as f:
                 data = json.load(f)
-        except (OSError, ValueError):
+        except (ConfigError, OSError, ValueError):
             return ""
         if not isinstance(data, dict):
             return ""
@@ -772,7 +772,7 @@ class AppConfig:
             raise ConfigError("Configuration dictionary cannot be None")
 
         # Normalize config keys to uppercase for consistent validation
-        config = {k.upper(): v for k, v in config.items()}
+        config = {str(k).upper(): v for k, v in config.items()}
 
         errors: list[str] = []
 
@@ -946,7 +946,9 @@ class AppConfig:
         # Validate numeric fields
         for field, expected_type in numeric_fields.items():
             if field in config and config[field] is not None:
-                if not isinstance(config[field], expected_type):
+                if isinstance(config[field], bool) or not isinstance(
+                    config[field], expected_type
+                ):
                     errors.append(
                         f"Field '{field}' must be {expected_type.__name__}, got {type(config[field]).__name__}"
                     )

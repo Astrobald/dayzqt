@@ -919,6 +919,21 @@ class TestAppConfigRemainingBranches:
         errors = exc.value.details["errors"]
         assert any("10000" in e for e in errors)
 
+    def test_validate_config_rejects_bool_as_int(
+        self, clean_env: Generator[None, None, None]
+    ) -> None:
+        """A JSON boolean must not pass integer field validation."""
+        with pytest.raises(ConfigError) as exc:
+            AppConfig.validate_config({"MAIN_WINDOW_WIDTH": True})
+        errors = exc.value.details["errors"]
+        assert any("MAIN_WINDOW_WIDTH" in e and "int" in e for e in errors)
+
+    def test_validate_config_non_string_key_tolerated(
+        self, clean_env: Generator[None, None, None]
+    ) -> None:
+        """Non-string keys are normalized instead of raising AttributeError."""
+        assert AppConfig.validate_config({1: "x"}) is True  # type: ignore[dict-item]
+
     def test_xdg_dir_win_darwin_defaults(
         self,
         clean_env: Generator[None, None, None],
@@ -1007,3 +1022,10 @@ class TestGetStoredPreferenceFalsyValues:
         config_file.write_text(json.dumps({"OTHER": 1}))
         with patch.object(AppConfig, "get_config_path", return_value=config_file):
             assert AppConfig.get_stored_preference("FIRST_RUN_GUIDE_SHOWN") == ""
+
+    def test_relative_xdg_returns_empty(
+        self, clean_env: Generator[None, None, None]
+    ) -> None:
+        """An invalid XDG dir surfaces as ConfigError -> "" per contract."""
+        os.environ["XDG_CONFIG_HOME"] = "relative/path"
+        assert AppConfig.get_stored_preference("LANGUAGE") == ""

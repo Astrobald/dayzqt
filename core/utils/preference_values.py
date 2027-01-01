@@ -42,3 +42,39 @@ def pref_int(source: _SupportsGet, key: str, default: int) -> int:
     except (TypeError, ValueError):
         logger.warning("Invalid integer preference %r, using default %s", key, default)
         return default
+
+
+_TRUE_STRINGS = frozenset({"true", "1", "yes"})
+_FALSE_STRINGS = frozenset({"false", "0", "no", ""})
+
+
+def pref_bool(source: _SupportsGet, key: str, default: bool) -> bool:
+    """Read a boolean preference, falling back on malformed values.
+
+    Preference values come from a user-editable JSON file: a hand-edited
+    ``"false"`` string is truthy in Python and must not enable a feature
+    the user disabled. Booleans pass through, common string/int spellings
+    are parsed, anything else falls back to ``default``.
+
+    Args:
+        source: Object exposing ``get(key, default)`` (preferences
+            controller, dict, or compatible test double).
+        key: The preference key to read.
+        default: Value returned when the key is missing or unparseable.
+
+    Returns:
+        The preference value as ``bool``, or ``default`` on failure.
+    """
+    raw = source.get(key, default)
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, str):
+        lowered = raw.strip().lower()
+        if lowered in _TRUE_STRINGS:
+            return True
+        if lowered in _FALSE_STRINGS:
+            return False
+    elif isinstance(raw, int) and raw in (0, 1):
+        return bool(raw)
+    logger.warning("Invalid boolean preference %r, using default %s", key, default)
+    return default
