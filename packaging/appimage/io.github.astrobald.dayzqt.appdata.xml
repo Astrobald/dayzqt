@@ -50,9 +50,11 @@
     <release version="0.1.0b18" date="2026-12-25">
       <description>
         <p>
-          Pre-launch required-mods summary per server, File &gt; Recent
-          menu for quick reconnects, reorganized status bar, and a fix
-          for bogus crash diagnostics after manual stops.
+          Connectivity diagnostics with retry toasts when Steam or
+          Workshop become unreachable, a working Cancel button for mod
+          operations with batched progress, a decoupled server browser
+          with race-safe refresh, and a launch timeout that actually
+          cancels the launch.
         </p>
       </description>
     </release>
