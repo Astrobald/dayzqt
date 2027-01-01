@@ -108,7 +108,7 @@ cd .linuxdeploy-tools
 # Tracks the moving 'continuous' release of linuxdeploy; the sha256 below
 # acts as the version pin — bump both deliberately when refreshing.
 LINUXDEPLOY_URL="https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage"
-LINUXDEPLOY_SHA256="36afdc02a991409fc418c110ecc23b1d0e89b792b437551d64a165c585efb0a1"
+LINUXDEPLOY_SHA256="e22cb6defec1045bf7a3e110cb24175d0d83ae18060f3a05762f8eaf7e8f58c9"
 
 if [ ! -x linuxdeploy-x86_64.AppImage ]; then
     curl -L --fail --retry 3 --connect-timeout 30 -o linuxdeploy-x86_64.AppImage "$LINUXDEPLOY_URL"
