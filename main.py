@@ -245,6 +245,10 @@ def _bootstrap(argv: list[str] | None = None) -> _Bootstrap:
     if existing_platform and existing_platform not in valid_plugins:
         # Remove invalid platform value to let gui/__init__.py handle detection
         del os.environ["QT_QPA_PLATFORM"]
+    elif existing_platform and os.environ.get("QT_QPA_PLATFORM") != existing_platform:
+        # Valid once normalized (quotes/whitespace stripped): write the
+        # cleaned value back so Qt does not look up a literally quoted plugin.
+        os.environ["QT_QPA_PLATFORM"] = existing_platform
 
     # Suppress noisy Wayland text-input warnings; must be set before Qt starts.
     os.environ.setdefault("QT_LOGGING_RULES", "qt.qpa.wayland.textinput=false")
@@ -285,11 +289,13 @@ def _ensure_stderr_writable() -> None:
     ``os.devnull`` so later writers stay silent instead of crashing.
     """
     if sys.stderr is None:
+        devnull_fd = os.open(os.devnull, os.O_WRONLY)
+        sys.stderr = os.fdopen(devnull_fd, "w", encoding="utf-8")
         return
     try:
         sys.stderr.write("")
         sys.stderr.flush()
-    except OSError:
+    except (OSError, ValueError):
         devnull_fd = os.open(os.devnull, os.O_WRONLY)
         sys.stderr = os.fdopen(devnull_fd, "w", encoding="utf-8")
 
@@ -298,13 +304,15 @@ def _resolve_frontend(args: argparse.Namespace, unknown_args: list[str]) -> str:
     """Determine which frontend to launch.
 
     Priority: ``--frontend`` flag > ``FRONTEND`` env var > CLI command
-    detection > default ``qt``. When no frontend is explicitly chosen and
-    the first positional argument matches a known CLI command, the CLI is
-    selected so ``dayzqt servers list`` does not silently open the GUI.
+    detection > default ``qt``. Explicit frontend names are matched
+    case-insensitively (``--frontend QT`` selects the Qt frontend).
+    When no frontend is explicitly chosen and the first positional
+    argument matches a known CLI command, the CLI is selected so
+    ``dayzqt servers list`` does not silently open the GUI.
     """
     explicit = args.frontend or os.environ.get("FRONTEND")
     if explicit:
-        return explicit
+        return explicit.strip().lower()
     if unknown_args:
         from core.cli.main import looks_like_cli_invocation
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import subprocess
 import sys
 import types
@@ -72,6 +73,17 @@ def test_import_does_not_bootstrap() -> None:
 
 def test_resolve_frontend_explicit_flag() -> None:
     assert main_mod._resolve_frontend(_args(frontend="cli"), ["x"]) == "cli"
+
+
+def test_resolve_frontend_normalizes_case() -> None:
+    assert main_mod._resolve_frontend(_args(frontend="QT"), []) == "qt"
+
+
+def test_resolve_frontend_env_var_normalizes_case(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FRONTEND", " Cli ")
+    assert main_mod._resolve_frontend(_args(), []) == "cli"
 
 
 def test_resolve_frontend_env_var(
@@ -177,12 +189,45 @@ def test_ensure_stderr_writable_keeps_working_stderr(
 def test_ensure_stderr_writable_handles_missing_stderr(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """sys.stderr=None (windowed pythonw-style launch) is tolerated."""
+    """sys.stderr=None (windowed pythonw-style launch) falls back to devnull."""
     monkeypatch.setattr(sys, "stderr", None)
 
     main_mod._ensure_stderr_writable()
 
-    assert sys.stderr is None
+    assert sys.stderr is not None
+    sys.stderr.write("probe")
+    sys.stderr.flush()
+
+
+def test_ensure_stderr_writable_handles_closed_stderr(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A closed text stream raises ValueError on write -> devnull fallback."""
+    import io
+
+    closed = io.StringIO()
+    closed.close()
+    monkeypatch.setattr(sys, "stderr", closed)
+
+    main_mod._ensure_stderr_writable()
+
+    assert sys.stderr is not closed
+    assert sys.stderr is not None
+    sys.stderr.write("probe")
+    sys.stderr.flush()
+
+
+def test_bootstrap_normalizes_quoted_qt_platform(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A quoted-but-valid QT_QPA_PLATFORM is written back without quotes."""
+    monkeypatch.setattr(main_mod, "_BOOTSTRAP", None)
+    monkeypatch.setattr(main_mod, "install_global_excepthooks", lambda: None)
+    monkeypatch.setenv("QT_QPA_PLATFORM", '"xcb"')
+
+    main_mod._bootstrap([])
+
+    assert os.environ["QT_QPA_PLATFORM"] == "xcb"
 
 
 def test_bootstrap_parses_and_caches(
