@@ -152,14 +152,16 @@ class TestCleanup:
 
     def test_cleanup_with_notifier(self, qapp: QApplication) -> None:
         tm = _make_theme_manager()
-        tm._system_notifier = SystemThemeNotifier()
-        tm._system_notifier.systemThemeChanged.connect(tm._on_system_theme_changed)
+        tm._system_monitor._system_notifier = SystemThemeNotifier()
+        tm._system_monitor._system_notifier.systemThemeChanged.connect(
+            tm._on_system_theme_changed
+        )
         tm.cleanup()
-        assert tm._system_notifier is None
+        assert tm._system_monitor._system_notifier is None
 
     def test_cleanup_without_notifier(self, qapp: QApplication) -> None:
         tm = _make_theme_manager()
-        tm._system_notifier = None
+        tm._system_monitor._system_notifier = None
         tm.cleanup()
 
     def test_cleanup_with_running_monitor(self, qapp: QApplication) -> None:
@@ -1154,13 +1156,13 @@ class TestGsettingsMonitorLoop:
             patch("subprocess.Popen", return_value=fake_proc),
             patch.object(tm, "_detect_system_dark", return_value=False),
         ):
-            tm._last_system_dark = False
+            tm._system_monitor._last_system_dark = False
             tm._gsettings_monitor_loop()
         assert fake_proc.terminate.called
 
     def test_monitor_stops_on_flag(self, qapp: QApplication) -> None:
         tm = _make_theme_manager()
-        tm._gsettings_stop = False
+        tm._system_monitor._gsettings_stop = False
 
         class _StopStream:
             def __iter__(self) -> Any:
@@ -1168,7 +1170,7 @@ class TestGsettingsMonitorLoop:
 
         fake_proc = MagicMock()
         fake_proc.stdout = _StopStream()
-        tm._gsettings_stop = True
+        tm._system_monitor._gsettings_stop = True
 
         with patch("subprocess.Popen", return_value=fake_proc):
             tm._gsettings_monitor_loop()
@@ -1180,8 +1182,8 @@ class TestOnQtColorSchemeChanged:
     def test_with_dark_scheme(self, qapp: QApplication) -> None:
         tm = _make_theme_manager("Native")
         tm._current_theme_mode = "Native"
-        tm._last_system_dark = None
-        tm._last_accent_color = "init"
+        tm._system_monitor._last_system_dark = None
+        tm._system_monitor._last_accent_color = "init"
         with (
             patch.object(tm, "_apply_native_theme") as mock_apply,
             patch.object(tm, "_detect_system_dark", return_value=True),
@@ -1192,8 +1194,8 @@ class TestOnQtColorSchemeChanged:
     def test_with_light_scheme(self, qapp: QApplication) -> None:
         tm = _make_theme_manager("Native")
         tm._current_theme_mode = "Native"
-        tm._last_system_dark = None
-        tm._last_accent_color = "init"
+        tm._system_monitor._last_system_dark = None
+        tm._system_monitor._last_accent_color = "init"
         with (
             patch.object(tm, "_apply_native_theme") as mock_apply,
             patch.object(tm, "_detect_system_dark", return_value=False),
@@ -1204,8 +1206,8 @@ class TestOnQtColorSchemeChanged:
     def test_with_none_scheme(self, qapp: QApplication) -> None:
         tm = _make_theme_manager("Native")
         tm._current_theme_mode = "Native"
-        tm._last_system_dark = None
-        tm._last_accent_color = "init"
+        tm._system_monitor._last_system_dark = None
+        tm._system_monitor._last_accent_color = "init"
         with (
             patch.object(tm, "_apply_native_theme") as mock_apply,
             patch.object(tm, "_detect_system_dark", return_value=False),
@@ -1220,8 +1222,8 @@ class TestOnSystemThemeChanged:
     def test_on_system_theme_changed(self, qapp: QApplication) -> None:
         tm = _make_theme_manager("Native")
         tm._current_theme_mode = "Native"
-        tm._last_system_dark = None
-        tm._last_accent_color = None
+        tm._system_monitor._last_system_dark = None
+        tm._system_monitor._last_accent_color = None
         with (
             patch.object(tm, "_apply_native_theme") as mock_apply,
             patch.object(tm, "_detect_system_dark", return_value=True),
@@ -1235,8 +1237,8 @@ class TestOnSystemThemeChanged:
         when dark/light and accent are unchanged."""
         tm = _make_theme_manager("Native")
         tm._current_theme_mode = "Native"
-        tm._last_system_dark = True
-        tm._last_accent_color = "#112233"
+        tm._system_monitor._last_system_dark = True
+        tm._system_monitor._last_accent_color = "#112233"
         tm._native_style_name = "Breeze"
         with (
             patch.object(tm, "_native_style_candidate", return_value="Oxygen"),
@@ -1249,8 +1251,8 @@ class TestOnSystemThemeChanged:
         """Identical scheme, accent and style stay deduplicated."""
         tm = _make_theme_manager("Native")
         tm._current_theme_mode = "Native"
-        tm._last_system_dark = True
-        tm._last_accent_color = "#112233"
+        tm._system_monitor._last_system_dark = True
+        tm._system_monitor._last_accent_color = "#112233"
         tm._native_style_name = "Breeze"
         with (
             patch.object(tm, "_native_style_candidate", return_value="Breeze"),
@@ -1275,8 +1277,8 @@ class TestApplySystemThemeIfChanged:
 
         tm = _make_theme_manager("Native")
         tm._current_theme_mode = "Native"
-        tm._last_system_dark = False
-        tm._last_accent_color = None
+        tm._system_monitor._last_system_dark = False
+        tm._system_monitor._last_accent_color = None
         with (
             patch.object(tm, "_apply_native_theme"),
             patch.object(tm, "_detect_system_dark", return_value=True),

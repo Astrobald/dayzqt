@@ -76,25 +76,25 @@ class TestSystemThemeMonitor:
             ),
         ):
             theme_manager._start_system_monitor()
-            thread = theme_manager._gsettings_thread
+            thread = theme_manager._system_monitor._gsettings_thread
             assert thread is not None
             assert thread.daemon is True
             assert thread.is_alive()
             theme_manager.cleanup()
-        assert theme_manager._gsettings_thread is None
+        assert theme_manager._system_monitor._gsettings_thread is None
 
     def test_stop_monitor_disconnects_and_clears(
         self, theme_manager: ThemeManager, qtbot: Any
     ) -> None:
         """Stopping the monitor clears the thread and brightness cache."""
-        theme_manager._gsettings_stop = True
-        theme_manager._gsettings_thread = None
-        theme_manager._last_system_dark = True
-        theme_manager._last_accent_color = "#3584e4"
+        theme_manager._system_monitor._gsettings_stop = True
+        theme_manager._system_monitor._gsettings_thread = None
+        theme_manager._system_monitor._last_system_dark = True
+        theme_manager._system_monitor._last_accent_color = "#3584e4"
         theme_manager._stop_system_monitor()
-        assert theme_manager._gsettings_thread is None
-        assert theme_manager._last_system_dark is None
-        assert theme_manager._last_accent_color is None
+        assert theme_manager._system_monitor._gsettings_thread is None
+        assert theme_manager._system_monitor._last_system_dark is None
+        assert theme_manager._system_monitor._last_accent_color is None
 
     def test_monitor_restart_after_stop_reconnects_quit(
         self, theme_manager: ThemeManager, qtbot: Any
@@ -129,7 +129,7 @@ class TestSystemThemeMonitor:
     ) -> None:
         """Re-applying the same brightness does not re-apply the palette."""
         theme_manager._current_theme_mode = "Native"
-        theme_manager._last_system_dark = False
+        theme_manager._system_monitor._last_system_dark = False
         theme_manager._native_style_name = theme_manager._native_style_candidate()
         with patch.object(theme_manager, "_apply_native_theme") as mock_apply:
             theme_manager._apply_system_theme_if_changed(False)
