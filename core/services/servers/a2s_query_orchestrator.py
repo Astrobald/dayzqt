@@ -30,12 +30,14 @@ from core.services.network.async_udp_client import (
 from core.services.servers.a2s_cache_service import A2SCacheService
 from core.services.servers.a2s_parser_service import A2SParserService
 from core.services.servers.a2s_protocol_handler import A2SProtocolHandler
+from core.services.servers.a2s_query_fallback_strategy import QueryFallbackStrategy
+from core.services.servers.a2s_query_rate_limiter import QueryRateLimiter
+from core.services.servers.a2s_query_stats_collector import QueryStatsCollector
 from core.services.servers.mod_list_api_service import ModListApiService
 from core.types.a2s_data_classes import (
     DayzMod,
     ServerInfo,
 )
-from core.utils.exceptions import EXPECTED_ERRORS
 from core.utils.safe_logging import get_safe_logger
 
 logger = get_safe_logger(__name__)
@@ -58,11 +60,11 @@ class A2SQueryOrchestrator(BaseAsyncService):
         protocol_handler: Handler for A2S protocol operations.
         parser: Service for parsing A2S responses.
         cache: Service for caching query results.
-        rate_limiter: Rate limiter for per-server query limits.
         battlemetrics_client: Optional client for API fallback.
         async_runtime: Optional async runtime.
-        _query_stats: Query statistics.
-        _latency_history: Adaptive timeout history.
+        _query_stats_collector: Query statistics and latency history.
+        _query_rate_limiter: Rate-limit and blacklist state.
+        _fallback_strategy: API fallback and callback-preserving retry wrapper.
 
     """
 
@@ -84,11 +86,9 @@ class A2SQueryOrchestrator(BaseAsyncService):
         self.protocol_handler = protocol_handler
         self.parser = parser
         self.cache = cache
-        self.rate_limiter = rate_limiter
         self.battlemetrics_client = battlemetrics_client
         self.async_runtime = async_runtime
         self.mod_list_api_service = mod_list_api_service
-        self._a2s_rules_blacklist: dict[str, int] = {}  # server_key: fail_count
         # MOTD text decoded from the A2S rules description, keyed by
         # "ip:query_port" with its decode timestamp; consumed (popped) by
         # get_full_server_data_async onto the ServerInfo of the same fetch.
@@ -97,28 +97,22 @@ class A2SQueryOrchestrator(BaseAsyncService):
         # discarded on pop so a stale MOTD from an earlier fetch (rules OK,
         # info failed) cannot resurface minutes later.
         self._server_descriptions: dict[str, tuple[str, float]] = {}
-        # Last failure timestamp per blacklisted server: entries expire so a
-        # temporarily unreachable server is retried instead of staying
-        # blacklisted until restart.
-        self._a2s_rules_blacklist_ts: dict[str, float] = {}
-        self.MAX_A2S_FAILURES = 3
-        self.BLACKLIST_TTL_SECONDS = 600.0
         # Set callbacks using BaseAsyncService's mechanism
         self._set_callbacks(status_callback, progress_callback)
 
-        self._query_stats: dict[str, int] = {
-            "total_queries": 0,
-            "cache_hits": 0,
-            "cache_misses": 0,
-            "non_modded_servers": 0,
-            "a2s_failures": 0,
-            "total_time_ms": 0,
-            "rate_limited": 0,
-            "info_queries": 0,
-            "rules_queries": 0,
-        }
+        self._query_stats_collector = QueryStatsCollector()
 
-        self._latency_history: dict[str, list[float]] = {}
+        self._query_rate_limiter = QueryRateLimiter(
+            rate_limiter,
+            stats=self._query_stats_collector.stats,
+        )
+
+        self._fallback_strategy = QueryFallbackStrategy(
+            api_service=lambda: self.mod_list_api_service,
+            retry_runner=self,
+            get_callbacks=lambda: (self._status_callback, self._progress_callback),
+            restore_callbacks=self.set_callbacks,
+        )
 
     # Public set_callbacks method for external use
     def set_callbacks(
@@ -142,18 +136,12 @@ class A2SQueryOrchestrator(BaseAsyncService):
         block; the orchestrator's callbacks are installed once for its whole
         lifetime, so they are restored after each retried operation.
         """
-        status_cb = self._status_callback
-        progress_cb = self._progress_callback
-        try:
-            return await self.run_with_retry(
-                coro_factory,
-                timeout=timeout,
-                max_retries=max_retries,
-                quiet=quiet,
-            )
-        finally:
-            self._status_callback = status_cb
-            self._progress_callback = progress_cb
+        return await self._fallback_strategy.run_with_retry_preserving_callbacks(
+            coro_factory,
+            timeout=timeout,
+            max_retries=max_retries,
+            quiet=quiet,
+        )
 
     # Public async API
 
@@ -610,16 +598,7 @@ class A2SQueryOrchestrator(BaseAsyncService):
         )
 
         # Track failure for blacklist
-        self._a2s_rules_blacklist[cache_key] = (
-            self._a2s_rules_blacklist.get(cache_key, 0) + 1
-        )
-        self._a2s_rules_blacklist_ts[cache_key] = time.time()
-        if self._a2s_rules_blacklist[cache_key] >= self.MAX_A2S_FAILURES:
-            logger.error(
-                "Blacklisting server %s after %d failures",
-                cache_key,
-                self.MAX_A2S_FAILURES,
-            )
+        self._query_rate_limiter.record_failure(cache_key)
 
         # Permanent A2S failure → attempt API fallback
         # Note: server_data not available in this context, fallback will try BattleMetrics only
@@ -775,98 +754,87 @@ class A2SQueryOrchestrator(BaseAsyncService):
         server_name: str | None = None,
         battlemetrics_id: str | None = None,
     ) -> list[DayzMod] | None:
-        """Fallback to BattleMetrics API data if A2S is blocked."""
-        if not self.mod_list_api_service:
-            logger.debug(
-                "ModListApiService not available, skipping BattleMetrics fallback"
-            )
-            return None
+        """Fall back to the mod list APIs when A2S is blocked."""
+        return await self._fallback_strategy.try_api_fallback(
+            ip,
+            game_port,
+            query_port,
+            server_name=server_name,
+            battlemetrics_id=battlemetrics_id,
+        )
 
-        if not (
-            self.mod_list_api_service.battlemetrics_enabled
-            or self.mod_list_api_service.dzsa_enabled
-        ):
-            logger.warning(
-                "Both API fallbacks (BattleMetrics, DZSA) are disabled: "
-                "A2S is the only mod source for %s:%d, no fallback available",
-                ip,
-                query_port,
-            )
-            return None
+    @property
+    def rate_limiter(self) -> TokenBucketRateLimiter:
+        """Token bucket limiter used for per-server query limits."""
+        return cast(TokenBucketRateLimiter, self._query_rate_limiter.rate_limiter)
 
-        logger.info("Attempting BattleMetrics API fallback for mod query...")
-        try:
-            # query_battlemetrics blocks on a future scheduled on this very
-            # event loop: calling it inline would deadlock until its timeout.
-            mod_ids = await asyncio.to_thread(
-                self.mod_list_api_service.query_battlemetrics,
-                ip,
-                game_port,
-                server_name=server_name,
-                battlemetrics_id=battlemetrics_id,
-            )
-            if mod_ids:
-                logger.info(
-                    "BattleMetrics fallback found %d mods for %s:%d",
-                    len(mod_ids),
-                    ip,
-                    query_port,
-                )
-                return [
-                    DayzMod(
-                        hash=0,
-                        workshop_id_len=0,
-                        workshop_id=int(mod_id),
-                        name="",
-                    )
-                    for mod_id in mod_ids
-                    if str(mod_id).isdigit()
-                ]
-        except (
-            AttributeError,
-            RuntimeError,
-            OSError,
-            ValueError,
-            TypeError,
-        ) as e:  # pylint: disable=broad-exception-caught
-            logger.warning(
-                "BattleMetrics fallback failed for %s:%d: %s", ip, query_port, e
-            )
+    @rate_limiter.setter
+    def rate_limiter(self, limiter: TokenBucketRateLimiter) -> None:
+        """Replace the token bucket limiter used for rate limiting."""
+        self._query_rate_limiter.rate_limiter = limiter
 
-        # Last resort: DZSA API provides full mod lists without an API key
-        logger.info("Attempting DZSA API fallback for mod query...")
-        try:
-            # Same deadlock guard as above: run the sync wrapper off-loop.
-            mod_ids = await asyncio.to_thread(
-                self.mod_list_api_service.query_dzsa, ip, game_port
-            )
-            if mod_ids:
-                logger.info(
-                    "DZSA fallback found %d mods for %s:%d",
-                    len(mod_ids),
-                    ip,
-                    query_port,
-                )
-                return [
-                    DayzMod(
-                        hash=0,
-                        workshop_id_len=0,
-                        workshop_id=int(mod_id),
-                        name="",
-                    )
-                    for mod_id in mod_ids
-                    if str(mod_id).isdigit()
-                ]
-        except (
-            AttributeError,
-            RuntimeError,
-            OSError,
-            ValueError,
-            TypeError,
-        ) as e:  # pylint: disable=broad-exception-caught
-            logger.warning("DZSA fallback failed for %s:%d: %s", ip, query_port, e)
+    @property
+    def MAX_A2S_FAILURES(self) -> int:  # pylint: disable=invalid-name
+        """Number of A2S failures after which a server is blacklisted."""
+        return self._query_rate_limiter.max_failures
 
-        return None
+    @MAX_A2S_FAILURES.setter
+    def MAX_A2S_FAILURES(self, value: int) -> None:  # pylint: disable=invalid-name
+        """Set the number of A2S failures before blacklisting."""
+        self._query_rate_limiter.max_failures = value
+
+    @property
+    def BLACKLIST_TTL_SECONDS(self) -> float:  # pylint: disable=invalid-name
+        """Time in seconds before a blacklist entry expires."""
+        return self._query_rate_limiter.blacklist_ttl_seconds
+
+    @BLACKLIST_TTL_SECONDS.setter
+    def BLACKLIST_TTL_SECONDS(  # pylint: disable=invalid-name
+        self, value: float
+    ) -> None:
+        """Set the blacklist entry TTL in seconds."""
+        self._query_rate_limiter.blacklist_ttl_seconds = value
+
+    @property
+    def _a2s_rules_blacklist(self) -> dict[str, int]:
+        """Mapping of server key to A2S failure count."""
+        return self._query_rate_limiter.blacklist
+
+    @_a2s_rules_blacklist.setter
+    def _a2s_rules_blacklist(self, value: dict[str, int]) -> None:
+        """Replace the A2S blacklist failure counts."""
+        self._query_rate_limiter.blacklist = value
+
+    @property
+    def _a2s_rules_blacklist_ts(self) -> dict[str, float]:
+        """Mapping of server key to last A2S failure timestamp."""
+        return self._query_rate_limiter.blacklist_timestamps
+
+    @_a2s_rules_blacklist_ts.setter
+    def _a2s_rules_blacklist_ts(self, value: dict[str, float]) -> None:
+        """Replace the A2S blacklist failure timestamps."""
+        self._query_rate_limiter.blacklist_timestamps = value
+
+    @property
+    def _query_stats(self) -> dict[str, int]:
+        """Query counters shared with the rate limiter."""
+        return self._query_stats_collector.stats
+
+    @_query_stats.setter
+    def _query_stats(self, value: dict[str, int]) -> None:
+        """Replace the query counters and share them with the rate limiter."""
+        self._query_stats_collector.stats = value
+        self._query_rate_limiter.stats = value
+
+    @property
+    def _latency_history(self) -> dict[str, list[float]]:
+        """Recent latency samples per server used by adaptive timeouts."""
+        return self._query_stats_collector.latency_history
+
+    @_latency_history.setter
+    def _latency_history(self, value: dict[str, list[float]]) -> None:
+        """Replace the per-server latency history."""
+        self._query_stats_collector.latency_history = value
 
     def _check_rate_limit(self, server_key: str) -> bool:
         """Check if server is rate limited.
@@ -878,14 +846,7 @@ class A2SQueryOrchestrator(BaseAsyncService):
             True if request allowed, False if rate limited.
 
         """
-        try:
-            if self.rate_limiter.consume(server_key, 1):
-                return True
-            self._query_stats["rate_limited"] += 1
-            return False
-        except EXPECTED_ERRORS:
-            self._query_stats["rate_limited"] += 1
-            return False
+        return self._query_rate_limiter.check_rate_limit(server_key)
 
     def _calculate_adaptive_timeout(self, address: tuple[str, int]) -> float:
         """Calculate adaptive timeout based on latency history.
@@ -897,13 +858,7 @@ class A2SQueryOrchestrator(BaseAsyncService):
             Calculated timeout in seconds.
 
         """
-        key = f"{address[0]}:{address[1]}"
-        if self._latency_history.get(key):
-            avg_latency = sum(self._latency_history[key]) / len(
-                self._latency_history[key]
-            )
-            return max(5.0, min(10.0, avg_latency * 3))
-        return 5.0
+        return self._query_stats_collector.calculate_adaptive_timeout(address)
 
     def _record_latency(self, address: tuple[str, int], latency: float) -> None:
         """Record latency for adaptive timeout calculation.
@@ -913,12 +868,7 @@ class A2SQueryOrchestrator(BaseAsyncService):
             latency: Latency in seconds.
 
         """
-        key = f"{address[0]}:{address[1]}"
-        if key not in self._latency_history:
-            self._latency_history[key] = []
-        self._latency_history[key].append(latency)
-        if len(self._latency_history[key]) > 5:
-            self._latency_history[key].pop(0)
+        self._query_stats_collector.record_latency(address, latency)
 
     def get_query_stats(self) -> dict[str, int]:
         """Get query statistics.
@@ -927,41 +877,21 @@ class A2SQueryOrchestrator(BaseAsyncService):
             Copy of query stats dictionary.
 
         """
-        return self._query_stats.copy()
+        return self._query_stats_collector.get_stats()
 
     def log_query_stats(self) -> None:
         """Log query statistics to logger."""
-        stats = self._query_stats
-        hit_rate = (
-            (stats["cache_hits"] / stats["total_queries"] * 100)
-            if stats["total_queries"] > 0
-            else 0
-        )
-        avg_time = (
-            (stats["total_time_ms"] / stats["total_queries"])
-            if stats["total_queries"] > 0
-            else 0
-        )
-        logger.info(
-            "A2S Query Stats: %d total, %d hits (%.1f%%), %d misses, avg %.1fms",
-            stats["total_queries"],
-            stats["cache_hits"],
-            hit_rate,
-            stats["cache_misses"],
-            avg_time,
-        )
+        self._query_stats_collector.log_stats(logger)
 
     def clear_cache(self) -> None:
         """Clear all cache entries and blacklist."""
         self.cache.clear_cache()
-        self._a2s_rules_blacklist.clear()
-        self._a2s_rules_blacklist_ts.clear()
+        self._query_rate_limiter.clear_blacklist()
         logger.info("Cache and A2S blacklist cleared")
 
     def clear_blacklist(self) -> None:
         """Clear A2S blacklist manually."""
-        self._a2s_rules_blacklist.clear()
-        self._a2s_rules_blacklist_ts.clear()
+        self._query_rate_limiter.clear_blacklist()
         logger.info("A2S blacklist cleared")
 
     def _is_blacklisted(self, server_key: str) -> bool:
@@ -972,16 +902,7 @@ class A2SQueryOrchestrator(BaseAsyncService):
         failure timestamp is treated as expired so a server can never stay
         blacklisted forever.
         """
-        if self._a2s_rules_blacklist.get(server_key, 0) < self.MAX_A2S_FAILURES:
-            return False
-        last_failure = self._a2s_rules_blacklist_ts.get(server_key)
-        if last_failure is None or (
-            time.time() - last_failure > self.BLACKLIST_TTL_SECONDS
-        ):
-            self._a2s_rules_blacklist.pop(server_key, None)
-            self._a2s_rules_blacklist_ts.pop(server_key, None)
-            return False
-        return True
+        return self._query_rate_limiter.is_blacklisted(server_key)
 
     def set_cache_ttl(self, ttl_seconds: int) -> None:
         """Set cache TTL.

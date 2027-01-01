@@ -42,6 +42,9 @@ This implementation respects the MIT license requirements by:
 |---|---|
 | `async_a2s_query_service.py` | `AsyncA2SQueryService` — public facade exposing async and sync query APIs |
 | `a2s_query_orchestrator.py` | `A2SQueryOrchestrator` — query orchestration, retries, adaptive timeouts, A2S/API/cache fallbacks |
+| `a2s_query_rate_limiter.py` | `QueryRateLimiter` — per-server rate limiting and the A2S-rules blacklist |
+| `a2s_query_stats_collector.py` | `QueryStatsCollector` — query counters, latency history, adaptive timeouts |
+| `a2s_query_fallback_strategy.py` | `QueryFallbackStrategy` — BattleMetrics/DZSA mod fallback and callback-preserving retry wrapper |
 | `a2s_protocol_handler.py` | `A2SProtocolHandler` — low-level UDP challenge/info/rules requests |
 | `a2s_parser_service.py` | `A2SParserService` — response parsing and DayZ rules decoding |
 | `a2s_cache_service.py` | `A2SCacheService` — TTL cache for mods, server info, and offline status |
