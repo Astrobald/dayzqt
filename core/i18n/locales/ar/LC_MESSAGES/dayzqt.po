@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 23:07+0100\n"
+"POT-Creation-Date: 2027-01-01 11:44+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -653,6 +653,74 @@ msgstr "جارٍ حذف الملفات المحلية"
 #: core/controllers/mod_management_facade/mod_operations_section.py:522
 msgid "Delete failed"
 msgstr "فشل الحذف"
+
+#: core/services/infra/connectivity_diagnostics.py:90
+#, python-brace-format
+msgid "Unable to resolve {host}"
+msgstr "تعذر حل {host}"
+
+#: core/services/infra/connectivity_diagnostics.py:94
+msgid "Check address"
+msgstr "التحقق من العنوان"
+
+#: core/services/infra/connectivity_diagnostics.py:94
+msgid "Check connection"
+msgstr "التحقق من الاتصال"
+
+#: core/services/infra/connectivity_diagnostics.py:102
+msgid "Connection blocked (firewall / proxy)"
+msgstr "تم حظر الاتصال (جدار الحماية / الوكيل)"
+
+#: core/services/infra/connectivity_diagnostics.py:105
+msgid "Configure firewall"
+msgstr "تكوين جدار الحماية"
+
+#: core/services/infra/connectivity_diagnostics.py:115
+#: core/services/infra/connectivity_diagnostics.py:124
+#: core/services/infra/connectivity_diagnostics.py:157
+#: core/services/infra/connectivity_diagnostics.py:201
+#: gui/server_browser/view/server_table_widget.py:172
+#: gui/server_browser/view/server_table_widget.py:191
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+#: core/services/infra/connectivity_diagnostics.py:147
+msgid "Steam services unreachable — timeout"
+msgstr "خدمات Steam غير قابلة للوصول — انتهت المهلة"
+
+#: core/services/infra/connectivity_diagnostics.py:149
+msgid "Generic network error"
+msgstr "خطأ عام في الشبكة"
+
+#: core/services/infra/connectivity_diagnostics.py:154
+#: gui/server_browser/server_mods_list_widget/row_actions.py:65
+msgid "Steam services unreachable"
+msgstr "خدمات Steam غير متاحة"
+
+#: core/services/infra/connectivity_diagnostics.py:162
+msgid "Steam services reachable"
+msgstr "خدمات Steam قابلة للوصول"
+
+#: core/services/infra/connectivity_diagnostics.py:183
+msgid "Workshop unreachable — timeout"
+msgstr "Workshop غير قابل للوصول — انتهت المهلة"
+
+#: core/services/infra/connectivity_diagnostics.py:185
+#: core/services/infra/connectivity_diagnostics.py:198
+msgid "Workshop unreachable"
+msgstr "Workshop غير قابل للوصول"
+
+#: core/services/infra/connectivity_diagnostics.py:190
+msgid "Workshop: rate limit reached (too many requests)"
+msgstr "Workshop: تم الوصول إلى حد الطلبات (طلبات كثيرة جدًا)"
+
+#: core/services/infra/connectivity_diagnostics.py:193
+msgid "Wait and retry"
+msgstr "انتظر وحاول مجددًا"
+
+#: core/services/infra/connectivity_diagnostics.py:205
+msgid "Workshop accessible"
+msgstr "Workshop قابل للوصول"
 
 #: core/services/infra/game_launch_service.py:213
 msgid "Waiting for another launch to finish..."
@@ -1468,76 +1536,76 @@ msgid "No log lines match the filter."
 msgstr "لا توجد أسطر سجل تطابق عامل التصفية."
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:487 gui/main/system_menu.py:42
+#: gui/main/main_window.py:497 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "تصغير"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/common/custom_title_bar.py:551 gui/main/main_window.py:489
+#: gui/common/custom_title_bar.py:549 gui/main/main_window.py:499
 #: gui/main/system_menu.py:47 gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "تكبير"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:504
-#: gui/main/main_window.py:491 gui/main/system_menu.py:57
+#: gui/main/main_window.py:501 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "إغلاق"
 
-#: gui/common/custom_title_bar.py:551 gui/main/system_menu.py:28
+#: gui/common/custom_title_bar.py:549 gui/main/system_menu.py:28
 msgid "Restore"
 msgstr "استعادة"
 
-#: gui/common/env_var_editor_widget.py:105
+#: gui/common/env_var_editor_widget.py:103
 msgid "Variable name cannot be empty"
 msgstr "لا يمكن أن يكون اسم المتغير فارغًا"
 
-#: gui/common/env_var_editor_widget.py:107
+#: gui/common/env_var_editor_widget.py:105
 msgid "Variable name cannot contain spaces"
 msgstr "لا يمكن أن يحتوي اسم المتغير على مسافات"
 
-#: gui/common/env_var_editor_widget.py:109
+#: gui/common/env_var_editor_widget.py:107
 msgid "Variable name cannot contain tabs"
 msgstr "لا يمكن أن يحتوي اسم المتغير على علامات جدولة"
 
-#: gui/common/env_var_editor_widget.py:119
+#: gui/common/env_var_editor_widget.py:117
 #, python-brace-format
 msgid "Variable '{}' is already defined"
 msgstr "المتغير '{}' معرَّف بالفعل"
 
-#: gui/common/env_var_editor_widget.py:165
+#: gui/common/env_var_editor_widget.py:163
 msgid "Custom Environment Variables:"
 msgstr "متغيرات البيئة المخصصة:"
 
-#: gui/common/env_var_editor_widget.py:179
+#: gui/common/env_var_editor_widget.py:177
 msgid "Variable"
 msgstr "المتغير"
 
-#: gui/common/env_var_editor_widget.py:179
+#: gui/common/env_var_editor_widget.py:177
 msgid "Value"
 msgstr "القيمة"
 
-#: gui/common/env_var_editor_widget.py:203
+#: gui/common/env_var_editor_widget.py:201
 msgid "+ Add"
 msgstr "+ إضافة"
 
-#: gui/common/env_var_editor_widget.py:204
+#: gui/common/env_var_editor_widget.py:202
 msgid "Add a new environment variable"
 msgstr "إضافة متغير بيئة جديد"
 
-#: gui/common/env_var_editor_widget.py:208
+#: gui/common/env_var_editor_widget.py:206
 msgid "- Del"
 msgstr "- حذف"
 
-#: gui/common/env_var_editor_widget.py:209
+#: gui/common/env_var_editor_widget.py:207
 msgid "Remove selected environment variable(s)"
 msgstr "إزالة متغير(ات) البيئة المحدد(ة)"
 
-#: gui/common/env_var_editor_widget.py:341
+#: gui/common/env_var_editor_widget.py:347
 msgid "Choose directory"
 msgstr "اختيار مجلد"
 
-#: gui/common/env_var_editor_widget.py:354
+#: gui/common/env_var_editor_widget.py:360
 msgid "Select directory"
 msgstr "تحديد مجلد"
 
@@ -2080,7 +2148,7 @@ msgstr "حول"
 msgid "Third-Party Licenses"
 msgstr "تراخيص الأطراف الثالثة"
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:208
+#: gui/main/about_dialog.py:167 gui/main/main_window.py:212
 msgid "DayZQt (Beta)"
 msgstr "DayZQt (Beta)"
 
@@ -2418,7 +2486,7 @@ msgstr ""
 "مسار DayZ:\n"
 "  {}"
 
-#: gui/main/main_window.py:667
+#: gui/main/main_window.py:677
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
@@ -2426,20 +2494,20 @@ msgstr ""
 "⚠ خدمات Steam غير متاحة — تم تعطيل إطلاق اللعبة وتنزيل الإضافات. تحقق من "
 "اتصالك بالإنترنت."
 
-#: gui/main/main_window.py:687
+#: gui/main/main_window.py:697
 msgid "Loading server browser..."
 msgstr "جارٍ تحميل متصفح الخوادم..."
 
-#: gui/main/main_window.py:689
+#: gui/main/main_window.py:699
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "متصفح الخوادم"
 
-#: gui/main/main_window.py:767
+#: gui/main/main_window.py:777
 msgid "Refreshing servers..."
 msgstr "جارٍ تحديث الخوادم..."
 
-#: gui/main/main_window.py:1042
+#: gui/main/main_window.py:1057
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -2463,23 +2531,23 @@ msgstr ""
 "الإضافات</td></tr><tr><td><b>نقر مزدوج</b></td><td>تشغيل "
 "خادم</td></tr></table>"
 
-#: gui/main/main_window.py:1059
+#: gui/main/main_window.py:1074
 msgid "Keyboard shortcuts"
 msgstr "اختصارات لوحة المفاتيح"
 
-#: gui/main/main_window.py:1075 gui/main/main_window_components/menu_bar.py:448
+#: gui/main/main_window.py:1090 gui/main/main_window_components/menu_bar.py:448
 msgid "Save Diagnostic Report"
 msgstr "حفظ تقرير تشخيصي"
 
-#: gui/main/main_window.py:1080
+#: gui/main/main_window.py:1095
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "ملفات JSON (*.json);;كل الملفات (*)"
 
-#: gui/main/main_window.py:1097
+#: gui/main/main_window.py:1112
 msgid "Diagnostic Report Saved"
 msgstr "تم حفظ التقرير التشخيصي"
 
-#: gui/main/main_window.py:1098
+#: gui/main/main_window.py:1113
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -2488,24 +2556,24 @@ msgstr ""
 "تم حفظ التقرير التشخيصي في:\n"
 "{}"
 
-#: gui/main/main_window.py:1105
+#: gui/main/main_window.py:1120
 msgid "Diagnostic Report Failed"
 msgstr "فشل التقرير التشخيصي"
 
-#: gui/main/main_window.py:1106
+#: gui/main/main_window.py:1121
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "فشل إنشاء التقرير التشخيصي. تحقق من السجلات للتفاصيل."
 
-#: gui/main/main_window.py:1125
+#: gui/main/main_window.py:1140
 msgid "No crash detected for the last launch."
 msgstr "لم يتم اكتشاف أي تعطل في آخر عملية تشغيل."
 
-#: gui/main/main_window.py:1137
+#: gui/main/main_window.py:1152
 #, python-brace-format
 msgid "Logs: {}"
 msgstr "السجلات: {}"
 
-#: gui/main/main_window.py:1139
+#: gui/main/main_window.py:1154
 #, python-brace-format
 msgid ""
 "The last launch crashed, but no known crash signature was found in the "
@@ -2514,43 +2582,43 @@ msgstr ""
 "تعطلت عملية التشغيل الأخيرة، ولكن لم يتم العثور على أي توقيع تعطل معروف "
 "في السجلات.{}"
 
-#: gui/main/main_window.py:1144
+#: gui/main/main_window.py:1159
 msgid "Access violation"
 msgstr "انتهاك الوصول"
 
-#: gui/main/main_window.py:1145
+#: gui/main/main_window.py:1160
 msgid "Out of memory"
 msgstr "نفاد الذاكرة"
 
-#: gui/main/main_window.py:1146
+#: gui/main/main_window.py:1161
 msgid "Graphics device lost"
 msgstr "فقد جهاز الرسومات"
 
-#: gui/main/main_window.py:1147
+#: gui/main/main_window.py:1162
 msgid "Stack overflow"
 msgstr "انفجار المكدس"
 
-#: gui/main/main_window.py:1148
+#: gui/main/main_window.py:1163
 msgid "Missing mod"
 msgstr "إضافة مفقودة"
 
-#: gui/main/main_window.py:1149
+#: gui/main/main_window.py:1164
 msgid "Connection timed out"
 msgstr "انتهت مهلة الاتصال"
 
-#: gui/main/main_window.py:1150
+#: gui/main/main_window.py:1165
 msgid "File not found"
 msgstr "الملف غير موجود"
 
-#: gui/main/main_window.py:1151
+#: gui/main/main_window.py:1166
 msgid "Assertion failed"
 msgstr "فشل التأكيد"
 
-#: gui/main/main_window.py:1158
+#: gui/main/main_window.py:1173
 msgid "Fix"
 msgstr "إصلاح"
 
-#: gui/main/main_window.py:1165
+#: gui/main/main_window.py:1180
 msgid "Crash Diagnostic"
 msgstr "تشخيص التعطل"
 
@@ -3656,6 +3724,10 @@ msgstr "تم إلغاء فحص الإضافات"
 #: gui/main/main_window_operations/cleanup_fetch_state.py:274
 msgid "Invalid fetch result"
 msgstr "نتيجة جلب غير صالحة"
+
+#: gui/main/main_window_operations/connectivity_handler.py:147
+msgid "Connection restored"
+msgstr "تمت استعادة الاتصال"
 
 #: gui/main/main_window_operations/game_verification_handler.py:50
 msgid "🔍 Steam file verification started for DayZ"
@@ -7177,10 +7249,6 @@ msgstr[3] "مطلوب: {} إضافات"
 msgstr[4] "مطلوب: {} إضافة"
 msgstr[5] "مطلوب: {} إضافة"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:65
-msgid "Steam services unreachable"
-msgstr "خدمات Steam غير متاحة"
-
 #: gui/server_browser/server_mods_list_widget/row_actions.py:67
 msgid "Mod download is disabled until connectivity returns."
 msgstr "تنزيل الإضافة معطَّل حتى عودة الاتصال."
@@ -7433,11 +7501,6 @@ msgid ""
 msgstr ""
 "<div><b>إعادة تعيين عوامل التصفية</b><br>يزيل جميع عوامل التصفية النشطة "
 "لعرض جميع الخوادم.</div>"
-
-#: gui/server_browser/view/server_table_widget.py:172
-#: gui/server_browser/view/server_table_widget.py:191
-msgid "Retry"
-msgstr "إعادة المحاولة"
 
 #: gui/server_browser/view/server_table_widget.py:174
 #: gui/server_browser/view/server_table_widget.py:193
@@ -7803,4 +7866,3 @@ msgstr "خطأ: تعذّر فتح ملف السجلات {}: {}"
 #, python-brace-format
 msgid "Logging to file: {} (max {}MB, {} backups)"
 msgstr "كتابة إلى ملف السجلات: {} (الحد الأقصى {}MB، {} نسخ احتياطية)"
-

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 23:07+0100\n"
+"POT-Creation-Date: 2027-01-01 11:44+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -644,6 +644,74 @@ msgstr "删除本地文件"
 #: core/controllers/mod_management_facade/mod_operations_section.py:522
 msgid "Delete failed"
 msgstr "删除失败"
+
+#: core/services/infra/connectivity_diagnostics.py:90
+#, python-brace-format
+msgid "Unable to resolve {host}"
+msgstr "无法解析 {host}"
+
+#: core/services/infra/connectivity_diagnostics.py:94
+msgid "Check address"
+msgstr "检查地址"
+
+#: core/services/infra/connectivity_diagnostics.py:94
+msgid "Check connection"
+msgstr "检查连接"
+
+#: core/services/infra/connectivity_diagnostics.py:102
+msgid "Connection blocked (firewall / proxy)"
+msgstr "连接被阻止（防火墙 / 代理）"
+
+#: core/services/infra/connectivity_diagnostics.py:105
+msgid "Configure firewall"
+msgstr "配置防火墙"
+
+#: core/services/infra/connectivity_diagnostics.py:115
+#: core/services/infra/connectivity_diagnostics.py:124
+#: core/services/infra/connectivity_diagnostics.py:157
+#: core/services/infra/connectivity_diagnostics.py:201
+#: gui/server_browser/view/server_table_widget.py:172
+#: gui/server_browser/view/server_table_widget.py:191
+msgid "Retry"
+msgstr "重试"
+
+#: core/services/infra/connectivity_diagnostics.py:147
+msgid "Steam services unreachable — timeout"
+msgstr "Steam 服务无法访问 — 超时"
+
+#: core/services/infra/connectivity_diagnostics.py:149
+msgid "Generic network error"
+msgstr "通用网络错误"
+
+#: core/services/infra/connectivity_diagnostics.py:154
+#: gui/server_browser/server_mods_list_widget/row_actions.py:65
+msgid "Steam services unreachable"
+msgstr "Steam 服务不可达"
+
+#: core/services/infra/connectivity_diagnostics.py:162
+msgid "Steam services reachable"
+msgstr "Steam 服务可访问"
+
+#: core/services/infra/connectivity_diagnostics.py:183
+msgid "Workshop unreachable — timeout"
+msgstr "Workshop 无法访问 — 超时"
+
+#: core/services/infra/connectivity_diagnostics.py:185
+#: core/services/infra/connectivity_diagnostics.py:198
+msgid "Workshop unreachable"
+msgstr "Workshop 无法访问"
+
+#: core/services/infra/connectivity_diagnostics.py:190
+msgid "Workshop: rate limit reached (too many requests)"
+msgstr "Workshop：已达到请求限制（请求过多）"
+
+#: core/services/infra/connectivity_diagnostics.py:193
+msgid "Wait and retry"
+msgstr "等待并重试"
+
+#: core/services/infra/connectivity_diagnostics.py:205
+msgid "Workshop accessible"
+msgstr "Workshop 可访问"
 
 #: core/services/infra/game_launch_service.py:213
 msgid "Waiting for another launch to finish..."
@@ -1408,76 +1476,76 @@ msgid "No log lines match the filter."
 msgstr "没有日志行匹配该筛选条件。"
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:487 gui/main/system_menu.py:42
+#: gui/main/main_window.py:497 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "最小化"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/common/custom_title_bar.py:551 gui/main/main_window.py:489
+#: gui/common/custom_title_bar.py:549 gui/main/main_window.py:499
 #: gui/main/system_menu.py:47 gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "最大化"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:504
-#: gui/main/main_window.py:491 gui/main/system_menu.py:57
+#: gui/main/main_window.py:501 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "关闭"
 
-#: gui/common/custom_title_bar.py:551 gui/main/system_menu.py:28
+#: gui/common/custom_title_bar.py:549 gui/main/system_menu.py:28
 msgid "Restore"
 msgstr "还原"
 
-#: gui/common/env_var_editor_widget.py:105
+#: gui/common/env_var_editor_widget.py:103
 msgid "Variable name cannot be empty"
 msgstr "变量名不能为空"
 
-#: gui/common/env_var_editor_widget.py:107
+#: gui/common/env_var_editor_widget.py:105
 msgid "Variable name cannot contain spaces"
 msgstr "变量名不能包含空格"
 
-#: gui/common/env_var_editor_widget.py:109
+#: gui/common/env_var_editor_widget.py:107
 msgid "Variable name cannot contain tabs"
 msgstr "变量名不能包含制表符"
 
-#: gui/common/env_var_editor_widget.py:119
+#: gui/common/env_var_editor_widget.py:117
 #, python-brace-format
 msgid "Variable '{}' is already defined"
 msgstr "变量“{}”已定义"
 
-#: gui/common/env_var_editor_widget.py:165
+#: gui/common/env_var_editor_widget.py:163
 msgid "Custom Environment Variables:"
 msgstr "自定义环境变量："
 
-#: gui/common/env_var_editor_widget.py:179
+#: gui/common/env_var_editor_widget.py:177
 msgid "Variable"
 msgstr "变量"
 
-#: gui/common/env_var_editor_widget.py:179
+#: gui/common/env_var_editor_widget.py:177
 msgid "Value"
 msgstr "值"
 
-#: gui/common/env_var_editor_widget.py:203
+#: gui/common/env_var_editor_widget.py:201
 msgid "+ Add"
 msgstr "+ 添加"
 
-#: gui/common/env_var_editor_widget.py:204
+#: gui/common/env_var_editor_widget.py:202
 msgid "Add a new environment variable"
 msgstr "添加新的环境变量"
 
-#: gui/common/env_var_editor_widget.py:208
+#: gui/common/env_var_editor_widget.py:206
 msgid "- Del"
 msgstr "- 删除"
 
-#: gui/common/env_var_editor_widget.py:209
+#: gui/common/env_var_editor_widget.py:207
 msgid "Remove selected environment variable(s)"
 msgstr "删除选中的环境变量"
 
-#: gui/common/env_var_editor_widget.py:341
+#: gui/common/env_var_editor_widget.py:347
 msgid "Choose directory"
 msgstr "选择目录"
 
-#: gui/common/env_var_editor_widget.py:354
+#: gui/common/env_var_editor_widget.py:360
 msgid "Select directory"
 msgstr "选择目录"
 
@@ -1978,7 +2046,7 @@ msgstr "关于"
 msgid "Third-Party Licenses"
 msgstr "第三方许可证"
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:208
+#: gui/main/about_dialog.py:167 gui/main/main_window.py:212
 msgid "DayZQt (Beta)"
 msgstr "DayZQt（测试版）"
 
@@ -2280,26 +2348,26 @@ msgstr ""
 "DayZ 路径：\n"
 "  {}"
 
-#: gui/main/main_window.py:667
+#: gui/main/main_window.py:677
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
 msgstr "⚠ Steam 服务不可达——游戏启动和模组下载已禁用。请检查您的网络连接。"
 
-#: gui/main/main_window.py:687
+#: gui/main/main_window.py:697
 msgid "Loading server browser..."
 msgstr "正在加载服务器浏览器……"
 
-#: gui/main/main_window.py:689
+#: gui/main/main_window.py:699
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "服务器浏览器"
 
-#: gui/main/main_window.py:767
+#: gui/main/main_window.py:777
 msgid "Refreshing servers..."
 msgstr "正在刷新服务器……"
 
-#: gui/main/main_window.py:1042
+#: gui/main/main_window.py:1057
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -2314,23 +2382,23 @@ msgid ""
 "server</td></tr></table>"
 msgstr "<b>键盘快捷键</b><br><br><table><tr><td><b>F11</b></td><td>切换全屏</td></tr><tr><td><b>Ctrl+M</b></td><td>最小化窗口</td></tr><tr><td><b>Esc</b></td><td>退出全屏</td></tr><tr><td><b>Ctrl+Q</b></td><td>退出应用程序</td></tr><tr><td><b>Ctrl+Shift+L</b></td><td>切换左侧面板</td></tr><tr><td><b>Ctrl+Shift+M</b></td><td>切换模组列表</td></tr><tr><td><b>双击</b></td><td>启动服务器</td></tr></table>"
 
-#: gui/main/main_window.py:1059
+#: gui/main/main_window.py:1074
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: gui/main/main_window.py:1075 gui/main/main_window_components/menu_bar.py:448
+#: gui/main/main_window.py:1090 gui/main/main_window_components/menu_bar.py:448
 msgid "Save Diagnostic Report"
 msgstr "保存诊断报告"
 
-#: gui/main/main_window.py:1080
+#: gui/main/main_window.py:1095
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON 文件 (*.json);;所有文件 (*)"
 
-#: gui/main/main_window.py:1097
+#: gui/main/main_window.py:1112
 msgid "Diagnostic Report Saved"
 msgstr "诊断报告已保存"
 
-#: gui/main/main_window.py:1098
+#: gui/main/main_window.py:1113
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -2339,67 +2407,67 @@ msgstr ""
 "诊断报告已保存到：\n"
 "{}"
 
-#: gui/main/main_window.py:1105
+#: gui/main/main_window.py:1120
 msgid "Diagnostic Report Failed"
 msgstr "诊断报告失败"
 
-#: gui/main/main_window.py:1106
+#: gui/main/main_window.py:1121
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr "生成诊断报告失败。详情请查看日志。"
 
-#: gui/main/main_window.py:1125
+#: gui/main/main_window.py:1140
 msgid "No crash detected for the last launch."
 msgstr "上次启动未检测到崩溃。"
 
-#: gui/main/main_window.py:1137
+#: gui/main/main_window.py:1152
 #, python-brace-format
 msgid "Logs: {}"
 msgstr "日志: {}"
 
-#: gui/main/main_window.py:1139
+#: gui/main/main_window.py:1154
 #, python-brace-format
 msgid ""
 "The last launch crashed, but no known crash signature was found in the "
 "logs.{}"
 msgstr "上次启动崩溃了，但日志中未找到已知的崩溃签名。{}"
 
-#: gui/main/main_window.py:1144
+#: gui/main/main_window.py:1159
 msgid "Access violation"
 msgstr "访问违例"
 
-#: gui/main/main_window.py:1145
+#: gui/main/main_window.py:1160
 msgid "Out of memory"
 msgstr "内存不足"
 
-#: gui/main/main_window.py:1146
+#: gui/main/main_window.py:1161
 msgid "Graphics device lost"
 msgstr "图形设备丢失"
 
-#: gui/main/main_window.py:1147
+#: gui/main/main_window.py:1162
 msgid "Stack overflow"
 msgstr "栈溢出"
 
-#: gui/main/main_window.py:1148
+#: gui/main/main_window.py:1163
 msgid "Missing mod"
 msgstr "缺少模组"
 
-#: gui/main/main_window.py:1149
+#: gui/main/main_window.py:1164
 msgid "Connection timed out"
 msgstr "连接超时"
 
-#: gui/main/main_window.py:1150
+#: gui/main/main_window.py:1165
 msgid "File not found"
 msgstr "文件未找到"
 
-#: gui/main/main_window.py:1151
+#: gui/main/main_window.py:1166
 msgid "Assertion failed"
 msgstr "断言失败"
 
-#: gui/main/main_window.py:1158
+#: gui/main/main_window.py:1173
 msgid "Fix"
 msgstr "修复"
 
-#: gui/main/main_window.py:1165
+#: gui/main/main_window.py:1180
 msgid "Crash Diagnostic"
 msgstr "崩溃诊断"
 
@@ -3471,6 +3539,10 @@ msgstr "模组扫描已取消"
 #: gui/main/main_window_operations/cleanup_fetch_state.py:274
 msgid "Invalid fetch result"
 msgstr "获取结果无效"
+
+#: gui/main/main_window_operations/connectivity_handler.py:147
+msgid "Connection restored"
+msgstr "连接已恢复"
 
 #: gui/main/main_window_operations/game_verification_handler.py:50
 msgid "🔍 Steam file verification started for DayZ"
@@ -6719,10 +6791,6 @@ msgid "Requested: {} mod"
 msgid_plural "Requested: {} mods"
 msgstr[0] "请求：{} 个模组"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:65
-msgid "Steam services unreachable"
-msgstr "Steam 服务不可达"
-
 #: gui/server_browser/server_mods_list_widget/row_actions.py:67
 msgid "Mod download is disabled until connectivity returns."
 msgstr "在连接恢复前模组下载已禁用。"
@@ -6970,11 +7038,6 @@ msgid ""
 "<div><b>Reset Filters</b><br>Removes all active filters to show all "
 "servers.</div>"
 msgstr "<div><b>重置筛选</b><br>移除所有已启用的筛选以显示所有服务器。</div>"
-
-#: gui/server_browser/view/server_table_widget.py:172
-#: gui/server_browser/view/server_table_widget.py:191
-msgid "Retry"
-msgstr "重试"
 
 #: gui/server_browser/view/server_table_widget.py:174
 #: gui/server_browser/view/server_table_widget.py:193
@@ -7321,4 +7384,3 @@ msgstr "错误：无法打开日志文件 {}：{}"
 #, python-brace-format
 msgid "Logging to file: {} (max {}MB, {} backups)"
 msgstr "写入文件日志：{}（最大 {}MB，{} 次备份）"
-

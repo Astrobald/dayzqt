@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 23:07+0100\n"
+"POT-Creation-Date: 2027-01-01 11:44+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -664,6 +664,74 @@ msgstr "Suppression des fichiers locaux"
 #: core/controllers/mod_management_facade/mod_operations_section.py:522
 msgid "Delete failed"
 msgstr "Échec de la suppression"
+
+#: core/services/infra/connectivity_diagnostics.py:90
+#, python-brace-format
+msgid "Unable to resolve {host}"
+msgstr "Impossible de résoudre {host}"
+
+#: core/services/infra/connectivity_diagnostics.py:94
+msgid "Check address"
+msgstr "Vérifier l'adresse"
+
+#: core/services/infra/connectivity_diagnostics.py:94
+msgid "Check connection"
+msgstr "Vérifier la connexion"
+
+#: core/services/infra/connectivity_diagnostics.py:102
+msgid "Connection blocked (firewall / proxy)"
+msgstr "Connexion bloquée (pare-feu / proxy)"
+
+#: core/services/infra/connectivity_diagnostics.py:105
+msgid "Configure firewall"
+msgstr "Configurer le pare-feu"
+
+#: core/services/infra/connectivity_diagnostics.py:115
+#: core/services/infra/connectivity_diagnostics.py:124
+#: core/services/infra/connectivity_diagnostics.py:157
+#: core/services/infra/connectivity_diagnostics.py:201
+#: gui/server_browser/view/server_table_widget.py:172
+#: gui/server_browser/view/server_table_widget.py:191
+msgid "Retry"
+msgstr "Réessayer"
+
+#: core/services/infra/connectivity_diagnostics.py:147
+msgid "Steam services unreachable — timeout"
+msgstr "Services Steam inaccessibles — délai dépassé"
+
+#: core/services/infra/connectivity_diagnostics.py:149
+msgid "Generic network error"
+msgstr "Erreur réseau générique"
+
+#: core/services/infra/connectivity_diagnostics.py:154
+#: gui/server_browser/server_mods_list_widget/row_actions.py:65
+msgid "Steam services unreachable"
+msgstr "Services Steam inaccessibles"
+
+#: core/services/infra/connectivity_diagnostics.py:162
+msgid "Steam services reachable"
+msgstr "Services Steam accessibles"
+
+#: core/services/infra/connectivity_diagnostics.py:183
+msgid "Workshop unreachable — timeout"
+msgstr "Workshop injoignable — délai dépassé"
+
+#: core/services/infra/connectivity_diagnostics.py:185
+#: core/services/infra/connectivity_diagnostics.py:198
+msgid "Workshop unreachable"
+msgstr "Workshop inaccessible"
+
+#: core/services/infra/connectivity_diagnostics.py:190
+msgid "Workshop: rate limit reached (too many requests)"
+msgstr "Workshop : limite de requêtes atteinte (trop de demandes)"
+
+#: core/services/infra/connectivity_diagnostics.py:193
+msgid "Wait and retry"
+msgstr "Attendre et réessayer"
+
+#: core/services/infra/connectivity_diagnostics.py:205
+msgid "Workshop accessible"
+msgstr "Workshop accessible"
 
 #: core/services/infra/game_launch_service.py:213
 msgid "Waiting for another launch to finish..."
@@ -1512,76 +1580,76 @@ msgid "No log lines match the filter."
 msgstr "Aucune ligne de journal ne correspond au filtre."
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:487 gui/main/system_menu.py:42
+#: gui/main/main_window.py:497 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "Réduire"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/common/custom_title_bar.py:551 gui/main/main_window.py:489
+#: gui/common/custom_title_bar.py:549 gui/main/main_window.py:499
 #: gui/main/system_menu.py:47 gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "Agrandir"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:504
-#: gui/main/main_window.py:491 gui/main/system_menu.py:57
+#: gui/main/main_window.py:501 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "Fermer"
 
-#: gui/common/custom_title_bar.py:551 gui/main/system_menu.py:28
+#: gui/common/custom_title_bar.py:549 gui/main/system_menu.py:28
 msgid "Restore"
 msgstr "Restaurer"
 
-#: gui/common/env_var_editor_widget.py:105
+#: gui/common/env_var_editor_widget.py:103
 msgid "Variable name cannot be empty"
 msgstr "Le nom de la variable ne peut pas être vide"
 
-#: gui/common/env_var_editor_widget.py:107
+#: gui/common/env_var_editor_widget.py:105
 msgid "Variable name cannot contain spaces"
 msgstr "Le nom de la variable ne peut pas contenir d'espaces"
 
-#: gui/common/env_var_editor_widget.py:109
+#: gui/common/env_var_editor_widget.py:107
 msgid "Variable name cannot contain tabs"
 msgstr "Le nom de la variable ne peut pas contenir de tabulations"
 
-#: gui/common/env_var_editor_widget.py:119
+#: gui/common/env_var_editor_widget.py:117
 #, python-brace-format
 msgid "Variable '{}' is already defined"
 msgstr "La variable '{}' est déjà définie"
 
-#: gui/common/env_var_editor_widget.py:165
+#: gui/common/env_var_editor_widget.py:163
 msgid "Custom Environment Variables:"
 msgstr "Variables d'environnement personnalisées :"
 
-#: gui/common/env_var_editor_widget.py:179
+#: gui/common/env_var_editor_widget.py:177
 msgid "Variable"
 msgstr "Variable"
 
-#: gui/common/env_var_editor_widget.py:179
+#: gui/common/env_var_editor_widget.py:177
 msgid "Value"
 msgstr "Valeur"
 
-#: gui/common/env_var_editor_widget.py:203
+#: gui/common/env_var_editor_widget.py:201
 msgid "+ Add"
 msgstr "+ Ajouter"
 
-#: gui/common/env_var_editor_widget.py:204
+#: gui/common/env_var_editor_widget.py:202
 msgid "Add a new environment variable"
 msgstr "Ajouter une nouvelle variable d'environnement"
 
-#: gui/common/env_var_editor_widget.py:208
+#: gui/common/env_var_editor_widget.py:206
 msgid "- Del"
 msgstr "- Suppr."
 
-#: gui/common/env_var_editor_widget.py:209
+#: gui/common/env_var_editor_widget.py:207
 msgid "Remove selected environment variable(s)"
 msgstr "Supprimer la ou les variables d'environnement sélectionnées"
 
-#: gui/common/env_var_editor_widget.py:341
+#: gui/common/env_var_editor_widget.py:347
 msgid "Choose directory"
 msgstr "Choisir un dossier"
 
-#: gui/common/env_var_editor_widget.py:354
+#: gui/common/env_var_editor_widget.py:360
 msgid "Select directory"
 msgstr "Sélectionner un dossier"
 
@@ -2096,7 +2164,7 @@ msgstr "À propos"
 msgid "Third-Party Licenses"
 msgstr "Licences tierces"
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:208
+#: gui/main/about_dialog.py:167 gui/main/main_window.py:212
 msgid "DayZQt (Beta)"
 msgstr "DayZQt (Beta)"
 
@@ -2424,7 +2492,7 @@ msgstr ""
 "Chemin DayZ :\n"
 "  {}"
 
-#: gui/main/main_window.py:667
+#: gui/main/main_window.py:677
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
@@ -2433,20 +2501,20 @@ msgstr ""
 "téléchargements de mods sont désactivés. Vérifiez votre connexion "
 "Internet."
 
-#: gui/main/main_window.py:687
+#: gui/main/main_window.py:697
 msgid "Loading server browser..."
 msgstr "Chargement du navigateur de serveurs..."
 
-#: gui/main/main_window.py:689
+#: gui/main/main_window.py:699
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "Navigateur de serveurs"
 
-#: gui/main/main_window.py:767
+#: gui/main/main_window.py:777
 msgid "Refreshing servers..."
 msgstr "Actualisation des serveurs..."
 
-#: gui/main/main_window.py:1042
+#: gui/main/main_window.py:1057
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -2470,23 +2538,23 @@ msgstr ""
 "liste des mods</td></tr><tr><td><b>Double-clic</b></td><td>Lancer un "
 "serveur</td></tr></table>"
 
-#: gui/main/main_window.py:1059
+#: gui/main/main_window.py:1074
 msgid "Keyboard shortcuts"
 msgstr "Raccourcis clavier"
 
-#: gui/main/main_window.py:1075 gui/main/main_window_components/menu_bar.py:448
+#: gui/main/main_window.py:1090 gui/main/main_window_components/menu_bar.py:448
 msgid "Save Diagnostic Report"
 msgstr "Enregistrer le rapport de diagnostic"
 
-#: gui/main/main_window.py:1080
+#: gui/main/main_window.py:1095
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "Fichiers JSON (*.json);;Tous les fichiers (*)"
 
-#: gui/main/main_window.py:1097
+#: gui/main/main_window.py:1112
 msgid "Diagnostic Report Saved"
 msgstr "Rapport de diagnostic enregistré"
 
-#: gui/main/main_window.py:1098
+#: gui/main/main_window.py:1113
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -2495,26 +2563,26 @@ msgstr ""
 "Rapport de diagnostic enregistré dans :\n"
 "{}"
 
-#: gui/main/main_window.py:1105
+#: gui/main/main_window.py:1120
 msgid "Diagnostic Report Failed"
 msgstr "Échec du rapport de diagnostic"
 
-#: gui/main/main_window.py:1106
+#: gui/main/main_window.py:1121
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr ""
 "Échec de la génération du rapport de diagnostic. Consultez les journaux "
 "pour plus de détails."
 
-#: gui/main/main_window.py:1125
+#: gui/main/main_window.py:1140
 msgid "No crash detected for the last launch."
 msgstr "Aucun crash détecté pour le dernier lancement."
 
-#: gui/main/main_window.py:1137
+#: gui/main/main_window.py:1152
 #, python-brace-format
 msgid "Logs: {}"
 msgstr "Journaux : {}"
 
-#: gui/main/main_window.py:1139
+#: gui/main/main_window.py:1154
 #, python-brace-format
 msgid ""
 "The last launch crashed, but no known crash signature was found in the "
@@ -2523,43 +2591,43 @@ msgstr ""
 "Le dernier lancement a crashé, mais aucune signature de crash connue n'a "
 "été trouvée dans les journaux.{}"
 
-#: gui/main/main_window.py:1144
+#: gui/main/main_window.py:1159
 msgid "Access violation"
 msgstr "Violation d'accès"
 
-#: gui/main/main_window.py:1145
+#: gui/main/main_window.py:1160
 msgid "Out of memory"
 msgstr "Mémoire insuffisante"
 
-#: gui/main/main_window.py:1146
+#: gui/main/main_window.py:1161
 msgid "Graphics device lost"
 msgstr "Périphérique graphique perdu"
 
-#: gui/main/main_window.py:1147
+#: gui/main/main_window.py:1162
 msgid "Stack overflow"
 msgstr "Débordement de pile"
 
-#: gui/main/main_window.py:1148
+#: gui/main/main_window.py:1163
 msgid "Missing mod"
 msgstr "Mod manquant"
 
-#: gui/main/main_window.py:1149
+#: gui/main/main_window.py:1164
 msgid "Connection timed out"
 msgstr "Délai de connexion dépassé"
 
-#: gui/main/main_window.py:1150
+#: gui/main/main_window.py:1165
 msgid "File not found"
 msgstr "Fichier introuvable"
 
-#: gui/main/main_window.py:1151
+#: gui/main/main_window.py:1166
 msgid "Assertion failed"
 msgstr "Échec d'assertion"
 
-#: gui/main/main_window.py:1158
+#: gui/main/main_window.py:1173
 msgid "Fix"
 msgstr "Correction"
 
-#: gui/main/main_window.py:1165
+#: gui/main/main_window.py:1180
 msgid "Crash Diagnostic"
 msgstr "Diagnostic de crash"
 
@@ -3680,6 +3748,10 @@ msgstr "Analyse des mods annulée"
 #: gui/main/main_window_operations/cleanup_fetch_state.py:274
 msgid "Invalid fetch result"
 msgstr "Résultat de récupération invalide"
+
+#: gui/main/main_window_operations/connectivity_handler.py:147
+msgid "Connection restored"
+msgstr "Connexion rétablie"
 
 #: gui/main/main_window_operations/game_verification_handler.py:50
 msgid "🔍 Steam file verification started for DayZ"
@@ -7291,10 +7363,6 @@ msgid_plural "Requested: {} mods"
 msgstr[0] "Demandés : {} mod"
 msgstr[1] "Demandés : {} mods"
 
-#: gui/server_browser/server_mods_list_widget/row_actions.py:65
-msgid "Steam services unreachable"
-msgstr "Services Steam inaccessibles"
-
 #: gui/server_browser/server_mods_list_widget/row_actions.py:67
 msgid "Mod download is disabled until connectivity returns."
 msgstr ""
@@ -7556,11 +7624,6 @@ msgid ""
 msgstr ""
 "<div><b>Réinitialiser les filtres</b><br>Supprime tous les filtres actifs"
 " pour afficher tous les serveurs.</div>"
-
-#: gui/server_browser/view/server_table_widget.py:172
-#: gui/server_browser/view/server_table_widget.py:191
-msgid "Retry"
-msgstr "Réessayer"
 
 #: gui/server_browser/view/server_table_widget.py:174
 #: gui/server_browser/view/server_table_widget.py:193
@@ -7947,4 +8010,3 @@ msgstr "Erreur : impossible d'ouvrir le fichier de journaux {} : {}"
 #, python-brace-format
 msgid "Logging to file: {} (max {}MB, {} backups)"
 msgstr "Journalisation vers fichier : {} (max {}MB, {} sauvegardes)"
-
