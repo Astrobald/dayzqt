@@ -16,7 +16,6 @@ _JSON = False
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 
 YELLOW = "\x1b[33m"
-CYAN = "\x1b[36m"
 RESET = "\x1b[0m"
 
 
@@ -38,7 +37,10 @@ def colors_enabled(file: TextIO | None = None) -> bool:
     ``NO_COLOR`` environment variable, and never used in JSON mode.
     """
     out = file or sys.stdout
-    return out.isatty() and "NO_COLOR" not in os.environ and not _JSON
+    isatty = getattr(out, "isatty", None)
+    if not callable(isatty):
+        return False
+    return bool(isatty()) and "NO_COLOR" not in os.environ and not _JSON
 
 
 def paint(text: str, code: str, *, file: TextIO | None = None) -> str:

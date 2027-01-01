@@ -545,16 +545,24 @@ def test_paint_no_color_when_not_tty(capsys: Any) -> None:
     assert render.paint("text", render.YELLOW) == "text"
 
 
-def test_paint_wraps_when_tty() -> None:
+def test_paint_wraps_when_tty(monkeypatch: pytest.MonkeyPatch) -> None:
     from io import StringIO
 
     from core.cli import render
 
+    monkeypatch.delenv("NO_COLOR", raising=False)
     tty = StringIO()
     tty.isatty = lambda: True  # type: ignore[method-assign]
     assert render.paint("text", render.YELLOW, file=tty) == (
         f"{render.YELLOW}text{render.RESET}"
     )
+
+
+def test_paint_stream_without_isatty() -> None:
+    """A file-like without isatty() gets plain text instead of a crash."""
+    from core.cli import render
+
+    assert render.paint("text", render.YELLOW, file=object()) == "text"  # type: ignore[arg-type]
 
 
 def test_paint_disabled_by_no_color_env(
@@ -691,6 +699,92 @@ def test_servers_connect_by_rank(monkeypatch: pytest.MonkeyPatch, capsys: Any) -
     assert main(["servers", "connect", "2", "-y"]) == 0
     sent = controller.launch_game.call_args[0][0]
     assert sent["name"] == "second"
+
+
+def test_servers_stats_unknown_is_not_vanilla(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    """is_modded=None/absent counts as unknown, not vanilla."""
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [
+            [
+                {"name": "a", "players": 1, "is_modded": True},
+                {"name": "b", "players": 2, "is_modded": False},
+                {"name": "c", "players": 3, "is_modded": None},
+                {"name": "d", "players": 4},
+            ]
+        ]
+    )
+    monkeypatch.setattr(
+        cli_main,
+        "create_cli_context",
+        lambda: _ctx({"server_source": source}),
+    )
+
+    assert main(["servers", "stats"]) == 0
+    out = capsys.readouterr().out
+    assert "Modded: 1" in out
+    assert "Vanilla: 1" in out
+    assert "Unknown: 2" in out
+
+
+def test_parse_columns_empty_and_duplicates() -> None:
+    with pytest.raises(ValueError, match="no columns"):
+        servers_mod._parse_columns(",")
+    assert servers_mod._parse_columns("name,name,ip") == ["name", "ip"]
+
+
+def test_to_dict_copies_source_dict() -> None:
+    """Annotating a returned row must not mutate the source-owned dict."""
+    source_row = {"name": "srv"}
+    row = servers_mod._to_dict(source_row)
+    row["rank"] = 1
+    assert "rank" not in source_row
+
+
+def test_servers_connect_json_keeps_stdout_parseable(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    """Under --json, progress goes to stderr and stdout is pure JSON."""
+    from core.cli import render
+
+    manager = MagicMock()
+    manager.is_favorite.return_value = False
+    a2s = MagicMock()
+    a2s.get_full_server_data.return_value = ([], None, None)
+    source = MagicMock()
+    source.get_servers_paginated.return_value = iter(
+        [[{"name": "srv", "ip": "1.1.1.1", "port": 2302, "players": 5}]]
+    )
+    controller = MagicMock()
+
+    def _launch(server_data: Any, **kwargs: Any) -> Any:
+        kwargs["progress_callback"]("launching", 50)
+        kwargs["status_callback"]("starting")
+        return MagicMock(success=True, message="ok")
+
+    controller.launch_game.side_effect = _launch
+    services = {
+        "server_manager_service": manager,
+        "server_source": source,
+        "launcher_controller": controller,
+        "a2s_query_service": a2s,
+    }
+    ctx = _ctx(services)
+    ctx.has_service.side_effect = lambda name: name in services
+    monkeypatch.setattr(cli_main, "create_cli_context", lambda: ctx)
+    monkeypatch.setattr(servers_mod, "run_async", lambda factory: factory())
+
+    try:
+        assert main(["--json", "servers", "connect", "1", "-y"]) == 0
+        captured = capsys.readouterr()
+        data = json.loads(captured.out)
+        assert data == {"success": True, "message": "ok"}
+        assert "launching" in captured.err
+        assert "starting" in captured.err
+    finally:
+        render.set_json(False)
 
 
 def test_parse_filters_typed_keys() -> None:

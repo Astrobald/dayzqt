@@ -6,6 +6,7 @@ import sys
 from typing import Any
 
 from core.application_context import ApplicationContext
+from core.cli.render import json_enabled
 from core.i18n import _
 from core.interfaces.server_interfaces import IFavoritesStore
 
@@ -80,7 +81,10 @@ def maybe_prompt_add_favorite(
         )
         return
     if added:
-        print(_("Added '{name}' to favorites.").format(name=name))
+        print(
+            _("Added '{name}' to favorites.").format(name=name),
+            file=sys.stderr if json_enabled() else sys.stdout,
+        )
     else:
         print(
             _("Could not add '{name}' to favorites.").format(name=name),

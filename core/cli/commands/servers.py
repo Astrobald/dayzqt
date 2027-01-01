@@ -252,7 +252,8 @@ def register(subparsers: Any) -> None:
         "connect", help=_("Launch the game on a server (ip:port or id)")
     )
     connect_parser.add_argument(
-        "server", help=_("Server id, ip:port or rank in 'servers list'")
+        "server",
+        help=_("Server id, ip:port or rank in the default 'servers list' view"),
     )
     connect_parser.add_argument(
         "--force-mod-validation",
@@ -297,7 +298,9 @@ def _to_dict(server: Any) -> dict[str, Any]:
     if is_dataclass(server):
         return asdict(cast(Any, server))
     if isinstance(server, dict):
-        return server
+        # Copy: callers annotate rows (rank/address); the dict may be
+        # owned by the source's cache and must not be mutated.
+        return dict(server)
     return dict(vars(server))
 
 
@@ -343,9 +346,16 @@ def _parse_columns(raw: str) -> list[str]:
         Ordered list of valid column names.
 
     Raises:
-        ValueError: when an unknown column is requested.
+        ValueError: when no column is requested or an unknown one is.
     """
-    columns = [col.strip() for col in raw.split(",") if col.strip()]
+    seen: set[str] = set()
+    columns: list[str] = []
+    for col in (part.strip() for part in raw.split(",")):
+        if col and col not in seen:
+            seen.add(col)
+            columns.append(col)
+    if not columns:
+        raise ValueError("no columns requested")
     for col in columns:
         if col not in LIST_COLUMNS:
             raise ValueError(
@@ -703,7 +713,9 @@ def _run_stats(ctx: ApplicationContext, source: IServerSource, refresh: bool) ->
     players_online = sum(_player_count(r) for r in rows)
     empty = sum(1 for r in rows if not _player_count(r))
     modded = sum(1 for r in rows if r.get("is_modded"))
-    vanilla = sum(1 for r in rows if not r.get("is_modded"))
+    # is_modded=None means "undetected" (valid source output), not vanilla.
+    vanilla = sum(1 for r in rows if r.get("is_modded") is False)
+    unknown = total - modded - vanilla
     country_counter = Counter(
         str(r.get("country") or "") for r in rows if r.get("country")
     )
@@ -714,6 +726,7 @@ def _run_stats(ctx: ApplicationContext, source: IServerSource, refresh: bool) ->
     print(_("Empty servers: {empty}").format(empty=empty))
     print(_("Modded: {modded}").format(modded=modded))
     print(_("Vanilla: {vanilla}").format(vanilla=vanilla))
+    print(_("Unknown: {unknown}").format(unknown=unknown))
     print()
     print(_("Top 5 countries:"))
     for country, count in top_countries:
@@ -798,7 +811,10 @@ def _enrich_server_mods(ctx: ApplicationContext, server_data: dict[str, Any]) ->
     except (TypeError, ValueError):
         query_port = port_int
 
-    print(_("Querying server mods via A2S..."))
+    print(
+        _("Querying server mods via A2S..."),
+        file=sys.stderr if json_enabled() else sys.stdout,
+    )
     a2s = ctx.get("a2s_query_service")
     mods_list, _info, _source = a2s.get_full_server_data(
         str(ip),
@@ -821,7 +837,10 @@ def _enrich_server_mods(ctx: ApplicationContext, server_data: dict[str, Any]) ->
         server_data["mods"] = workshop_ids
     else:
         server_data.pop("mods", None)
-    print(_("Server requires {count} mod(s)").format(count=len(workshop_ids)))
+    print(
+        _("Server requires {count} mod(s)").format(count=len(workshop_ids)),
+        file=sys.stderr if json_enabled() else sys.stdout,
+    )
 
 
 def _launch_resolved_server(
@@ -848,11 +867,13 @@ def _launch_resolved_server(
         return 1
 
     def progress(message: str, percent: int) -> None:
-        sys.stdout.write(f"\r[{percent}%] {message}")
-        sys.stdout.flush()
+        # Human progress must never pollute stdout in --json mode.
+        stream = sys.stderr if json_enabled() else sys.stdout
+        stream.write(f"\r[{percent}%] {message}")
+        stream.flush()
 
     def status(message: str) -> None:
-        print(message)
+        print(message, file=sys.stderr if json_enabled() else sys.stdout)
 
     result = run_async(
         lambda: controller.launch_game(
@@ -863,7 +884,15 @@ def _launch_resolved_server(
         )
     )
 
-    print(getattr(result, "message", result))
+    if json_enabled():
+        print_json(
+            {
+                "success": bool(getattr(result, "success", False)),
+                "message": str(getattr(result, "message", result)),
+            }
+        )
+    else:
+        print(getattr(result, "message", result))
     return 0 if getattr(result, "success", False) else 1
 
 
