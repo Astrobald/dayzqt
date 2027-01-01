@@ -232,23 +232,30 @@ class ServerLoader:
             ),
             Qt.ConnectionType.UniqueConnection,  # type: ignore[call-arg]
         )
-        worker.signals.progress.connect(self._controller._on_refresh_progress_update, Qt.ConnectionType.UniqueConnection)  # type: ignore[call-arg]
+        worker.signals.progress.connect(
+            lambda p, seq=refresh_seq, src=fetch_source: self._on_refresh_progress(
+                seq, src, p
+            ),
+            Qt.ConnectionType.UniqueConnection,  # type: ignore[call-arg]
+        )
+        # Watchdog: a worker cancelled before/during execution (or hitting
+        # its timeout) emits neither result nor error, but always emits
+        # finished. Without this, _is_refreshing would stay True forever.
+        worker.signals.finished.connect(
+            lambda seq=refresh_seq, src=fetch_source: self._on_fetch_finished(seq, src),
+            Qt.ConnectionType.UniqueConnection,  # type: ignore[call-arg]
+        )
 
         threadpool = self._controller.threadpool
         if threadpool is not None:
             threadpool.start(worker)
         else:
-            # Fallback if threadpool is not available
-            logger.error("ThreadPool not available, running synchronously")
-            try:
-
-                def mock_progress(_progress: int) -> None:
-                    pass
-
-                result = self._fetch_worker(force_refresh, mock_progress)
-                self._controller._on_refresh_success(result)
-            except (RuntimeError, OSError, ValueError, TypeError) as e:
-                self._controller._on_refresh_error((type(e), e, None))
+            logger.error("ThreadPool not available; cannot start fetch worker")
+            self._on_refresh_failure(
+                refresh_seq,
+                fetch_source,
+                (RuntimeError, RuntimeError("ThreadPool not available"), None),
+            )
 
     def _complete_refresh(self) -> None:
         """End the current fetch and replay a queued refresh, if any."""
@@ -296,6 +303,35 @@ class ServerLoader:
             self._complete_refresh()
             return
         self.on_refresh_success(result)
+
+    def _on_refresh_progress(self, seq: int, source: Any, progress: int) -> None:
+        """Forward fetch progress only while its fetch is current."""
+        if seq != self._refresh_seq:
+            return
+        if source is not self._controller.server_manager.server_source:
+            return
+        self._controller._on_refresh_progress_update(progress)
+
+    def _on_fetch_finished(self, seq: int, source: Any) -> None:
+        """Watchdog for workers that finish without result or error.
+
+        ``finished`` fires after ``result``/``error`` on the normal paths,
+        by which time the fetch has completed (``_is_refreshing`` False)
+        or been superseded (seq advanced) — both are no-ops here. Only a
+        silently cancelled/timed-out worker reaches the failure dispatch.
+        """
+        if seq != self._refresh_seq:
+            return
+        if not self._controller._is_refreshing:
+            return
+        logger.error(
+            "Server fetch worker finished without a result (cancelled or timed out)"
+        )
+        self._on_refresh_failure(
+            seq,
+            source,
+            (RuntimeError, RuntimeError("Server fetch cancelled or timed out"), None),
+        )
 
     def _on_refresh_failure(self, seq: int, source: Any, error: Any) -> None:
         """Dispatch a fetch error, discarding it if superseded."""
@@ -775,13 +811,18 @@ class ServerLoader:
                     lambda res, seq=sort_seq: self._dispatch_sort_result(seq, res),
                     Qt.ConnectionType.UniqueConnection,  # type: ignore[call-arg]
                 )
+                worker.signals.error.connect(
+                    lambda err, seq=sort_seq: self._dispatch_sort_error(seq, err),
+                    Qt.ConnectionType.UniqueConnection,  # type: ignore[call-arg]
+                )
                 if controller.threadpool is not None:
                     controller.threadpool.start(worker)
                 else:
-                    result = controller._sort_and_filter_servers(
-                        list(server_list), dict(controller._current_filters)
+                    logger.error("ThreadPool not available; cannot start sort worker")
+                    self._dispatch_sort_error(
+                        sort_seq,
+                        (RuntimeError, RuntimeError("ThreadPool not available"), None),
                     )
-                    self._dispatch_sort_result(sort_seq, result)
 
                 controller._on_load_finished()
 
@@ -808,6 +849,16 @@ class ServerLoader:
             logger.info("Discarding stale sort/filter result")
             return
         self.on_sort_filter_done(filtered)
+
+    def _dispatch_sort_error(self, seq: int, error: Any) -> None:
+        """Log a sort/filter worker failure and refresh the UI in place.
+
+        Without an error connection the failure was silent and the UI
+        stayed on the first-page slice with no explanation.
+        """
+        exc = error[1] if isinstance(error, tuple) and len(error) > 1 else error
+        logger.error("Sort/filter worker failed: %s", exc)
+        self._dispatch_sort_result(seq, None)
 
     def on_sort_filter_done(self, filtered: list[dict[str, Any]] | None) -> None:
         """Apply sort/filter result on the main thread and refresh UI."""
@@ -859,22 +910,32 @@ class ServerLoader:
                 controller._bm_blocked_notified = True
                 controller.signals.battlemetrics_subscription_blocked.emit()
 
-            # In case of error, try to load from cache as fallback (off GUI thread)
+            # In case of error, try to load from cache as fallback (off GUI thread).
+            # Guarded by the fetch seq: the finally below may replay a
+            # pending refresh (incrementing the seq) before this worker
+            # lands, and a stale cache result must not overwrite it.
             try:
+                cache_seq = self._refresh_seq
                 worker = Worker(
                     controller.server_manager.load_servers_from_cache,
                     name="Load Cache Fallback",
                 )
-                worker.signals.result.connect(controller._on_cache_load_result, Qt.ConnectionType.UniqueConnection)  # type: ignore[call-arg]
+                worker.signals.result.connect(
+                    lambda res, seq=cache_seq: self._dispatch_cache_load_result(
+                        seq, res
+                    ),
+                    Qt.ConnectionType.UniqueConnection,  # type: ignore[call-arg]
+                )
                 worker.signals.error.connect(
-                    lambda err: controller._on_cache_load_error(err, value),
+                    lambda err, seq=cache_seq: self._dispatch_cache_load_error(
+                        seq, err, value
+                    ),
                     Qt.ConnectionType.UniqueConnection,  # type: ignore[call-arg]
                 )
                 if controller.threadpool is not None:
                     controller.threadpool.start(worker)
                 else:
-                    result = controller.server_manager.load_servers_from_cache()
-                    controller._on_cache_load_result(result)
+                    logger.error("ThreadPool not available; skipping cache fallback")
             except (
                 AttributeError,
                 RuntimeError,
@@ -890,6 +951,22 @@ class ServerLoader:
         finally:
             controller.signals.refresh_finished.emit()
             self._complete_refresh()
+
+    def _dispatch_cache_load_result(self, seq: int, cached_servers: Any) -> None:
+        """Apply a cache-fallback result only if its fetch is current."""
+        if seq != self._refresh_seq:
+            logger.info("Discarding stale cache-fallback result")
+            return
+        self.on_cache_load_result(cached_servers)
+
+    def _dispatch_cache_load_error(
+        self, seq: int, error: Any, value: BaseException
+    ) -> None:
+        """Forward a cache-fallback error only if its fetch is current."""
+        if seq != self._refresh_seq:
+            logger.info("Discarding stale cache-fallback error")
+            return
+        self._controller._on_cache_load_error(error, value)
 
     def on_cache_load_result(self, cached_servers: list[Any]) -> None:
         """Handle cache load result from background worker on main thread."""

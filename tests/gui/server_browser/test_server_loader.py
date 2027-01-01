@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -242,36 +241,58 @@ class TestRefresh:
             error_slot((RuntimeError, RuntimeError("x"), None))
         mock_error.assert_not_called()
 
-    def test_sync_fallback_when_threadpool_none(
+    def test_progress_forwarded_only_for_current_fetch(
         self, loader: ServerLoader, mock_controller: MagicMock
     ) -> None:
-        """Should run synchronously when threadpool is not available."""
-        mock_controller.threadpool = None
+        """Stale fetch progress must not drive the UI."""
+        source = mock_controller.server_manager.server_source
+        loader._on_refresh_progress(loader._refresh_seq, source, 50)
+        mock_controller._on_refresh_progress_update.assert_called_once_with(50)
 
-        def call_progress_and_return(*args: Any, **kwargs: Any) -> list[dict[str, Any]]:
-            args[1](50)
-            return [{"id": "1"}]
+        loader._on_refresh_progress(loader._refresh_seq + 1, source, 60)
+        mock_controller._on_refresh_progress_update.assert_called_once()
 
-        with patch.object(
-            loader, "_fetch_worker", side_effect=call_progress_and_return
-        ):
-            loader.refresh(force_refresh=True)
-
-        mock_controller._on_refresh_success.assert_called_once_with([{"id": "1"}])
-        mock_controller._on_refresh_error.assert_not_called()
-
-    def test_sync_fallback_catches_error(
+    def test_fetch_finished_watchdog_fails_stuck_refresh(
         self, loader: ServerLoader, mock_controller: MagicMock
     ) -> None:
-        """Should catch exceptions in sync fallback and call error handler."""
-        mock_controller.threadpool = None
-        with patch.object(loader, "_fetch_worker", side_effect=RuntimeError("boom")):
-            loader.refresh(force_refresh=True)
+        """A worker finishing with no result/error must fail the refresh."""
+        mock_controller._is_refreshing = True
+        source = mock_controller.server_manager.server_source
+        with patch.object(loader, "on_refresh_error") as mock_error:
+            loader._on_fetch_finished(loader._refresh_seq, source)
+        mock_error.assert_called_once()
 
-        mock_controller._on_refresh_error.assert_called_once()
-        args, _ = mock_controller._on_refresh_error.call_args
-        assert args[0][0] is RuntimeError
-        assert isinstance(args[0][1], RuntimeError)
+    def test_fetch_finished_noop_after_normal_completion(
+        self, loader: ServerLoader, mock_controller: MagicMock
+    ) -> None:
+        """finished after a normal result (not refreshing) is a no-op."""
+        mock_controller._is_refreshing = False
+        source = mock_controller.server_manager.server_source
+        with patch.object(loader, "on_refresh_error") as mock_error:
+            loader._on_fetch_finished(loader._refresh_seq, source)
+        mock_error.assert_not_called()
+
+    def test_cache_fallback_result_discarded_when_stale(
+        self, loader: ServerLoader, mock_controller: MagicMock
+    ) -> None:
+        """A cache result landing after a newer fetch started is dropped."""
+        with patch.object(loader, "on_cache_load_result") as mock_cache:
+            loader._dispatch_cache_load_result(loader._refresh_seq + 1, [{"id": "1"}])
+            mock_cache.assert_not_called()
+            loader._dispatch_cache_load_result(loader._refresh_seq, [{"id": "1"}])
+            mock_cache.assert_called_once_with([{"id": "1"}])
+
+    def test_sort_error_dispatches_none_for_current_fetch(
+        self, loader: ServerLoader, mock_controller: MagicMock
+    ) -> None:
+        """Sort worker failures surface as a UI refresh, not silence."""
+        error = (RuntimeError, RuntimeError("boom"), None)
+        with patch.object(loader, "on_sort_filter_done") as mock_done:
+            loader._dispatch_sort_error(loader._refresh_seq, error)
+            mock_done.assert_called_once_with(None)
+            mock_done.reset_mock()
+            loader._dispatch_sort_error(loader._refresh_seq + 1, error)
+            mock_done.assert_not_called()
 
     def test_resets_controller_state_on_refresh_start(
         self, loader: ServerLoader, mock_controller: MagicMock

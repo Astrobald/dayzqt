@@ -1779,41 +1779,6 @@ class TestRefreshMixinCoverage:
             for i in range(count)
         ]
 
-    def test_refresh_success_first_page_and_sync_path(
-        self,
-        controller: ServerBrowserController,
-        mock_server_manager_service: MagicMock,
-        mock_server_manager: MagicMock,
-        qapp: Any,
-    ) -> None:
-        """First-page early display + synchronous sort/filter (no threadpool)."""
-        stubs = self._stub_ui_heavy_paths(controller)
-        controller._page_size = 2
-        real_applier = controller._filter_applier
-        # Rank assignment stays mocked here (UI-focused test); the real
-        # sort/filter pipeline still runs through the applier.
-        real_applier.assign_house_ranks = MagicMock()  # type: ignore[method-assign]
-        controller._filter_applier = MagicMock()
-        controller._filter_applier.sort_and_filter_servers = (
-            real_applier.sort_and_filter_servers
-        )
-        mock_server_manager_service.is_favorite.return_value = False
-
-        finished: list[bool] = []
-        controller.signals.refresh_finished.connect(lambda: finished.append(True))
-
-        servers = self._servers(3)
-        controller._on_refresh_success(servers)
-
-        assert controller._all_servers == servers
-        assert controller._full_servers == servers
-        assert controller._needs_sort is True
-        # The synchronous path ran _sort_and_filter_servers + _on_sort_filter_done.
-        assert len(controller._filtered_servers) == 3
-        assert controller._is_refreshing is False
-        assert finished == [True]
-        stubs.on_load_finished.assert_called_once()
-
     def test_refresh_success_empty_list_clears_ui(
         self,
         controller: ServerBrowserController,
@@ -1838,46 +1803,6 @@ class TestRefreshMixinCoverage:
         stubs.on_load_finished.assert_called_once()
         stubs.update_ui.assert_called_once()
         assert controller._is_refreshing is False
-
-    def test_early_display_failure_falls_back_to_background_result(
-        self,
-        controller: ServerBrowserController,
-        mock_server_manager_service: MagicMock,
-        mock_server_manager: MagicMock,
-        qapp: Any,
-    ) -> None:
-        """A sort failure during first-page display is logged, not fatal."""
-        self._stub_ui_heavy_paths(controller)
-        controller._page_size = 2
-        real_applier = controller._filter_applier
-        real_applier.assign_house_ranks = MagicMock()  # type: ignore[method-assign]
-        controller._filter_applier = MagicMock()
-        controller._filter_applier.sort_and_filter_servers = (
-            real_applier.sort_and_filter_servers
-        )
-        mock_server_manager_service.is_favorite.return_value = False
-
-        real_sort = mock_server_manager.sort_servers.side_effect
-        calls = {"n": 0}
-
-        def flaky_sort(
-            servers: list[dict[str, Any]],
-            column: int = -1,
-            ascending: bool = True,
-        ) -> list[dict[str, Any]]:
-            calls["n"] += 1
-            if calls["n"] == 1:
-                raise ValueError("early sort boom")
-            assert real_sort is not None
-            return cast("list[dict[str, Any]]", real_sort(servers, column, ascending))
-
-        mock_server_manager.sort_servers.side_effect = flaky_sort
-
-        controller._on_refresh_success(self._servers(3))
-
-        # First call (early display) failed; the sync path re-sorted fine.
-        assert calls["n"] >= 2
-        assert len(controller._filtered_servers) == 3
 
     def test_sort_and_filter_servers_runs_full_pipeline(
         self,
@@ -1972,23 +1897,6 @@ class TestRefreshMixinCoverage:
         controller._cache_service = cache_service
 
         controller._on_refresh_success(catalogue)
-
-    def test_refresh_success_sql_path_display_sorted_and_ranked(
-        self,
-        controller: ServerBrowserController,
-        mock_server_manager_service: MagicMock,
-        mock_server_source: MagicMock,
-        qapp: Any,
-    ) -> None:
-        """Invariant: after refresh with the SQLite filter path active,
-        the displayed list is sorted by the active column and every
-        server carries api_rank — no N/A, no unsorted cache order."""
-        mock_server_manager_service.is_favorite.return_value = False
-        self._run_refresh_with_sql_cache(controller, mock_server_source)
-
-        filtered = controller._filtered_servers
-        assert [s["id"] for s in filtered] == ["b", "c", "a"]
-        assert [s["api_rank"] for s in filtered] == [1, 2, 3]
 
     def test_filtered_servers_are_subset_of_all_servers(
         self,
@@ -2117,65 +2025,6 @@ class TestRefreshMixinCoverage:
         stubs = self._stub_ui_heavy_paths(controller)
         controller._on_sort_filter_done(None)
         stubs.update_ui.assert_called_once()
-
-    def test_refresh_error_cache_fallback_success(
-        self,
-        controller: ServerBrowserController,
-        mock_server_manager: MagicMock,
-        mock_server_manager_service: MagicMock,
-        qapp: Any,
-    ) -> None:
-        """threadpool=None: cache fallback runs synchronously and succeeds."""
-        self._stub_ui_heavy_paths(controller)
-        controller._battlemetrics_api_client = None
-        controller._bm_blocked_notified = False
-        mock_server_manager.load_servers_from_cache.return_value = self._servers(2)
-        mock_server_manager.get_load_batch_size.return_value = 10
-        mock_server_manager_service.is_favorite.return_value = False
-
-        status: list[str] = []
-        controller.signals.status_updated.connect(status.append)
-
-        with (
-            patch(
-                "gui.server_browser.services.server_loader.Worker"
-            ) as mock_worker_cls,
-            patch("gui.common.toast_notification.show_toast"),
-            patch.object(controller, "apply_filters") as mock_apply,
-        ):
-            controller._on_refresh_error((ValueError, ValueError("boom"), None))
-            # Worker is still constructed, but with threadpool=None the
-            # cache load runs synchronously instead of worker.start().
-            mock_worker_cls.assert_called_once()
-
-        mock_server_manager.load_servers_from_cache.assert_called_once()
-        assert controller._has_loaded_all is True
-        mock_apply.assert_called_once_with(controller._current_filters)
-        assert any("cache" in s.lower() for s in status)
-        assert controller._is_refreshing is False
-
-    def test_refresh_error_cache_fallback_exception(
-        self,
-        controller: ServerBrowserController,
-        mock_server_manager: MagicMock,
-        qapp: Any,
-    ) -> None:
-        """Cache fallback raising is caught and reported as critical."""
-        self._stub_ui_heavy_paths(controller)
-        controller._battlemetrics_api_client = None
-        controller._bm_blocked_notified = False
-        mock_server_manager.load_servers_from_cache.side_effect = RuntimeError(
-            "cache gone"
-        )
-
-        status: list[str] = []
-        controller.signals.status_updated.connect(status.append)
-
-        with patch("gui.common.toast_notification.show_toast"):
-            controller._on_refresh_error((ValueError, ValueError("boom"), None))
-
-        assert any("Critical error" in s for s in status)
-        assert controller._is_refreshing is False
 
     def test_on_cache_load_error_emits_signals(
         self,
