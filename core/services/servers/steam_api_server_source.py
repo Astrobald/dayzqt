@@ -16,6 +16,7 @@ Note:
 
 import concurrent.futures
 import json
+import threading
 import time
 from collections.abc import Callable, Iterator, Sequence
 from typing import Any, cast
@@ -36,6 +37,7 @@ from core.services.servers.circuit_breaker import CircuitBreaker
 from core.services.steam.steam_rate_limit_service import SteamRateLimitService
 from core.types.server import Server
 from core.utils.exceptions import EXPECTED_ERRORS, ServerFetchError
+from core.utils.network_errors import is_dns_error as _is_dns_error
 from core.utils.preference_values import pref_int
 from core.utils.progress_tracker import create_stepped_progress
 from core.utils.safe_logging import get_safe_logger
@@ -67,6 +69,9 @@ def _safe_int(value: Any, low: int, high: int, default: int) -> int:
     return ivalue if low <= ivalue <= high else default
 
 
+_DNS_FAILURE_COOLDOWN_SECONDS = 60.0
+
+
 class SteamAPIServerSource(BaseServerSource, IServerSource):
     """Steam API implementation for DayZ server listing.
 
@@ -83,6 +88,7 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
         _id_lookup_warning_logged: Flag to prevent repeated warnings.
         _session: requests Session with retry strategy.
         _circuit_breaker: Circuit breaker for API resilience.
+        _network_down_until: Monotonic deadline of the DNS-failure cooldown.
 
     """
 
@@ -119,6 +125,8 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
 
         # Circuit breaker for API resilience
         self._circuit_breaker = CircuitBreaker(failure_threshold=5, reset_timeout=60)
+        self._network_down_until: float = 0.0
+        self._network_down_lock = threading.Lock()
 
         self.server_filters: list[str] = []
         self._build_filters()
@@ -204,6 +212,9 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
         session = requests.Session()
         retry_strategy = Retry(
             total=3,
+            connect=0,
+            read=2,
+            status=3,
             backoff_factor=0.5,
             status_forcelist=[429, 500, 502, 503, 504],
             allowed_methods=["GET"],
@@ -509,8 +520,30 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
             return None
         return relaxed
 
+    def _is_network_down(self) -> bool:
+        """Return True while the DNS-failure cooldown is active."""
+        with self._network_down_lock:
+            if time.monotonic() < self._network_down_until:
+                return True
+            self._network_down_until = 0.0
+            return False
+
+    def _mark_network_down(self) -> None:
+        """Refresh the DNS-failure cooldown from now; log only on transition."""
+        now = time.monotonic()
+        with self._network_down_lock:
+            should_log = self._network_down_until <= now
+            self._network_down_until = now + _DNS_FAILURE_COOLDOWN_SECONDS
+        if should_log:
+            self.logger.warning(
+                "Network unavailable (DNS resolution failed); "
+                "skipping remaining API queries"
+            )
+
     def _fetch_servers_with_filter(self, filter_str: str, api_key: str) -> list[Server]:
         """Fetch and parse the server list for a single Steam filter."""
+        if self._is_network_down():
+            return []
         SteamRateLimitService.acquire_sync("server_source", filter_str)
 
         if not self._circuit_breaker.can_execute():
@@ -550,6 +583,9 @@ class SteamAPIServerSource(BaseServerSource, IServerSource):
         except requests.exceptions.RequestException as e:
             # Record failure for circuit breaker
             self._circuit_breaker.record_failure()
+            if _is_dns_error(e):
+                self._mark_network_down()
+                return []
             # Mask API key in error message for security
             error_msg = str(e)
             import re
