@@ -45,6 +45,14 @@ class TestStatusProgressCallbacks:
         assert seen == [("working", 42)]
 
 
+class TestDayzProcessRunningOSError:
+    """_dayz_process_running tolerates a missing pgrep binary."""
+
+    def test_missing_pgrep_returns_false(self) -> None:
+        with patch("subprocess.run", side_effect=FileNotFoundError("pgrep")):
+            assert LaunchExecutor._dayz_process_running() is False
+
+
 class TestLaunchDayzTimeout:
     """_launch_dayz/_execute_dayz_launch timeout paths."""
 
@@ -77,6 +85,57 @@ class TestLaunchDayzTimeout:
                 }
             )
         assert result is False
+
+    def test_execute_dayz_launch_timeout_cancels_coroutine(self) -> None:
+        """Inner wait_for expiry cancels launch_dayz instead of orphaning it."""
+        import asyncio
+        import concurrent.futures
+        import time
+
+        ex = _executor()
+        ex.DAYZ_LAUNCH_TIMEOUT = 0.05  # pyright: ignore[reportAttributeAccessIssue]
+        cancelled = threading.Event()
+
+        async def _hang(**_kwargs: Any) -> None:
+            try:
+                await asyncio.sleep(30)
+            except asyncio.CancelledError:
+                cancelled.set()
+                raise
+
+        dayzqt = MagicMock()
+        dayzqt.launch_dayz.side_effect = _hang
+        ex.dayzqt = dayzqt
+
+        class _FakeRuntime:
+            def submit_coroutine(self, factory: Any) -> Any:
+                future: concurrent.futures.Future[Any] = concurrent.futures.Future()
+
+                async def _run() -> None:
+                    try:
+                        future.set_result(await factory())
+                    except BaseException as exc:  # test double
+                        future.set_exception(exc)
+
+                asyncio.run(_run())
+                return future
+
+        with patch(
+            "core.services.infra.launch.launch_executor.async_runtime",
+            _FakeRuntime(),
+        ):
+            start = time.monotonic()
+            result = ex._execute_dayz_launch(
+                {
+                    "ip": "1.2.3.4",
+                    "port": 2302,
+                    "mod_string": "",
+                    "player_name": "p",
+                }
+            )
+        assert result is False
+        assert cancelled.is_set()
+        assert time.monotonic() - start < 5
 
 
 class TestPipewireRestoreException:
@@ -113,6 +172,7 @@ class TestPipewireAtexitRestore:
     """_register_pipewire_atexit_restore registers and restores."""
 
     def test_registered_restore_runs(self) -> None:
+        LaunchExecutor._pipewire_atexit_registered = False
         captured: list[Any] = []
         with patch("atexit.register", side_effect=captured.append):
             LaunchExecutor._register_pipewire_atexit_restore(
@@ -127,6 +187,27 @@ class TestPipewireAtexitRestore:
         assert calls[0].args[0] == "clock.force-rate"
         assert calls[0].args[2] == "0"
         assert calls[1].args[0] == "clock.force-quantum"
+
+    def test_second_registration_reuses_handler_with_latest_snapshot(self) -> None:
+        """Repeated launches must not stack handlers; latest snapshot wins."""
+        LaunchExecutor._pipewire_atexit_registered = False
+        captured: list[Any] = []
+        with patch("atexit.register", side_effect=captured.append):
+            LaunchExecutor._register_pipewire_atexit_restore(
+                {"clock.force-rate": "1", "clock.force-quantum": "2"}
+            )
+            LaunchExecutor._register_pipewire_atexit_restore(
+                {"clock.force-rate": "44100", "clock.force-quantum": "256"}
+            )
+        assert len(captured) == 1
+
+        with patch.object(LaunchExecutor, "_restore_setting") as restore_mock:
+            captured[0]()
+        snapshots = [call.args[1] for call in restore_mock.call_args_list]
+        assert snapshots == [
+            {"clock.force-rate": "44100", "clock.force-quantum": "256"},
+            {"clock.force-rate": "44100", "clock.force-quantum": "256"},
+        ]
 
 
 class TestApplyLowLatencyPipewire:

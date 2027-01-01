@@ -36,7 +36,7 @@ from core.types.mod_progress import ModProgress
 from core.types.ownership_status import OwnershipStatus
 from core.utils.dayz_log_analyzer import DayzLogAnalysisResult
 from core.utils.game_app_id import get_game_app_id
-from core.utils.preference_values import pref_int
+from core.utils.preference_values import pref_bool, pref_int
 from core.utils.safe_logging import get_safe_logger
 
 # Re-exported model (defined in core.services.infra.launch.game_launch_models)
@@ -840,8 +840,10 @@ class GameLaunchService(BaseAsyncService):
             RuntimeError: If ownership verification is enabled and the Steam
                 account does not own DayZ, or the verifier is unavailable.
         """
-        verify_ownership = self.preferences.get(
-            "verify_ownership_enabled", DefaultConfig.VERIFY_OWNERSHIP_ENABLED
+        verify_ownership = pref_bool(
+            self.preferences,
+            "verify_ownership_enabled",
+            DefaultConfig.VERIFY_OWNERSHIP_ENABLED,
         )
         if not verify_ownership:
             logger.debug("DayZ ownership verification disabled by preference")

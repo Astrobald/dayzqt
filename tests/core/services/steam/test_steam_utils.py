@@ -215,6 +215,54 @@ class TestCheckSteamConnectivity:
         assert result is True
 
     @pytest.mark.asyncio
+    async def test_task_manager_refusal_returns_false(self) -> None:
+        """create_task RuntimeError (shutdown) -> False, not an exception."""
+        mock_task_manager = MagicMock()
+        mock_task_manager.create_task.side_effect = RuntimeError("shutting down")
+
+        result = await check_steam_connectivity(task_manager=mock_task_manager)
+
+        assert result is False
+
+    @pytest.mark.asyncio
+    async def test_externally_cancelled_task_returns_false(self) -> None:
+        """A task cancelled by the manager (not the caller) -> False."""
+
+        async def _hang() -> bool:
+            await asyncio.sleep(60)
+            return True
+
+        inner = asyncio.create_task(_hang())
+        inner.cancel()
+        mock_task_manager = MagicMock()
+        mock_task_manager.create_task.return_value = inner
+
+        result = await check_steam_connectivity(task_manager=mock_task_manager)
+
+        assert result is False
+
+    @pytest.mark.asyncio
+    async def test_caller_cancellation_still_propagates(self) -> None:
+        """Cancelling the caller itself must not be swallowed as False."""
+
+        async def _hang() -> bool:
+            await asyncio.sleep(60)
+            return True
+
+        inner = asyncio.create_task(_hang())
+        mock_task_manager = MagicMock()
+        mock_task_manager.create_task.return_value = inner
+
+        outer = asyncio.create_task(
+            check_steam_connectivity(task_manager=mock_task_manager)
+        )
+        await asyncio.sleep(0.05)
+        outer.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await outer
+        inner.cancel()
+
+    @pytest.mark.asyncio
     async def test_custom_timeout_and_user_agent(self) -> None:
         """Custom timeout and user_agent are used."""
         mock_session = MagicMock()

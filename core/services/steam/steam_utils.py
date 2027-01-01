@@ -161,10 +161,35 @@ async def check_steam_connectivity(
 
         result: bool
         if task_manager is not None:
-            task = task_manager.create_task(
-                _do_check(), name="steam_connectivity_check"
-            )
-            result = await task
+            check_coro = _do_check()
+            try:
+                task = task_manager.create_task(
+                    check_coro, name="steam_connectivity_check"
+                )
+            except RuntimeError:
+                # Manager shutting down / no running loop: the coroutine
+                # was never adopted, so close it instead of leaking it.
+                check_coro.close()
+                logger.warning(
+                    "Steam connectivity check task refused by manager; "
+                    "treating Steam as unreachable"
+                )
+                result = False
+            else:
+                try:
+                    result = await task
+                except asyncio.CancelledError:
+                    current = asyncio.current_task()
+                    if current is not None and current.cancelling() > 0:
+                        raise
+                    # The tracked task itself was cancelled (manager
+                    # shutdown): report unreachable instead of aborting
+                    # the caller, which never asked to cancel.
+                    logger.warning(
+                        "Steam connectivity check task cancelled; "
+                        "treating Steam as unreachable"
+                    )
+                    result = False
         else:
             result = await _do_check()
 

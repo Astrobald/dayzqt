@@ -16,7 +16,7 @@ import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from core.async_runtime import async_runtime
 from core.config.app_config import TimeoutConfig
@@ -34,6 +34,7 @@ from core.utils.dayz_log_analyzer import (
 from core.utils.dayz_log_cleaner import clean_dayz_logs_on_launch
 from core.utils.game_app_id import get_game_app_id
 from core.utils.launch_options import build_launch_options
+from core.utils.preference_values import pref_bool
 from core.utils.safe_logging import get_safe_logger
 
 logger = get_safe_logger(__name__)
@@ -54,7 +55,21 @@ DAYZ_PROCESS_PATTERN = (
 class LaunchExecutor:
     """Execute the game launch process with Steam integration."""
 
-    LAUNCH_TIMEOUT = TimeoutConfig.SUBPROCESS_TIMEOUT_LONG
+    # Worst case for launch_dayz: a cold Steam start (ensure-running
+    # timeout) plus the stabilization delay, plus headroom. Enforced
+    # inside the runtime loop with asyncio.wait_for (see
+    # _execute_dayz_launch) so expiry actually cancels the launch
+    # instead of abandoning a still-running coroutine.
+    DAYZ_LAUNCH_TIMEOUT: float = (
+        DefaultConfig.STEAM_ENSURE_RUNNING_TIMEOUT
+        + DefaultConfig.STEAM_LAUNCH_STABILIZATION_DELAY
+        + 15.0
+    )
+    # Latest PipeWire snapshot, restored once at interpreter exit. A
+    # single handler reads this holder so repeated launches cannot stack
+    # stale LIFO handlers that overwrite newer settings at exit.
+    _pipewire_atexit_snapshot: ClassVar[dict[str, str]] = {}
+    _pipewire_atexit_registered: bool = False
     GAME_APPEARANCE_TIMEOUT = TimeoutConfig.GAME_APPEARANCE_TIMEOUT
     GAME_MONITOR_INTERVAL = TimeoutConfig.GAME_MONITOR_INTERVAL
     STEAM_EXIT_GRACE = TimeoutConfig.STEAM_EXIT_GRACE
@@ -211,7 +226,9 @@ class LaunchExecutor:
             if not steam_running:
                 self._status(_("Steam did not start within timeout"))
                 logger.warning("Steam did not start within timeout.")
-                allow_launch = self.preferences.get("allow_launch_without_steam", False)
+                allow_launch = pref_bool(
+                    self.preferences, "allow_launch_without_steam", False
+                )
                 if not allow_launch:
                     guidance = ""
                     if sys.platform.startswith("linux"):
@@ -490,10 +507,10 @@ class LaunchExecutor:
     def _launch_dayz(self, launch_params: dict[str, Any]) -> bool:
         """Launch DayZ via Steam.
 
-        Calls ``_execute_dayz_launch`` directly. The inner
-        ``async_runtime.submit_coroutine(...).result(timeout=...)``
-        already enforces ``DIALOG_TASK_TIMEOUT``, so there is no need for
-        a redundant outer ThreadPoolExecutor or timeout.
+        Calls ``_execute_dayz_launch`` directly, which enforces
+        ``DAYZ_LAUNCH_TIMEOUT`` inside the runtime loop via
+        ``asyncio.wait_for`` so a timeout cancels the launch coroutine
+        instead of abandoning it.
 
         Returns:
             True if the launch command was accepted, False on error.
@@ -516,8 +533,10 @@ class LaunchExecutor:
                 "injected via the application context."
             )
 
-        try:
-            async_runtime.submit_coroutine(
+        launch_timeout = self.DAYZ_LAUNCH_TIMEOUT
+
+        async def _launch_with_timeout() -> None:
+            await asyncio.wait_for(
                 self.dayzqt.launch_dayz(
                     ip=launch_params["ip"],
                     port=launch_params["port"],
@@ -528,8 +547,17 @@ class LaunchExecutor:
                     performance_options=launch_params.get("performance_options"),
                     extra_params=launch_params.get("extra_params", ""),
                     is_cancelled=self._launch_cancelled.is_set,
-                )
-            ).result(timeout=DefaultConfig.DIALOG_TASK_TIMEOUT)
+                ),
+                timeout=launch_timeout,
+            )
+
+        try:
+            # The inner wait_for cancels the launch on expiry; the outer
+            # result() budget only needs to outlive that cancellation by a
+            # cleanup margin (DIALOG_TASK_TIMEOUT).
+            async_runtime.submit_coroutine(_launch_with_timeout).result(
+                timeout=launch_timeout + DefaultConfig.DIALOG_TASK_TIMEOUT
+            )
             return True
 
         except TimeoutError as e:
@@ -699,7 +727,7 @@ class LaunchExecutor:
                 timeout=TimeoutConfig.STEAM_PROCESS_CHECK_TIMEOUT,
             )
             return bool(result.stdout.strip())
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             return False
 
     def _schedule_mods_file_cleanup(self, mods_file_path: str | None) -> None:
@@ -797,15 +825,22 @@ class LaunchExecutor:
         (game exit), but if the app is killed or crashes before that,
         the daemon-wide clock settings would stay modified. ``atexit``
         restoration is idempotent with the thread-based one.
+
+        Registered once per process: the handler reads the class-level
+        snapshot holder, refreshed on every launch, so handlers never
+        accumulate and a stale snapshot cannot win at exit.
         """
+        LaunchExecutor._pipewire_atexit_snapshot = dict(original_settings)
+        if LaunchExecutor._pipewire_atexit_registered:
+            return
 
         def _restore() -> None:
-            LaunchExecutor._restore_setting("clock.force-rate", original_settings, "0")
-            LaunchExecutor._restore_setting(
-                "clock.force-quantum", original_settings, "0"
-            )
+            snapshot = LaunchExecutor._pipewire_atexit_snapshot
+            LaunchExecutor._restore_setting("clock.force-rate", snapshot, "0")
+            LaunchExecutor._restore_setting("clock.force-quantum", snapshot, "0")
 
         atexit.register(_restore)
+        LaunchExecutor._pipewire_atexit_registered = True
 
     def _monitor_dayz_exit(self, library_paths: list[Path], app_id: str) -> None:
         """Monitor the DayZ process until it exits.
