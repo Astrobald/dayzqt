@@ -1,5 +1,5 @@
 Name:           dayzqt
-Version:        0.1.0b18
+Version:        0.1.1b1
 Release:        1%{?dist}
 Summary:        Open-source launcher for DayZ with server browser and mod management
 
@@ -92,6 +92,9 @@ fi
 %{_datadir}/icons/hicolor/
 
 %changelog
+* Fri Jan 01 2027 Astrobald <Astrobald@users.noreply.github.com> - 0.1.1b1-1
+- New upstream release
+
 * Fri Dec 25 2026 Astrobald <Astrobald@users.noreply.github.com> - 0.1.0b18-1
 - New upstream release
 
