@@ -2936,8 +2936,10 @@ def test_cold_start_retrigger_cadence_is_fast() -> None:
     leaving the download stuck at 0% for minutes — while leaving the client
     enough time to start on its own.
     """
-    import core.services.mods.download.download_monitor_service as dms
+    from core.services.mods.download.steam_log_state_tracker import (
+        NEVER_STARTED_TIMEOUT,
+    )
 
-    assert dms.NEVER_STARTED_TIMEOUT <= 60.0
-    assert TimeoutConfig.SILENT_TRIGGER_GRACE_PERIOD < dms.NEVER_STARTED_TIMEOUT
+    assert NEVER_STARTED_TIMEOUT <= 60.0
+    assert TimeoutConfig.SILENT_TRIGGER_GRACE_PERIOD < NEVER_STARTED_TIMEOUT
     assert TimeoutConfig.STEAM_TRIGGER_RETRY_DELAY <= 10

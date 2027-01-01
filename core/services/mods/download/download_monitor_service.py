@@ -20,11 +20,9 @@ import asyncio
 import shutil
 import time
 from collections.abc import Callable
-from dataclasses import replace
 from pathlib import Path
 
 from core.config.app_config import TimeoutConfig
-from core.i18n import _
 from core.interfaces.download_interfaces import IModExistenceChecker, IPathResolver
 from core.interfaces.mod_interfaces import IACFManager
 from core.interfaces.steam_interfaces import ISteamIntegrationService
@@ -34,10 +32,22 @@ from core.services.mods.download.mod_cycle_evaluator import (
     ModDirScan,
     ModMonitorState,
 )
-from core.services.mods.download.steam_logs import (
-    SteamLogMonitor,
-    SteamLogSnapshot,
+from core.services.mods.download.progress_reporter import (
+    FINALIZING_PERCENT,
+    INSTALL_STABLE_SECONDS,
+    REMAINING_TIME_STATUS_THROTTLE_SECONDS,
+    TEMP_PROGRESS_PROBE_INTERVAL,
+    ProgressReporter,
+    ProgressThresholds,
 )
+from core.services.mods.download.steam_log_state_tracker import (
+    NEVER_STARTED_TIMEOUT,
+    STEAM_ACK_GRACE_SECONDS,
+    STEAM_UNRESPONSIVE_TIMEOUT,
+    SteamLogStateTracker,
+    SteamLogThresholds,
+)
+from core.services.mods.download.steam_logs import SteamLogSnapshot
 from core.services.mods.download.timeout_management_service import (
     TimeoutManagementService,
 )
@@ -45,30 +55,6 @@ from core.services.mods.download.validation_service import ValidationService
 from core.types.mod_progress import ModDownloadPhase, ModProgress
 from core.utils.cancellation import CancellationToken, sleep_with_cancellation
 from core.utils.safe_logging import get_safe_logger
-
-REMAINING_TIME_STATUS_THROTTLE_SECONDS = 5.0
-TEMP_PROGRESS_PROBE_INTERVAL = 1.0
-INSTALL_STABLE_SECONDS = 5.0
-FINALIZING_PERCENT = 99
-STEAM_UNRESPONSIVE_TIMEOUT = 300.0
-# A cold-started Steam client swallows the first download URL for a while
-# and may spend tens of seconds in its initial file verification before
-# creating the first temporary folder.  Declaring the URL lost early lets
-# the coordinator re-issue it, but the threshold must leave Steam enough
-# time to start on its own.
-NEVER_STARTED_TIMEOUT = 45.0
-
-# Phases during which the Steam client may still be verifying installed
-# files before it stages the download; INSTALLING and later phases already
-# mean the transfer happened, so they are never relabelled.
-_PRE_DOWNLOAD_PHASES = frozenset(
-    {
-        ModDownloadPhase.PENDING,
-        ModDownloadPhase.INITIALIZING,
-        ModDownloadPhase.WAITING_FOR_STEAM,
-        ModDownloadPhase.DOWNLOADING,
-    }
-)
 
 # Phases that must never be overridden by a Steam-reported failure.
 _TERMINAL_PHASES = frozenset(
@@ -78,10 +64,6 @@ _TERMINAL_PHASES = frozenset(
         ModDownloadPhase.INTEGRITY_ERROR,
     }
 )
-
-# Delay after the session start before warning that Steam never
-# acknowledged the download request in its workshop log.
-STEAM_ACK_GRACE_SECONDS = 90.0
 
 logger = get_safe_logger(__name__)
 
@@ -138,9 +120,15 @@ class DownloadMonitorService:
         )
         self.validator = validator if validator is not None else ValidationService()
         self._acf_error_counts: dict[str, int] = {}
-        self._steam_log_monitor: SteamLogMonitor | None = None
-        self._session_started_at: float | None = None
-        self._delay_notified: bool = False
+        self._progress_reporter = ProgressReporter(
+            validator=self.validator,
+            thresholds=self._progress_thresholds,
+        )
+        self._steam_log_tracker = SteamLogStateTracker(
+            steam_integration=self.steam_integration,
+            get_app_id=self._steam_app_id,
+            thresholds=self._steam_log_thresholds,
+        )
 
         self._mod_states: dict[str, ModMonitorState] = {}
 
@@ -213,8 +201,7 @@ class DownloadMonitorService:
             )
             return successfully_downloaded
 
-        self._session_started_at = start_time
-        self._delay_notified = False
+        self._steam_log_tracker.reset_session(start_time)
         await self._setup_steam_log_monitor(library_paths)
 
         # Setup adaptive timeout tracking
@@ -478,93 +465,17 @@ class DownloadMonitorService:
         mod_progress_callback: Callable[[ModProgress], None] | None,
         timed_out_mods: set[str],
     ) -> None:
-        """Handle the Steam-busy heuristics for a mod without activity.
-
-        While the mod shows no download activity, a busy Steam client
-        (no temp folder for a while) is reported once, and a mod that
-        was never acknowledged within ``NEVER_STARTED_TIMEOUT`` or
-        that makes Steam unresponsive within
-        ``STEAM_UNRESPONSIVE_TIMEOUT`` is marked as timed out.
-
-        Args:
-            mod_id: Mod being evaluated.
-            state: Monitoring state of the mod.
-            has_activity: Whether the cycle counted as activity.
-            total_size: Expected size of the mod.
-            steam_snapshot: Latest Steam log snapshot, or None.
-            status_callback: General status callback.
-            mod_progress_callback: Per-mod progress callback.
-            timed_out_mods: Set collecting mods to drop.
-
-        """
-        if not has_activity:
-            if state.steam_busy_since is None:
-                state.steam_busy_since = time.time()
-            busy_duration = time.time() - state.steam_busy_since
-            if busy_duration >= 30.0 and not state.steam_busy_logged:
-                logger.info(
-                    f"\u23f3 Mod {mod_id}: Steam appears busy "
-                    f"(validating/reorganizing files) - no download "
-                    f"activity for {busy_duration:.0f}s"
-                )
-                state.steam_busy_logged = True
-                if mod_progress_callback is not None:
-                    mod_progress_callback(
-                        ModProgress(
-                            mod_id=mod_id,
-                            phase=ModDownloadPhase.WAITING_FOR_STEAM,
-                            percent=0,
-                            total=total_size,
-                        )
-                    )
-            steam_acked = (
-                steam_snapshot is not None and mod_id in steam_snapshot.acked_mods
-            )
-            if (
-                not state.ever_had_activity
-                and not steam_acked
-                and busy_duration >= NEVER_STARTED_TIMEOUT
-            ):
-                logger.info(
-                    f"\u23f3 Mod {mod_id}: no download activity "
-                    f"{busy_duration:.0f}s after trigger — "
-                    f"treating the download URL as lost"
-                )
-                if status_callback is not None:
-                    status_callback(
-                        _(
-                            "\u26a0\ufe0f Mod {} has not started "
-                            "downloading — re-issuing the "
-                            "download trigger"
-                        ).format(mod_id)
-                    )
-                timed_out_mods.add(mod_id)
-            if busy_duration >= STEAM_UNRESPONSIVE_TIMEOUT:
-                logger.error(
-                    f"\u23f0 Mod {mod_id}: Steam did not respond for "
-                    f"{busy_duration:.0f}s - aborting. Steam may be "
-                    f"stuck or the download URL was not processed."
-                )
-                if status_callback is not None:
-                    status_callback(
-                        _(
-                            "\u26a0\ufe0f Mod {}: Steam did not respond "
-                            "after {:.0f} min - aborting"
-                        ).format(mod_id, busy_duration / 60)
-                    )
-                if mod_progress_callback is not None:
-                    mod_progress_callback(
-                        ModProgress(
-                            mod_id=mod_id,
-                            phase=ModDownloadPhase.FAILED,
-                            percent=-1,
-                            total=total_size,
-                        )
-                    )
-                timed_out_mods.add(mod_id)
-        else:
-            state.steam_busy_since = None
-            state.steam_busy_logged = False
+        """Handle the Steam-busy heuristics for a mod without activity."""
+        self._steam_log_tracker.track_steam_busy(
+            mod_id,
+            state,
+            has_activity,
+            total_size,
+            steam_snapshot,
+            status_callback,
+            mod_progress_callback,
+            timed_out_mods,
+        )
 
     def _emit_mod_remaining_time(
         self,
@@ -754,83 +665,45 @@ class DownloadMonitorService:
             size=size,
         )
 
+    def _progress_thresholds(self) -> ProgressThresholds:
+        """Return the progress thresholds from the module tuning values."""
+        return ProgressThresholds(
+            temp_probe_interval=TEMP_PROGRESS_PROBE_INTERVAL,
+            install_stable=INSTALL_STABLE_SECONDS,
+            finalizing_percent=FINALIZING_PERCENT,
+            remaining_status_throttle=REMAINING_TIME_STATUS_THROTTLE_SECONDS,
+        )
+
+    def _steam_app_id(self) -> int:
+        """Return the Steam AppID monitored by the validator."""
+        return self.validator.app_id
+
+    def _steam_log_thresholds(self) -> SteamLogThresholds:
+        """Return the Steam-busy thresholds from the module tuning values."""
+        return SteamLogThresholds(
+            never_started=NEVER_STARTED_TIMEOUT,
+            unresponsive=STEAM_UNRESPONSIVE_TIMEOUT,
+            ack_grace=STEAM_ACK_GRACE_SECONDS,
+        )
+
     async def _setup_steam_log_monitor(self, library_paths: list[Path]) -> None:
-        """Resolve the Steam log candidates for this session.
-
-        The client writes its logs under ``<steam install>/logs/``; the
-        default library root is usually the install dir itself, so library
-        paths are probed too.  Any failure leaves the feature disabled: the
-        monitor keeps reporting download activity only.
-
-        Args:
-            library_paths: Steam library roots of the current session.
-
-        """
-        self._steam_log_monitor = None
-        if self.steam_integration is None:
-            return
-        try:
-            roots: list[Path] = []
-            steam_path = await self.steam_integration.find_steam_path()
-            if steam_path is not None:
-                roots.append(steam_path)
-            roots.extend(library_paths)
-            self._steam_log_monitor = SteamLogMonitor(
-                content_log_paths=[root / "logs" / "content_log.txt" for root in roots],
-                workshop_log_paths=[
-                    root / "logs" / "workshop_log.txt" for root in roots
-                ],
-            )
-        except Exception as e:  # optional probe: never break monitoring
-            logger.debug(f"Steam log monitor unavailable: {e}")
+        """Resolve the Steam log candidates for this session."""
+        await self._steam_log_tracker.setup_monitor(library_paths)
 
     async def current_steam_snapshot(self) -> SteamLogSnapshot | None:
         """Return the latest Steam workshop activity snapshot, if available."""
         return await self._steam_snapshot()
 
     async def _steam_snapshot(self) -> SteamLogSnapshot | None:
-        """Return the latest Steam client activity snapshot, if available.
-
-        Returns:
-            The snapshot, or None when no Steam integration is wired or the
-            probe fails (the feature then stays silent).
-
-        """
-        monitor = self._steam_log_monitor
-        started = self._session_started_at
-        if monitor is None or started is None:
-            return None
-        try:
-            return await asyncio.to_thread(
-                monitor.probe, self.validator.app_id, started
-            )
-        except Exception as e:  # optional probe: never break monitoring
-            logger.debug(f"Steam log probe failed: {e}")
-            return None
+        """Return the latest Steam client activity snapshot, if available."""
+        return await self._steam_log_tracker.snapshot()
 
     @staticmethod
     def _steam_failure_reason(
         snapshot: SteamLogSnapshot | None, mod_id: str
     ) -> str | None:
-        """Extract a Steam-reported failure reason for a mod, if any.
-
-        A per-item ``Download item N result`` failure wins over the
-        app-level job result; ``Update canceled`` entries are deliberately
-        ignored because Steam retries cancelled updates internally.
-
-        Args:
-            snapshot: Latest Steam log snapshot, or None.
-            mod_id: Mod being evaluated.
-
-        Returns:
-            The failure reason, or None when Steam reported no failure.
-
-        """
-        if snapshot is None:
-            return None
-        if mod_id in snapshot.failed_mods:
-            return snapshot.failed_mods[mod_id]
-        return snapshot.job_failure
+        """Extract a Steam-reported failure reason for a mod, if any."""
+        return SteamLogStateTracker.failure_reason(snapshot, mod_id)
 
     def _apply_steam_log_state(
         self,
@@ -843,96 +716,17 @@ class DownloadMonitorService:
         start_time: float,
         status_callback: Callable[[str], None] | None,
     ) -> tuple[ModCycleOutcome, ModProgress]:
-        """Relabel or fail a pending mod from the Steam log snapshot.
-
-        Steam-reported failures produce an early FAILED outcome so the
-        coordinator can retry instead of waiting for the unresponsive
-        timeout.  While the client verifies installed files, pre-download
-        phases are relabelled VALIDATING — but only while observed bytes
-        stay near zero, so a real transfer is never masked.  A mod that is
-        never acknowledged by the client logs a warning once the grace
-        period elapses.
-
-        Args:
-            outcome: Cycle outcome produced by the phase evaluation.
-            event: Its progress event.
-            mod_id: Mod being evaluated.
-            total_size: Expected size of the mod.
-            state: Monitoring state of the mod.
-            snapshot: Latest Steam log snapshot, or None.
-            start_time: Session start timestamp.
-            status_callback: General status callback.
-
-        Returns:
-            The possibly replaced ``(outcome, event)`` pair.
-
-        """
-        if snapshot is not None:
-            reason = self._steam_failure_reason(snapshot, mod_id)
-            if reason is not None:
-                if not state.steam_failure_logged:
-                    logger.warning(
-                        f"\u274c Mod {mod_id}: Steam reported a download "
-                        f"failure: {reason}"
-                    )
-                    state.steam_failure_logged = True
-                failed_event = ModProgress(
-                    mod_id=mod_id,
-                    phase=ModDownloadPhase.FAILED,
-                    percent=-1,
-                    total=total_size,
-                    message=_("Steam download error: {}").format(reason),
-                )
-                return (
-                    replace(outcome, event=failed_event, failed=True),
-                    failed_event,
-                )
-
-            if (
-                event.phase in _PRE_DOWNLOAD_PHASES
-                and snapshot.verifying
-                and event.percent <= 1
-            ):
-                if not state.verifying_logged:
-                    logger.info(
-                        f"\U0001f50d Mod {mod_id}: Steam client is "
-                        "verifying installed files before staging "
-                        "the download"
-                    )
-                    state.verifying_logged = True
-                return outcome, replace(event, phase=ModDownloadPhase.VALIDATING)
-
-        if event.phase in _PRE_DOWNLOAD_PHASES:
-            state.verifying_logged = False
-            if (
-                snapshot is not None
-                and not snapshot.job_started
-                and mod_id not in snapshot.acked_mods
-                and time.time() - start_time >= STEAM_ACK_GRACE_SECONDS
-                and not state.ack_warned
-            ):
-                state.ack_warned = True
-                logger.warning(
-                    f"\u26a0\ufe0f Mod {mod_id}: Steam never acknowledged "
-                    "the download request in its workshop log"
-                )
-                if status_callback:
-                    status_callback(
-                        _(
-                            "Mod {}: Steam has not acknowledged the download request"
-                        ).format(mod_id)
-                    )
-
-        if (
-            snapshot is not None
-            and snapshot.delayed
-            and not self._delay_notified
-            and status_callback is not None
-        ):
-            self._delay_notified = True
-            status_callback(_("Steam postponed the next workshop update"))
-
-        return outcome, event
+        """Relabel or fail a pending mod from the Steam log snapshot."""
+        return self._steam_log_tracker.apply_log_state(
+            outcome,
+            event,
+            mod_id,
+            total_size,
+            state,
+            snapshot,
+            start_time,
+            status_callback,
+        )
 
     async def _download_in_progress(
         self,
@@ -964,24 +758,8 @@ class DownloadMonitorService:
         return progress is not None and progress[0] > 0
 
     def _log_progress_change(self, state: ModMonitorState, progress: int) -> bool:
-        """Tell whether the progress of a mod changed since the last report.
-
-        The progress of a mod often stalls (the download is complete but the
-        files are not moved yet, or the ACF has not been refreshed), and
-        repeating an identical line on every cycle only adds noise.
-
-        Args:
-            state: Monitoring state of the mod.
-            progress: Progress percentage to report.
-
-        Returns:
-            True when the progress differs from the last reported one.
-
-        """
-        if state.last_reported_progress == progress:
-            return False
-        state.last_reported_progress = progress
-        return True
+        """Tell whether the progress of a mod changed since the last report."""
+        return self._progress_reporter._log_progress_change(state, progress)
 
     async def _probe_temp_progress(
         self,
@@ -990,42 +768,10 @@ class DownloadMonitorService:
         expected_size: int,
         state: ModMonitorState,
     ) -> tuple[int, int, int] | None:
-        """Read the download progress from Steam's temporary folders.
-
-        The probe is throttled: it only hits the filesystem every
-        ``TEMP_PROGRESS_PROBE_INTERVAL`` seconds per mod and reuses the last
-        result in between.  The probe only carries information while Steam has
-        not reported the download yet, so a slower probe costs nothing.
-
-        Args:
-            mod_id: Mod being monitored.
-            library_paths: Steam library paths.
-            expected_size: Expected download size of the mod.
-            state: Monitoring state of the mod.
-
-        Returns:
-            Tuple of (downloaded bytes, total bytes, progress percent), or None
-            when no temporary folder holds data yet.
-
-        """
-        now = time.time()
-        if now - state.last_temp_probe_time < TEMP_PROGRESS_PROBE_INTERVAL:
-            return state.last_temp_progress
-
-        state.last_temp_probe_time = now
-        previous = state.last_temp_progress
-        progress = await asyncio.to_thread(
-            self.validator.get_download_progress_from_temp_folders,
-            mod_id,
-            library_paths,
-            expected_size,
-            self.validator.app_id,
+        """Read the download progress from Steam's temporary folders."""
+        return await self._progress_reporter._probe_temp_progress(
+            mod_id, library_paths, expected_size, state
         )
-        state.last_temp_progress = progress
-        state.temp_plateau_since = self._update_install_plateau(
-            state, progress, previous, expected_size, now
-        )
-        return progress
 
     @staticmethod
     def _update_install_plateau(
@@ -1035,74 +781,18 @@ class DownloadMonitorService:
         expected_size: int,
         now: float,
     ) -> float | None:
-        """Track how long the temp folder size has been stable at full.
-
-        Once the transferred bytes reach the expected size and stop growing,
-        Steam is no longer downloading: it verifies the files and moves them
-        into the content folder.  The plateau start is the first probe that
-        observes an unchanged full size; any growth or shrinkage resets it.
-
-        Args:
-            state: Monitoring state of the mod; its ``temp_plateau_since``
-                holds the running plateau start when one was already seen.
-            progress: Fresh probe result, or None when no temp data exists.
-            previous: Probe result from the previous fresh scan.
-            expected_size: Expected download size of the mod.
-            now: Current timestamp.
-
-        Returns:
-            The plateau start timestamp, or None when the size is still
-            growing or has not reached the expected size.
-
-        """
-        if (
-            progress is None
-            or expected_size <= 0
-            or progress[0] < expected_size
-            or previous is None
-            or previous[0] != progress[0]
-            or previous[0] < expected_size
-        ):
-            return None
-        return state.temp_plateau_since if state.temp_plateau_since is not None else now
-
-    def _is_installing(self, state: ModMonitorState) -> bool:
-        """Whether Steam is finalizing a fully transferred download.
-
-        Args:
-            state: Monitoring state of the mod.
-
-        Returns:
-            True when the temp folder size has been stable at the expected
-            size for at least ``INSTALL_STABLE_SECONDS``.
-
-        """
-        return (
-            state.temp_plateau_since is not None
-            and time.time() - state.temp_plateau_since >= INSTALL_STABLE_SECONDS
+        """Track how long the temp folder size has been stable at full."""
+        return ProgressReporter._update_install_plateau(
+            state, progress, previous, expected_size, now
         )
 
-    def _progress_phase(
-        self, state: ModMonitorState, percent: int
-    ) -> ModDownloadPhase:
-        """Return the phase for an in-progress download.
+    def _is_installing(self, state: ModMonitorState) -> bool:
+        """Whether Steam is finalizing a fully transferred download."""
+        return self._progress_reporter._is_installing(state)
 
-        Args:
-            state: Monitoring state of the mod.
-            percent: Progress percentage reported for the mod.
-
-        Returns:
-            ``INSTALLING`` once the transfer has been full and stable,
-            ``FINALIZING`` from 99% upward (the last percent keeps the
-            finalizing phase even if bytes resume), ``DOWNLOADING``
-            otherwise.
-
-        """
-        if self._is_installing(state):
-            return ModDownloadPhase.INSTALLING
-        if percent >= FINALIZING_PERCENT:
-            return ModDownloadPhase.FINALIZING
-        return ModDownloadPhase.DOWNLOADING
+    def _progress_phase(self, state: ModMonitorState, percent: int) -> ModDownloadPhase:
+        """Return the phase for an in-progress download."""
+        return self._progress_reporter._progress_phase(state, percent)
 
     def _emit_remaining_time(
         self,
@@ -1111,21 +801,7 @@ class DownloadMonitorService:
         state: ModMonitorState,
         status_callback: Callable[[str], None],
     ) -> None:
-        """Emit the estimated remaining time, throttled per mod.
-
-        Args:
-            mod_id: Mod the estimate belongs to.
-            remaining: Remaining seconds for that mod.
-            state: Monitoring state of the mod.
-            status_callback: Callback receiving the status message.
-
-        """
-        now = time.time()
-        if now - state.last_remaining_status_time < (
-            REMAINING_TIME_STATUS_THROTTLE_SECONDS
-        ):
-            return
-        state.last_remaining_status_time = now
-        mins = int(remaining // 60)
-        secs = int(remaining % 60)
-        status_callback(_("Mod {}: ~{}m {}s remaining").format(mod_id, mins, secs))
+        """Emit the estimated remaining time, throttled per mod."""
+        self._progress_reporter._emit_remaining_time(
+            mod_id, remaining, state, status_callback
+        )
