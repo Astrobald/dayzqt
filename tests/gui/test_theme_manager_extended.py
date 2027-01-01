@@ -36,6 +36,7 @@ from PyQt6.QtWidgets import (
 )
 
 from gui.theme.colors import build_palette, current_palette, install_palette
+from gui.theme.kde_palette_provider import KdePaletteProvider
 from gui.theme.palette_engine import PaletteEngine
 from gui.theme.stylesheet_builder import ThemeStylesheetBuilder
 from gui.theming.theme_manager import (
@@ -334,11 +335,13 @@ class TestPreferredNativeStyleName:
     ) -> None:
         monkeypatch.delenv("DAYZQT_QT_STYLE", raising=False)
         monkeypatch.delenv("QT_STYLE_OVERRIDE", raising=False)
-        monkeypatch.setattr("gui.theming.theme_manager.is_kde_session", lambda: kde)
-        monkeypatch.setattr(ThemeManager, "_kde_widget_style", lambda: kde_style)
+        monkeypatch.setattr(
+            "gui.theme.kde_palette_provider.is_kde_session", lambda: kde
+        )
+        monkeypatch.setattr(KdePaletteProvider, "_kde_widget_style", lambda: kde_style)
         table = registered or {}
         monkeypatch.setattr(
-            ThemeManager,
+            KdePaletteProvider,
             "_registered_style_key",
             lambda desired: next(
                 (key for name, key in table.items() if name.lower() == desired.lower()),
