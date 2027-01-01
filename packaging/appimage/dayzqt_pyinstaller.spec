@@ -10,6 +10,8 @@ Outputs a dist/dayzqt/ directory containing the full bundle:
 
 from pathlib import Path
 
+from PyInstaller.utils.hooks import collect_submodules
+
 ROOT = Path.cwd()
 
 # Datas: (source, destination) — destination is relative to the onedir root
@@ -38,6 +40,10 @@ HIDDEN_IMPORTS = [
     "aiohttp",
     "aiofiles",
     "psutil",
+    # gui/server_browser/__init__.py resolves re-exports lazily via
+    # importlib.import_module() on dict values, which static analysis
+    # cannot see; collect the whole package explicitly.
+    *collect_submodules("gui.server_browser"),
 ]
 
 # Excludes: large unnecessary packages
