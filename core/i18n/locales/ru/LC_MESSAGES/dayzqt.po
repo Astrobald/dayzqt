@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 12:40+0100\n"
+"POT-Creation-Date: 2027-01-02 09:22+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -1205,34 +1205,34 @@ msgstr "✅ Мод {} загружен и проверен"
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ Мод {} не завершился — будет повтор"
 
-#: core/services/mods/download/download_monitor_service.py:585
+#: core/services/mods/download/progress_reporter.py:279
 #, python-brace-format
-msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
-msgstr "⚠️ Мод {} не начал загрузку — повторный запуск загрузки"
+msgid "Mod {}: ~{}m {}s remaining"
+msgstr "Мод {}: осталось ~{}м {}с"
 
-#: core/services/mods/download/download_monitor_service.py:600
-#, python-brace-format
-msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
-msgstr "⚠️ Мод {}: Steam не ответил через {:.0f} мин - прерывание"
-
-#: core/services/mods/download/download_monitor_service.py:1283
+#: core/services/mods/download/steam_log_state_tracker.py:254
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Ошибка загрузки Steam: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1321
+#: core/services/mods/download/steam_log_state_tracker.py:293
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "Мод {}: Steam не подтвердил запрос на загрузку"
 
-#: core/services/mods/download/download_monitor_service.py:1332
+#: core/services/mods/download/steam_log_state_tracker.py:304
 msgid "Steam postponed the next workshop update"
 msgstr "Steam отложил следующее обновление мастерской"
 
-#: core/services/mods/download/download_monitor_service.py:1530
+#: core/services/mods/download/steam_log_state_tracker.py:377
 #, python-brace-format
-msgid "Mod {}: ~{}m {}s remaining"
-msgstr "Мод {}: осталось ~{}м {}с"
+msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
+msgstr "⚠️ Мод {} не начал загрузку — повторный запуск загрузки"
+
+#: core/services/mods/download/steam_log_state_tracker.py:392
+#, python-brace-format
+msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
+msgstr "⚠️ Мод {}: Steam не ответил через {:.0f} мин - прерывание"
 
 #: core/types/mod_download_status.py:84
 msgid "Pending"
@@ -7386,20 +7386,16 @@ msgstr "Геолокация {} серверов..."
 msgid "Geolocation complete."
 msgstr "Геолокация завершена."
 
-#: gui/server_browser/services/server_filter_applier.py:162
-msgid "Server filtering failed; showing the unfiltered list."
-msgstr "Фильтрация серверов не удалась; показан нефильтрованный список."
-
-#: gui/server_browser/services/server_loader.py:894
+#: gui/server_browser/services/server_dispatch_service.py:346
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "Ошибка обновления серверов: {}"
 
-#: gui/server_browser/services/server_loader.py:949
+#: gui/server_browser/services/server_dispatch_service.py:395
 msgid "Critical error loading servers."
 msgstr "Критическая ошибка загрузки серверов."
 
-#: gui/server_browser/services/server_loader.py:985
+#: gui/server_browser/services/server_dispatch_service.py:431
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -7407,14 +7403,14 @@ msgstr ""
 "Сетевое подключение недоступно. Показаны кэшированные данные (только "
 "чтение). Подключения и загрузки не будут работать."
 
-#: gui/server_browser/services/server_loader.py:994
+#: gui/server_browser/services/server_dispatch_service.py:440
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr ""
 "Сетевое подключение недоступно. Показаны кэшированные данные (только "
 "чтение)."
 
-#: gui/server_browser/services/server_loader.py:1002
-#: gui/server_browser/services/server_loader.py:1012
+#: gui/server_browser/services/server_dispatch_service.py:448
+#: gui/server_browser/services/server_dispatch_service.py:458
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
@@ -7422,15 +7418,15 @@ msgstr ""
 "Сетевое подключение недоступно и кэш отсутствует. Не удаётся отобразить "
 "серверы."
 
-#: gui/server_browser/services/server_loader.py:1018
+#: gui/server_browser/services/server_dispatch_service.py:464
 msgid "No cache available"
 msgstr "Кэш недоступен"
 
-#: gui/server_browser/services/server_loader.py:1024
+#: gui/server_browser/services/server_dispatch_service.py:470
 msgid "Server List Load Failed"
 msgstr "Загрузка списка серверов не удалась"
 
-#: gui/server_browser/services/server_loader.py:1026
+#: gui/server_browser/services/server_dispatch_service.py:472
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -7438,14 +7434,18 @@ msgstr ""
 "Не удалось загрузить список серверов и кэшированные данные недоступны.\n"
 "Проверьте подключение и настройки источника серверов."
 
-#: gui/server_browser/services/server_loader.py:1040
+#: gui/server_browser/services/server_dispatch_service.py:486
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "Не удалось загрузить серверы: {}"
 
-#: gui/server_browser/services/server_loader.py:1048
+#: gui/server_browser/services/server_dispatch_service.py:494
 msgid "Failed to load servers and the fallback cache."
 msgstr "Не удалось загрузить серверы и резервный кэш."
+
+#: gui/server_browser/services/server_filter_applier.py:162
+msgid "Server filtering failed; showing the unfiltered list."
+msgstr "Фильтрация серверов не удалась; показан нефильтрованный список."
 
 #: gui/server_browser/view/server_table_model.py:168
 msgid "Fav"
@@ -7809,12 +7809,12 @@ msgstr "Скрыть список модов."
 msgid "Hide mods list"
 msgstr "Скрыть список модов"
 
-#: gui/theming/theme_manager.py:330
+#: gui/theming/theme_manager.py:314
 #, python-brace-format
 msgid "Theme '{}' is not available; Dark is used instead."
 msgstr "Тема '{}' недоступна; используется тёмная."
 
-#: gui/theming/theme_manager.py:341
+#: gui/theming/theme_manager.py:325
 #, python-brace-format
 msgid "Some theme files could not be loaded and were ignored: {}"
 msgstr "Некоторые файлы темы не удалось загрузить и они были проигнорированы: {}"

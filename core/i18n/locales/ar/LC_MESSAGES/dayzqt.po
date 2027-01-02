@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 12:40+0100\n"
+"POT-Creation-Date: 2027-01-02 09:22+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -1197,34 +1197,34 @@ msgstr "✅ تم تنزيل الإضافة {} والتحقق منها"
 msgid "⚠️ Mod {} did not complete — will retry"
 msgstr "⚠️ لم تكتمل الوحدة {} — سيتم إعادة المحاولة"
 
-#: core/services/mods/download/download_monitor_service.py:585
+#: core/services/mods/download/progress_reporter.py:279
 #, python-brace-format
-msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
-msgstr "⚠️ لم يبدأ Mod {} في التنزيل — تتم إعادة تشغيل مشغّل التنزيل"
+msgid "Mod {}: ~{}m {}s remaining"
+msgstr "الإضافة {}: المتبقي ~{} د {} ث"
 
-#: core/services/mods/download/download_monitor_service.py:600
-#, python-brace-format
-msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
-msgstr "⚠️ الوحدة {}: لم تستجب Steam بعد {:.0f} دقيقة - جارٍ الإلغاء"
-
-#: core/services/mods/download/download_monitor_service.py:1283
+#: core/services/mods/download/steam_log_state_tracker.py:254
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "خطأ في تنزيل Steam: {}"
 
-#: core/services/mods/download/download_monitor_service.py:1321
+#: core/services/mods/download/steam_log_state_tracker.py:293
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "المود {}: لم يؤكد Steam طلب التنزيل"
 
-#: core/services/mods/download/download_monitor_service.py:1332
+#: core/services/mods/download/steam_log_state_tracker.py:304
 msgid "Steam postponed the next workshop update"
 msgstr "أجل Steam تحديث الورشة التالي"
 
-#: core/services/mods/download/download_monitor_service.py:1530
+#: core/services/mods/download/steam_log_state_tracker.py:377
 #, python-brace-format
-msgid "Mod {}: ~{}m {}s remaining"
-msgstr "الإضافة {}: المتبقي ~{} د {} ث"
+msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
+msgstr "⚠️ لم يبدأ Mod {} في التنزيل — تتم إعادة تشغيل مشغّل التنزيل"
+
+#: core/services/mods/download/steam_log_state_tracker.py:392
+#, python-brace-format
+msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
+msgstr "⚠️ الوحدة {}: لم تستجب Steam بعد {:.0f} دقيقة - جارٍ الإلغاء"
 
 #: core/types/mod_download_status.py:84
 msgid "Pending"
@@ -7370,20 +7370,16 @@ msgstr "جارٍ تحديد موقع {} خادم جغرافيًا..."
 msgid "Geolocation complete."
 msgstr "اكتمل تحديد الموقع الجغرافي."
 
-#: gui/server_browser/services/server_filter_applier.py:162
-msgid "Server filtering failed; showing the unfiltered list."
-msgstr "فشلت تصفية الخوادم؛ يتم عرض القائمة غير المصفاة."
-
-#: gui/server_browser/services/server_loader.py:894
+#: gui/server_browser/services/server_dispatch_service.py:346
 #, python-brace-format
 msgid "Error refreshing servers: {}"
 msgstr "خطأ في تحديث الخوادم: {}"
 
-#: gui/server_browser/services/server_loader.py:949
+#: gui/server_browser/services/server_dispatch_service.py:395
 msgid "Critical error loading servers."
 msgstr "خطأ حرج في تحميل الخوادم."
 
-#: gui/server_browser/services/server_loader.py:985
+#: gui/server_browser/services/server_dispatch_service.py:431
 msgid ""
 "Network connection unavailable. Cached data is displayed (read-only). "
 "Connections and downloads will not work."
@@ -7391,26 +7387,26 @@ msgstr ""
 "اتصال الشبكة غير متاح. يتم عرض البيانات المخزنة مؤقتًا (للقراءة فقط). "
 "الاتصالات والتنزيلات لن تعمل."
 
-#: gui/server_browser/services/server_loader.py:994
+#: gui/server_browser/services/server_dispatch_service.py:440
 msgid "Network connection unavailable. Cached data is displayed (read-only)."
 msgstr "اتصال الشبكة غير متاح. يتم عرض البيانات المخزنة مؤقتًا (للقراءة فقط)."
 
-#: gui/server_browser/services/server_loader.py:1002
-#: gui/server_browser/services/server_loader.py:1012
+#: gui/server_browser/services/server_dispatch_service.py:448
+#: gui/server_browser/services/server_dispatch_service.py:458
 msgid ""
 "Network connection unavailable and no cache available. Unable to display "
 "servers."
 msgstr "اتصال الشبكة غير متاح ولا توجد ذاكرة تخزين مؤقت متاحة. تعذّر عرض الخوادم."
 
-#: gui/server_browser/services/server_loader.py:1018
+#: gui/server_browser/services/server_dispatch_service.py:464
 msgid "No cache available"
 msgstr "لا توجد ذاكرة تخزين مؤقت متاحة"
 
-#: gui/server_browser/services/server_loader.py:1024
+#: gui/server_browser/services/server_dispatch_service.py:470
 msgid "Server List Load Failed"
 msgstr "فشل تحميل قائمة الخوادم"
 
-#: gui/server_browser/services/server_loader.py:1026
+#: gui/server_browser/services/server_dispatch_service.py:472
 msgid ""
 "The server list could not be loaded and no cached data is available.\n"
 "Please check your connection and server source settings."
@@ -7418,14 +7414,18 @@ msgstr ""
 "تعذّر تحميل قائمة الخوادم ولا توجد بيانات مخزنة مؤقتًا متاحة.\n"
 "يرجى التحقق من اتصالك وإعدادات مصدر الخوادم."
 
-#: gui/server_browser/services/server_loader.py:1040
+#: gui/server_browser/services/server_dispatch_service.py:486
 #, python-brace-format
 msgid "Failed to load servers: {}"
 msgstr "فشل تحميل الخوادم: {}"
 
-#: gui/server_browser/services/server_loader.py:1048
+#: gui/server_browser/services/server_dispatch_service.py:494
 msgid "Failed to load servers and the fallback cache."
 msgstr "فشل تحميل الخوادم والذاكرة المؤقتة الاحتياطية."
+
+#: gui/server_browser/services/server_filter_applier.py:162
+msgid "Server filtering failed; showing the unfiltered list."
+msgstr "فشلت تصفية الخوادم؛ يتم عرض القائمة غير المصفاة."
 
 #: gui/server_browser/view/server_table_model.py:168
 msgid "Fav"
@@ -7783,12 +7783,12 @@ msgstr "إخفاء قائمة الإضافات."
 msgid "Hide mods list"
 msgstr "إخفاء قائمة الإضافات"
 
-#: gui/theming/theme_manager.py:330
+#: gui/theming/theme_manager.py:314
 #, python-brace-format
 msgid "Theme '{}' is not available; Dark is used instead."
 msgstr "السمة '{}' غير متوفرة؛ سيتم استخدام الداكنة بدلاً منها."
 
-#: gui/theming/theme_manager.py:341
+#: gui/theming/theme_manager.py:325
 #, python-brace-format
 msgid "Some theme files could not be loaded and were ignored: {}"
 msgstr "تعذر تحميل بعض ملفات السمة وتم تجاهلها: {}"
