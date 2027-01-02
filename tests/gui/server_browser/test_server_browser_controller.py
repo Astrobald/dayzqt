@@ -771,7 +771,9 @@ class TestServerBrowserControllerRefreshError:
         controller.signals.servers_updated.connect(lambda s: captured.append("servers"))
 
         with (
-            patch("gui.server_browser.services.server_loader.DialogFactory.warning"),
+            patch(
+                "gui.server_browser.services.server_dispatch_service.DialogFactory.warning"
+            ),
             patch(
                 "gui.server_browser.services.server_loader.Worker"
             ) as mock_worker_cls,
@@ -803,7 +805,9 @@ class TestServerBrowserControllerRefreshError:
         )
 
         with (
-            patch("gui.server_browser.services.server_loader.DialogFactory.warning"),
+            patch(
+                "gui.server_browser.services.server_dispatch_service.DialogFactory.warning"
+            ),
             patch(
                 "gui.server_browser.services.server_loader.Worker"
             ) as mock_worker_cls,
