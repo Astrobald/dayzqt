@@ -40,7 +40,7 @@ class WorkshopBatchParser:
         *,
         cache_lock: asyncio.Lock,
         mods_cache_service: Callable[[], ModsCacheService | None],
-        mod_details_cache_ttl: int,
+        mod_details_cache_ttl: int | Callable[[], int],
         max_response_size: Callable[[], int],
     ) -> None:
         """Initialize the parser with its injected dependencies.
@@ -49,8 +49,9 @@ class WorkshopBatchParser:
             cache_lock: Lock guarding concurrent cache writes.
             mods_cache_service: Accessor returning the mod cache service, or
                 ``None`` when caching is unavailable.
-            mod_details_cache_ttl: Cache TTL, in seconds, for stored mod
-                details.
+            mod_details_cache_ttl: Cache TTL in seconds for stored mod
+                details, or an accessor returning it (resolved per use so
+                later changes to the owning client's TTL are honoured).
             max_response_size: Accessor returning the maximum accepted JSON
                 response size, in bytes.
 
@@ -149,5 +150,9 @@ class WorkshopBatchParser:
                             cache_service.set_mod_data(
                                 mod_id,
                                 result,
-                                ttl_seconds=self._mod_details_cache_ttl,
+                                ttl_seconds=(
+                                    self._mod_details_cache_ttl()
+                                    if callable(self._mod_details_cache_ttl)
+                                    else self._mod_details_cache_ttl
+                                ),
                             )

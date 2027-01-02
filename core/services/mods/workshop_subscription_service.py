@@ -41,7 +41,7 @@ class WorkshopSubscriptionService:
         self,
         *,
         api_key: Callable[[], Any],
-        app_id: str,
+        app_id: str | Callable[[], str],
         steam_api: Callable[[], RestClient | None],
         api_semaphore: asyncio.Semaphore,
         acquire_rate_limit: Callable[[str], Awaitable[None]],
@@ -52,7 +52,9 @@ class WorkshopSubscriptionService:
 
         Args:
             api_key: Accessor returning the configured Steam API key.
-            app_id: Steam application ID sent with each request.
+            app_id: Steam application ID sent with each request, or an
+                accessor returning it (resolved per request so later
+                changes are honoured).
             steam_api: Accessor returning the Steam REST client, or ``None``
                 when the client is unavailable.
             api_semaphore: Semaphore limiting concurrent Workshop requests.
@@ -252,7 +254,9 @@ class WorkshopSubscriptionService:
                     data={
                         "key": api_key,
                         "publishedfileid": mod_id,
-                        "appid": self._app_id,
+                        "appid": (
+                            self._app_id() if callable(self._app_id) else self._app_id
+                        ),
                     },
                 )
 

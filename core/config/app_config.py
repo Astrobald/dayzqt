@@ -10,7 +10,6 @@ Classes:
 """
 
 import json
-from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -300,80 +299,23 @@ class TimeoutConfig:
         )
 
 
-class AppConfig:
+class AppConfig(PlatformPaths):
     """Centralized application configuration and XDG-compliant path management.
 
     Ensures consistency across all registries and services by providing a single
     source of truth for application paths. All paths follow XDG Base Directory
     Specification for proper integration with Linux desktop environments.
 
+    Inherits ``APP_NAME``, the XDG subdirectory constants, the
+    platform-default resolvers and the cached directory getters from
+    :class:`PlatformPaths` instead of snapshotting or wrapping them, so
+    patching either class stays coherent: the inherited getters dispatch
+    through ``cls``, honouring an ``APP_NAME`` override on either class.
+
     Attributes:
         APP_NAME (str): Application identifier used in path construction.
 
     """
-
-    # Application name (DAYZQT_APP_NAME env var, for testing/multi-instance).
-    # The value is concatenated into XDG paths, so it must be a single safe
-    # path component — validated by resolve_app_name at import time.
-    APP_NAME = PlatformPaths.APP_NAME
-
-    # XDG subdirectory names (constants to avoid magic strings)
-    DATA_SUBDIR = PlatformPaths.DATA_SUBDIR
-    CONFIG_SUBDIR = PlatformPaths.CONFIG_SUBDIR
-    CACHE_SUBDIR = PlatformPaths.CACHE_SUBDIR
-    LOGS_SUBDIR = PlatformPaths.LOGS_SUBDIR
-    GEOLOCATION_SUBDIR = PlatformPaths.GEOLOCATION_SUBDIR
-    MODS_SUBDIR = PlatformPaths.MODS_SUBDIR
-    STATE_SUBDIR = PlatformPaths.STATE_SUBDIR
-    RUNTIME_SUBDIR = PlatformPaths.RUNTIME_SUBDIR
-
-    @classmethod
-    def _get_xdg_dir(cls, env_var: str, linux_subdirs: list[str]) -> Path:
-        """Delegate to PlatformPaths for XDG directory resolution."""
-        return PlatformPaths._get_xdg_dir(env_var, linux_subdirs)
-
-    @classmethod
-    def _get_windows_default(cls, env_var: str) -> Path:
-        """Delegate to PlatformPaths for the Windows default path."""
-        return PlatformPaths._get_windows_default(env_var)
-
-    @classmethod
-    def _get_macos_default(cls, env_var: str) -> Path:
-        """Delegate to PlatformPaths for the macOS default path."""
-        return PlatformPaths._get_macos_default(env_var)
-
-    @classmethod
-    @lru_cache(maxsize=1)
-    def get_user_data_dir(cls) -> Path:
-        """Get the XDG-compliant user data directory.
-
-        Returns:
-            Path to the user data directory (e.g., ~/.local/share/dayzqt).
-
-        """
-        return PlatformPaths.get_user_data_dir()
-
-    @classmethod
-    @lru_cache(maxsize=1)
-    def get_user_config_dir(cls) -> Path:
-        """Get the XDG-compliant user config directory.
-
-        Returns:
-            Path to the user config directory (e.g., ~/.config/dayzqt).
-
-        """
-        return PlatformPaths.get_user_config_dir()
-
-    @classmethod
-    @lru_cache(maxsize=1)
-    def get_user_cache_dir(cls) -> Path:
-        """Get the XDG-compliant user cache directory.
-
-        Returns:
-            Path to the user cache directory (e.g., ~/.cache/dayzqt).
-
-        """
-        return PlatformPaths.get_user_cache_dir()
 
     @classmethod
     def get_user_log_dir(cls) -> Path:
@@ -442,30 +384,6 @@ class AppConfig:
 
         """
         return cls.get_user_data_dir() / "favorites.json"
-
-    @classmethod
-    @lru_cache(maxsize=1)
-    def get_user_state_dir(cls) -> Path:
-        """Get the XDG-compliant user state directory.
-
-        Returns:
-            Path to the state directory (e.g., ~/.local/state/dayzqt on Linux,
-            ~/Library/Application Support on macOS, %LOCALAPPDATA% on Windows).
-
-        """
-        return PlatformPaths.get_user_state_dir()
-
-    @classmethod
-    @lru_cache(maxsize=1)
-    def get_user_runtime_dir(cls) -> Path:
-        r"""Get the XDG-compliant runtime directory.
-
-        Returns:
-            Path to the runtime directory (e.g., /run/user/1000/dayzqt on Linux,
-            %TEMP%\dayzqt on Windows, /tmp/dayzqt on macOS).
-
-        """
-        return PlatformPaths.get_user_runtime_dir()
 
     @classmethod
     def get_mods_dir(cls) -> Path:
@@ -546,7 +464,7 @@ class AppConfig:
             %APPDATA%\Steam\steamapps on Windows, ~/Library/Application Support/Steam/steamapps on macOS).
 
         """
-        return PlatformPaths.get_steamapps_dir()
+        return super().get_steamapps_dir()
 
     @classmethod
     def validate_config(cls, config: dict[str, Any] | None) -> bool:

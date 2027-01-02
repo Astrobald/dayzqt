@@ -167,7 +167,7 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         self._batch_parser = WorkshopBatchParser(
             cache_lock=self._cache_lock,
             mods_cache_service=lambda: self.mods_cache_service,
-            mod_details_cache_ttl=self.MOD_DETAILS_CACHE_TTL,
+            mod_details_cache_ttl=lambda: self.MOD_DETAILS_CACHE_TTL,
             max_response_size=lambda: MAX_JSON_RESPONSE_SIZE,
         )
         self._details_cache = WorkshopDetailsCache(
@@ -181,7 +181,7 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         )
         self._subscription_service = WorkshopSubscriptionService(
             api_key=lambda: self.preferences_controller.get("steam_api_key"),
-            app_id=self._app_id,
+            app_id=lambda: self._app_id,
             steam_api=lambda: self.steam_api,
             api_semaphore=self._api_semaphore,
             acquire_rate_limit=lambda action: SteamRateLimitService.acquire(

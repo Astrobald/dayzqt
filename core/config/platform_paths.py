@@ -11,6 +11,7 @@ Classes:
 import os
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from core.utils.exceptions import ConfigError
@@ -193,6 +194,7 @@ class PlatformPaths:
         return path
 
     @classmethod
+    @lru_cache(maxsize=1)
     def get_user_data_dir(cls) -> Path:
         """Get the XDG-compliant user data directory.
 
@@ -203,6 +205,7 @@ class PlatformPaths:
         return cls._get_xdg_dir("XDG_DATA_HOME", [".local", "share"]) / cls.APP_NAME
 
     @classmethod
+    @lru_cache(maxsize=1)
     def get_user_config_dir(cls) -> Path:
         """Get the XDG-compliant user config directory.
 
@@ -213,6 +216,7 @@ class PlatformPaths:
         return cls._get_xdg_dir("XDG_CONFIG_HOME", [".config"]) / cls.APP_NAME
 
     @classmethod
+    @lru_cache(maxsize=1)
     def get_user_cache_dir(cls) -> Path:
         """Get the XDG-compliant user cache directory.
 
@@ -263,6 +267,7 @@ class PlatformPaths:
         return cls.get_user_data_dir() / "favorites.json"
 
     @classmethod
+    @lru_cache(maxsize=1)
     def get_user_state_dir(cls) -> Path:
         """Get the XDG-compliant user state directory.
 
@@ -274,6 +279,7 @@ class PlatformPaths:
         return cls._get_xdg_dir("XDG_STATE_HOME", [".local", "state"]) / cls.APP_NAME
 
     @classmethod
+    @lru_cache(maxsize=1)
     def get_user_runtime_dir(cls) -> Path:
         r"""Get the XDG-compliant runtime directory.
 

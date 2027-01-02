@@ -92,7 +92,9 @@ class QueryRateLimiter:
         self.blacklist_ttl_seconds = blacklist_ttl_seconds
         self.blacklist: dict[str, int] = {}
         self.blacklist_timestamps: dict[str, float] = {}
-        self._clock = clock if clock is not None else time.time
+        # Resolve time.time at call time (unless an explicit clock is given)
+        # so a patched time.time is honoured instead of the captured one.
+        self._clock = clock if clock is not None else lambda: time.time()
 
     def check_rate_limit(self, server_key: str) -> bool:
         """Check whether a server query is allowed by the rate limiter.

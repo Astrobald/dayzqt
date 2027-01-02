@@ -292,14 +292,14 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             start_async_shutdown=lambda: self._start_async_shutdown(),
             shutdown_sync=lambda: self._shutdown_sync(),
         )
-        # Log controller owns console buffering and the bounded retry of the
-        # deferred Steam-status log.
+        # Log controller: console buffering + bounded Steam-status retry.
         self._log_controller = LogController(
             self._log_sink,
             lambda: self.steam_integration_service,
             max_attempts=lambda: LOG_STATUS_MAX_ATTEMPTS,
             single_shot_fn=lambda delay, func: single_shot(delay, func),
             schedule_fn=lambda coro, name: schedule_and_track(coro, name=name),
+            retry_target=self._schedule_log_initial_status,  # QObject-bound: single_shot guard
         )
 
         # Custom title bar flag (initialized in _setup_ui)

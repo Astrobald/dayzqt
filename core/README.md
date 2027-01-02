@@ -16,7 +16,8 @@ the CLI through the composition root. This direction is enforced by tests
 ## Structure by responsibility
 
 - `config/` — `AppConfig` (user data/cache/state/runtime dirs, preference
-  cache) and `default_config`.
+  cache), `platform_paths` (XDG path resolution), `config_validator` and
+  `default_config`.
 - `controllers/` — `launcher_controller`, `mod_management_controller` (with
   facade), `preferences_controller`, `mod_services_context`.
 - `constants/` — `map_filter_constants`, `acf_constants`, `env_vars`.

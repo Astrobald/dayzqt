@@ -12,7 +12,6 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from core.config.default_config import DefaultConfig
 from core.utils.exceptions import ConfigError
 
 
@@ -53,7 +52,11 @@ class ConfigValidator:
         errors: list[str] = []
 
         # Path fields that should be strings or Path objects
-        # Use DefaultConfig.PATH_FIELDS as the source of truth
+        # Use DefaultConfig.PATH_FIELDS as the source of truth. Imported
+        # lazily: importing default_config probes the Steam installation,
+        # so merely importing this module must not trigger it.
+        from core.config.default_config import DefaultConfig
+
         path_fields = DefaultConfig.PATH_FIELDS
         # String fields that should not be empty (uppercase keys)
         string_fields = ["STEAM_USERNAME", "PLAYER_NAME", "LOG_LEVEL"]

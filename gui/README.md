@@ -15,7 +15,7 @@ enforced by tests (`test_architecture_taxonomy.py`,
 ## Structure by responsibility
 
 - `common/` — reusable widgets/dialogs/workers: `base_dialog`,
-  `base_settings_page`, `log_buffer`, `theme_manager`, `launch_coordinator` /
+  `base_settings_page`, `log_buffer`, `launch_coordinator` /
   `launch_progress_panel`, `mod_info_manager`, `gui_bridge_service`,
   `workers`/`background_tasks`, input validators, toasts, etc.
 - `main/` — application shell, dialogs and settings: `main_window`,
@@ -27,8 +27,9 @@ enforced by tests (`test_architecture_taxonomy.py`,
   components, selected-server handling, display formatter,
   `theme_color_manager`.
 - `theme/` — `theme_registry`, `palette_engine`/`palette_factory`,
-  `stylesheet_builder`, `system_theme_detector`, `colors`. Themes are JSON data
-  (`resources/themes/` or the user theme dir).
+  `stylesheet_builder`, `system_theme_detector`, `kde_palette_provider`,
+  `colors`. Themes are JSON data (`resources/themes/` or the user theme dir).
+- `theming/` — `theme_manager`, `system_theme_monitor`, `font_utils`.
 - `resources/` — icons, images, stylesheets and themes (see
   [`resources/README.md`](resources/README.md)).
 - `vendor/` — vendored third-party libraries and licenses (see
