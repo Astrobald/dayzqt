@@ -56,12 +56,19 @@ from gui.common.gui_thread_safe import gui_thread_safe, single_shot
 from gui.common.workers import GenericWorker
 from gui.main.log_display_service import LogDisplayService
 from gui.main.main_window_components.frameless_events import FramelessEventsMixin
+from gui.main.main_window_components.log_controller import LogController
 from gui.main.main_window_components.log_sink import LogSink
 from gui.main.main_window_components.main import (
     MenuBarManager,
     StatusBarManager,
     TabCoordinator,
     ThemeController,
+)
+from gui.main.main_window_components.shutdown_controller import (
+    ShutdownController,
+)
+from gui.main.main_window_components.status_bar_controller import (
+    StatusBarController,
 )
 from gui.main.main_window_operations import (
     AcfManagementHandler,
@@ -151,8 +158,6 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         self._apply_window_defaults()
         # Region internal attributes
         self._ctx = ctx
-        self._shutdown_started: bool = False
-        self._shutdown_completed: bool = False
         self._diagnostic_report_busy: bool = False
         # Endregion
 
@@ -276,8 +281,26 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         self._log_queue: list[str] = self._log_sink.queue
         # Shutdown orchestration (async loop vs synchronous fallback).
         self._shutdown_handler = ShutdownHandler(self)
-        # Counter for bounded retry of the deferred Steam-status log
-        self._log_status_attempts: int = 0
+        self._shutdown_controller = ShutdownController(
+            save_geometry=lambda: self._geometry_manager.save(self),
+            get_preferences_controller=lambda: getattr(
+                self, "preferences_controller", None
+            ),
+            get_title_bar_controller=lambda: getattr(
+                self, "_title_bar_controller", None
+            ),
+            start_async_shutdown=lambda: self._start_async_shutdown(),
+            shutdown_sync=lambda: self._shutdown_sync(),
+        )
+        # Log controller owns console buffering and the bounded retry of the
+        # deferred Steam-status log.
+        self._log_controller = LogController(
+            self._log_sink,
+            lambda: self.steam_integration_service,
+            max_attempts=lambda: LOG_STATUS_MAX_ATTEMPTS,
+            single_shot_fn=lambda delay, func: single_shot(delay, func),
+            schedule_fn=lambda coro, name: schedule_and_track(coro, name=name),
+        )
 
         # Custom title bar flag (initialized in _setup_ui)
         self._use_custom_title_bar: bool = False
@@ -308,6 +331,22 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             servers_cache_service=getattr(self, "servers_cache_service", None),
         )
         self.status_bar_manager.setParent(self)
+        self._status_bar_controller = StatusBarController(
+            self.status_bar_manager,
+            get_server_browser_tab=lambda: (
+                self.tab_coordinator.get_server_browser_tab()
+                if self.tab_coordinator is not None
+                else None
+            ),
+            get_tabs=lambda: getattr(self, "tabs", None),
+            get_services_available=lambda: self._services_available,
+            update_cache_freshness=lambda: self._update_status_bar_cache_freshness(),
+            refresh_mod_update_count=lambda tab: self._refresh_mod_update_count(tab),
+            on_summary_message_changed=lambda msg: self._on_mods_summary_message(msg),
+            on_tab_changed_summary_visibility=lambda index: (
+                self._on_tab_changed_summary_visibility(index)
+            ),
+        )
 
         # Connectivity diagnostics for enriched degraded-state feedback
         self._connectivity_diagnostics = ConnectivityDiagnostics()
@@ -358,6 +397,13 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             self.on_crash_diagnostic_clicked
         )
         self.menu_bar_manager.connect_exit_handler(self.on_exit_clicked)
+        self.menu_bar_manager.connect_recent_store_accessor(
+            lambda: self._ctx.get_initialized("recent_visits_store")
+        )
+        self.menu_bar_manager.connect_recent_tab_accessors(
+            lambda: self.tab_coordinator,
+            lambda: getattr(self, "tabs", None),
+        )
         self.menu_bar_manager.connect_recent_servers_provider(
             self._get_recent_server_entries
         )
@@ -370,55 +416,20 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
 
     def _get_recent_server_entries(self) -> list[tuple[str, str]]:
         """List recent servers as (identity, label) pairs for the Recent menu."""
-        store = self._ctx.get_initialized("recent_visits_store")
-        if store is None:
-            return []
-        try:
-            ids = store.list_recent_ids()[:8]
-        except OSError:
-            return []
-        entries: list[tuple[str, str]] = []
-        for server_id in ids:
-            record = store.get_record(server_id)
-            name = str((record or {}).get("name") or "").strip()
-            entries.append((server_id, name or self._recent_fallback_label(server_id)))
-        return entries
+        return self.menu_bar_manager.get_recent_server_entries()
 
     @staticmethod
     def _recent_fallback_label(server_id: str) -> str:
         """Return a readable ``ip:port`` label when no server name is stored."""
-        candidate = server_id
-        for prefix in ("steam_", "dzsa_"):
-            if candidate.startswith(prefix):
-                candidate = candidate[len(prefix) :]
-                break
-        if "_" in candidate:
-            ip, _, port = candidate.rpartition("_")
-            if "." in ip and port.isdigit():
-                return f"{ip}:{port}"
-        return server_id
+        return MenuBarManager.recent_fallback_label(server_id)
 
     def _on_reconnect_recent_server(self, server_id: str) -> None:
         """Reconnect to a server picked from the Recent menu."""
-        if self.tab_coordinator is None:
-            return
-        tab = self.tab_coordinator.get_server_browser_tab()
-        if tab is None:
-            return
-        # The Recent menu is global: bring the Server Browser tab forward
-        # so the selection is actually visible to the user.
-        index = self.tabs.indexOf(tab)
-        if index != -1:
-            self.tabs.setCurrentIndex(index)
-        tab.reconnect_to_server(server_id)
+        self.menu_bar_manager.reconnect_to_recent_server(server_id)
 
     def _on_clear_recent_history(self) -> None:
         """Clear the recent servers history from the Recent menu."""
-        if self.tab_coordinator is None:
-            return
-        tab = self.tab_coordinator.get_server_browser_tab()
-        if tab is not None:
-            tab.clear_recent_history()
+        self.menu_bar_manager.clear_recent_history()
 
     def _create_settings_handlers(self) -> None:
         """Create the server-source and settings-applier handlers."""
@@ -765,100 +776,19 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         status bar reflects live state from the server browser.
         """
         assert self.tab_coordinator is not None
-        server_browser_tab = self.tab_coordinator.get_server_browser_tab()
-        if server_browser_tab is None:
-            return
-        # Replay the last known availability so late-created widgets match
-        # the current degraded state.
-        if self._services_available is not None:
-            server_browser_tab.set_services_available(self._services_available)
-        controller = server_browser_tab.controller
-        controller.signals.refresh_started.connect(
-            lambda: self.status_bar_manager.begin_busy(_("Refreshing servers..."))
-        )
-        controller.signals.refresh_finished.connect(self.status_bar_manager.end_busy)
-        controller.signals.refresh_finished.connect(
-            self._update_status_bar_cache_freshness
-        )
-
-        mods_widget = getattr(
-            getattr(server_browser_tab, "mods_panel", None), "widget", None
-        )
-        if mods_widget is not None and hasattr(mods_widget, "mod_count_updated"):
-            mods_widget.mod_count_updated.connect(
-                self.status_bar_manager.update_mod_count
-            )
-        if mods_widget is not None and hasattr(mods_widget, "mods_status_changed"):
-            mods_widget.mods_status_changed.connect(
-                lambda: self._refresh_mod_update_count(server_browser_tab)
-            )
-
-        # Pre-launch mods summary pinned to the right end of the tab bar.
-        self._summary_corner_label = QLabel()
-        self._summary_corner_label.setContentsMargins(0, 0, 6, 6)
-        self._summary_corner_label.setVisible(False)
-        self._summary_message = ""
-        self.tabs.setCornerWidget(self._summary_corner_label, Qt.Corner.TopRightCorner)
-        self.tabs.currentChanged.connect(self._on_tab_changed_summary_visibility)
-        if mods_widget is not None and hasattr(mods_widget, "summary_message_changed"):
-            mods_widget.summary_message_changed.connect(self._on_mods_summary_message)
-
-        # Server address indicator: update when a server is selected,
-        # clear when the mods list is hidden (right panel collapsed).
-        def _on_server_selected(server: dict[str, Any]) -> None:
-            self.status_bar_manager.update_server_address(
-                str(server.get("ip", "")),
-                server.get("port", ""),
-            )
-            # Update server count
-            controller = server_browser_tab.controller
-            total_count = controller.get_total_servers_count()
-            filtered_count = controller.get_filtered_servers_count()
-            self.status_bar_manager.update_server_count(filtered_count, total_count)
-            self._update_status_bar_cache_freshness()
-            # Mod statuses are still loading at selection time; the real
-            # count is refreshed when mods_status_changed fires.
-            self._refresh_mod_update_count(server_browser_tab)
-
-        server_browser_tab.server_selected.connect(_on_server_selected)
-        server_browser_tab.table_panel.hide_mods_requested.connect(
-            self.status_bar_manager.clear_server_address
-        )
-        server_browser_tab.table_panel.hide_mods_requested.connect(
-            self.status_bar_manager.clear_mod_count
-        )
-        server_browser_tab.table_panel.hide_mods_requested.connect(
-            self.status_bar_manager.clear_mod_update_count
-        )
-        server_browser_tab.server_count_changed.connect(
-            self.status_bar_manager.update_server_count
-        )
+        self._status_bar_controller._wire_status_bar_to_server_browser()
 
     def _on_mods_summary_message(self, msg: str) -> None:
         """Display the mods pre-launch summary in the tab-bar corner."""
-        self._summary_message = msg
-        label = self._summary_corner_label
-        label.setText(msg)
-        label.setToolTip(msg)
-        label.setVisible(bool(msg) and not self.tabs.currentIndex())
+        self._status_bar_controller._on_mods_summary_message(msg)
 
     def _on_tab_changed_summary_visibility(self, index: int) -> None:
         """Keep the summary corner visible only on the Server Browser tab."""
-        self._summary_corner_label.setVisible(bool(self._summary_message) and not index)
+        self._status_bar_controller._on_tab_changed_summary_visibility(index)
 
     def _refresh_mod_update_count(self, server_browser_tab: Any) -> None:
         """Refresh the status-bar mod update count for the current server."""
-        mods_panel = getattr(server_browser_tab, "mods_panel", None)
-        widget = getattr(mods_panel, "widget", None) if mods_panel else None
-        if widget is None or not widget.has_current_mods:
-            self.status_bar_manager.clear_mod_update_count()
-            return
-        try:
-            count = len(widget.get_mods_needing_update())
-        except (AttributeError, TypeError):
-            self.status_bar_manager.clear_mod_update_count()
-            return
-        self.status_bar_manager.update_mod_update_count(count)
+        self._status_bar_controller._refresh_mod_update_count(server_browser_tab)
 
     def _wire_server_browser_cleanup_request(self) -> None:
         """Route the favorite-removal cleanup offer to the mod handler."""
@@ -890,29 +820,37 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
 
     def _update_status_bar_cache_freshness(self) -> None:
         """Refresh the cache freshness indicator from the active server source."""
-        try:
-            controller = None
-            if self.tab_coordinator is not None:
-                sbt = self.tab_coordinator.get_server_browser_tab()
-                if sbt is not None:
-                    controller = sbt.controller
-            cache_service = getattr(
-                self.status_bar_manager, "servers_cache_service", None
-            )
-            cache_key = None
-            if controller is not None:
-                source = getattr(controller, "server_source", None)
-                cache_key = getattr(source, "cache_key", None)
-            if cache_key is not None:
-                self.status_bar_manager.set_cache_key(str(cache_key))
-            if cache_service is not None and cache_key is not None:
-                age = cache_service.get_cache_age(str(cache_key))
-                self.status_bar_manager.update_cache_freshness(age)
-            else:
-                self.status_bar_manager.refresh_cache_freshness()
-        except Exception as e:
-            logger.debug("Cache freshness update failed: %s", e)
-            self.status_bar_manager.clear_cache_freshness()
+        self._status_bar_controller._update_status_bar_cache_freshness()
+
+    @property
+    def _summary_corner_label(self) -> QLabel | None:
+        """Corner label showing the pre-launch mods summary."""
+        return self._status_bar_controller.summary_corner_label
+
+    @_summary_corner_label.setter
+    def _summary_corner_label(self, label: QLabel | None) -> None:
+        """Set the pre-launch mods summary corner label."""
+        self._status_bar_controller.summary_corner_label = label
+
+    @property
+    def _summary_message(self) -> str:
+        """Current pre-launch mods summary text."""
+        return self._status_bar_controller.summary_message
+
+    @_summary_message.setter
+    def _summary_message(self, message: str) -> None:
+        """Set the current pre-launch mods summary text."""
+        self._status_bar_controller.summary_message = message
+
+    @property
+    def _log_status_attempts(self) -> int:
+        """Number of attempts made to schedule the initial status log."""
+        return self._log_controller.log_status_attempts
+
+    @_log_status_attempts.setter
+    def _log_status_attempts(self, value: int) -> None:
+        """Set the number of attempts made to schedule the initial status log."""
+        self._log_controller.log_status_attempts = value
 
     @Slot(str)
     def _append_log(self, msg: str) -> None:
@@ -922,11 +860,11 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             msg: The log message to append.
 
         """
-        self._log_sink.append(msg)
+        self._log_controller._append_log(msg)
 
     def _flush_log_queue(self) -> None:
         """Flush buffered log messages to the console."""
-        self._log_sink.flush()
+        self._log_controller._flush_log_queue()
 
     def append_log(self, msg: str) -> None:
         """Public method to append a log message to the console widget.
@@ -935,48 +873,19 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             msg: The log message to append.
 
         """
-        self._append_log(msg)
+        self._log_controller.append_log(msg)
 
     def _log_initial_status(self) -> None:
         """Log initial status of Steam connection."""
-        # Use single_shot with small delay to ensure event loop is ready
-        self._log_status_attempts = 0
-        single_shot(1, self._schedule_log_initial_status)
+        self._log_controller._log_initial_status()
 
     def _schedule_log_initial_status(self) -> None:
-        """Schedule async log when event loop is available.
-
-        Bounded retry: stop after a few attempts to avoid an infinite
-        re-schedule loop if RuntimeError keeps firing.
-        """
-        self._log_status_attempts += 1
-        if self._log_status_attempts > LOG_STATUS_MAX_ATTEMPTS:
-            logger.warning(
-                "Aborting initial Steam status log after %d attempts",
-                self._log_status_attempts,
-            )
-            return
-        coro = self._async_log_initial_status()
-        try:
-            schedule_and_track(coro, name="async_log_initial_status")
-        except RuntimeError:
-            coro.close()
-            single_shot(10, self._schedule_log_initial_status)
+        """Schedule async log when event loop is available."""
+        self._log_controller._schedule_log_initial_status()
 
     async def _async_log_initial_status(self) -> None:
         """Async helper for logging initial status."""
-        try:
-            # Ensure required services are available
-            assert (
-                self.steam_integration_service is not None
-            ), "steam_integration_service is required"
-
-            if await self.steam_integration_service.is_steam_connected():
-                logger.info("\U0001f310 Internet: Connected to Steam services")
-            else:
-                logger.warning("\u26a0\ufe0f Internet: Cannot reach Steam services")
-        except (OSError, RuntimeError) as e:
-            logger.error("Error checking initial status: %s", e)
+        await self._log_controller._async_log_initial_status()
 
     @Slot()
     def on_settings_clicked(self) -> None:
@@ -1195,49 +1104,27 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
             event: The close event to handle.
 
         """
-        if self._shutdown_started:
-            if self._shutdown_completed:
-                # Second pass after the asynchronous shutdown completed.
-                event.accept()
-            else:
-                # Shutdown still in flight: accepting here would close
-                # the window (and stop the loop) mid-shutdown.
-                event.ignore()
-            return
+        self._shutdown_controller.close_event(event)
 
-        try:
-            self._geometry_manager.save(self)
-        except (AttributeError, RuntimeError, OSError) as e:
-            logger.error("Failed to save window geometry: %s", e)
+    @property
+    def _shutdown_started(self) -> bool:
+        """Whether the shutdown sequence has been started."""
+        return self._shutdown_controller.shutdown_started
 
-        try:
-            # Flush pending preference writes (selected server, splitter
-            # sizes, panel visibility...) that were set() without an
-            # explicit save during the session.
-            preferences_controller = getattr(self, "preferences_controller", None)
-            if preferences_controller is not None:
-                preferences_controller.save_config()
-        except (AttributeError, RuntimeError, OSError) as e:
-            logger.error("Failed to save preferences on close: %s", e)
+    @_shutdown_started.setter
+    def _shutdown_started(self, value: bool) -> None:
+        """Set whether the shutdown sequence has been started."""
+        self._shutdown_controller.shutdown_started = value
 
-        try:
-            # TitleBarController cleanup (disconnect signals, deleteLater).
-            title_bar_controller = getattr(self, "_title_bar_controller", None)
-            if title_bar_controller is not None and hasattr(
-                title_bar_controller, "cleanup"
-            ):
-                title_bar_controller.cleanup()
-        except (AttributeError, RuntimeError) as e:
-            logger.error("Failed to cleanup title bar controller: %s", e)
+    @property
+    def _shutdown_completed(self) -> bool:
+        """Whether the shutdown sequence has completed."""
+        return self._shutdown_controller.shutdown_completed
 
-        self._shutdown_started = True
-        if self._start_async_shutdown():
-            event.ignore()
-            return
-
-        self._shutdown_sync()
-        self._shutdown_completed = True
-        event.accept()
+    @_shutdown_completed.setter
+    def _shutdown_completed(self, value: bool) -> None:
+        """Set whether the shutdown sequence has completed."""
+        self._shutdown_controller.shutdown_completed = value
 
     def _start_async_shutdown(self) -> bool:
         """Schedule the asynchronous shutdown sequence.

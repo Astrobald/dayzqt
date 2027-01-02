@@ -19,6 +19,8 @@ from gui.theming.theme_manager import get_available_themes
 
 logger = get_safe_logger(__name__)
 
+_MAX_RECENT_ENTRIES = 8
+
 
 class IMenuBarManager:
     """Interface for managing the main window menu bar."""
@@ -79,6 +81,30 @@ class IMenuBarManager:
         """Connect the provider listing recent servers as (id, label)."""
         raise NotImplementedError
 
+    def connect_recent_store_accessor(self, accessor: Callable[[], Any | None]) -> None:
+        """Connect the accessor returning the recent visits store."""
+        raise NotImplementedError
+
+    def connect_recent_tab_accessors(
+        self,
+        tab_coordinator_accessor: Callable[[], Any | None],
+        tabs_accessor: Callable[[], Any | None],
+    ) -> None:
+        """Connect the accessors resolving the server browser tab container."""
+        raise NotImplementedError
+
+    def get_recent_server_entries(self) -> list[tuple[str, str]]:
+        """List recent servers as (identity, label) pairs for the Recent menu."""
+        raise NotImplementedError
+
+    def reconnect_to_recent_server(self, server_id: str) -> None:
+        """Reconnect to a server picked from the Recent menu."""
+        raise NotImplementedError
+
+    def clear_recent_history(self) -> None:
+        """Clear the recent servers history from the Recent menu."""
+        raise NotImplementedError
+
     def connect_reconnect_handler(self, handler: Callable[[str], None]) -> None:
         """Connect the reconnect-to-server action handler."""
         raise NotImplementedError
@@ -130,6 +156,9 @@ class MenuBarManager(IMenuBarManager):
         self.recent_servers_provider: Callable[[], list[tuple[str, str]]] | None = None
         self.reconnect_handler: Callable[[str], None] | None = None
         self.clear_recent_handler: Callable[[], None] | None = None
+        self._recent_store_accessor: Callable[[], Any | None] | None = None
+        self._tab_coordinator_accessor: Callable[[], Any | None] | None = None
+        self._tabs_accessor: Callable[[], Any | None] | None = None
         self._recent_menu: QMenu | None = None
         self._diagnostic_report_action: QAction | None = None
         self.theme_action_group: QActionGroup | None = None
@@ -484,7 +513,7 @@ class MenuBarManager(IMenuBarManager):
         if menu is None:
             return
         menu.clear()
-        entries = self.recent_servers_provider() if self.recent_servers_provider else []
+        entries = self._resolve_recent_entries()
         if not entries:
             empty_action = menu.addAction(_("No recent servers"))
             if empty_action is not None:
@@ -513,6 +542,78 @@ class MenuBarManager(IMenuBarManager):
         """Forward a recent-server pick to the connected handler."""
         if self.reconnect_handler is not None:
             self.reconnect_handler(server_id)
+
+    def _resolve_recent_entries(self) -> list[tuple[str, str]]:
+        """Return recent entries from the connected provider or store."""
+        if self.recent_servers_provider is not None:
+            return self.recent_servers_provider()
+        return self.get_recent_server_entries()
+
+    def get_recent_server_entries(self) -> list[tuple[str, str]]:
+        """List recent servers as (identity, label) pairs for the Recent menu."""
+        if self._recent_store_accessor is None:
+            return []
+        store = self._recent_store_accessor()
+        if store is None:
+            return []
+        try:
+            ids = store.list_recent_ids()[:_MAX_RECENT_ENTRIES]
+        except OSError:
+            return []
+        entries: list[tuple[str, str]] = []
+        for server_id in ids:
+            record = store.get_record(server_id)
+            name = str((record or {}).get("name") or "").strip()
+            entries.append((server_id, name or self.recent_fallback_label(server_id)))
+        return entries
+
+    @staticmethod
+    def recent_fallback_label(server_id: str) -> str:
+        """Return a readable ``ip:port`` label when no server name is stored."""
+        candidate = server_id
+        for prefix in ("steam_", "dzsa_"):
+            if candidate.startswith(prefix):
+                candidate = candidate[len(prefix) :]
+                break
+        if "_" in candidate:
+            ip, _, port = candidate.rpartition("_")
+            if "." in ip and port.isdigit():
+                return f"{ip}:{port}"
+        return server_id
+
+    def reconnect_to_recent_server(self, server_id: str) -> None:
+        """Reconnect to a server picked from the Recent menu."""
+        coordinator = (
+            self._tab_coordinator_accessor()
+            if self._tab_coordinator_accessor is not None
+            else None
+        )
+        if coordinator is None:
+            return
+        tab = coordinator.get_server_browser_tab()
+        if tab is None:
+            return
+        # The Recent menu is global: bring the Server Browser tab forward
+        # so the selection is actually visible to the user.
+        tabs = self._tabs_accessor() if self._tabs_accessor is not None else None
+        if tabs is not None:
+            index = tabs.indexOf(tab)
+            if index != -1:
+                tabs.setCurrentIndex(index)
+        tab.reconnect_to_server(server_id)
+
+    def clear_recent_history(self) -> None:
+        """Clear the recent servers history from the Recent menu."""
+        coordinator = (
+            self._tab_coordinator_accessor()
+            if self._tab_coordinator_accessor is not None
+            else None
+        )
+        if coordinator is None:
+            return
+        tab = coordinator.get_server_browser_tab()
+        if tab is not None:
+            tab.clear_recent_history()
 
     def _setup_theme_menu(self, menubar: QMenuBar) -> None:
         """Set up the theme menu directly in the menu bar."""
@@ -591,6 +692,19 @@ class MenuBarManager(IMenuBarManager):
     ) -> None:
         """Connect the provider listing recent servers as (id, label)."""
         self.recent_servers_provider = provider
+
+    def connect_recent_store_accessor(self, accessor: Callable[[], Any | None]) -> None:
+        """Connect the accessor returning the recent visits store."""
+        self._recent_store_accessor = accessor
+
+    def connect_recent_tab_accessors(
+        self,
+        tab_coordinator_accessor: Callable[[], Any | None],
+        tabs_accessor: Callable[[], Any | None],
+    ) -> None:
+        """Connect the accessors resolving the server browser tab container."""
+        self._tab_coordinator_accessor = tab_coordinator_accessor
+        self._tabs_accessor = tabs_accessor
 
     def connect_reconnect_handler(self, handler: Callable[[str], None]) -> None:
         """Connect the reconnect-to-server action handler."""
