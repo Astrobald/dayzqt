@@ -10,11 +10,21 @@ from collections.abc import Callable
 from typing import Any
 
 from PyQt6.QtGui import QAction, QActionGroup
-from PyQt6.QtWidgets import QHBoxLayout, QMainWindow, QMenu, QMenuBar, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QHBoxLayout,
+    QMainWindow,
+    QMenu,
+    QMenuBar,
+    QMessageBox,
+    QWidget,
+)
 
 from core.i18n import _
 from core.utils.safe_logging import get_safe_logger
+from gui.common.dialog_factory import DialogFactory
 from gui.common.menu_tooltip_position import install_menu_tooltip_position_filter
+from gui.common.toast_notification import ToastLevel, show_toast
 from gui.theming.theme_manager import get_available_themes
 
 logger = get_safe_logger(__name__)
@@ -612,8 +622,24 @@ class MenuBarManager(IMenuBarManager):
         if coordinator is None:
             return
         tab = coordinator.get_server_browser_tab()
-        if tab is not None:
-            tab.clear_recent_history()
+        if tab is None:
+            return
+        reply = DialogFactory.question(
+            QApplication.activeWindow(),
+            None,
+            self.preferences_controller,
+            _("Clear Recent History"),
+            _("Remove all servers from the recent history?\nThis cannot be undone."),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        )
+        if reply != QMessageBox.StandardButton.Yes:
+            return
+        tab.clear_recent_history()
+        show_toast(
+            _("Recent history cleared"),
+            ToastLevel.SUCCESS,
+            parent=QApplication.activeWindow(),
+        )
 
     def _setup_theme_menu(self, menubar: QMenuBar) -> None:
         """Set up the theme menu directly in the menu bar."""

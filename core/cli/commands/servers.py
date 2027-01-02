@@ -529,7 +529,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             return 1
         info = run_async(lambda: a2s.get_server_info_async(args.ip, args.port))
         if info is None:
-            print(f"no A2S response for {args.ip}:{args.port}", file=sys.stderr)
+            print(_("no A2S response %s:%s") % (args.ip, args.port), file=sys.stderr)
             return 1
         print_json(_to_dict(info))
         return 0
@@ -730,7 +730,7 @@ def _run_stats(ctx: ApplicationContext, source: IServerSource, refresh: bool) ->
     print()
     print(_("Top 5 countries:"))
     for country, count in top_countries:
-        print(f"  {country or 'Unknown'}: {count}")
+        print(f"  {country or _('Unknown')}: {count}")
     return 0
 
 

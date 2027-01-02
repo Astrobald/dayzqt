@@ -96,7 +96,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
         service = ctx.get("steam_launch_options_service")
         steam_path = _steam_path(ctx)
         if steam_path is None:
-            print("STEAM_PATH not configured", file=sys.stderr)
+            print(_("STEAM_PATH not configured"), file=sys.stderr)
             return 1
         if service is None:
             print(_("steam launch options service not available"), file=sys.stderr)

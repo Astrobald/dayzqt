@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-02 14:29+0100\n"
+"POT-Creation-Date: 2027-01-02 17:32+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -55,6 +55,10 @@ msgstr "機械可読な JSON 出力を生成"
 #: core/cli/main.py:134
 msgid "Enable debug logging"
 msgstr "デバッグログを有効にする"
+
+#: core/cli/main.py:280
+msgid "Interrupted by user."
+msgstr "ユーザーによって中断されました。"
 
 #: core/cli/main.py:290
 #, python-brace-format
@@ -458,6 +462,11 @@ msgstr "サーバーが見つかりません: {server_id}"
 msgid "A2S query service not available"
 msgstr "Steamサービスが利用できません"
 
+#: core/cli/commands/servers.py:532
+#, python-format
+msgid "no A2S response %s:%s"
+msgstr "A2S 応答がありません %s:%s"
+
 #: core/cli/commands/servers.py:559
 #, python-brace-format
 msgid "--limit must be >= 1, got {limit}"
@@ -516,6 +525,29 @@ msgstr "不明: {unknown}"
 #: core/cli/commands/servers.py:731
 msgid "Top 5 countries:"
 msgstr "国別トップ5:"
+
+#: core/cli/commands/servers.py:733 gui/common/launch_coordinator.py:83
+#: gui/common/launch_coordinator.py:91 gui/common/launch_coordinator.py:92
+#: gui/common/mod_info_manager.py:642
+#: gui/main/cleanup_unused_mods_dialog.py:522
+#: gui/main/main_window_components/tab_coordinator.py:143
+#: gui/main/settings/cache_settings_page.py:165
+#: gui/server_browser/selected_server_components/favorites.py:87
+#: gui/server_browser/server_display_formatter.py:36
+#: gui/server_browser/server_display_formatter.py:155
+#: gui/server_browser/server_display_formatter.py:178
+#: gui/server_browser/server_display_formatter.py:248
+#: gui/server_browser/server_display_formatter.py:286
+#: gui/server_browser/server_mods_list_widget/helpers.py:47
+#: gui/server_browser/server_mods_list_widget/helpers.py:50
+#: gui/server_browser/server_mods_list_widget/helpers.py:55
+#: gui/server_browser/server_mods_list_widget/helpers.py:57
+#: gui/server_browser/server_mods_list_widget/row_actions.py:96
+#: gui/server_browser/server_search_widget.py:187
+#: gui/server_browser/view/panels/server_mods_panel.py:412
+#: gui/server_browser/view/server_tooltip.py:183
+msgid "Unknown"
+msgstr "不明"
 
 #: core/cli/commands/servers.py:815
 msgid "Querying server mods via A2S..."
@@ -595,6 +627,10 @@ msgstr "Steam IDが指定も設定もされていません"
 #: core/cli/commands/steam.py:89
 msgid "steam ownership verifier not available"
 msgstr "Steamサービスが利用できません"
+
+#: core/cli/commands/steam.py:99
+msgid "STEAM_PATH not configured"
+msgstr "STEAM_PATH が設定されていません"
 
 #: core/cli/commands/steam.py:102
 msgid "steam launch options service not available"
@@ -1571,28 +1607,6 @@ msgstr "ディレクトリを選択"
 msgid "Select directory"
 msgstr "ディレクトリを選択"
 
-#: gui/common/launch_coordinator.py:83 gui/common/launch_coordinator.py:91
-#: gui/common/launch_coordinator.py:92 gui/common/mod_info_manager.py:642
-#: gui/main/cleanup_unused_mods_dialog.py:522
-#: gui/main/main_window_components/tab_coordinator.py:143
-#: gui/main/settings/cache_settings_page.py:165
-#: gui/server_browser/selected_server_components/favorites.py:87
-#: gui/server_browser/server_display_formatter.py:36
-#: gui/server_browser/server_display_formatter.py:155
-#: gui/server_browser/server_display_formatter.py:178
-#: gui/server_browser/server_display_formatter.py:248
-#: gui/server_browser/server_display_formatter.py:286
-#: gui/server_browser/server_mods_list_widget/helpers.py:47
-#: gui/server_browser/server_mods_list_widget/helpers.py:50
-#: gui/server_browser/server_mods_list_widget/helpers.py:55
-#: gui/server_browser/server_mods_list_widget/helpers.py:57
-#: gui/server_browser/server_mods_list_widget/row_actions.py:96
-#: gui/server_browser/server_search_widget.py:187
-#: gui/server_browser/view/panels/server_mods_panel.py:412
-#: gui/server_browser/view/server_tooltip.py:183
-msgid "Unknown"
-msgstr "不明"
-
 #: gui/common/launch_coordinator.py:131 gui/common/launch_coordinator.py:503
 #: gui/common/launch_coordinator.py:512
 msgid "Launch could not be started."
@@ -2060,7 +2074,7 @@ msgstr "不明なエラー"
 msgid "About DayZQt (Beta)"
 msgstr "DayZQt について (ベータ版)"
 
-#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:450
+#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:460
 msgid "About"
 msgstr "DayZQt について"
 
@@ -2164,7 +2178,7 @@ msgstr "ライセンスファイルの読み込みエラー: {}"
 
 #: gui/main/cleanup_unused_mods_dialog.py:145
 #: gui/main/cleanup_unused_mods_dialog.py:206
-#: gui/main/main_window_components/menu_bar.py:364
+#: gui/main/main_window_components/menu_bar.py:374
 msgid "Clean Unused Mods"
 msgstr "未使用 MOD のクリーンアップ"
 
@@ -2407,7 +2421,7 @@ msgstr "<b>キーボードショートカット</b><br><br><table><tr><td><b>F11
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
 
-#: gui/main/main_window.py:999 gui/main/main_window_components/menu_bar.py:477
+#: gui/main/main_window.py:999 gui/main/main_window_components/menu_bar.py:487
 msgid "Save Diagnostic Report"
 msgstr "診断レポートを保存"
 
@@ -2492,7 +2506,7 @@ msgstr "修正"
 msgid "Crash Diagnostic"
 msgstr "クラッシュ診断"
 
-#: gui/main/main_window_components/menu_bar.py:232
+#: gui/main/main_window_components/menu_bar.py:242
 #: gui/main/settings_window.py:229
 msgid "Settings"
 msgstr "設定"
@@ -2614,19 +2628,19 @@ msgstr "移動"
 msgid "Size"
 msgstr "サイズ"
 
-#: gui/main/main_window_components/menu_bar.py:205
+#: gui/main/main_window_components/menu_bar.py:215
 msgid "File"
 msgstr "ファイル"
 
-#: gui/main/main_window_components/menu_bar.py:208
+#: gui/main/main_window_components/menu_bar.py:218
 msgid "Exit"
 msgstr "終了"
 
-#: gui/main/main_window_components/menu_bar.py:211
+#: gui/main/main_window_components/menu_bar.py:221
 msgid "Exit the application"
 msgstr "アプリケーションを終了"
 
-#: gui/main/main_window_components/menu_bar.py:214
+#: gui/main/main_window_components/menu_bar.py:224
 msgid ""
 "🚪 EXIT APPLICATION\n"
 "• Closes DayZQt\n"
@@ -2638,19 +2652,19 @@ msgstr ""
 "• 現在の設定を保存します\n"
 "• ショートカット: Ctrl+Q"
 
-#: gui/main/main_window_components/menu_bar.py:223
+#: gui/main/main_window_components/menu_bar.py:233
 msgid "Recent"
 msgstr "最近のサーバー"
 
-#: gui/main/main_window_components/menu_bar.py:235
+#: gui/main/main_window_components/menu_bar.py:245
 msgid "Preferences..."
 msgstr "環境設定..."
 
-#: gui/main/main_window_components/menu_bar.py:237
+#: gui/main/main_window_components/menu_bar.py:247
 msgid "Open the DayZQt preferences"
 msgstr "DayZQt の環境設定を開く"
 
-#: gui/main/main_window_components/menu_bar.py:240
+#: gui/main/main_window_components/menu_bar.py:250
 msgid ""
 "⚙️ PREFERENCES\n"
 "• Opens the settings window\n"
@@ -2662,15 +2676,15 @@ msgstr ""
 "• 起動オプション、MOD、インターフェース、ネットワークオプションを構成します\n"
 "• 変更は自動的に適用され保存されます"
 
-#: gui/main/main_window_components/menu_bar.py:252
+#: gui/main/main_window_components/menu_bar.py:262
 msgid "Force Mod Verification at Launch"
 msgstr "起動時にMOD検証を強制"
 
-#: gui/main/main_window_components/menu_bar.py:257
+#: gui/main/main_window_components/menu_bar.py:267
 msgid "Force mod verification on launch, bypassing cache"
 msgstr "キャッシュをバイパスして起動時に MOD 検証を強制実行"
 
-#: gui/main/main_window_components/menu_bar.py:261
+#: gui/main/main_window_components/menu_bar.py:271
 msgid ""
 "🔍 FORCE MOD VERIFICATION AT LAUNCH\n"
 "• Bypasses local cache and fetches fresh data from Steam Workshop\n"
@@ -2696,15 +2710,15 @@ msgstr ""
 "• 既知のSteam Workshopアップデート後\n"
 "• システム変更後の最初の起動時"
 
-#: gui/main/main_window_components/menu_bar.py:281
+#: gui/main/main_window_components/menu_bar.py:291
 msgid "Force Startup Refresh"
 msgstr "起動時リフレッシュを強制実行"
 
-#: gui/main/main_window_components/menu_bar.py:285
+#: gui/main/main_window_components/menu_bar.py:295
 msgid "Force refresh on startup, ignoring cache"
 msgstr "キャッシュを無視して起動時にリフレッシュを強制実行"
 
-#: gui/main/main_window_components/menu_bar.py:289
+#: gui/main/main_window_components/menu_bar.py:299
 msgid ""
 "🔄 FORCE STARTUP REFRESH\n"
 "• Forces a complete refresh of all data on startup\n"
@@ -2718,19 +2732,19 @@ msgstr ""
 "• データが古いまたは破損していると疑われる場合に便利です\n"
 "• 一時的に起動時間が増加する場合があります"
 
-#: gui/main/main_window_components/menu_bar.py:308
+#: gui/main/main_window_components/menu_bar.py:318
 msgid "Tools"
 msgstr "ツール"
 
-#: gui/main/main_window_components/menu_bar.py:311
+#: gui/main/main_window_components/menu_bar.py:321
 msgid "Verify Game Files..."
 msgstr "ゲームファイルの整合性を確認..."
 
-#: gui/main/main_window_components/menu_bar.py:314
+#: gui/main/main_window_components/menu_bar.py:324
 msgid "Verify DayZ game files integrity using Steam"
 msgstr "Steam を使用して DayZ ゲームファイルの整合性を確認"
 
-#: gui/main/main_window_components/menu_bar.py:318
+#: gui/main/main_window_components/menu_bar.py:328
 msgid ""
 "🔍 VERIFY DAYZ GAME FILES INTEGRITY\n"
 "• Opens Steam's file verification dialog for DayZ\n"
@@ -2751,16 +2765,16 @@ msgstr ""
 "\n"
 "注意: Steam クライアントが実行中で、DayZ がインストールされている必要があります。"
 
-#: gui/main/main_window_components/menu_bar.py:330
+#: gui/main/main_window_components/menu_bar.py:340
 #: gui/main/main_window_operations/process_management_handler.py:121
 msgid "Stop DayZ Process"
 msgstr "DayZ プロセスを停止"
 
-#: gui/main/main_window_components/menu_bar.py:332
+#: gui/main/main_window_components/menu_bar.py:342
 msgid "Stop all running DayZ processes"
 msgstr "実行中のすべての DayZ プロセスを停止"
 
-#: gui/main/main_window_components/menu_bar.py:335
+#: gui/main/main_window_components/menu_bar.py:345
 msgid ""
 "🛑 STOP DAYZ PROCESS\n"
 "• Stops all running DayZ processes (DayZ_x64.exe, DayZ_BE.exe)\n"
@@ -2774,17 +2788,17 @@ msgstr ""
 "• ゲームがフリーズしたりバックグラウンドで固まった場合に便利です\n"
 "• 注意して使用: ゲーム内の未保存の進行状況は失われます"
 
-#: gui/main/main_window_components/menu_bar.py:347
+#: gui/main/main_window_components/menu_bar.py:357
 #: gui/main/main_window_operations/mod_operations_handler.py:129
 #: gui/main/main_window_operations/mod_operations_handler.py:156
 msgid "Force Update Local Mods"
 msgstr "ローカル MOD を強制更新"
 
-#: gui/main/main_window_components/menu_bar.py:350
+#: gui/main/main_window_components/menu_bar.py:360
 msgid "Force an update check for all installed mods"
 msgstr "インストール済みのすべての MOD に更新チェックを強制実行"
 
-#: gui/main/main_window_components/menu_bar.py:354
+#: gui/main/main_window_components/menu_bar.py:364
 msgid ""
 "🔄 FORCE UPDATE LOCAL MODS\n"
 "Forces all installed mods to check for updates from Steam Workshop.\n"
@@ -2794,11 +2808,11 @@ msgstr ""
 "インストール済みのすべての MOD に Steam Workshop の更新チェックを強制します。\n"
 "通常のタイムスタンプキャッシュをバイパスします。"
 
-#: gui/main/main_window_components/menu_bar.py:367
+#: gui/main/main_window_components/menu_bar.py:377
 msgid "Remove unused mods (not required by favorite servers)"
 msgstr "未使用 MOD の削除 (お気に入りサーバーで必要な MOD は除く)"
 
-#: gui/main/main_window_components/menu_bar.py:371
+#: gui/main/main_window_components/menu_bar.py:381
 msgid ""
 "🧹 CLEAN UNUSED MODS\n"
 "• Scans your installed mods\n"
@@ -2812,16 +2826,16 @@ msgstr ""
 "• 未使用 MOD を削除します (依存関係は保持)\n"
 "• ディスク容量の解放に役立ちます"
 
-#: gui/main/main_window_components/menu_bar.py:383
+#: gui/main/main_window_components/menu_bar.py:393
 #: gui/main/main_window_operations/acf_management_handler.py:141
 msgid "Remove ACF Entry"
 msgstr "ACF エントリを削除"
 
-#: gui/main/main_window_components/menu_bar.py:386
+#: gui/main/main_window_components/menu_bar.py:396
 msgid "Remove a specific mod entry from the ACF file"
 msgstr "ACF ファイルから特定の MOD エントリを削除"
 
-#: gui/main/main_window_components/menu_bar.py:390
+#: gui/main/main_window_components/menu_bar.py:400
 msgid ""
 "🗑️ REMOVE ACF ENTRY\n"
 "• Opens a dialog to enter a mod ID to remove from the ACF file\n"
@@ -2835,15 +2849,15 @@ msgstr ""
 "• 問題のある MOD エントリを手動で削除するのに便利です\n"
 "• MOD ID (数字文字列) が必要です"
 
-#: gui/main/main_window_components/menu_bar.py:400
+#: gui/main/main_window_components/menu_bar.py:410
 msgid "Repair ACF File..."
 msgstr "ACFファイルを修復…"
 
-#: gui/main/main_window_components/menu_bar.py:403
+#: gui/main/main_window_components/menu_bar.py:413
 msgid "Remove ghost mod entries from the ACF file automatically"
 msgstr "ACFファイルからゴーストMODエントリを自動的に削除"
 
-#: gui/main/main_window_components/menu_bar.py:407
+#: gui/main/main_window_components/menu_bar.py:417
 msgid ""
 "🔧 REPAIR ACF FILE\n"
 "• Removes ghost mods from the ACF file automatically\n"
@@ -2860,19 +2874,19 @@ msgstr ""
 "• 編集されるのはACFファイルのみで、MODフォルダーは変更されません\n"
 "• 変更前にACFファイルのバックアップが作成されます"
 
-#: gui/main/main_window_components/menu_bar.py:420
+#: gui/main/main_window_components/menu_bar.py:430
 msgid "View"
 msgstr "表示"
 
-#: gui/main/main_window_components/menu_bar.py:423
+#: gui/main/main_window_components/menu_bar.py:433
 msgid "Show Console Tab"
 msgstr "コンソールタブを表示"
 
-#: gui/main/main_window_components/menu_bar.py:431
+#: gui/main/main_window_components/menu_bar.py:441
 msgid "Toggle visibility of the Console tab for application logs"
 msgstr "アプリケーションログ用コンソールタブの表示を切り替え"
 
-#: gui/main/main_window_components/menu_bar.py:435
+#: gui/main/main_window_components/menu_bar.py:445
 msgid ""
 "🖥️ SHOW CONSOLE TAB\n"
 "• Toggles the visibility of the Console tab.\n"
@@ -2884,15 +2898,15 @@ msgstr ""
 "• 有効にすると、コンソールタブにアプリケーションログが表示されます。\n"
 "• 無効にすると、ログはターミナル/コマンドプロンプトでのみ表示されます。"
 
-#: gui/main/main_window_components/menu_bar.py:447
+#: gui/main/main_window_components/menu_bar.py:457
 msgid "Help"
 msgstr "ヘルプ"
 
-#: gui/main/main_window_components/menu_bar.py:452
+#: gui/main/main_window_components/menu_bar.py:462
 msgid "Show information about DayZQt"
 msgstr "DayZQt の情報を表示"
 
-#: gui/main/main_window_components/menu_bar.py:455
+#: gui/main/main_window_components/menu_bar.py:465
 msgid ""
 "ℹ️ ABOUT DAYZQT\n"
 "• Shows the application name, version and license\n"
@@ -2904,15 +2918,15 @@ msgstr ""
 "• 作者と貢献者のリストを表示します\n"
 "• プロジェクトと課題トラッカーへのリンクを提供します"
 
-#: gui/main/main_window_components/menu_bar.py:464
+#: gui/main/main_window_components/menu_bar.py:474
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
-#: gui/main/main_window_components/menu_bar.py:466
+#: gui/main/main_window_components/menu_bar.py:476
 msgid "Show keyboard shortcuts"
 msgstr "キーボードショートカットを表示"
 
-#: gui/main/main_window_components/menu_bar.py:469
+#: gui/main/main_window_components/menu_bar.py:479
 msgid ""
 "⌨️ KEYBOARD SHORTCUTS\n"
 "• Lists every keyboard shortcut available in DayZQt\n"
@@ -2922,11 +2936,11 @@ msgstr ""
 "• DayZQtで利用可能なすべてのキーボードショートカットを一覧表示します\n"
 "• マウスなしでナビゲートしアクションを実行するのに便利です"
 
-#: gui/main/main_window_components/menu_bar.py:480
+#: gui/main/main_window_components/menu_bar.py:490
 msgid "Save a diagnostic report to a file"
 msgstr "診断レポートをファイルに保存"
 
-#: gui/main/main_window_components/menu_bar.py:483
+#: gui/main/main_window_components/menu_bar.py:493
 msgid ""
 "📋 SAVE DIAGNOSTIC REPORT\n"
 "• Collects environment, configuration and log information\n"
@@ -2938,15 +2952,15 @@ msgstr ""
 "• すべてを共有可能なテキストファイルに保存します\n"
 "• バグ報告や問題調査に便利です"
 
-#: gui/main/main_window_components/menu_bar.py:492
+#: gui/main/main_window_components/menu_bar.py:502
 msgid "Crash diagnostic"
 msgstr "クラッシュ診断"
 
-#: gui/main/main_window_components/menu_bar.py:495
+#: gui/main/main_window_components/menu_bar.py:505
 msgid "Show crash signatures detected after the last launch"
 msgstr "最後の起動後に検出されたクラッシュ署名を表示"
 
-#: gui/main/main_window_components/menu_bar.py:499
+#: gui/main/main_window_components/menu_bar.py:509
 msgid ""
 "📋 CRASH DIAGNOSTIC\n"
 "• Lists crash signatures matched in the last DayZ log\n"
@@ -2958,23 +2972,36 @@ msgstr ""
 "• わかりやすい説明と修復ヒントを表示\n"
 "• 早期に終了した起動後に利用可能"
 
-#: gui/main/main_window_components/menu_bar.py:518
+#: gui/main/main_window_components/menu_bar.py:528
 msgid "No recent servers"
 msgstr "最近のサーバーはありません"
 
-#: gui/main/main_window_components/menu_bar.py:531
+#: gui/main/main_window_components/menu_bar.py:541
+#: gui/main/main_window_components/menu_bar.py:631
 msgid "Clear Recent History"
 msgstr "最近のサーバー履歴をクリア"
 
-#: gui/main/main_window_components/menu_bar.py:534
+#: gui/main/main_window_components/menu_bar.py:544
 msgid "Remove all entries from the recent servers list"
 msgstr "最近のサーバー一覧からすべての項目を削除します"
 
-#: gui/main/main_window_components/menu_bar.py:620
+#: gui/main/main_window_components/menu_bar.py:632
+msgid ""
+"Remove all servers from the recent history?\n"
+"This cannot be undone."
+msgstr ""
+"最近の履歴からすべてのサーバーを削除しますか？\n"
+"この操作は元に戻せません。"
+
+#: gui/main/main_window_components/menu_bar.py:639
+msgid "Recent history cleared"
+msgstr "最近の履歴を消去しました"
+
+#: gui/main/main_window_components/menu_bar.py:646
 msgid "Theme"
 msgstr "テーマ"
 
-#: gui/main/main_window_components/menu_bar.py:639
+#: gui/main/main_window_components/menu_bar.py:665
 msgid "Select application theme"
 msgstr "アプリケーションテーマを選択"
 

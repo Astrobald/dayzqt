@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
-from PyQt6.QtWidgets import QApplication, QMenu, QMenuBar
+from PyQt6.QtWidgets import QApplication, QMenu, QMenuBar, QMessageBox
 
 from gui.main.main_window_components.menu_bar import MenuBarManager
 
@@ -192,9 +192,40 @@ class TestRecentActions:
         manager = MenuBarManager()
         manager.connect_recent_tab_accessors(lambda: coordinator, lambda: None)
 
-        manager.clear_recent_history()
+        with (
+            patch(
+                "gui.main.main_window_components.menu_bar.DialogFactory.question",
+                return_value=QMessageBox.StandardButton.Yes,
+            ),
+            patch("gui.main.main_window_components.menu_bar.show_toast") as toast_mock,
+        ):
+            manager.clear_recent_history()
 
         tab.clear_recent_history.assert_called_once_with()
+        toast_mock.assert_called_once()
+
+    def test_clear_recent_history_declined_keeps_history(
+        self, qapp: QApplication
+    ) -> None:
+        """Declining the confirmation leaves the history untouched."""
+        tab: Any = MagicMock()
+        coordinator: Any = MagicMock()
+        coordinator.get_server_browser_tab.return_value = tab
+        manager = MenuBarManager()
+        manager.connect_recent_tab_accessors(lambda: coordinator, lambda: None)
+
+        with (
+            patch(
+                "gui.main.main_window_components.menu_bar.DialogFactory.question",
+                return_value=QMessageBox.StandardButton.No,
+            ),
+            patch("gui.main.main_window_components.menu_bar.show_toast") as toast_mock,
+        ):
+            manager.clear_recent_history()
+
+        toast_mock.assert_not_called()
+
+        tab.clear_recent_history.assert_not_called()
 
     def test_clear_recent_history_without_coordinator_is_noop(
         self, qapp: QApplication

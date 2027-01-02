@@ -277,7 +277,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _dispatch(ctx, args)
     except KeyboardInterrupt:
         with contextlib.suppress(BrokenPipeError, OSError):
-            print("Interrupted by user.", file=sys.stderr)
+            print(_("Interrupted by user."), file=sys.stderr)
         return 130
     except BrokenPipeError:
         # Downstream pipe closed (e.g. `| head`): redirect stdout to
