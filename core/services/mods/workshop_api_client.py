@@ -24,6 +24,11 @@ from core.interfaces.infrastructure_interfaces import (
 from core.interfaces.steam_interfaces import IWorkshopAPIClient
 from core.interfaces.steam_interfaces_async import IWorkshopAPIClientAsync
 from core.services.cache.mods_cache_service import ModsCacheService
+from core.services.mods.workshop_batch_parser import WorkshopBatchParser
+from core.services.mods.workshop_details_cache import WorkshopDetailsCache
+from core.services.mods.workshop_subscription_service import (
+    WorkshopSubscriptionService,
+)
 from core.services.network.async_http_client import AsyncHttpClient, RestClient
 from core.services.steam.steam_rate_limit_service import SteamRateLimitService
 from core.utils.game_app_id import get_game_app_id
@@ -159,6 +164,32 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         import threading
 
         self._cache_lock_sync = threading.Lock()
+        self._batch_parser = WorkshopBatchParser(
+            cache_lock=self._cache_lock,
+            mods_cache_service=lambda: self.mods_cache_service,
+            mod_details_cache_ttl=self.MOD_DETAILS_CACHE_TTL,
+            max_response_size=lambda: MAX_JSON_RESPONSE_SIZE,
+        )
+        self._details_cache = WorkshopDetailsCache(
+            cache_enabled=lambda: bool(
+                self.preferences_controller.get("mod_cache_enabled", True)
+            ),
+            cache_service=lambda: self.cache_service,
+            mods_cache_service=lambda: self.mods_cache_service,
+            cache_lock=self._cache_lock,
+            cache_lock_sync=self._cache_lock_sync,
+        )
+        self._subscription_service = WorkshopSubscriptionService(
+            api_key=lambda: self.preferences_controller.get("steam_api_key"),
+            app_id=self._app_id,
+            steam_api=lambda: self.steam_api,
+            api_semaphore=self._api_semaphore,
+            acquire_rate_limit=lambda action: SteamRateLimitService.acquire(
+                "workshop", action
+            ),
+            is_valid_mod_id=lambda mod_id: self.validate_mod_id_format(mod_id)[0],
+            sleep=lambda delay: asyncio.sleep(delay),
+        )
 
         # Initialize async HTTP client if not provided
         if http_client is None:
@@ -229,23 +260,7 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         self, mod_ids: list[str]
     ) -> tuple[dict[str, Any], list[str]]:
         """Collect cache hits for mod IDs, returning the misses to fetch."""
-        mod_details: dict[str, Any] = {}
-        mods_to_fetch: list[str] = []
-        if not self.mods_cache_service:
-            return mod_details, list(mod_ids)
-        for mod_id in mod_ids:
-            cached_data = self.mods_cache_service.get_mod_data(mod_id)
-            if cached_data:
-                # A cached "not found" marker is not a valid mod entry.
-                if cached_data.get("_cached_not_found"):
-                    logger.debug(
-                        f"Mod {mod_id} is cached as 'not found', skipping API call"
-                    )
-                    continue
-                mod_details[mod_id] = cached_data
-            else:
-                mods_to_fetch.append(mod_id)
-        return mod_details, mods_to_fetch
+        return self._details_cache.collect_cached_mod_details(mod_ids)
 
     async def _absorb_batch_results(
         self,
@@ -255,24 +270,9 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         current_batch: int,
     ) -> None:
         """Store parsed API results into mod details and optionally the cache."""
-        for result in results:
-            if not isinstance(result, dict):
-                logger.warning(
-                    f"\u26a0\ufe0f Skipping non-dict entry in "
-                    f"publishedfiledetails for batch {current_batch}"
-                )
-                continue
-            mod_id = str(result.get("publishedfileid", ""))
-            if mod_id:
-                mod_details[mod_id] = result
-                if use_cache:
-                    async with self._cache_lock:
-                        if self.mods_cache_service:
-                            self.mods_cache_service.set_mod_data(
-                                mod_id,
-                                result,
-                                ttl_seconds=self.MOD_DETAILS_CACHE_TTL,
-                            )
+        await self._batch_parser.absorb_results(
+            results, mod_details, use_cache, current_batch
+        )
 
     def _parse_batch_response(
         self, response: Any, current_batch: int
@@ -282,44 +282,7 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         Returns None (after logging) when the response is missing,
         too large, or malformed.
         """
-        if response is None or response.status_code != 200:
-            logger.warning(
-                f"\u26a0\ufe0f Skipping batch {current_batch} after retries."
-            )
-            return None
-        _headers = getattr(response, "headers", {}) or {}
-        try:
-            content_length = int(_headers.get("Content-Length", 0))
-        except (TypeError, ValueError):
-            content_length = 0
-        if content_length > MAX_JSON_RESPONSE_SIZE:
-            logger.warning(
-                f"\u26a0\ufe0f Response too large ({content_length} bytes) "
-                f"for batch {current_batch}, skipping"
-            )
-            return None
-        response_data = response.json
-        if not isinstance(response_data, dict):
-            logger.warning(
-                f"\u26a0\ufe0f Unexpected response type for batch "
-                f"{current_batch}: expected dict, got {type(response_data).__name__}"
-            )
-            return None
-        response_inner = response_data.get("response")
-        if not isinstance(response_inner, dict):
-            logger.warning(
-                f"\u26a0\ufe0f Missing or invalid 'response' key for batch "
-                f"{current_batch}"
-            )
-            return None
-        published_details = response_inner.get("publishedfiledetails")
-        if not isinstance(published_details, list):
-            logger.warning(
-                f"\u26a0\ufe0f Missing or invalid 'publishedfiledetails' "
-                f"for batch {current_batch}"
-            )
-            return None
-        return published_details
+        return self._batch_parser.parse_response(response, current_batch)
 
     async def _request_workshop_batch(
         self, params: dict[str, Any], current_batch: int
@@ -532,15 +495,8 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                   missing or the ID format is invalid.
 
         """
-        return await self._update_subscriptions(
-            mod_ids,
-            endpoint="IPublishedFileService/Subscribe/v1/",
-            action="Subscribe",
-            action_lower="subscribe",
-            success_message="Subscribed to mod {}",
-            error_verb="subscribe to",
-            report_key="subscribed",
-            progress_callback=progress_callback,
+        return await self._subscription_service.subscribe_mods(
+            mod_ids, progress_callback
         )
 
     async def unsubscribe_mods(
@@ -567,15 +523,8 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
                   missing or the ID format is invalid.
 
         """
-        return await self._update_subscriptions(
-            mod_ids,
-            endpoint="IPublishedFileService/Unsubscribe/v1/",
-            action="Unsubscribe",
-            action_lower="unsubscribe",
-            success_message="Unsubscribed from mod {}",
-            error_verb="unsubscribe from",
-            report_key="unsubscribed",
-            progress_callback=progress_callback,
+        return await self._subscription_service.unsubscribe_mods(
+            mod_ids, progress_callback
         )
 
     async def _update_subscriptions(
@@ -606,71 +555,16 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
             Report with the success key, "failed" and "skipped" keys.
 
         """
-        normalized = [str(mod_id) for mod_id in mod_ids]
-        report: dict[str, Any] = {
-            report_key: [],
-            "failed": {},
-            "skipped": [],
-            "total": len(normalized),
-        }
-
-        api_key = self.preferences_controller.get("steam_api_key")
-        if not api_key:
-            logger.warning(
-                f"Cannot {action_lower}: Steam API key not configured "
-                f"({len(normalized)} mod(s) skipped)"
-            )
-            report["skipped"] = normalized
-            return report
-
-        valid_mod_ids = [
-            mod_id for mod_id in normalized if self.validate_mod_id_format(mod_id)[0]
-        ]
-        report["skipped"] = [
-            mod_id for mod_id in normalized if mod_id not in valid_mod_ids
-        ]
-
-        for index, mod_id in enumerate(valid_mod_ids, start=1):
-            try:
-                await SteamRateLimitService.acquire("workshop", action)
-
-                async with self._api_semaphore:
-                    if self.steam_api is None:
-                        raise RuntimeError("Steam API client not available")
-
-                    response = await self.steam_api.post(
-                        endpoint,
-                        data={
-                            "key": str(api_key),
-                            "publishedfileid": mod_id,
-                            "appid": self._app_id,
-                        },
-                    )
-
-                if response.status_code != 200:
-                    report["failed"][mod_id] = f"HTTP {response.status_code}"
-                    logger.warning(
-                        f"{action} failed for mod {mod_id}: "
-                        f"HTTP {response.status_code}"
-                    )
-                else:
-                    report[report_key].append(mod_id)
-                    logger.info(success_message.format(mod_id))
-                    await asyncio.sleep(0.1)
-
-            except (OSError, RuntimeError, ConnectionError) as e:
-                report["failed"][mod_id] = str(e)
-                logger.error(f"Failed to {error_verb} mod {mod_id}: {e}")
-
-            if progress_callback:
-                progress_callback(index, len(valid_mod_ids))
-
-        logger.info(
-            f"{action} report: {len(report[report_key])} ok, "
-            f"{len(report['failed'])} failed, "
-            f"{len(report['skipped'])} skipped"
+        return await self._subscription_service.update_subscriptions(
+            mod_ids,
+            endpoint=endpoint,
+            action=action,
+            action_lower=action_lower,
+            success_message=success_message,
+            error_verb=error_verb,
+            report_key=report_key,
+            progress_callback=progress_callback,
         )
-        return report
 
     def _read_validation_cache(
         self,
@@ -678,31 +572,10 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         progress_callback: Callable[[int, int], None] | None,
         validation_results: dict[str, dict[str, Any]],
     ) -> tuple[list[str], bool]:
-        """Split mod_ids into cached results and ids needing a fetch.
-
-        Fills ``validation_results`` with cache hits (reporting progress
-        as it goes) and returns ``(mods_to_validate, use_cache)``.
-        """
-        use_cache = self.preferences_controller.get("mod_cache_enabled", True)
-
-        if not use_cache:
-            return list(mod_ids), use_cache
-
-        mods_to_validate: list[str] = []
-        for mod_id in mod_ids:
-            cache_key = f"mod_validation_{mod_id}"
-            cached_result = self.cache_service.get_domain("mods", cache_key)
-            if cached_result is None and self.mods_cache_service is not None:
-                candidate = self.mods_cache_service.get_mod_data(cache_key)
-                if isinstance(candidate, dict) and "valid" in candidate:
-                    cached_result = candidate
-            if cached_result:
-                validation_results[mod_id] = cached_result
-                if progress_callback:
-                    progress_callback(len(validation_results), len(mod_ids))
-            else:
-                mods_to_validate.append(mod_id)
-        return mods_to_validate, use_cache
+        """Split mod_ids into cached results and ids needing a fetch."""
+        return self._details_cache.read_validation_cache(
+            mod_ids, progress_callback, validation_results
+        )
 
     @staticmethod
     def _assemble_validation_results(
@@ -716,62 +589,17 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         validation_results: dict[str, dict[str, Any]],
         progress_callback: Callable[[int, int], None] | None,
     ) -> dict[str, Any]:
-        """Build per-mod validation results from fetched details.
-
-        Returns the new cache items to persist (``api_error`` results are
-        transient and never cached).
-        """
-        new_cache_items: dict[str, Any] = {}
-
-        for mod_id in mods_to_validate:
-            result: dict[str, Any] = {
-                "valid": False,
-                "error_type": None,
-                "error_message": None,
-                "details": None,
-            }
-
-            if mod_id not in mod_details:
-                if mod_id in failed_ids:
-                    # The API request itself failed: the mod status is
-                    # unknown, it must not be reported as "not found".
-                    result["error_type"] = "api_error"
-                    result["error_message"] = (
-                        "Steam API request failed; mod status unknown"
-                    )
-                elif not str(mod_id).isdigit():
-                    # The mod ID is not a numeric Workshop ID; it was never
-                    # sent to the API, so it is invalid, not "not found".
-                    result["error_type"] = "invalid_mod_id"
-                    result["error_message"] = f"Invalid mod ID: {mod_id}"
-                else:
-                    # If mod is missing from details but we successfully queried the API,
-                    # it means the mod doesn't exist or is hidden/removed.
-                    # We treat this as "not_found" rather than a generic "api_error".
-                    result["error_type"] = "not_found"
-                    result["error_message"] = "Mod not found in Steam Workshop response"
-            else:
-                details = mod_details[mod_id]
-                result["details"] = details
-                if details.get("result") != 1:
-                    result["error_type"] = "not_found"
-                    result["error_message"] = "Mod does not exist or is hidden"
-                elif str(details.get("consumer_app_id", "")) != app_id:
-                    result["error_type"] = "not_dayz"
-                    result["error_message"] = "Mod is not for DayZ"
-                else:
-                    result["valid"] = True
-
-            validation_results[mod_id] = result
-            # api_error is transient: never cache it, or a recovered API
-            # would keep reporting failures until the TTL expires.
-            if use_cache and result["error_type"] != "api_error":
-                new_cache_items[f"mod_validation_{mod_id}"] = result
-
-            if progress_callback:
-                progress_callback(len(validation_results), total_count)
-
-        return new_cache_items
+        """Build per-mod validation results from fetched details."""
+        return WorkshopDetailsCache.assemble_validation_results(
+            mods_to_validate=mods_to_validate,
+            mod_details=mod_details,
+            failed_ids=failed_ids,
+            app_id=app_id,
+            use_cache=use_cache,
+            total_count=total_count,
+            validation_results=validation_results,
+            progress_callback=progress_callback,
+        )
 
     def validate_mods(
         self,
@@ -782,60 +610,16 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
 
         Returns a dictionary with validation results for each mod.
         """
-        if not mod_ids:
-            return {}
 
-        validation_results: dict[str, dict[str, Any]] = {}
-        mods_to_validate, use_cache = self._read_validation_cache(
-            mod_ids, progress_callback, validation_results
-        )
+        def _fetch_details(ids: list[str], failed_ids: set[str]) -> dict[str, Any]:
+            return self.get_mod_details(ids, failed_mod_ids=failed_ids)
 
-        if not mods_to_validate:
-            return validation_results
-
-        # Check if we're in an async context
-        import asyncio
-
-        try:
-            asyncio.get_running_loop()
-            # We're in an async context, cannot use sync get_mod_details
-            # Return empty dict to indicate error
-            logger.error(
-                "Cannot execute sync validate_mods in async context: Event loop already running"
-            )
-            return validation_results
-        except RuntimeError:
-            # No event loop running, safe to use sync version
-            failed_ids: set[str] = set()
-            mod_details = self.get_mod_details(
-                mods_to_validate, failed_mod_ids=failed_ids
-            )
-
-        new_cache_items = self._assemble_validation_results(
-            mods_to_validate=mods_to_validate,
-            mod_details=mod_details,
-            failed_ids=failed_ids,
+        return self._details_cache.validate_mods(
+            mod_ids=mod_ids,
             app_id=self._app_id,
-            use_cache=use_cache,
-            total_count=len(mod_ids),
-            validation_results=validation_results,
+            fetch_details=_fetch_details,
             progress_callback=progress_callback,
         )
-
-        if use_cache and new_cache_items:
-            with self._cache_lock_sync:
-                if self.mods_cache_service:
-                    # Validation results are stored under their own
-                    # "mod_validation_" key prefix so they never overwrite
-                    # the mod details entries sharing the same workshop_id.
-                    batch_stats = self.mods_cache_service.set_mods_batch(
-                        dict(new_cache_items), ttl_seconds=3600
-                    )
-                    logger.debug(
-                        f"Cached {batch_stats['stored']} validation results in SQLite"
-                    )
-
-        return validation_results
 
     async def validate_mods_async(
         self,
@@ -847,149 +631,40 @@ class WorkshopAPIClient(IWorkshopAPIClient, IWorkshopAPIClientAsync):
         Validates a list of workshop mod IDs by checking their existence and DayZ compatibility.
         Returns a dictionary with validation results for each mod.
         """
-        if not mod_ids:
-            return {}
 
-        validation_results: dict[str, dict[str, Any]] = {}
-        mods_to_validate, use_cache = self._read_validation_cache(
-            mod_ids, progress_callback, validation_results
-        )
+        async def _fetch_details(
+            ids: list[str], failed_ids: set[str]
+        ) -> dict[str, Any]:
+            return await self.get_mod_details_async(ids, failed_mod_ids=failed_ids)
 
-        if not mods_to_validate:
-            return validation_results
-
-        failed_ids: set[str] = set()
-        mod_details = await self.get_mod_details_async(
-            mods_to_validate, failed_mod_ids=failed_ids
-        )
-
-        new_cache_items = self._assemble_validation_results(
-            mods_to_validate=mods_to_validate,
-            mod_details=mod_details,
-            failed_ids=failed_ids,
+        return await self._details_cache.validate_mods_async(
+            mod_ids=mod_ids,
             app_id=self._app_id,
-            use_cache=use_cache,
-            total_count=len(mod_ids),
-            validation_results=validation_results,
+            fetch_details=_fetch_details,
             progress_callback=progress_callback,
         )
-
-        if use_cache and new_cache_items:
-            async with self._cache_lock:
-                if self.mods_cache_service:
-                    batch_stats = self.mods_cache_service.set_mods_batch(
-                        dict(new_cache_items), ttl_seconds=3600
-                    )
-                    logger.debug(
-                        f"Cached {batch_stats['stored']} validation results in SQLite"
-                    )
-
-        return validation_results
 
     async def clear_cache_async(self, mod_ids: list[str]) -> None:
         """Async version of clear_cache.
 
         Clears cache entries for specified mod IDs.
         """
-        await self.clear_cache_batch_async(mod_ids)
+        await self._details_cache.clear_cache_async(mod_ids)
 
     async def clear_cache_batch_async(self, mod_ids: list[str]) -> None:
         """Async version of clear_cache_batch.
 
         Clears cache entries for the specified mod IDs in batch for better performance.
         """
-        if not mod_ids:
-            return
-
-        for mod_id in mod_ids:
-            # The mod details are served by the mods cache service: it has to
-            # be cleared as well, otherwise a forced refresh keeps serving the
-            # stale entries.
-            if self.mods_cache_service is not None:
-                self.mods_cache_service.delete_mod_data(mod_id)
-                self.mods_cache_service.delete_mod_data(f"mod_validation_{mod_id}")
-
-        # Verify the purge actually worked: a silent purge failure (wrong
-        # cache layer, locked DB, ...) would serve stale data on the next
-        # fetch and reintroduce the R23 bug.
-        if self.mods_cache_service is not None:
-            still_cached = [
-                mod_id
-                for mod_id in mod_ids
-                if self.mods_cache_service.get_mod_data(mod_id) is not None
-            ]
-            if still_cached:
-                logger.error(
-                    "Cache purge did not clear %d mod(s): %s — retrying",
-                    len(still_cached),
-                    still_cached,
-                )
-                for mod_id in still_cached:
-                    self.mods_cache_service.delete_mod_data(mod_id)
-                # Final check
-                remaining = [
-                    mod_id
-                    for mod_id in still_cached
-                    if self.mods_cache_service.get_mod_data(mod_id) is not None
-                ]
-                if remaining:
-                    logger.critical(
-                        "Cache purge FAILED for %d mod(s) after retry: %s",
-                        len(remaining),
-                        remaining,
-                    )
-
-        logger.info(
-            f"Cleared all mods cache entries for {len(mod_ids)} mods in batch operation"
-        )
+        await self._details_cache.clear_cache_batch_async(mod_ids)
 
     def clear_cache(self, mod_ids: list[str]) -> None:
         """Clear cache entries for specified mod IDs."""
-        self.clear_cache_batch(mod_ids)
+        self._details_cache.clear_cache(mod_ids)
 
     def clear_cache_batch(self, mod_ids: list[str]) -> None:
         """Clear cache entries for the specified mod IDs in batch for better performance."""
-        if not mod_ids:
-            return
-
-        for mod_id in mod_ids:
-            # The mod details are served by the mods cache service: it has to
-            # be cleared as well, otherwise a forced refresh keeps serving the
-            # stale entries.
-            if self.mods_cache_service is not None:
-                self.mods_cache_service.delete_mod_data(mod_id)
-                self.mods_cache_service.delete_mod_data(f"mod_validation_{mod_id}")
-
-        # Verify the purge actually worked (see clear_cache_batch_async).
-        if self.mods_cache_service is not None:
-            still_cached = [
-                mod_id
-                for mod_id in mod_ids
-                if self.mods_cache_service.get_mod_data(mod_id) is not None
-            ]
-            if still_cached:
-                logger.error(
-                    "Cache purge did not clear %d mod(s): %s — retrying",
-                    len(still_cached),
-                    still_cached,
-                )
-                for mod_id in still_cached:
-                    self.mods_cache_service.delete_mod_data(mod_id)
-                remaining = [
-                    mod_id
-                    for mod_id in still_cached
-                    if self.mods_cache_service.get_mod_data(mod_id) is not None
-                ]
-                if remaining:
-                    logger.critical(
-                        "Cache purge FAILED for %d mod(s) after retry: %s",
-                        len(remaining),
-                        remaining,
-                    )
-
-        logger.info(
-            f"Cleared all mods cache entries for {len(mod_ids)} mods in batch operation"
-        )
+        self._details_cache.clear_cache_batch(mod_ids)
 
     def detect_orphaned_mods(
         self,
