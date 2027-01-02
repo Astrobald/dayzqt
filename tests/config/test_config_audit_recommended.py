@@ -17,6 +17,7 @@ from pytest_mock import MockerFixture
 
 from core.config.app_config import AppConfig
 from core.config.default_config import DefaultConfig
+from core.services.infra import secure_config_storage as secure_config_storage_module
 from core.services.infra.config_manager import ConfigManager
 from core.services.infra.secure_config_storage import SecureConfigStorage
 from core.utils.exceptions import ConfigError
@@ -323,6 +324,23 @@ def test_keyring_dynamic_detection_after_install(
     mocker.patch.object(
         SecureConfigStorage, "_check_keyring_available", side_effect=mock_check_keyring
     )
+
+    class _FakeKeyring:
+        """In-memory keyring fake used when the keyring becomes available."""
+
+        def __init__(self) -> None:
+            self._store: dict[tuple[str, str], str] = {}
+
+        def set_password(self, service: str, username: str, password: str) -> None:
+            self._store[(service, username)] = password
+
+        def get_password(self, service: str, username: str) -> str | None:
+            return self._store.get((service, username))
+
+        def delete_password(self, service: str, username: str) -> None:
+            self._store.pop((service, username), None)
+
+    mocker.patch.object(secure_config_storage_module, "_keyring", _FakeKeyring())
 
     # First attempt should use file fallback
     secure_storage.store_secure_value("test_key", "test_value")

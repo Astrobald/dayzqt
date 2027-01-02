@@ -34,6 +34,34 @@ def _clear_app_config_cache() -> Iterator[None]:
 
 
 @pytest.fixture(autouse=True)
+def _mock_keyring(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Neutralize the system keyring backend in tests.
+
+    Without this, ``SecureConfigStorage._init_keyring`` probes the real
+    keyring, which can block on a D-Bus unlock prompt in headless
+    environments. The fake keeps a per-test dict so store/get round-trips
+    behave like a working keyring.
+    """
+    import keyring
+
+    store: dict[tuple[str, str], str] = {}
+
+    def _set(service: str, username: str, password: str) -> None:
+        store[(service, username)] = password
+
+    def _get(service: str, username: str) -> str | None:
+        return store.get((service, username))
+
+    def _delete(service: str, username: str) -> None:
+        store.pop((service, username), None)
+
+    monkeypatch.setattr(keyring, "set_password", _set)
+    monkeypatch.setattr(keyring, "delete_password", _delete)
+    monkeypatch.setattr(keyring, "get_password", _get)
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _reset_i18n_state() -> Iterator[None]:
     """Restore the English fallback catalog after each test.
 
