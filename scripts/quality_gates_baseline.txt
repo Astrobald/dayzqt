@@ -1,7 +1,6 @@
 ./core/async_runtime.py
 ./core/cli/commands/servers.py
 ./core/composition_root.py
-./core/config/app_config.py
 ./core/config/default_config.py
 ./core/controllers/launcher_controller.py
 ./core/controllers/mod_management_facade/mod_operations_section.py
