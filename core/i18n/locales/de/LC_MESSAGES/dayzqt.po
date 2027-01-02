@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-02 09:22+0100\n"
+"POT-Creation-Date: 2027-01-02 14:29+0100\n"
 "PO-Revision-Date: 2026-11-12 18:14+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1219,28 +1219,28 @@ msgstr "⚠️ Mod {} wurde nicht abgeschlossen — wird wiederholt"
 msgid "Mod {}: ~{}m {}s remaining"
 msgstr "Mod {}: ~{}m {}s verbleibend"
 
-#: core/services/mods/download/steam_log_state_tracker.py:254
+#: core/services/mods/download/steam_log_state_tracker.py:268
 #, python-brace-format
 msgid "Steam download error: {}"
 msgstr "Steam-Download-Fehler: {}"
 
-#: core/services/mods/download/steam_log_state_tracker.py:293
+#: core/services/mods/download/steam_log_state_tracker.py:307
 #, python-brace-format
 msgid "Mod {}: Steam has not acknowledged the download request"
 msgstr "Mod {}: Steam hat die Download-Anfrage nicht bestätigt"
 
-#: core/services/mods/download/steam_log_state_tracker.py:304
+#: core/services/mods/download/steam_log_state_tracker.py:318
 msgid "Steam postponed the next workshop update"
 msgstr "Steam hat das nächste Workshop-Update verschoben"
 
-#: core/services/mods/download/steam_log_state_tracker.py:377
+#: core/services/mods/download/steam_log_state_tracker.py:391
 #, python-brace-format
 msgid "⚠️ Mod {} has not started downloading — re-issuing the download trigger"
 msgstr ""
 "⚠️ Mod {} hat den Download nicht gestartet — Download wird erneut "
 "ausgelöst"
 
-#: core/services/mods/download/steam_log_state_tracker.py:392
+#: core/services/mods/download/steam_log_state_tracker.py:406
 #, python-brace-format
 msgid "⚠️ Mod {}: Steam did not respond after {:.0f} min - aborting"
 msgstr "⚠️ Mod {}: Steam hat nach {:.0f} Min nicht geantwortet - wird abgebrochen"
@@ -1572,19 +1572,19 @@ msgid "No log lines match the filter."
 msgstr "Keine Logzeilen entsprechen dem Filter."
 
 #: gui/common/custom_title_bar.py:294 gui/common/custom_title_bar.py:295
-#: gui/main/main_window.py:497 gui/main/system_menu.py:42
+#: gui/main/main_window.py:508 gui/main/system_menu.py:42
 msgid "Minimize"
 msgstr "Minimieren"
 
 #: gui/common/custom_title_bar.py:306 gui/common/custom_title_bar.py:307
-#: gui/common/custom_title_bar.py:549 gui/main/main_window.py:499
+#: gui/common/custom_title_bar.py:549 gui/main/main_window.py:510
 #: gui/main/system_menu.py:47 gui/main/system_menu.py:51
 msgid "Maximize"
 msgstr "Maximieren"
 
 #: gui/common/custom_title_bar.py:318 gui/common/custom_title_bar.py:319
 #: gui/main/about_dialog.py:124 gui/main/cleanup_unused_mods_dialog.py:504
-#: gui/main/main_window.py:501 gui/main/system_menu.py:57
+#: gui/main/main_window.py:512 gui/main/system_menu.py:57
 msgid "Close"
 msgstr "Schließen"
 
@@ -2150,7 +2150,7 @@ msgstr "Unbekannter Fehler"
 msgid "About DayZQt (Beta)"
 msgstr "Über DayZQt (Beta)"
 
-#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:421
+#: gui/main/about_dialog.py:118 gui/main/main_window_components/menu_bar.py:450
 msgid "About"
 msgstr "Über"
 
@@ -2158,7 +2158,7 @@ msgstr "Über"
 msgid "Third-Party Licenses"
 msgstr "Lizenzen von Drittanbietern"
 
-#: gui/main/about_dialog.py:167 gui/main/main_window.py:212
+#: gui/main/about_dialog.py:167 gui/main/main_window.py:217
 msgid "DayZQt (Beta)"
 msgstr "DayZQt (Beta)"
 
@@ -2258,7 +2258,7 @@ msgstr "Fehler beim Laden der Lizenzdatei: {}"
 
 #: gui/main/cleanup_unused_mods_dialog.py:145
 #: gui/main/cleanup_unused_mods_dialog.py:206
-#: gui/main/main_window_components/menu_bar.py:335
+#: gui/main/main_window_components/menu_bar.py:364
 msgid "Clean Unused Mods"
 msgstr "Ungenutzte Mods bereinigen"
 
@@ -2486,7 +2486,7 @@ msgstr ""
 "DayZ-Pfad:\n"
 "  {}"
 
-#: gui/main/main_window.py:677
+#: gui/main/main_window.py:688
 msgid ""
 "⚠ Steam services unreachable — game launch and mod downloads are "
 "disabled. Check your internet connection."
@@ -2494,20 +2494,16 @@ msgstr ""
 "⚠ Steam-Dienste nicht erreichbar – Spielstart und Mod-Downloads sind "
 "deaktiviert. Überprüfen Sie Ihre Internetverbindung."
 
-#: gui/main/main_window.py:697
+#: gui/main/main_window.py:708
 msgid "Loading server browser..."
 msgstr "Server-Browser wird geladen..."
 
-#: gui/main/main_window.py:699
+#: gui/main/main_window.py:710
 #: gui/main/main_window_components/tab_coordinator.py:92
 msgid "Server Browser"
 msgstr "Server-Browser"
 
-#: gui/main/main_window.py:777
-msgid "Refreshing servers..."
-msgstr "Server werden aktualisiert..."
-
-#: gui/main/main_window.py:1057
+#: gui/main/main_window.py:966
 msgid ""
 "<b>Keyboard shortcuts</b><br><br><table><tr><td><b>F11</b></td><td>Toggle"
 " fullscreen</td></tr><tr><td><b>Ctrl+M</b></td><td>Minimize "
@@ -2530,23 +2526,23 @@ msgstr ""
 "umschalten</td></tr><tr><td><b>Doppelklick</b></td><td>Server "
 "starten</td></tr></table>"
 
-#: gui/main/main_window.py:1074
+#: gui/main/main_window.py:983
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: gui/main/main_window.py:1090 gui/main/main_window_components/menu_bar.py:448
+#: gui/main/main_window.py:999 gui/main/main_window_components/menu_bar.py:477
 msgid "Save Diagnostic Report"
 msgstr "Diagnosebericht speichern"
 
-#: gui/main/main_window.py:1095
+#: gui/main/main_window.py:1004
 msgid "JSON Files (*.json);;All Files (*)"
 msgstr "JSON-Dateien (*.json);;Alle Dateien (*)"
 
-#: gui/main/main_window.py:1112
+#: gui/main/main_window.py:1021
 msgid "Diagnostic Report Saved"
 msgstr "Diagnosebericht gespeichert"
 
-#: gui/main/main_window.py:1113
+#: gui/main/main_window.py:1022
 #, python-brace-format
 msgid ""
 "Diagnostic report saved to:\n"
@@ -2555,26 +2551,26 @@ msgstr ""
 "Diagnosebericht gespeichert unter:\n"
 "{}"
 
-#: gui/main/main_window.py:1120
+#: gui/main/main_window.py:1029
 msgid "Diagnostic Report Failed"
 msgstr "Diagnosebericht fehlgeschlagen"
 
-#: gui/main/main_window.py:1121
+#: gui/main/main_window.py:1030
 msgid "Failed to generate diagnostic report. Check logs for details."
 msgstr ""
 "Diagnosebericht konnte nicht erstellt werden. Details finden Sie in den "
 "Logs."
 
-#: gui/main/main_window.py:1140
+#: gui/main/main_window.py:1049
 msgid "No crash detected for the last launch."
 msgstr "Für den letzten Start wurde kein Absturz erkannt."
 
-#: gui/main/main_window.py:1152
+#: gui/main/main_window.py:1061
 #, python-brace-format
 msgid "Logs: {}"
 msgstr "Protokolle: {}"
 
-#: gui/main/main_window.py:1154
+#: gui/main/main_window.py:1063
 #, python-brace-format
 msgid ""
 "The last launch crashed, but no known crash signature was found in the "
@@ -2583,47 +2579,47 @@ msgstr ""
 "Der letzte Start ist abgestürzt, aber keine bekannte Absturzsignatur "
 "wurde in den Protokollen gefunden.{}"
 
-#: gui/main/main_window.py:1159
+#: gui/main/main_window.py:1068
 msgid "Access violation"
 msgstr "Zugriffsverletzung"
 
-#: gui/main/main_window.py:1160
+#: gui/main/main_window.py:1069
 msgid "Out of memory"
 msgstr "Kein Arbeitsspeicher mehr"
 
-#: gui/main/main_window.py:1161
+#: gui/main/main_window.py:1070
 msgid "Graphics device lost"
 msgstr "Grafikgerät verloren"
 
-#: gui/main/main_window.py:1162
+#: gui/main/main_window.py:1071
 msgid "Stack overflow"
 msgstr "Stack-Überlauf"
 
-#: gui/main/main_window.py:1163
+#: gui/main/main_window.py:1072
 msgid "Missing mod"
 msgstr "Mod fehlt"
 
-#: gui/main/main_window.py:1164
+#: gui/main/main_window.py:1073
 msgid "Connection timed out"
 msgstr "Verbindungszeitüberschreitung"
 
-#: gui/main/main_window.py:1165
+#: gui/main/main_window.py:1074
 msgid "File not found"
 msgstr "Datei nicht gefunden"
 
-#: gui/main/main_window.py:1166
+#: gui/main/main_window.py:1075
 msgid "Assertion failed"
 msgstr "Assertion fehlgeschlagen"
 
-#: gui/main/main_window.py:1173
+#: gui/main/main_window.py:1082
 msgid "Fix"
 msgstr "Behebung"
 
-#: gui/main/main_window.py:1180
+#: gui/main/main_window.py:1089
 msgid "Crash Diagnostic"
 msgstr "Absturz-Diagnose"
 
-#: gui/main/main_window_components/menu_bar.py:203
+#: gui/main/main_window_components/menu_bar.py:232
 #: gui/main/settings_window.py:229
 msgid "Settings"
 msgstr "Einstellungen"
@@ -2749,19 +2745,19 @@ msgstr "Verschieben"
 msgid "Size"
 msgstr "Größe"
 
-#: gui/main/main_window_components/menu_bar.py:176
+#: gui/main/main_window_components/menu_bar.py:205
 msgid "File"
 msgstr "Datei"
 
-#: gui/main/main_window_components/menu_bar.py:179
+#: gui/main/main_window_components/menu_bar.py:208
 msgid "Exit"
 msgstr "Beenden"
 
-#: gui/main/main_window_components/menu_bar.py:182
+#: gui/main/main_window_components/menu_bar.py:211
 msgid "Exit the application"
 msgstr "Anwendung beenden"
 
-#: gui/main/main_window_components/menu_bar.py:185
+#: gui/main/main_window_components/menu_bar.py:214
 msgid ""
 "🚪 EXIT APPLICATION\n"
 "• Closes DayZQt\n"
@@ -2773,19 +2769,19 @@ msgstr ""
 "• Speichert aktuelle Einstellungen\n"
 "• Kürzel: Strg+Q"
 
-#: gui/main/main_window_components/menu_bar.py:194
+#: gui/main/main_window_components/menu_bar.py:223
 msgid "Recent"
 msgstr "Zuletzt besuchte Server"
 
-#: gui/main/main_window_components/menu_bar.py:206
+#: gui/main/main_window_components/menu_bar.py:235
 msgid "Preferences..."
 msgstr "Einstellungen..."
 
-#: gui/main/main_window_components/menu_bar.py:208
+#: gui/main/main_window_components/menu_bar.py:237
 msgid "Open the DayZQt preferences"
 msgstr "DayZQt-Einstellungen öffnen"
 
-#: gui/main/main_window_components/menu_bar.py:211
+#: gui/main/main_window_components/menu_bar.py:240
 msgid ""
 "⚙️ PREFERENCES\n"
 "• Opens the settings window\n"
@@ -2797,15 +2793,15 @@ msgstr ""
 "• Konfiguriert Startoptionen, Mods, Oberfläche und Netzwerkoptionen\n"
 "• Änderungen werden automatisch angewendet und gespeichert"
 
-#: gui/main/main_window_components/menu_bar.py:223
+#: gui/main/main_window_components/menu_bar.py:252
 msgid "Force Mod Verification at Launch"
 msgstr "Modprüfung beim Start erzwingen"
 
-#: gui/main/main_window_components/menu_bar.py:228
+#: gui/main/main_window_components/menu_bar.py:257
 msgid "Force mod verification on launch, bypassing cache"
 msgstr "Mod-Überprüfung beim Start erzwingen, Cache wird umgangen"
 
-#: gui/main/main_window_components/menu_bar.py:232
+#: gui/main/main_window_components/menu_bar.py:261
 msgid ""
 "🔍 FORCE MOD VERIFICATION AT LAUNCH\n"
 "• Bypasses local cache and fetches fresh data from Steam Workshop\n"
@@ -2832,15 +2828,15 @@ msgstr ""
 "• Nach bekannten Steam Workshop-Updates\n"
 "• Erster Start nach Systemänderungen"
 
-#: gui/main/main_window_components/menu_bar.py:252
+#: gui/main/main_window_components/menu_bar.py:281
 msgid "Force Startup Refresh"
 msgstr "Erzwungene Aktualisierung beim Start"
 
-#: gui/main/main_window_components/menu_bar.py:256
+#: gui/main/main_window_components/menu_bar.py:285
 msgid "Force refresh on startup, ignoring cache"
 msgstr "Aktualisierung beim Start erzwingen, Cache ignorieren"
 
-#: gui/main/main_window_components/menu_bar.py:260
+#: gui/main/main_window_components/menu_bar.py:289
 msgid ""
 "🔄 FORCE STARTUP REFRESH\n"
 "• Forces a complete refresh of all data on startup\n"
@@ -2854,19 +2850,19 @@ msgstr ""
 "• Nützlich, wenn Daten als veraltet oder beschädigt vermutet werden\n"
 "• Kann die Startzeit vorübergehend erhöhen"
 
-#: gui/main/main_window_components/menu_bar.py:279
+#: gui/main/main_window_components/menu_bar.py:308
 msgid "Tools"
 msgstr "Werkzeuge"
 
-#: gui/main/main_window_components/menu_bar.py:282
+#: gui/main/main_window_components/menu_bar.py:311
 msgid "Verify Game Files..."
 msgstr "Spieldateien überprüfen..."
 
-#: gui/main/main_window_components/menu_bar.py:285
+#: gui/main/main_window_components/menu_bar.py:314
 msgid "Verify DayZ game files integrity using Steam"
 msgstr "Integrität der DayZ-Spieldateien über Steam überprüfen"
 
-#: gui/main/main_window_components/menu_bar.py:289
+#: gui/main/main_window_components/menu_bar.py:318
 msgid ""
 "🔍 VERIFY DAYZ GAME FILES INTEGRITY\n"
 "• Opens Steam's file verification dialog for DayZ\n"
@@ -2888,16 +2884,16 @@ msgstr ""
 "\n"
 "Hinweis: Der Steam-Client muss laufen und DayZ muss installiert sein."
 
-#: gui/main/main_window_components/menu_bar.py:301
+#: gui/main/main_window_components/menu_bar.py:330
 #: gui/main/main_window_operations/process_management_handler.py:121
 msgid "Stop DayZ Process"
 msgstr "DayZ-Prozess beenden"
 
-#: gui/main/main_window_components/menu_bar.py:303
+#: gui/main/main_window_components/menu_bar.py:332
 msgid "Stop all running DayZ processes"
 msgstr "Alle laufenden DayZ-Prozesse beenden"
 
-#: gui/main/main_window_components/menu_bar.py:306
+#: gui/main/main_window_components/menu_bar.py:335
 msgid ""
 "🛑 STOP DAYZ PROCESS\n"
 "• Stops all running DayZ processes (DayZ_x64.exe, DayZ_BE.exe)\n"
@@ -2911,17 +2907,17 @@ msgstr ""
 "• Nützlich, wenn das Spiel eingefroren ist oder im Hintergrund hängt\n"
 "• Mit Vorsicht verwenden: Ungespeicherter Spielfortschritt geht verloren"
 
-#: gui/main/main_window_components/menu_bar.py:318
+#: gui/main/main_window_components/menu_bar.py:347
 #: gui/main/main_window_operations/mod_operations_handler.py:129
 #: gui/main/main_window_operations/mod_operations_handler.py:156
 msgid "Force Update Local Mods"
 msgstr "Lokale Mods zwangsweise aktualisieren"
 
-#: gui/main/main_window_components/menu_bar.py:321
+#: gui/main/main_window_components/menu_bar.py:350
 msgid "Force an update check for all installed mods"
 msgstr "Aktualisierungsprüfung für alle installierten Mods erzwingen"
 
-#: gui/main/main_window_components/menu_bar.py:325
+#: gui/main/main_window_components/menu_bar.py:354
 msgid ""
 "🔄 FORCE UPDATE LOCAL MODS\n"
 "Forces all installed mods to check for updates from Steam Workshop.\n"
@@ -2932,11 +2928,11 @@ msgstr ""
 "Workshop.\n"
 "Dies umgeht den normalen Zeitstempel-Cache."
 
-#: gui/main/main_window_components/menu_bar.py:338
+#: gui/main/main_window_components/menu_bar.py:367
 msgid "Remove unused mods (not required by favorite servers)"
 msgstr "Ungenutzte Mods entfernen (nicht von Lieblingsservern benötigt)"
 
-#: gui/main/main_window_components/menu_bar.py:342
+#: gui/main/main_window_components/menu_bar.py:371
 msgid ""
 "🧹 CLEAN UNUSED MODS\n"
 "• Scans your installed mods\n"
@@ -2950,16 +2946,16 @@ msgstr ""
 "• Entfernt ungenutzte Mods (Abhängigkeiten bleiben erhalten)\n"
 "• Hilft, Speicherplatz freizugeben"
 
-#: gui/main/main_window_components/menu_bar.py:354
+#: gui/main/main_window_components/menu_bar.py:383
 #: gui/main/main_window_operations/acf_management_handler.py:141
 msgid "Remove ACF Entry"
 msgstr "ACF-Eintrag entfernen"
 
-#: gui/main/main_window_components/menu_bar.py:357
+#: gui/main/main_window_components/menu_bar.py:386
 msgid "Remove a specific mod entry from the ACF file"
 msgstr "Einen bestimmten Mod-Eintrag aus der ACF-Datei entfernen"
 
-#: gui/main/main_window_components/menu_bar.py:361
+#: gui/main/main_window_components/menu_bar.py:390
 msgid ""
 "🗑️ REMOVE ACF ENTRY\n"
 "• Opens a dialog to enter a mod ID to remove from the ACF file\n"
@@ -2974,15 +2970,15 @@ msgstr ""
 "• Nützlich zum manuellen Entfernen problematischer Mod-Einträge\n"
 "• Erfordert die Mod-ID (numerische Zeichenkette)"
 
-#: gui/main/main_window_components/menu_bar.py:371
+#: gui/main/main_window_components/menu_bar.py:400
 msgid "Repair ACF File..."
 msgstr "ACF-Datei reparieren…"
 
-#: gui/main/main_window_components/menu_bar.py:374
+#: gui/main/main_window_components/menu_bar.py:403
 msgid "Remove ghost mod entries from the ACF file automatically"
 msgstr "Geistermod-Einträge automatisch aus der ACF-Datei entfernen"
 
-#: gui/main/main_window_components/menu_bar.py:378
+#: gui/main/main_window_components/menu_bar.py:407
 msgid ""
 "🔧 REPAIR ACF FILE\n"
 "• Removes ghost mods from the ACF file automatically\n"
@@ -3000,19 +2996,19 @@ msgstr ""
 "• Nur die ACF-Datei wird bearbeitet; Mod-Ordner bleiben unverändert\n"
 "• Vor der Änderung wird ein Backup der ACF-Datei erstellt"
 
-#: gui/main/main_window_components/menu_bar.py:391
+#: gui/main/main_window_components/menu_bar.py:420
 msgid "View"
 msgstr "Ansicht"
 
-#: gui/main/main_window_components/menu_bar.py:394
+#: gui/main/main_window_components/menu_bar.py:423
 msgid "Show Console Tab"
 msgstr "Konsolen-Tab anzeigen"
 
-#: gui/main/main_window_components/menu_bar.py:402
+#: gui/main/main_window_components/menu_bar.py:431
 msgid "Toggle visibility of the Console tab for application logs"
 msgstr "Sichtbarkeit des Konsolen-Tabs für Anwendungslogs umschalten"
 
-#: gui/main/main_window_components/menu_bar.py:406
+#: gui/main/main_window_components/menu_bar.py:435
 msgid ""
 "🖥️ SHOW CONSOLE TAB\n"
 "• Toggles the visibility of the Console tab.\n"
@@ -3025,15 +3021,15 @@ msgstr ""
 "• Wenn deaktiviert, sind Logs nur im Terminal/in der Eingabeaufforderung "
 "sichtbar."
 
-#: gui/main/main_window_components/menu_bar.py:418
+#: gui/main/main_window_components/menu_bar.py:447
 msgid "Help"
 msgstr "Hilfe"
 
-#: gui/main/main_window_components/menu_bar.py:423
+#: gui/main/main_window_components/menu_bar.py:452
 msgid "Show information about DayZQt"
 msgstr "Informationen über DayZQt anzeigen"
 
-#: gui/main/main_window_components/menu_bar.py:426
+#: gui/main/main_window_components/menu_bar.py:455
 msgid ""
 "ℹ️ ABOUT DAYZQT\n"
 "• Shows the application name, version and license\n"
@@ -3045,15 +3041,15 @@ msgstr ""
 "• Zeigt die Liste der Autoren und Mitwirkenden\n"
 "• Stellt Links zum Projekt und zum Issue-Tracker bereit"
 
-#: gui/main/main_window_components/menu_bar.py:435
+#: gui/main/main_window_components/menu_bar.py:464
 msgid "Keyboard Shortcuts"
 msgstr "Tastenkürzel"
 
-#: gui/main/main_window_components/menu_bar.py:437
+#: gui/main/main_window_components/menu_bar.py:466
 msgid "Show keyboard shortcuts"
 msgstr "Tastenkürzel anzeigen"
 
-#: gui/main/main_window_components/menu_bar.py:440
+#: gui/main/main_window_components/menu_bar.py:469
 msgid ""
 "⌨️ KEYBOARD SHORTCUTS\n"
 "• Lists every keyboard shortcut available in DayZQt\n"
@@ -3063,11 +3059,11 @@ msgstr ""
 "• Listet alle in DayZQt verfügbaren Tastenkombinationen auf\n"
 "• Nützlich zum Navigieren und Auslösen von Aktionen ohne Maus"
 
-#: gui/main/main_window_components/menu_bar.py:451
+#: gui/main/main_window_components/menu_bar.py:480
 msgid "Save a diagnostic report to a file"
 msgstr "Diagnosebericht in einer Datei speichern"
 
-#: gui/main/main_window_components/menu_bar.py:454
+#: gui/main/main_window_components/menu_bar.py:483
 msgid ""
 "📋 SAVE DIAGNOSTIC REPORT\n"
 "• Collects environment, configuration and log information\n"
@@ -3080,15 +3076,15 @@ msgstr ""
 "• Nützlich beim Melden eines Fehlers oder bei der Untersuchung eines "
 "Problems"
 
-#: gui/main/main_window_components/menu_bar.py:463
+#: gui/main/main_window_components/menu_bar.py:492
 msgid "Crash diagnostic"
 msgstr "Absturzdiagnose"
 
-#: gui/main/main_window_components/menu_bar.py:466
+#: gui/main/main_window_components/menu_bar.py:495
 msgid "Show crash signatures detected after the last launch"
 msgstr "Absturzsignaturen nach dem letzten Start anzeigen"
 
-#: gui/main/main_window_components/menu_bar.py:470
+#: gui/main/main_window_components/menu_bar.py:499
 msgid ""
 "📋 CRASH DIAGNOSTIC\n"
 "• Lists crash signatures matched in the last DayZ log\n"
@@ -3101,23 +3097,23 @@ msgstr ""
 "• Zeigt einfache Erklärungen und Behebungshinweise\n"
 "• Verfügbar nach einem vorzeitig beendeten Start"
 
-#: gui/main/main_window_components/menu_bar.py:489
+#: gui/main/main_window_components/menu_bar.py:518
 msgid "No recent servers"
 msgstr "Keine zuletzt besuchten Server"
 
-#: gui/main/main_window_components/menu_bar.py:502
+#: gui/main/main_window_components/menu_bar.py:531
 msgid "Clear Recent History"
 msgstr "Verlauf der zuletzt besuchten Server löschen"
 
-#: gui/main/main_window_components/menu_bar.py:505
+#: gui/main/main_window_components/menu_bar.py:534
 msgid "Remove all entries from the recent servers list"
 msgstr "Alle Einträge aus der Liste der zuletzt besuchten Server entfernen"
 
-#: gui/main/main_window_components/menu_bar.py:519
+#: gui/main/main_window_components/menu_bar.py:620
 msgid "Theme"
 msgstr "Design"
 
-#: gui/main/main_window_components/menu_bar.py:538
+#: gui/main/main_window_components/menu_bar.py:639
 msgid "Select application theme"
 msgstr "Anwendungsdesign auswählen"
 
@@ -3377,6 +3373,10 @@ msgstr ""
 #: gui/main/main_window_components/status_bar.py:774
 msgid "Working..."
 msgstr "In Bearbeitung..."
+
+#: gui/main/main_window_components/status_bar_controller.py:102
+msgid "Refreshing servers..."
+msgstr "Server werden aktualisiert..."
 
 #: gui/main/main_window_components/tab_coordinator.py:122
 #: gui/main/main_window_components/tab_coordinator.py:132
