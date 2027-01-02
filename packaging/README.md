@@ -33,8 +33,9 @@ whenever a GitHub Release is published, or on manual `workflow_dispatch`.
 
 - The workflow rewrites `pyproject.toml` to the release tag version,
   then runs `scripts/update_version/update_version.py` to sync
-  `packaging/arch/PKGBUILD`, `packaging/debian/changelog`, and
-  `packaging/fedora/dayzqt.spec`.
+  `packaging/arch/PKGBUILD`, `packaging/arch/.SRCINFO` (when `makepkg` is
+  available), `packaging/debian/changelog`, `packaging/fedora/dayzqt.spec`,
+  and `packaging/appimage/io.github.astrobald.dayzqt.appdata.xml`.
 - For release builds the PKGBUILD `pkgname` is switched from
   `dayzqt-git` to `dayzqt`.
 - Built artifacts are uploaded as workflow artifacts

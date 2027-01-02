@@ -3,8 +3,9 @@
 Files:
 
 - `build_appimage.sh [VERSION]` — builds a portable AppImage: fresh venv +
-  editable install (`[qt]`), PyInstaller onedir bundle (datas: i18n locales,
-  resources), linuxdeploy, AppDir assembly, then appimagetool. Output:
+  editable install (`[qt]`), PyInstaller onedir bundle (datas: `pyproject.toml`,
+  i18n locales, `core/data`, resources, vendor licenses), linuxdeploy,
+  AppDir assembly, then appimagetool. Output:
   `DayZQt-<VERSION>-x86_64.AppImage` in the project root. Requires FUSE, or
   `APPIMAGE_EXTRACT_AND_RUN=1` (containers).
 - `container-setup.sh` — installs the system dependencies for an Ubuntu 22.04

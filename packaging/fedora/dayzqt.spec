@@ -51,7 +51,7 @@ not packaged in Fedora repositories.
 # site-packages so the package stays installable. --target also installs the
 # dist-info metadata, which rpm's python generator turns into a
 # python3.15dist(qasync) provide satisfying the wheel's Requires-Dist.
-# Pin matches the qasync>=0.27.0 floor in pyproject.toml.
+# Pin matches the qasync>=0.24.0 floor in pyproject.toml.
 python3 -m pip install --target=%{buildroot}%{python3_sitelib} \
     --no-deps --no-compile --no-warn-script-location "qasync==0.28.0"
 
