@@ -317,6 +317,31 @@ class TestCrashMonitoring:
 
         assert ex.last_crash_diagnostic is fake_result
 
+    def test_log_analysis_failure_leaves_no_diagnostic(
+        self, tmp_path: Path, mocker: Any
+    ) -> None:
+        ex = _executor()
+        ex.GAME_MONITOR_INTERVAL = 0  # pyright: ignore[reportAttributeAccessIssue]
+        ex.GAME_APPEARANCE_POLL_INTERVAL = (
+            0  # pyright: ignore[reportAttributeAccessIssue]
+        )
+        ex.CRASH_DETECTION_THRESHOLD = 60  # pyright: ignore[reportAttributeAccessIssue]
+
+        states = iter([True, False])
+        mocker.patch.object(
+            LaunchExecutor,
+            "_dayz_process_running",
+            staticmethod(lambda: next(states)),
+        )
+        mocker.patch(
+            "core.services.infra.launch.launch_executor.analyze_dayz_logs",
+            side_effect=OSError("logs unreadable"),
+        )
+
+        ex._monitor_dayz_exit([tmp_path], "221100")
+
+        assert ex.last_crash_diagnostic is None
+
     def test_quick_exit_without_signatures_is_not_a_crash(
         self, tmp_path: Path, mocker: Any
     ) -> None:

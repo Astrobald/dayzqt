@@ -59,7 +59,7 @@ def _steam_path(ctx: ApplicationContext) -> Path | None:
             resolved = run_async(lambda: resolved)
         if resolved and Path(resolved).is_dir():
             return Path(resolved)
-    except Exception:  # pylint: disable=broad-exception-caught
+    except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError):
         pass
     return Path(raw) if raw else None
 

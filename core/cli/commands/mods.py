@@ -61,7 +61,7 @@ def run(ctx: ApplicationContext, args: argparse.Namespace) -> int:
             fetched = run_async(lambda: facade.get_mod_details(sorted(installed)))
             if isinstance(fetched, dict):
                 details = fetched
-        except Exception:  # pylint: disable=broad-exception-caught
+        except (KeyError, OSError, RuntimeError, TypeError, ValueError):
             details = {}
         entries = []
         for mod_id in sorted(installed):

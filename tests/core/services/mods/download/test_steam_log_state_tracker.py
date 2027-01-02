@@ -433,6 +433,16 @@ class TestSessionProbing:
         assert snapshot.failed_mods.get(MOD_ID) == "Failure"
 
     @pytest.mark.asyncio
+    async def test_snapshot_probe_failure_returns_none(self) -> None:
+        tracker = _tracker()
+        tracker.reset_session(time.time())
+        monitor = Mock()
+        monitor.probe.side_effect = OSError("log unreadable")
+        tracker._steam_log_monitor = monitor
+
+        assert await tracker.snapshot() is None
+
+    @pytest.mark.asyncio
     async def test_setup_failure_leaves_the_feature_disabled(self) -> None:
         steam_integration = Mock()
         steam_integration.find_steam_path = AsyncMock(

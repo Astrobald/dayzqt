@@ -228,7 +228,7 @@ class DownloadPreparationMixin:
                 is_valid, issues = await asyncio.to_thread(
                     self._validator.validate_structure, mod_path
                 )
-            except Exception as e:
+            except (OSError, RuntimeError, ValueError, TypeError) as e:
                 logger.debug(
                     "Structure check skipped for present mod %s: %s", mod_id, e
                 )

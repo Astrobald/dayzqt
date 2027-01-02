@@ -158,7 +158,7 @@ class SteamLogStateTracker:
                     root / "logs" / "workshop_log.txt" for root in roots
                 ],
             )
-        except Exception as e:  # optional probe: never break monitoring
+        except (OSError, RuntimeError, ValueError, TypeError) as e:
             logger.debug(f"Steam log monitor unavailable: {e}")
 
     async def snapshot(self) -> SteamLogSnapshot | None:
@@ -176,7 +176,7 @@ class SteamLogStateTracker:
             return None
         try:
             return await asyncio.to_thread(monitor.probe, self._get_app_id(), started)
-        except Exception as e:  # optional probe: never break monitoring
+        except (OSError, RuntimeError, ValueError, TypeError) as e:
             logger.debug(f"Steam log probe failed: {e}")
             return None
 

@@ -121,10 +121,7 @@ class MaxMindLookup:
             self._missing_reported = False
             self.logger.info(f"MaxMind database loaded from: {self.data_file}")
 
-        except (OSError, AttributeError) as e:
-            self.logger.error(f"Failed to load MaxMind database: {e}")
-            self._loaded = True
-        except Exception as e:
+        except (OSError, AttributeError, ValueError, RuntimeError) as e:
             self.logger.error(f"Failed to load MaxMind database: {e}")
             self._loaded = True
 

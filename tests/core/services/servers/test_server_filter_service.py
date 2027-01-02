@@ -1,3 +1,4 @@
+import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, ClassVar
@@ -624,6 +625,31 @@ class TestServerFilterService:
         )
 
         assert result == servers
+
+    def test_sqlite_path_error_falls_back_to_in_memory(self) -> None:
+        """A SQLite pre-filter error leaves the in-memory chain in charge."""
+        servers = [{"id": "1", "name": "S1"}]
+        cache_service = MagicMock()
+        cache_service.filter_servers_sql.side_effect = sqlite3.OperationalError(
+            "locked"
+        )
+
+        result = self.filter_service.filter_servers(
+            servers, {}, cache_service=cache_service, cache_key="k"
+        )
+
+        assert result == servers
+
+    def test_sqlite_path_unexpected_error_propagates(self) -> None:
+        """Errors outside the expected SQLite/IO set are not swallowed."""
+        servers = [{"id": "1", "name": "S1"}]
+        cache_service = MagicMock()
+        cache_service.filter_servers_sql.side_effect = LookupError("bug")
+
+        with pytest.raises(LookupError):
+            self.filter_service.filter_servers(
+                servers, {}, cache_service=cache_service, cache_key="k"
+            )
 
 
 class TestFilterChain:

@@ -179,3 +179,16 @@ def test_mods_update(
 
     assert main(["mods", "update"]) == 0
     assert "updated=2" in capsys.readouterr().out
+
+
+def test_mods_list_details_failure_lists_ids(
+    monkeypatch: pytest.MonkeyPatch, facade: MagicMock, capsys: Any
+) -> None:
+    facade.get_installed_mods.return_value = {"1"}
+    facade.get_mod_details.side_effect = OSError("api down")
+    monkeypatch.setattr(
+        cli_main, "create_cli_context", lambda: _ctx({"mod_management_facade": facade})
+    )
+
+    assert main(["mods", "list"]) == 0
+    assert "1\t1" in capsys.readouterr().out

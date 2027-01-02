@@ -891,7 +891,7 @@ class LaunchExecutor:
         )
         try:
             result = analyze_dayz_logs(library_paths, app_id)
-        except Exception as exc:  # pylint: disable=broad-exception-caught
+        except (OSError, ValueError, RuntimeError) as exc:
             logger.warning("Crash log analysis failed: %s", exc)
             return
         if not result.has_crash_signatures:

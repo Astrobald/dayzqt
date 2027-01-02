@@ -24,6 +24,7 @@ Note:
 
 """
 
+import sqlite3
 import threading
 import time
 from abc import ABC, abstractmethod
@@ -33,6 +34,7 @@ from typing import Any, Optional, TypeVar, cast
 from core.interfaces.server_interfaces import IServerFilterService
 from core.services.geolocation.country_resolver import CountryResolver
 from core.services.map_filter_service import MapFilterService
+from core.utils.cache_exceptions import CacheError
 from core.utils.safe_logging import get_safe_logger
 from core.utils.server_identity import server_identity_id, server_ip_port_id
 
@@ -667,7 +669,15 @@ class ServerFilterService(IServerFilterService):
                                 before,
                             )
                             items = all_items
-            except Exception as e:
+            except (
+                AttributeError,
+                CacheError,
+                KeyError,
+                OSError,
+                TypeError,
+                ValueError,
+                sqlite3.Error,
+            ) as e:
                 self.logger.debug(f"SQLite filter fallback: {e}")
 
         # Validate filter criteria

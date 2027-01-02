@@ -86,11 +86,11 @@ class MockPreferencesController(IPreferencesController):
                 self._secure_storage = SecureConfigStorage(
                     AppConfig.get_user_config_dir()
                 )
-            except Exception:
+            except OSError:
                 return None
         try:
             return self._secure_storage.get_secure_value(key)
-        except Exception:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
             return None
 
     def get(self, key: str, default: Any = None) -> Any:
@@ -183,7 +183,7 @@ class MockBattleMetricsAPIClient(IBattleMetricsAPIClientAsync):
                 "https://api.battlemetrics.com/identity", headers=headers, timeout=10
             )
             return response.status_code == 200
-        except Exception as e:
+        except (ImportError, OSError) as e:
             logging.error(f"BattleMetrics API key test failed: {e}")
             return False
 

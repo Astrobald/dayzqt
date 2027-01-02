@@ -914,3 +914,24 @@ def test_servers_connect_enriches_missing_mods(
     assert main(["servers", "connect", "srv1", "-y"]) == 0
     sent = controller.launch_game.call_args[0][0]
     assert sent["details"]["modIds"] == ["777"]
+
+
+def test_steam_path_ignores_detection_failure() -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = ""
+    service = MagicMock()
+    service.find_steam_path.side_effect = OSError("no steam")
+    ctx = _ctx({"preferences_controller": prefs, "steam_integration_service": service})
+
+    assert steam_mod._steam_path(ctx) is None
+
+
+def test_steam_path_unexpected_error_propagates() -> None:
+    prefs = MagicMock()
+    prefs.get.return_value = ""
+    service = MagicMock()
+    service.find_steam_path.side_effect = LookupError("bug")
+    ctx = _ctx({"preferences_controller": prefs, "steam_integration_service": service})
+
+    with pytest.raises(LookupError):
+        steam_mod._steam_path(ctx)

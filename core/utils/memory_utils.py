@@ -10,6 +10,6 @@ def get_process_rss_bytes() -> int | None:
     """
     try:
         return psutil.Process().memory_info().rss
-    except Exception:  # pylint: disable=broad-exception-caught
+    except (OSError, psutil.Error):
         # Diagnostic helper: memory stats must never break callers.
         return None
